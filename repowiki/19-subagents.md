@@ -97,20 +97,20 @@ Matching accepts exact ids, case-insensitive ids (catalog casing wins), and an u
 - Runtime: any code holding `RunManager.subagents` can call `stop`, `stopSession`, `stopSessionAndJoin`, `stopAllAndJoin`, `waitFor`, `pending`, and `acknowledge`.
 - Notifications: `onFinished` posts a `RunResultNotification` when completion notifications are enabled (`agent/RunManager.kt` lines 227-235).
 
-Sources: [app/src/main/java/com/androidharness/app/tools/SubagentTools.kt](../app/src/main/java/com/androidharness/app/tools/SubagentTools.kt)#L10-L52)
+Sources: [app/src/main/java/com/kyrope/aht/tools/SubagentTools.kt](../app/src/main/java/com/kyrope/aht/tools/SubagentTools.kt)#L10-L52)
 
 ## Source files
 
-- `app/src/main/java/com/androidharness/app/tools/SubagentTools.kt`
-- `app/src/main/java/com/androidharness/app/tools/SubagentControlTools.kt`
-- `app/src/main/java/com/androidharness/app/agent/SubagentRuns.kt`
-- `app/src/main/java/com/androidharness/app/agent/SubagentModelResolver.kt`
-- `app/src/main/java/com/androidharness/app/agent/SubagentConfiguration.kt`
-- `app/src/main/java/com/androidharness/app/agent/AgentEngine.kt`
-- `app/src/main/java/com/androidharness/app/agent/RunManager.kt`
-- `app/src/main/java/com/androidharness/app/ui/chat/components/SubagentCard.kt`
-- `app/src/main/java/com/androidharness/app/ui/chat/components/FloatingSubagentDeck.kt`
-- `app/src/main/java/com/androidharness/app/ui/chat/components/SubagentBubbleState.kt`
-- `app/src/main/java/com/androidharness/app/ui/chat/components/SubagentBubblePositionStore.kt`
-- `app/src/main/java/com/androidharness/app/ui/subagent/SubagentScreen.kt`
-- `app/src/main/java/com/androidharness/app/data/SettingsRepository.kt`
+- `app/src/main/java/com/kyrope/aht/tools/SubagentTools.kt`
+- `app/src/main/java/com/kyrope/aht/tools/SubagentControlTools.kt`
+- `app/src/main/java/com/kyrope/aht/agent/SubagentRuns.kt`
+- `app/src/main/java/com/kyrope/aht/agent/SubagentModelResolver.kt`
+- `app/src/main/java/com/kyrope/aht/agent/SubagentConfiguration.kt`
+- `app/src/main/java/com/kyrope/aht/agent/AgentEngine.kt`
+- `app/src/main/java/com/kyrope/aht/agent/RunManager.kt`
+- `app/src/main/java/com/kyrope/aht/ui/chat/components/SubagentCard.kt`
+- `app/src/main/java/com/kyrope/aht/ui/chat/components/FloatingSubagentDeck.kt`
+- `app/src/main/java/com/kyrope/aht/ui/chat/components/SubagentBubbleState.kt`
+- `app/src/main/java/com/kyrope/aht/ui/chat/components/SubagentBubblePositionStore.kt`
+- `app/src/main/java/com/kyrope/aht/ui/subagent/SubagentScreen.kt`
+- `app/src/main/java/com/kyrope/aht/data/SettingsRepository.kt`

@@ -1,6 +1,6 @@
 Kraft (thinking orbs)
 https://github.com/burkido/kraft
-The thinking orbs in app/src/main/java/com/androidharness/app/ui/effects are vendored from
+The thinking orbs in app/src/main/java/com/kyrope/aht/ui/effects are vendored from
 Kraft's :effects module (commit f68489c9a046b46a5bda9872fad872d447adf748), with the package
 renamed and the shared clock trimmed. Kraft ports these effects from Libraries.dev.
 
