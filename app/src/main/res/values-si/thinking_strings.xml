@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="chat_found_pages">
+        <item quantity="one">වෙබ් පිටු %1$dක් හමු විය</item>
+        <item quantity="other">වෙබ් පිටු %1$dක් හමු විය</item>
+    </plurals>
+    <plurals name="chat_read_pages">
+        <item quantity="one">පිටු %1$dක් කියවන ලදී</item>
+        <item quantity="other">පිටු %1$dක් කියවන ලදී</item>
+    </plurals>
+    <string name="thinking_orb_title">චින්තන ගෝලය</string>
+    <string name="thinking_orb_subtitle">මාදිලිය සිතන අතරතුර පෙන්වන සජීවීකරණය</string>
+    <string name="thinking_orb_orbits">කක්ෂ</string>
+    <string name="thinking_orb_globe">ගෝලය</string>
+    <string name="thinking_orb_rubik">රූබික්</string>
+    <string name="thinking_orb_wave">තරංග</string>
+    <string name="thinking_orb_web">ජාල</string>
+    <string name="thinking_orb_braid">ගෙතුම</string>
+    <string name="thinking_orb_ribbon">පටිය</string>
+    <string name="thinking_orb_ring">මුදුව</string>
+    <string name="thinking_orb_morph">මෝෆ්</string>
+</resources>

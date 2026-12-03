@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="chat_found_pages">
+        <item quantity="other">%1$d 件のウェブページが見つかりました</item>
+    </plurals>
+    <plurals name="chat_read_pages">
+        <item quantity="other">%1$d 件のページを読みました</item>
+    </plurals>
+    <string name="thinking_orb_title">思考オーブ</string>
+    <string name="thinking_orb_subtitle">モデルが思考している間に表示されるアニメーション</string>
+    <string name="thinking_orb_orbits">オービット</string>
+    <string name="thinking_orb_globe">グローブ</string>
+    <string name="thinking_orb_rubik">ルービック</string>
+    <string name="thinking_orb_wave">ウェーブ</string>
+    <string name="thinking_orb_web">ウェブ</string>
+    <string name="thinking_orb_braid">ブレイド</string>
+    <string name="thinking_orb_ribbon">リボン</string>
+    <string name="thinking_orb_ring">リング</string>
+    <string name="thinking_orb_morph">モーフ</string>
+</resources>

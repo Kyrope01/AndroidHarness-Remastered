@@ -22,11 +22,11 @@ class ChatActivityPresentationTest {
             when (entry) {
                 is ChatActivityPresentation.Entry.Thought -> entry.text
                 is ChatActivityPresentation.Entry.Commentary -> entry.text
-                is ChatActivityPresentation.Entry.Tool -> entry.call.name
+                is ChatActivityPresentation.Entry.ToolLike -> entry.call.name
             }
         })
         assertEquals(entries.size, entries.map { it.key }.toSet().size)
-        assertTrue(entries.filterIsInstance<ChatActivityPresentation.Entry.Tool>().all { it.result != null })
+        assertTrue(entries.filterIsInstance<ChatActivityPresentation.Entry.ToolLike>().all { it.result != null })
     }
 
     @Test fun inFlightThoughtAndCommentaryPrecedeTheToolWhileItsDatabaseRowIsPending() {
@@ -34,7 +34,82 @@ class ChatActivityPresentationTest {
         val entries = ChatActivityPresentation.timeline(emptyList(), listOf(pending), "Think before searching", "stream", "Let me search")
         assertTrue(entries[0] is ChatActivityPresentation.Entry.Thought)
         assertTrue(entries[1] is ChatActivityPresentation.Entry.Commentary)
-        assertEquals(pending, (entries[2] as ChatActivityPresentation.Entry.Tool).call)
+        assertEquals(pending, (entries[2] as ChatActivityPresentation.Entry.ToolLike).call)
+    }
+
+    @Test fun aSearchIsItsOwnRowCarryingItsResultsAndThePagesItReadItself() {
+        val search = call("s", "web_search")
+        val text = "1. Example report\n   https://example.com/report\n   snippet\n2. Second report\n   https://www.second.test/story?utm_source=x\n   snippet\n" +
+            "Passages from pages read for this search (best matches for the query):\n" +
+            "[read 1] Example report\n   https://example.com/report\n   > passage\n[read 2] Third\n   https://third.test/a\n   > passage\n"
+        val entries = ChatActivityPresentation.timeline(listOf(
+            assistant(search), result("s", text),
+            assistant(call("f", "web_fetch", """{"url":"https://third.test/a"}""")), result("f", "Article"),
+        ))
+        assertEquals(listOf("WebSearch", "PagesRead"), entries.map { it::class.simpleName })
+        val found = (entries[0] as ChatActivityPresentation.Entry.WebSearch).also {
+            assertEquals(listOf("Example report", "Second report"), it.found.map { source -> source.title })
+            assertEquals(listOf("example.com", "second.test"), it.found.map { source -> source.host })
+            assertEquals("https://www.second.test/story?utm_source=x", it.found[1].url)
+            assertEquals(listOf("example.com", "third.test"), it.read.map { source -> source.host })
+            assertTrue(it.read.all { source -> source.read })
+        }
+        assertEquals("s", found.call.id)
+        // A page the search only read itself is still named when a later read opens it.
+        assertEquals(listOf("Third"), (entries[1] as ChatActivityPresentation.Entry.PagesRead).pages.map { it.title })
+        // A search that failed has nothing to show.
+        val failed = ChatActivityPresentation.timeline(listOf(assistant(search), result("s", text, error = true)))
+            .single() as ChatActivityPresentation.Entry.WebSearch
+        assertTrue(failed.found.isEmpty() && failed.read.isEmpty())
+    }
+
+    @Test fun consecutiveReadsBecomeOneRowAcrossRequestsUntilSomethingElseIntervenes() {
+        val search = call("s", "web_search")
+        val first = call("f1", "web_fetch", """{"url":"https://example.com/report#section"}""")
+        val second = call("f2", "web_fetch", """{"url":"https://third.test/a"}""")
+        val browsed = call("b1", "browser_read", """{"url":"https://browser.test/page"}""")
+        val last = call("f3", "web_fetch", """{"url":"https://example.com/report"}""")
+        fun read(id: String, url: String, text: String) = result(id, text).copy(generation = GenerationMetadata(
+            research = ResearchReceipt(pageUrl = url, pageRead = true)))
+        val entries = ChatActivityPresentation.timeline(listOf(
+            assistant(search), result("s", "1. Example report\n   https://example.com/report\n   snippet"),
+            ChatMessage(Role.ASSISTANT, thinking = "Open the report", toolCalls = listOf(first)),
+            read("f1", "https://example.com/report", "Article"),
+            assistant(second), read("f2", "https://third.test/a", "Third article"),
+            assistant(browsed), read("b1", "https://browser.test/page", "Title: Browser page\nBody"),
+            assistant(call("other", "read_file")), result("other", "file"),
+            assistant(last), read("f3", "https://example.com/report", "Article"),
+        ))
+        assertEquals(listOf("WebSearch", "Thought", "PagesRead", "Tool", "PagesRead"), entries.map { it::class.simpleName })
+        val rows = entries.filterIsInstance<ChatActivityPresentation.Entry.PagesRead>()
+        assertEquals(listOf("Example report", "third.test", "Browser page"), rows[0].pages.map { it.title })
+        assertEquals(listOf("example.com", "third.test", "browser.test"), rows[0].pages.map { it.host })
+        assertEquals(listOf("f1", "f2", "b1"), rows[0].calls.map { it.id })
+        assertEquals(listOf("f1", "f2", "b1"), rows[0].results.map { it?.toolCallId })
+        assertEquals(listOf("Example report"), rows[1].pages.map { it.title })
+        assertEquals("other", entries.filterIsInstance<ChatActivityPresentation.Entry.Tool>().single().call.name)
+    }
+
+    @Test fun aReadThatFailedOrReturnedNoReadableTextIsNotALink() {
+        val never = call("f1", "web_fetch", """{"url":"https://example.com/report"}""")
+        val failed = call("f2", "web_fetch", """{"url":"https://third.test/a"}""")
+        val unsafe = call("f3", "web_fetch", """{"url":"file:///secret"}""")
+        val unknown = call("f4", "web_fetch", "not json")
+        val entries = ChatActivityPresentation.timeline(listOf(
+            assistant(never), result("f1", "[no readable text]"),
+            assistant(failed), result("f2", "HTTP 429", error = true),
+            assistant(unsafe), result("f3", "Article"),
+            assistant(unknown), result("f4", "Article"),
+        ))
+        val row = entries.single() as ChatActivityPresentation.Entry.PagesRead
+        assertTrue(row.pages.isEmpty())
+        assertEquals(3, row.results.count { it != null && !it.isError })
+        // One row while the reads are still in flight, and when the turn was cut short.
+        val pending = ChatActivityPresentation.timeline(listOf(assistant(never), assistant(failed)), listOf(failed))
+        assertEquals(1, pending.filterIsInstance<ChatActivityPresentation.Entry.PagesRead>().size)
+        val interrupted = ChatActivityPresentation.timeline(listOf(assistant(never)))
+            .single() as ChatActivityPresentation.Entry.PagesRead
+        assertTrue(interrupted.pages.isEmpty() && interrupted.result == null)
     }
 
     @Test fun sourcesComeOnlyFromSuccessfulMatchingParentCallsAndDeduplicateReadPages() {

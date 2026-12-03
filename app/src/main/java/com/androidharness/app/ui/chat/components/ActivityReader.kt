@@ -21,6 +21,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -45,15 +46,22 @@ import com.androidharness.app.ui.common.TextButton
 internal val LocalActivityDepth = staticCompositionLocalOf { 0 }
 
 @Composable
-internal fun ActivityScrollFrame(state: LazyListState, modifier: Modifier, content: @Composable BoxScope.() -> Unit) {
+internal fun ActivityScrollFrame(
+    state: LazyListState,
+    modifier: Modifier,
+    /** The colour the content fades into at either end, and the track a scrollbar is drawn over. */
+    scrim: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+    scrollbar: Boolean = true,
+    content: @Composable BoxScope.() -> Unit,
+) {
     val scheme = MaterialTheme.colorScheme
     Box(modifier) {
         content()
         if (state.canScrollBackward) Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().height(12.dp)
-            .background(Brush.verticalGradient(listOf(scheme.surfaceContainerLow, scheme.surfaceContainerLow.copy(alpha = 0f)))))
+            .background(Brush.verticalGradient(listOf(scrim, scrim.copy(alpha = 0f)))))
         if (state.canScrollForward) Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(16.dp)
-            .background(Brush.verticalGradient(listOf(scheme.surfaceContainerLow.copy(alpha = 0f), scheme.surfaceContainerLow))))
-        Canvas(Modifier.matchParentSize().padding(vertical = 8.dp, horizontal = 3.dp)) {
+            .background(Brush.verticalGradient(listOf(scrim.copy(alpha = 0f), scrim))))
+        if (scrollbar) Canvas(Modifier.matchParentSize().padding(vertical = 8.dp, horizontal = 3.dp)) {
             val info = state.layoutInfo
             if ((!state.canScrollBackward && !state.canScrollForward) || info.visibleItemsInfo.isEmpty()) return@Canvas
             val average = info.visibleItemsInfo.map { it.size }.average().toFloat().coerceAtLeast(1f)

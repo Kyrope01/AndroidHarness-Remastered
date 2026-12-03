@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="chat_found_pages">
+        <item quantity="other">พบ %1$d หน้าเว็บ</item>
+    </plurals>
+    <plurals name="chat_read_pages">
+        <item quantity="other">อ่าน %1$d หน้า</item>
+    </plurals>
+    <string name="thinking_orb_title">ลูกแก้วแห่งการคิด</string>
+    <string name="thinking_orb_subtitle">แอนิเมชันที่แสดงขณะโมเดลกำลังคิด</string>
+    <string name="thinking_orb_orbits">วงโคจร</string>
+    <string name="thinking_orb_globe">ลูกโลก</string>
+    <string name="thinking_orb_rubik">รูบิก</string>
+    <string name="thinking_orb_wave">คลื่น</string>
+    <string name="thinking_orb_web">ใยแมงมุม</string>
+    <string name="thinking_orb_braid">เปีย</string>
+    <string name="thinking_orb_ribbon">ริบบิ้น</string>
+    <string name="thinking_orb_ring">แหวน</string>
+    <string name="thinking_orb_morph">มอร์ฟ</string>
+</resources>

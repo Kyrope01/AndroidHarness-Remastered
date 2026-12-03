@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="chat_found_pages">
+        <item quantity="one">%1$d web sayfası bulundu</item>
+        <item quantity="other">%1$d web sayfası bulundu</item>
+    </plurals>
+    <plurals name="chat_read_pages">
+        <item quantity="one">%1$d sayfa okundu</item>
+        <item quantity="other">%1$d sayfa okundu</item>
+    </plurals>
+    <string name="thinking_orb_title">Düşünce küresi</string>
+    <string name="thinking_orb_subtitle">Model düşünürken gösterilen animasyon</string>
+    <string name="thinking_orb_orbits">Yörüngeler</string>
+    <string name="thinking_orb_globe">Küre</string>
+    <string name="thinking_orb_rubik">Rubik</string>
+    <string name="thinking_orb_wave">Dalga</string>
+    <string name="thinking_orb_web">Ağ</string>
+    <string name="thinking_orb_braid">Örgü</string>
+    <string name="thinking_orb_ribbon">Kurdele</string>
+    <string name="thinking_orb_ring">Halka</string>
+    <string name="thinking_orb_morph">Morph</string>
+</resources>

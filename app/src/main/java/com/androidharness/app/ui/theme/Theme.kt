@@ -14,9 +14,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import com.androidharness.app.data.ThemeMode
 import com.androidharness.app.data.ProgressBarStyle
+import com.androidharness.app.data.ThinkingOrbStyle
 import com.androidharness.app.data.ThemePalette
 
 val LocalProgressBarStyle = staticCompositionLocalOf { ProgressBarStyle.SQUIGGLY }
+val LocalThinkingOrb = staticCompositionLocalOf { ThinkingOrbStyle.ORBITS }
 
 /** Chat density, line spacing and side margin from Appearance settings. */
 val LocalChatLayout = androidx.compose.runtime.compositionLocalOf { com.androidharness.app.data.ChatLayoutStyle() }
@@ -36,6 +38,7 @@ fun HarnessTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     dynamicColor: Boolean = true,
     progressBarStyle: ProgressBarStyle = ProgressBarStyle.SQUIGGLY,
+    thinkingOrb: ThinkingOrbStyle = ThinkingOrbStyle.ORBITS,
     colorPalette: ThemePalette = ThemePalette.BLUE,
     customPalette: com.androidharness.app.data.CustomThemePalette? = null,
     canvasSeed: Long? = null,
@@ -76,6 +79,7 @@ fun HarnessTheme(
     CompositionLocalProvider(
         LocalStatusColors provides (if (dark) StatusDark else StatusLight),
         LocalProgressBarStyle provides progressBarStyle,
+        LocalThinkingOrb provides thinkingOrb,
         LocalChatLayout provides chatLayout,
         LocalMotionBlur provides MotionBlurStyle(motionBlurEnabled, motionBlurIntensity),
     ) {

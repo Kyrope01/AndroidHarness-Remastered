@@ -60,7 +60,34 @@ internal object ChatActivityPresentation {
         val key: String
         data class Thought(override val key: String, val text: String, val milliseconds: Long) : Entry
         data class Commentary(override val key: String, val text: String) : Entry
-        data class Tool(override val key: String, val call: ToolCallData, val result: ChatMessage?) : Entry
+
+        /** A tool call and its result, however the thinking body chooses to draw it. */
+        sealed interface ToolLike : Entry {
+            val call: ToolCallData
+            val result: ChatMessage?
+        }
+
+        data class Tool(override val key: String, override val call: ToolCallData, override val result: ChatMessage?) : ToolLike
+
+        /** One web_search: the pages it found, and the pages it went on to read itself. */
+        data class WebSearch(
+            override val key: String,
+            override val call: ToolCallData,
+            override val result: ChatMessage?,
+            val found: List<Source>,
+            val read: List<Source>,
+        ) : ToolLike
+
+        /** Consecutive page reads, shown as one row with one link per page. */
+        data class PagesRead(
+            override val key: String,
+            val calls: List<ToolCallData>,
+            val results: List<ChatMessage?>,
+            val pages: List<Source>,
+        ) : ToolLike {
+            override val call: ToolCallData get() = calls.last()
+            override val result: ChatMessage? get() = results.last()
+        }
     }
 
     /** Preserve model request boundaries: thought, commentary, calls, then the next request. */
@@ -68,31 +95,106 @@ internal object ChatActivityPresentation {
         val results = messages.filter { it.role == Role.TOOL }.associateBy { it.toolCallId }
         val parents = messages.withIndex().filter { it.value.role == Role.ASSISTANT && it.value.toolCallId == null }
         val answerIndex = parents.lastOrNull()?.takeIf { it.value.toolCalls.isEmpty() }?.index
+        val titles = searchTitles(messages, results)
         val seenCalls = hashSetOf<String>()
         return buildList {
+            // Page reads with nothing between them are one row, like the search they answer.
+            val reads = ArrayList<ToolCallData>()
+            fun flushReads() {
+                if (reads.isEmpty()) return
+                add(Entry.PagesRead("read-${reads.first().id}", reads.toList(), reads.map { results[it.id] },
+                    reads.mapNotNull { readPage(it, results[it.id], titles) }))
+                reads.clear()
+            }
+            fun addCall(call: ToolCallData) {
+                when (call.name) {
+                    "web_search" -> {
+                        flushReads()
+                        val text = results[call.id]?.takeUnless { it.isError }?.text.orEmpty()
+                        add(Entry.WebSearch("tool-${call.id}", call, results[call.id], searchResults(text),
+                            com.androidharness.app.tools.SearchPassages.readSources(text).mapNotNull { source(it.title, it.url, true) }))
+                    }
+                    "web_fetch", "browser_read" -> reads += call
+                    else -> {
+                        flushReads()
+                        add(Entry.Tool("tool-${call.id}", call, results[call.id]))
+                    }
+                }
+            }
             for ((index, message) in parents) {
                 val key = message.id ?: "message-$index"
+                // Reads stay in one row across requests, so only something that is not a read
+                // ends the row: a search, another tool, or the answer itself.
+                if (message.toolCalls.none { it.name == "web_fetch" || it.name == "browser_read" }) flushReads()
                 if (message.thinking.isNotBlank() || message.thinkingMs > 0 || (message.generation.reasoningTokens ?: 0) > 0)
                     add(Entry.Thought("$key-thinking", message.thinking, message.thinkingMs))
                 if (message.text.isNotBlank() && index != answerIndex) add(Entry.Commentary("$key-commentary", message.text))
-                message.toolCalls.filter { it.name != "offer_code_handoff" }.forEach { call ->
-                    if (seenCalls.add(call.id)) add(Entry.Tool("tool-${call.id}", call, results[call.id]))
+                for (call in message.toolCalls) {
+                    if (call.name != "offer_code_handoff" && seenCalls.add(call.id)) addCall(call)
                 }
             }
             if (streamingThinking.isNotBlank()) add(Entry.Thought("$streamId-thinking", streamingThinking, 0))
             if (streamingCommentary.isNotBlank()) add(Entry.Commentary("$streamId-commentary", streamingCommentary))
-            running.filter { it.name != "offer_code_handoff" && seenCalls.add(it.id) }.forEach {
-                add(Entry.Tool("tool-${it.id}", it, results[it.id]))
+            for (call in running) {
+                if (call.name != "offer_code_handoff" && seenCalls.add(call.id)) addCall(call)
             }
+            flushReads()
         }
+    }
+
+    /** The pages one search returned, in its own order. */
+    private fun searchResults(text: String): List<Source> =
+        WebSearchText.parse(text.lineSequence().take(400).joinToString("\n")).mapNotNull { source(it.title, it.url, false) }
+
+    /** Titles the turn's searches returned, so a page opened afterwards can be named. */
+    private fun searchTitles(messages: List<ChatMessage>, results: Map<String?, ChatMessage>): Map<String, String> {
+        val titles = HashMap<String, String>()
+        for (call in calls(messages)) {
+            if (call.name != "web_search") continue
+            val text = results[call.id]?.takeUnless { it.isError }?.text ?: continue
+            WebSearchText.parse(text.lineSequence().take(400).joinToString("\n"))
+                .forEach { titles.putIfAbsent(canonicalResultUrl(it.url), it.title) }
+            // Pages the search read itself are only listed among its passages, and a later
+            // fetch of one of those should still be named.
+            com.androidharness.app.tools.SearchPassages.readSources(text)
+                .forEach { titles.putIfAbsent(canonicalResultUrl(it.url), it.title) }
+        }
+        return titles
+    }
+
+    /** The page a read call opened, named from the turn's own search results when it carries no title. */
+    private fun readPage(call: ToolCallData, result: ChatMessage?, titles: Map<String, String>): Source? {
+        if (result == null || result.isError) return null
+        if (!(result.generation.research?.pageRead ?: ReadableWebPage.legacyRead(result.text))) return null
+        val url = result.generation.research?.pageUrl
+            ?: runCatching { Json.parseToJsonElement(call.argumentsJson).jsonObject["url"]?.jsonPrimitive?.content }.getOrNull()
+            ?: return null
+        return source(titles[canonicalResultUrl(url)] ?: browserTitle(result.text).orEmpty(), url, true)
+    }
+
+    /** browser_read leads its output with the page title; a direct fetch carries none. */
+    private fun browserTitle(text: String): String? = text.lineSequence().take(4)
+        .firstOrNull { it.startsWith("Title: ") }?.removePrefix("Title: ")?.trim()
+        ?.takeIf { it.isNotEmpty() && it != "(no title)" }
+
+    private fun source(title: String, rawUrl: String, read: Boolean): Source? {
+        val uri = httpUri(rawUrl) ?: return null
+        val host = uri.host.removePrefix("www.")
+        return Source(title.trim().ifBlank { host }.take(240), uri.toASCIIString(), host, read)
+    }
+
+    /** A public http(s) address without credentials; anything else is not a source. */
+    private fun httpUri(rawUrl: String): URI? {
+        val uri = runCatching { URI(rawUrl.trim()) }.getOrNull() ?: return null
+        if (uri.scheme?.lowercase() !in setOf("https", "http") || uri.host.isNullOrBlank() || uri.rawUserInfo != null) return null
+        return uri
     }
 
     fun sources(messages: List<ChatMessage>, limit: Int = 100): List<Source> {
         val results = messages.filter { it.role == Role.TOOL && !it.isError }.associateBy { it.toolCallId }
         val sources = linkedMapOf<String, Source>()
         fun add(title: String, rawUrl: String, read: Boolean) {
-            val uri = runCatching { URI(rawUrl.trim()) }.getOrNull() ?: return
-            if (uri.scheme?.lowercase() !in setOf("https", "http") || uri.host.isNullOrBlank() || uri.rawUserInfo != null) return
+            val uri = httpUri(rawUrl) ?: return
             val url = uri.toASCIIString()
             val key = canonicalResultUrl(url)
             val existing = sources[key]

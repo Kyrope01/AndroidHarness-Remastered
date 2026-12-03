@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="chat_found_pages">
+        <item quantity="one">%1$d वेब पेज मिला</item>
+        <item quantity="other">%1$d वेब पेज मिले</item>
+    </plurals>
+    <plurals name="chat_read_pages">
+        <item quantity="one">%1$d पेज पढ़ा</item>
+        <item quantity="other">%1$d पेज पढ़े</item>
+    </plurals>
+    <string name="thinking_orb_title">थिंकिंग ऑर्ब</string>
+    <string name="thinking_orb_subtitle">मॉडल के सोचते समय दिखाया जाने वाला एनिमेशन</string>
+    <string name="thinking_orb_orbits">कक्षाएँ</string>
+    <string name="thinking_orb_globe">ग्लोब</string>
+    <string name="thinking_orb_rubik">रूबिक</string>
+    <string name="thinking_orb_wave">तरंग</string>
+    <string name="thinking_orb_web">जाल</string>
+    <string name="thinking_orb_braid">चोटी</string>
+    <string name="thinking_orb_ribbon">फ़ीता</string>
+    <string name="thinking_orb_ring">वलय</string>
+    <string name="thinking_orb_morph">रूपांतर</string>
+</resources>

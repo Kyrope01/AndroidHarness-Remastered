@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="chat_found_pages">
+        <item quantity="one">Found %1$d web page</item>
+        <item quantity="other">Found %1$d web pages</item>
+    </plurals>
+    <plurals name="chat_read_pages">
+        <item quantity="one">Read %1$d page</item>
+        <item quantity="other">Read %1$d pages</item>
+    </plurals>
+    <string name="thinking_orb_title">Thinking orb</string>
+    <string name="thinking_orb_subtitle">The animation shown while the model is thinking</string>
+    <string name="thinking_orb_orbits">Orbits</string>
+    <string name="thinking_orb_globe">Globe</string>
+    <string name="thinking_orb_rubik">Rubik</string>
+    <string name="thinking_orb_wave">Wave</string>
+    <string name="thinking_orb_web">Web</string>
+    <string name="thinking_orb_braid">Braid</string>
+    <string name="thinking_orb_ribbon">Ribbon</string>
+    <string name="thinking_orb_ring">Ring</string>
+    <string name="thinking_orb_morph">Morph</string>
+</resources>

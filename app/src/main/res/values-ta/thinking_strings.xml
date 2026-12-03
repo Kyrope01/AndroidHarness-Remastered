@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="chat_found_pages">
+        <item quantity="one">%1$d இணையப் பக்கம் கண்டறியப்பட்டது</item>
+        <item quantity="other">%1$d இணையப் பக்கங்கள் கண்டறியப்பட்டன</item>
+    </plurals>
+    <plurals name="chat_read_pages">
+        <item quantity="one">%1$d பக்கம் படிக்கப்பட்டது</item>
+        <item quantity="other">%1$d பக்கங்கள் படிக்கப்பட்டன</item>
+    </plurals>
+    <string name="thinking_orb_title">சிந்தனை உருண்டை</string>
+    <string name="thinking_orb_subtitle">மாதிரி சிந்திக்கும்போது காட்டப்படும் அனிமேஷன்</string>
+    <string name="thinking_orb_orbits">சுற்றுப்பாதைகள்</string>
+    <string name="thinking_orb_globe">பூகோளம்</string>
+    <string name="thinking_orb_rubik">ரூபிக்</string>
+    <string name="thinking_orb_wave">அலை</string>
+    <string name="thinking_orb_web">வலை</string>
+    <string name="thinking_orb_braid">பின்னல்</string>
+    <string name="thinking_orb_ribbon">நாடா</string>
+    <string name="thinking_orb_ring">வளையம்</string>
+    <string name="thinking_orb_morph">மார்ப்</string>
+</resources>

@@ -111,6 +111,13 @@ internal val settingsControlEntries: List<SettingsSearchEntry> = listOfNotNull(
         anchor = R.string.settings_anchor_progress_bar_style,
     ),
     SettingsSearchEntry(
+        R.string.thinking_orb_title,
+        R.string.thinking_orb_subtitle,
+        SettingsPage.APPEARANCE,
+        "thinking orb animation spinner loader dots orbits globe rubik wave web braid ribbon ring morph appearance",
+        anchor = R.string.thinking_orb_title,
+    ),
+    SettingsSearchEntry(
         R.string.chat_layout_title,
         R.string.chat_layout_search_desc,
         SettingsPage.APPEARANCE,

@@ -22,6 +22,10 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK, AMOLED }
 @kotlinx.serialization.Serializable
 enum class ProgressBarStyle { FLAT, SQUIGGLY }
 
+/** Which of the nine thinking orbs the thinking block shows. */
+@kotlinx.serialization.Serializable
+enum class ThinkingOrbStyle { ORBITS, GLOBE, RUBIK, WAVE, WEB, BRAID, RIBBON, RING, MORPH }
+
 @kotlinx.serialization.Serializable
 data class AppSettings(
     val permissionMode: PermissionMode = PermissionMode.CONFIRM_RISKY,
@@ -45,6 +49,7 @@ data class AppSettings(
     val motionBlurEnabled: Boolean = false,
     val motionBlurIntensity: Float = 0.5f,
     val progressBarStyle: ProgressBarStyle = ProgressBarStyle.SQUIGGLY,
+    val thinkingOrb: ThinkingOrbStyle = ThinkingOrbStyle.ORBITS,
     val chatLayout: ChatLayoutStyle = ChatLayoutStyle(),
     val workspaceLayout: WorkspaceLayoutMode = WorkspaceLayoutMode.AUTO,
     val editorWordWrap: Boolean = false,
@@ -357,6 +362,7 @@ class SettingsRepository(private val context: Context) {
         val MOTION_BLUR_ENABLED = booleanPreferencesKey("motion_blur_enabled")
         val MOTION_BLUR_INTENSITY = floatPreferencesKey("motion_blur_intensity")
         val PROGRESS_BAR_STYLE = stringPreferencesKey("progress_bar_style")
+        val THINKING_ORB = stringPreferencesKey("thinking_orb")
         val CHAT_DENSITY = stringPreferencesKey("chat_density")
         val CHAT_LINE_SPACING = floatPreferencesKey("chat_line_spacing")
         val CHAT_SIDE_MARGIN = intPreferencesKey("chat_side_margin")
@@ -510,6 +516,8 @@ class SettingsRepository(private val context: Context) {
             motionBlurIntensity = (prefs[Keys.MOTION_BLUR_INTENSITY] ?: .5f).let { if (it.isFinite()) it.coerceIn(0f, 1f) else .5f },
             progressBarStyle = ProgressBarStyle.entries.firstOrNull { it.name == prefs[Keys.PROGRESS_BAR_STYLE] }
                 ?: ProgressBarStyle.SQUIGGLY,
+            thinkingOrb = ThinkingOrbStyle.entries.firstOrNull { it.name == prefs[Keys.THINKING_ORB] }
+                ?: ThinkingOrbStyle.ORBITS,
             chatLayout = ChatLayoutStyle(
                 density = ChatDensity.entries.firstOrNull { it.name == prefs[Keys.CHAT_DENSITY] } ?: ChatDensity.DEFAULT,
                 lineSpacing = ChatLayoutStyle.clampLineSpacing(prefs[Keys.CHAT_LINE_SPACING]),
@@ -665,6 +673,7 @@ class SettingsRepository(private val context: Context) {
             p[Keys.MOTION_BLUR_ENABLED] = s.motionBlurEnabled
             p[Keys.MOTION_BLUR_INTENSITY] = s.motionBlurIntensity.let { if (it.isFinite()) it.coerceIn(0f, 1f) else .5f }
             p[Keys.PROGRESS_BAR_STYLE] = s.progressBarStyle.name
+            p[Keys.THINKING_ORB] = s.thinkingOrb.name
             p[Keys.CHAT_DENSITY] = s.chatLayout.density.name
             p[Keys.CHAT_LINE_SPACING] = ChatLayoutStyle.clampLineSpacing(s.chatLayout.lineSpacing)
             p[Keys.CHAT_SIDE_MARGIN] = ChatLayoutStyle.clampSideMargin(s.chatLayout.sideMargin)
@@ -992,6 +1001,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setProgressBarStyle(style: ProgressBarStyle) {
         context.settingsStore.edit { it[Keys.PROGRESS_BAR_STYLE] = style.name }
+    }
+
+    suspend fun setThinkingOrb(style: ThinkingOrbStyle) {
+        context.settingsStore.edit { it[Keys.THINKING_ORB] = style.name }
     }
 
     suspend fun setWorkspaceLayout(mode: WorkspaceLayoutMode) {

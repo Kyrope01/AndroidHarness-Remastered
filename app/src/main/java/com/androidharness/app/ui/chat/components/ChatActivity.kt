@@ -43,15 +43,22 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.androidharness.app.R
 import com.androidharness.app.core.ChatActivityPresentation
 import com.androidharness.app.core.ChatMessage
 import com.androidharness.app.core.Role
 import com.androidharness.app.core.ToolCallData
+import com.androidharness.app.core.response.ChatRichResponse
+import com.androidharness.app.core.response.RichResponse
 import com.androidharness.app.ui.common.IconButton
 import com.androidharness.app.data.RumbleCue
 import com.androidharness.app.ui.common.TextButton
+import com.androidharness.app.ui.effects.orbs.OrbSize
+import com.androidharness.app.ui.effects.orbs.ThinkingOrb
+import com.androidharness.app.ui.effects.orbs.state
+import com.androidharness.app.ui.theme.LocalThinkingOrb
 
 /** One chronological disclosure for a Chat turn; the final answer stays outside. */
 @Composable
@@ -75,37 +82,42 @@ internal fun ChatActivity(
         ChatActivityPresentation.timeline(messages, runningCalls, streamingThinking, streamId, streamingCommentary)
     }
     if (!live && entries.isEmpty()) return
-    val thoughtChunks = remember { mutableMapOf<String, com.androidharness.app.core.ReasoningTextChunks.Stream>() }
+    val thoughtStreams = remember { mutableMapOf<String, ThoughtText.Stream>() }
+    val rows = thinkingRows(entries, live, thoughtStreams)
     val active = remember(messages, runningCalls) { ChatActivityPresentation.activeCall(messages, runningCalls) }
-    val research = remember(messages) { ChatActivityPresentation.researchProgress(messages) }
-    val lastTool = remember(entries) {
-        entries.filterIsInstance<ChatActivityPresentation.Entry.Tool>().lastOrNull()
-    }
+    val lastCall = remember(entries) { entries.filterIsInstance<ChatActivityPresentation.Entry.ToolLike>().lastOrNull() }
     // Tool updates are two-second notices; resumed thinking does not shorten them.
     val phaseKey = active?.let { "${it.id}:running" }
-        ?: lastTool?.takeIf { it.result != null }?.let { "${it.call.id}:finished" }
+        ?: lastCall?.takeIf { it.result != null }?.let { "${it.call.id}:finished" }
     var showToolPhase by remember(phaseKey) { mutableStateOf(phaseKey != null) }
     LaunchedEffect(phaseKey, live) {
         showToolPhase = live && phaseKey != null
         if (showToolPhase) kotlinx.coroutines.delay(2_000)
         showToolPhase = false
     }
-    val completedPhase = showToolPhase && active == null && lastTool?.result != null
-    val seconds = messages.sumOf { it.thinkingMs }.coerceAtLeast(0) / 1000
+    val completedPhase = showToolPhase && active == null && lastCall?.result != null
+    // A web search or page read is its own row in the body, so the header keeps saying Thinking.
+    val phase = (active ?: lastCall?.call?.takeIf { completedPhase })?.name?.takeUnless { it in WebTools }
+    val thinkingMs = rememberThinkingTotals(messages, streamingThinking, reasoningTokens).let {
+        it.milliseconds + (thinkingTiming?.durationMs(com.androidharness.app.agent.ThinkingTiming.now()) ?: 0)
+    }
     val title = when {
-        live && showToolPhase && active != null -> activityLabel(active.name, true)
-        live && completedPhase -> if (lastTool!!.result?.isError == true) stringResource(R.string.chat_tool_failed) else activityLabel(lastTool.call.name, false)
+        live && showToolPhase && phase != null -> when {
+            active != null -> activityLabel(phase, true)
+            lastCall!!.result?.isError == true -> stringResource(R.string.chat_tool_failed)
+            else -> activityLabel(phase, false)
+        }
         live && writing -> stringResource(R.string.chat_writing_reply)
         live -> stringResource(R.string.chat_thinking)
-        seconds > 0 && !showThinkingMetrics -> stringResource(R.string.chat_thought_duration,
-            com.androidharness.app.ui.common.formatDuration(seconds * 1000))
+        thinkingMs > 0 -> stringResource(R.string.chat_thought_duration,
+            com.androidharness.app.ui.common.formatDuration(thinkingMs))
         else -> stringResource(R.string.chat_thought)
     }
     // Each step change of a live turn is felt once; a row that merely scrolls back into view stays silent.
     val step = when {
         !live -> null
         showToolPhase && active != null -> RumbleCue.TOOL_START to active.id
-        completedPhase -> (if (lastTool!!.result?.isError == true) RumbleCue.TOOL_FAILED else RumbleCue.TOOL_DONE) to lastTool.call.id
+        completedPhase -> (if (lastCall!!.result?.isError == true) RumbleCue.TOOL_FAILED else RumbleCue.TOOL_DONE) to lastCall.call.id
         writing -> RumbleCue.WRITE to null
         else -> RumbleCue.THINK to null
     }
@@ -133,35 +145,25 @@ internal fun ChatActivity(
         fadeIn(tween(160)) togetherWith fadeOut(tween(120))
     }, label = "Chat turn intro") { showActivity ->
     if (!showActivity) ChatTurnIntro(started = modelStarted || !live, onFinished = { introDone = true }) else
-    ChatActivityRow(title, if (live && showToolPhase) (active ?: lastTool?.call?.takeIf { completedPhase })?.name else null, live, entries.isNotEmpty(), followLatest = live, autoExpand = autoExpand,
-        writing = live && writing && active == null,
-        progress = research,
-        trailing = if (showThinkingMetrics) ({ ChatThinkingMetrics(messages, streamingThinking, thinkingTiming, reasoningTokens, live,
-            turnStartedAt = turnStartedAt, streamId = streamId) }) else null) {
-        entries.forEach { entry ->
-            when (entry) {
-                is ChatActivityPresentation.Entry.Thought -> {
-                    item(key = entry.key + "-heading") {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Icon(painterResource(R.drawable.ic_brain), null, Modifier.size(13.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(if (entry.milliseconds >= 1000) stringResource(R.string.chat_thought_duration, com.androidharness.app.ui.common.formatDuration(entry.milliseconds))
-                            else stringResource(R.string.chat_thought), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    }
-                    thoughtChunks.getOrPut(entry.key) { com.androidharness.app.core.ReasoningTextChunks.Stream() }.update(entry.text).forEachIndexed { index, chunk ->
-                        item(key = entry.key + "-text-" + index) {
-                            Text(chunk, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                }
-                is ChatActivityPresentation.Entry.Commentary -> item(key = entry.key) { Text(
-                    com.androidharness.app.core.response.RichResponse.plainText(
-                        com.androidharness.app.core.response.ChatRichResponse.normalize(entry.text)),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                ) }
-                is ChatActivityPresentation.Entry.Tool -> item(key = entry.key) { ChatToolActivity(entry.call, entry.result,
-                    running = live && entry.result == null, onOpenUrl) }
+    ChatActivityRow(title, if (live && showToolPhase) (active ?: lastCall?.call?.takeIf { completedPhase })?.name else null, live, entries.isNotEmpty(), followLatest = live, autoExpand = autoExpand,
+        writing = live && writing && active == null, thinking = true,
+        trailing = if (showThinkingMetrics) ({ ThinkingMetricsLabel(messages, streamingThinking, thinkingTiming,
+            reasoningTokens, live, turnStartedAt, streamId) }) else null) {
+        rows.forEachIndexed { index, row ->
+            val spacing = spacingBefore(rows, index)
+            when (row) {
+                is BodyRow.Point -> item(key = row.key) { ThoughtPoint(row.item, row.widestNumber, spacing = spacing) }
+                is BodyRow.Commentary -> item(key = row.key) { ThoughtRow(null, spacing = spacing) {
+                    Text(RichResponse.plainText(ChatRichResponse.normalize(row.text)), Modifier.weight(1f),
+                        style = thoughtBodyStyle(), color = MaterialTheme.colorScheme.onSurface)
+                } }
+                is BodyRow.Search -> item(key = row.key) { WebSearchRow(row.found, row.state == ToolState.Running,
+                    row.state == ToolState.Failed, row.state == ToolState.Interrupted, spacing = spacing) }
+                is BodyRow.Pages -> item(key = row.key) { PagesReadRow(row.pages, row.state == ToolState.Running,
+                    row.state == ToolState.Failed, row.state == ToolState.Interrupted, onOpenUrl, spacing = spacing,
+                    count = row.count) }
+                is BodyRow.Tool -> item(key = row.key) { ChatToolActivity(row.call, row.result,
+                    running = live && row.result == null, onOpenUrl) }
             }
         }
     }
@@ -173,6 +175,67 @@ internal fun ChatActivity(
     }
     }
 }
+
+/** Tools whose progress the body shows as a row of its own, so the header need not name them. */
+private val WebTools = setOf("web_search", "web_fetch", "browser_read")
+
+private enum class ToolState { Running, Failed, Interrupted, Done }
+
+/** One row of a thinking body, in the order the model produced it. */
+private sealed interface BodyRow {
+    val key: String
+    data class Point(override val key: String, val item: ThoughtItem, val widestNumber: String) : BodyRow
+    data class Commentary(override val key: String, val text: String) : BodyRow
+    data class Search(override val key: String, val found: List<ChatActivityPresentation.Source>, val state: ToolState) : BodyRow
+    data class Pages(override val key: String, val pages: List<ChatActivityPresentation.Source>, val state: ToolState, val count: Int = pages.size) : BodyRow
+    data class Tool(override val key: String, val call: ToolCallData, val result: ChatMessage?) : BodyRow
+}
+
+private fun thinkingRows(
+    entries: List<ChatActivityPresentation.Entry>,
+    live: Boolean,
+    streams: MutableMap<String, ThoughtText.Stream>,
+): List<BodyRow> = buildList {
+    entries.forEach { entry ->
+        when (entry) {
+            is ChatActivityPresentation.Entry.Thought -> {
+                val points = streams.getOrPut(entry.key) { ThoughtText.Stream() }.update(entry.text)
+                val widest = points.mapNotNull { it.number }.maxByOrNull { it.length }.orEmpty()
+                points.forEachIndexed { index, point -> add(BodyRow.Point("${entry.key}-$index", point, widest)) }
+            }
+            is ChatActivityPresentation.Entry.Commentary -> add(BodyRow.Commentary(entry.key, entry.text))
+            is ChatActivityPresentation.Entry.WebSearch -> {
+                add(BodyRow.Search(entry.key, entry.found, toolState(live, entry.result)))
+                if (entry.read.isNotEmpty()) add(BodyRow.Pages("${entry.key}-read", entry.read, ToolState.Done))
+            }
+            is ChatActivityPresentation.Entry.PagesRead -> add(BodyRow.Pages(entry.key, entry.pages, toolState(live, entry.results),
+                entry.results.count { it != null && !it.isError }))
+            is ChatActivityPresentation.Entry.Tool -> add(BodyRow.Tool(entry.key, entry.call, entry.result))
+        }
+    }
+}
+
+private fun toolState(live: Boolean, result: ChatMessage?): ToolState = when {
+    result != null -> if (result.isError) ToolState.Failed else ToolState.Done
+    live -> ToolState.Running
+    else -> ToolState.Interrupted
+}
+
+private fun toolState(live: Boolean, results: List<ChatMessage?>): ToolState = when {
+    results.any { it != null && !it.isError } -> ToolState.Done
+    results.any { it == null } -> if (live) ToolState.Running else ToolState.Interrupted
+    else -> ToolState.Failed
+}
+
+/** Room above a row: nothing for the first, and more around the web and tool rows. */
+private fun spacingBefore(rows: List<BodyRow>, index: Int): Dp = when {
+    index == 0 -> 0.dp
+    rows[index].isToolRow || rows[index - 1].isToolRow -> ThoughtToolSpacing
+    else -> ThoughtPointSpacing
+}
+
+private val BodyRow.isToolRow: Boolean
+    get() = this is BodyRow.Search || this is BodyRow.Pages || this is BodyRow.Tool
 
 /** A tool owns its own result disclosure, rather than being appended to a thinking block. */
 @Composable
@@ -266,7 +329,8 @@ private fun ChatActivityRow(
     autoExpand: Boolean = true,
     /** The answer is streaming: the working log steps aside so the reply has the focus. */
     writing: Boolean = false,
-    progress: ChatActivityPresentation.ResearchProgress? = null,
+    /** The turn's thinking: an orb in the header, and a rail down the body instead of a card. */
+    thinking: Boolean = false,
     trailing: (@Composable () -> Unit)? = null,
     compactPreview: Boolean = false,
     inlineDetails: (@Composable () -> Unit)? = null,
@@ -382,7 +446,21 @@ private fun ChatActivityRow(
     }
     Column(Modifier.fillMaxWidth().bringIntoViewRequester(reveal).onSizeChanged { cardHeight = it.height }) {
         val header: @Composable () -> Unit = {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (thinking) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                ThinkingOrb(LocalThinkingOrb.current.state, Modifier, size = OrbSize.S20, displaySize = 16.dp,
+                    paused = !live, color = scheme.primary, description = null)
+                Spacer(Modifier.width(8.dp))
+                AnimatedContent(title, transitionSpec = {
+                    (fadeIn(tween(if (motion) 180 else 0)) + slideInVertically { if (motion) it / 3 else 0 }) togetherWith
+                        fadeOut(tween(if (motion) 100 else 0))
+                }, label = "Chat activity phase", modifier = Modifier.weight(1f, fill = false)) { label ->
+                    ChatShimmerText(label, live && motion, style = MaterialTheme.typography.bodyLarge)
+                }
+                trailing?.let { Spacer(Modifier.width(8.dp)); it() }
+                Spacer(Modifier.width(4.dp))
+                if (expandable) Icon(if (expanded) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
+                    stringResource(if (expanded) R.string.ui_collapse else R.string.ui_expand), Modifier.size(20.dp), tint = scheme.onSurfaceVariant)
+            } else Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ChatActivityGlyph(tool, live, motion)
                     AnimatedContent(title, transitionSpec = {
@@ -395,12 +473,13 @@ private fun ChatActivityRow(
                 trailing?.invoke()
             }
         }
-        CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 40.dp) {
+        val touchTarget = 40.dp
+        CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides touchTarget) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             if (expandable) TextButton(onClick = { pauseParent(); detailScroll?.pause(); expanded = !expanded; revealOnOpen = expanded }, modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(horizontal = 4.dp)) { header() }
+                shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(horizontal = if (thinking) 0.dp else 4.dp)) { header() }
             else Box(Modifier.weight(1f).heightIn(min = 36.dp).padding(horizontal = 4.dp), contentAlignment = Alignment.CenterStart) { header() }
-            if (expanded && inlineDetails == null) IconButton(onClick = { pauseParent(); detailScroll?.pause(); following = false; readerOpen = true }) {
+            if (expanded && inlineDetails == null && !thinking) IconButton(onClick = { pauseParent(); detailScroll?.pause(); following = false; readerOpen = true }) {
                 Icon(Icons.Outlined.OpenInFull, stringResource(R.string.chat_activity_full_view), Modifier.size(18.dp))
             }
             }
@@ -409,7 +488,23 @@ private fun ChatActivityRow(
             enter = fadeIn(tween(120)) + expandVertically(com.androidharness.app.ui.theme.expressiveSpatialSpec()),
             exit = fadeOut(tween(100)) + shrinkVertically(com.androidharness.app.ui.theme.expressiveSpatialSpec())) {
             CompositionLocalProvider(LocalActivityInteraction provides { following = false; userDragged = true }, LocalActivityDepth provides depth + 1) {
-                Surface(shape = RoundedCornerShape(if (inline) 16.dp else 20.dp), color = scheme.surfaceContainerLow,
+                if (thinking) Column(Modifier.fillMaxWidth()) {
+                    // The header's touch target is taller than its text; the body starts a fixed gap below the text.
+                    val headerLine = with(androidx.compose.ui.platform.LocalDensity.current) { MaterialTheme.typography.bodyLarge.lineHeight.toDp() }
+                    val headerRoom = (touchTarget - headerLine).coerceAtLeast(0.dp) / 2
+                    ActivityScrollFrame(scroll, Modifier.fillMaxWidth().heightIn(max = detailHeight), scrim = scheme.surface, scrollbar = false) {
+                        LazyColumn(Modifier.fillMaxWidth().containChatDetailScroll().nestedScroll(userScroll), state = scroll,
+                            contentPadding = PaddingValues(top = 10.dp - headerRoom, bottom = 6.dp), content = details)
+                    }
+                    if (!live || followLatest && !following) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        if (!live) TextButton(onClick = { pauseParent(); detailScroll?.pause(); following = false; readerOpen = true },
+                            Modifier.padding(start = ThoughtTextX), contentPadding = PaddingValues(horizontal = 0.dp)) {
+                            Text(stringResource(R.string.chat_activity_full_view), style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
+                        }
+                        Spacer(Modifier.weight(1f))
+                        if (live && followLatest && !following) TextButton(onClick = { following = true; userDragged = false }) { Text(stringResource(R.string.chat_activity_latest)) }
+                    }
+                } else Surface(shape = RoundedCornerShape(if (inline) 16.dp else 20.dp), color = scheme.surfaceContainerLow,
                     border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = .45f))) {
                     if (inline) Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) { inlineDetails!!() }
                     else Column {
@@ -428,44 +523,7 @@ private fun ChatActivityRow(
             }
         }
         if (readerOpen) ActivityReader(title, onDismiss = { readerOpen = false }, content = details)
-        progress?.let { counters ->
-            val style = MaterialTheme.typography.labelSmall
-            val color = scheme.onSurfaceVariant
-            Row(
-                Modifier.padding(top = 4.dp, bottom = 2.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                AnimatedCount(counters.sourcesUsed, motion) { count ->
-                    Text("$count", style = style, color = color)
-                }
-                Text("/${counters.sourcesMax} sources", style = style, color = color)
-                if (counters.readsRequired > 0 || counters.pagesRead > 0) {
-                    Text(" · ", style = style, color = color)
-                    AnimatedCount(counters.pagesRead, motion) { count ->
-                        Text("$count", style = style, color = color)
-                    }
-                    Text(" read", style = style, color = color)
-                }
-            }
-        }
     }
-}
-
-/** Slides and fades a changed number while the research counters grow. */
-@Composable
-private fun AnimatedCount(value: Int, motion: Boolean, content: @Composable (Int) -> Unit) {
-    if (!motion) {
-        content(value)
-        return
-    }
-    AnimatedContent(
-        targetState = value,
-        transitionSpec = {
-            (slideInVertically(tween(180)) { it / 2 } + fadeIn(tween(180))) togetherWith
-                (slideOutVertically(tween(120)) { -it / 2 } + fadeOut(tween(120)))
-        },
-        label = "Research count",
-    ) { count -> content(count) }
 }
 
 /** Compact, left-aligned attribution below the reply, with domains inside the sources sheet. */

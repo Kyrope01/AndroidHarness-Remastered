@@ -21,6 +21,7 @@ import com.androidharness.app.data.StartScreen
 import com.androidharness.app.data.SteeringMode
 import com.androidharness.app.data.ThemeMode
 import com.androidharness.app.data.ThemePalette
+import com.androidharness.app.data.ThinkingOrbStyle
 import com.androidharness.app.data.WorkspaceLayoutMode
 import com.androidharness.app.data.parseThemeHex
 import com.androidharness.app.data.themeHex
@@ -196,6 +197,9 @@ internal object AgentSettingsCatalog {
         AgentSetting("progress_bar_style", R.string.settings_search_progress_bar_title, SettingsPage.APPEARANCE, enumChoice(ProgressBarStyle.entries.toTypedArray()),
             "Flat or squiggly progress bars.", R.string.settings_anchor_progress_bar_style, "progress wavy squiggly",
             read = { it.progressBarStyle.name }, write = { r, v -> r.setProgressBarStyle(ProgressBarStyle.valueOf(v)) }),
+        AgentSetting("thinking_orb", R.string.thinking_orb_title, SettingsPage.APPEARANCE, enumChoice(ThinkingOrbStyle.entries.toTypedArray()),
+            "Which thinking orb animation the thinking block shows.", R.string.thinking_orb_title, "thinking orb animation spinner loader dots",
+            read = { it.thinkingOrb.name }, write = { r, v -> r.setThinkingOrb(ThinkingOrbStyle.valueOf(v)) }),
         AgentSetting("workspace_layout", R.string.settings_search_layout_title, SettingsPage.APPEARANCE, enumChoice(WorkspaceLayoutMode.entries.toTypedArray()),
             "Desktop workspace on wide screens, or phone screens.", R.string.settings_anchor_layout, "desktop tablet layout",
             read = { it.workspaceLayout.name }, write = { r, v -> r.setWorkspaceLayout(WorkspaceLayoutMode.valueOf(v)) }),

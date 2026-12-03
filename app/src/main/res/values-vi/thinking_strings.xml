@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="chat_found_pages">
+        <item quantity="other">Đã tìm thấy %1$d trang web</item>
+    </plurals>
+    <plurals name="chat_read_pages">
+        <item quantity="other">Đã đọc %1$d trang</item>
+    </plurals>
+    <string name="thinking_orb_title">Quả cầu suy nghĩ</string>
+    <string name="thinking_orb_subtitle">Hoạt ảnh hiển thị khi mô hình đang suy nghĩ</string>
+    <string name="thinking_orb_orbits">Quỹ đạo</string>
+    <string name="thinking_orb_globe">Địa cầu</string>
+    <string name="thinking_orb_rubik">Rubik</string>
+    <string name="thinking_orb_wave">Sóng</string>
+    <string name="thinking_orb_web">Mạng</string>
+    <string name="thinking_orb_braid">Tết tóc</string>
+    <string name="thinking_orb_ribbon">Ruy băng</string>
+    <string name="thinking_orb_ring">Vòng tròn</string>
+    <string name="thinking_orb_morph">Morph</string>
+</resources>

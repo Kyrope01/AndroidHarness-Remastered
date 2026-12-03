@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="chat_found_pages">
+        <item quantity="one">Nakahanap ng %1$d web page</item>
+        <item quantity="other">Nakahanap ng %1$d na web page</item>
+    </plurals>
+    <plurals name="chat_read_pages">
+        <item quantity="one">Nagbasa ng %1$d web page</item>
+        <item quantity="other">Nagbasa ng %1$d na web page</item>
+    </plurals>
+    <string name="thinking_orb_title">Orb ng pag-iisip</string>
+    <string name="thinking_orb_subtitle">Ang animation na ipinapakita habang nag-iisip ang modelo</string>
+    <string name="thinking_orb_orbits">Mga orbit</string>
+    <string name="thinking_orb_globe">Globo</string>
+    <string name="thinking_orb_rubik">Rubik</string>
+    <string name="thinking_orb_wave">Alon</string>
+    <string name="thinking_orb_web">Web</string>
+    <string name="thinking_orb_braid">Tirintas</string>
+    <string name="thinking_orb_ribbon">Laso</string>
+    <string name="thinking_orb_ring">Singsing</string>
+    <string name="thinking_orb_morph">Morph</string>
+</resources>

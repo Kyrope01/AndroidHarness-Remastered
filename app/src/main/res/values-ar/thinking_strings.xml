@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="chat_found_pages">
+        <item quantity="zero">تم العثور على %1$d صفحة ويب</item>
+        <item quantity="one">تم العثور على صفحة ويب واحدة (%1$d)</item>
+        <item quantity="two">تم العثور على صفحتي ويب (%1$d)</item>
+        <item quantity="few">تم العثور على %1$d صفحات ويب</item>
+        <item quantity="many">تم العثور على %1$d صفحة ويب</item>
+        <item quantity="other">تم العثور على %1$d صفحة ويب</item>
+    </plurals>
+    <plurals name="chat_read_pages">
+        <item quantity="zero">تمت قراءة %1$d صفحة</item>
+        <item quantity="one">تمت قراءة صفحة واحدة (%1$d)</item>
+        <item quantity="two">تمت قراءة صفحتين (%1$d)</item>
+        <item quantity="few">تمت قراءة %1$d صفحات</item>
+        <item quantity="many">تمت قراءة %1$d صفحة</item>
+        <item quantity="other">تمت قراءة %1$d صفحة</item>
+    </plurals>
+    <string name="thinking_orb_title">كرة التفكير</string>
+    <string name="thinking_orb_subtitle">الرسوم المتحركة التي تظهر أثناء تفكير النموذج</string>
+    <string name="thinking_orb_orbits">مدارات</string>
+    <string name="thinking_orb_globe">كرة أرضية</string>
+    <string name="thinking_orb_rubik">روبيك</string>
+    <string name="thinking_orb_wave">موجة</string>
+    <string name="thinking_orb_web">شبكة</string>
+    <string name="thinking_orb_braid">ضفيرة</string>
+    <string name="thinking_orb_ribbon">شريط</string>
+    <string name="thinking_orb_ring">حلقة</string>
+    <string name="thinking_orb_morph">تحوّل</string>
+</resources>

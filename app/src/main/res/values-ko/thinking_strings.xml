@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="chat_found_pages">
+        <item quantity="other">웹페이지 %1$d개를 찾았습니다</item>
+    </plurals>
+    <plurals name="chat_read_pages">
+        <item quantity="other">페이지 %1$d개를 읽었습니다</item>
+    </plurals>
+    <string name="thinking_orb_title">사고 오브</string>
+    <string name="thinking_orb_subtitle">모델이 생각하는 동안 표시되는 애니메이션</string>
+    <string name="thinking_orb_orbits">궤도</string>
+    <string name="thinking_orb_globe">지구본</string>
+    <string name="thinking_orb_rubik">루빅</string>
+    <string name="thinking_orb_wave">파동</string>
+    <string name="thinking_orb_web">웹</string>
+    <string name="thinking_orb_braid">땋음</string>
+    <string name="thinking_orb_ribbon">리본</string>
+    <string name="thinking_orb_ring">링</string>
+    <string name="thinking_orb_morph">모프</string>
+</resources>

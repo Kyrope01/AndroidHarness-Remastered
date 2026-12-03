@@ -2230,6 +2230,12 @@ private fun AppearanceSection(container: AppContainer, settings: AppSettings, sc
                 }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+            SettingsAnchor(R.string.thinking_orb_title) {
+                ThinkingOrbSection(settings.thinkingOrb) {
+                    scope.launch { container.settings.setThinkingOrb(it) }
+                }
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
             SettingsAnchor(R.string.chat_layout_title) {
                 ChatLayoutSection(settings.chatLayout, container.settings)
             }

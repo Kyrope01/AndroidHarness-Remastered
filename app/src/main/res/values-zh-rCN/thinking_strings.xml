@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="chat_found_pages">
+        <item quantity="other">找到 %1$d 个网页</item>
+    </plurals>
+    <plurals name="chat_read_pages">
+        <item quantity="other">已阅读 %1$d 个页面</item>
+    </plurals>
+    <string name="thinking_orb_title">思考球</string>
+    <string name="thinking_orb_subtitle">模型思考时显示的动画</string>
+    <string name="thinking_orb_orbits">轨道</string>
+    <string name="thinking_orb_globe">地球</string>
+    <string name="thinking_orb_rubik">魔方</string>
+    <string name="thinking_orb_wave">波浪</string>
+    <string name="thinking_orb_web">网络</string>
+    <string name="thinking_orb_braid">辫子</string>
+    <string name="thinking_orb_ribbon">丝带</string>
+    <string name="thinking_orb_ring">圆环</string>
+    <string name="thinking_orb_morph">变形</string>
+</resources>

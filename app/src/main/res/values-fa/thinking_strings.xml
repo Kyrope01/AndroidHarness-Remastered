@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="chat_found_pages">
+        <item quantity="one">%1$d صفحه وب پیدا شد</item>
+        <item quantity="other">%1$d صفحه وب پیدا شد</item>
+    </plurals>
+    <plurals name="chat_read_pages">
+        <item quantity="one">%1$d صفحه خوانده شد</item>
+        <item quantity="other">%1$d صفحه خوانده شد</item>
+    </plurals>
+    <string name="thinking_orb_title">گوی تفکر</string>
+    <string name="thinking_orb_subtitle">انیمیشنی که هنگام تفکر مدل نمایش داده می‌شود</string>
+    <string name="thinking_orb_orbits">مدارها</string>
+    <string name="thinking_orb_globe">کره</string>
+    <string name="thinking_orb_rubik">روبیک</string>
+    <string name="thinking_orb_wave">موج</string>
+    <string name="thinking_orb_web">شبکه</string>
+    <string name="thinking_orb_braid">بافته</string>
+    <string name="thinking_orb_ribbon">روبان</string>
+    <string name="thinking_orb_ring">حلقه</string>
+    <string name="thinking_orb_morph">دگردیسی</string>
+</resources>

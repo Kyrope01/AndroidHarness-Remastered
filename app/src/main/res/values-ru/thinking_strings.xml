@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="chat_found_pages">
+        <item quantity="one">Найдена %1$d веб-страница</item>
+        <item quantity="few">Найдено %1$d веб-страницы</item>
+        <item quantity="many">Найдено %1$d веб-страниц</item>
+        <item quantity="other">Найдено %1$d веб-страницы</item>
+    </plurals>
+    <plurals name="chat_read_pages">
+        <item quantity="one">Прочитана %1$d страница</item>
+        <item quantity="few">Прочитано %1$d страницы</item>
+        <item quantity="many">Прочитано %1$d страниц</item>
+        <item quantity="other">Прочитано %1$d страницы</item>
+    </plurals>
+    <string name="thinking_orb_title">Сфера размышлений</string>
+    <string name="thinking_orb_subtitle">Анимация, показываемая, пока модель размышляет</string>
+    <string name="thinking_orb_orbits">Орбиты</string>
+    <string name="thinking_orb_globe">Глобус</string>
+    <string name="thinking_orb_rubik">Кубик</string>
+    <string name="thinking_orb_wave">Волна</string>
+    <string name="thinking_orb_web">Сеть</string>
+    <string name="thinking_orb_braid">Коса</string>
+    <string name="thinking_orb_ribbon">Лента</string>
+    <string name="thinking_orb_ring">Кольцо</string>
+    <string name="thinking_orb_morph">Морф</string>
+</resources>

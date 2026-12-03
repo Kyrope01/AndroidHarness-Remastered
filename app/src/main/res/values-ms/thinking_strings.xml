@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="chat_found_pages">
+        <item quantity="other">Menjumpai %1$d halaman web</item>
+    </plurals>
+    <plurals name="chat_read_pages">
+        <item quantity="other">Membaca %1$d halaman</item>
+    </plurals>
+    <string name="thinking_orb_title">Orb pemikiran</string>
+    <string name="thinking_orb_subtitle">Animasi yang dipaparkan semasa model sedang berfikir</string>
+    <string name="thinking_orb_orbits">Orbit</string>
+    <string name="thinking_orb_globe">Glob</string>
+    <string name="thinking_orb_rubik">Rubik</string>
+    <string name="thinking_orb_wave">Gelombang</string>
+    <string name="thinking_orb_web">Jaring</string>
+    <string name="thinking_orb_braid">Jalinan</string>
+    <string name="thinking_orb_ribbon">Reben</string>
+    <string name="thinking_orb_ring">Cincin</string>
+    <string name="thinking_orb_morph">Morph</string>
+</resources>

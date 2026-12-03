@@ -209,6 +209,7 @@ internal fun AssistantPanelRoot(
         themeMode = s.themeMode,
         dynamicColor = s.dynamicColor,
         progressBarStyle = s.progressBarStyle,
+        thinkingOrb = s.thinkingOrb,
         colorPalette = s.colorPalette,
         customPalette = s.customPalettes.firstOrNull { it.id == s.activeCustomPaletteId }
             .takeUnless { s.dynamicColor || s.harnessCanvas.adaptColors },
