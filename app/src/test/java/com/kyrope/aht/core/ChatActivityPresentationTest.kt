@@ -87,7 +87,7 @@ class ChatActivityPresentationTest {
         assertEquals(listOf("f1", "f2", "b1"), rows[0].calls.map { it.id })
         assertEquals(listOf("f1", "f2", "b1"), rows[0].results.map { it?.toolCallId })
         assertEquals(listOf("Example report"), rows[1].pages.map { it.title })
-        assertEquals("other", entries.filterIsInstance<ChatActivityPresentation.Entry.Tool>().single().call.name)
+        assertEquals("read_file", entries.filterIsInstance<ChatActivityPresentation.Entry.Tool>().single().call.name)
     }
 
     @Test fun aReadThatFailedOrReturnedNoReadableTextIsNotALink() {
