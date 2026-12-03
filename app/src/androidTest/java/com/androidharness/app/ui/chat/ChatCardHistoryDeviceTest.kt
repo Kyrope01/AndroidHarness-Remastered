@@ -41,9 +41,10 @@ class ChatCardHistoryDeviceTest {
             } } }
             scenario.onActivity(::render)
             await { texts().contains("End of fixture") }
-            assertTrue(texts().count { it == "Thinking" } == 1)
+            assertTrue(texts().count { it == "Thoughts" } == 1)
             click("Expand")
-            await { texts().any { it.contains(output) } }
+            // Wrapped lines of one paragraph are shown as one point.
+            await { texts().any { it.contains("Inspect the real source first.") && it.contains("Then verify the result.") } }
             val visible = texts().joinToString("\n")
             listOf("tokens", "Duration", "Thinking: Max", "summary.").forEach {
                 assertFalse("Unexpected diagnostic: $visible", visible.contains(it))
@@ -51,7 +52,7 @@ class ChatCardHistoryDeviceTest {
             screenshot("thinking-only")
             scenario.recreate()
             scenario.onActivity(::render)
-            await { texts().any { it.contains(output) } }
+            await { texts().any { it.contains("Inspect the real source first.") && it.contains("Then verify the result.") } }
         }
     }
 
@@ -60,7 +61,7 @@ class ChatCardHistoryDeviceTest {
         ActivityScenario.launch(ChatListTestActivity::class.java).use { scenario ->
             scenario.onActivity { host -> host.setContent { HarnessTheme {
                 Surface(Modifier.fillMaxSize()) { Column(Modifier.padding(16.dp)) {
-                    ThinkingBlock(paragraphs.joinToString("\n"))
+                    ThinkingBlock(paragraphs.joinToString("\n\n"))
                 } }
             } } }
             click("Expand")

@@ -98,9 +98,7 @@ internal fun ChatActivity(
     val completedPhase = showToolPhase && active == null && lastCall?.result != null
     // A web search or page read is its own row in the body, so the header keeps saying Thinking.
     val phase = (active ?: lastCall?.call?.takeIf { completedPhase })?.name?.takeUnless { it in WebTools }
-    val thinkingMs = rememberThinkingTotals(messages, streamingThinking, reasoningTokens).let {
-        it.milliseconds + (thinkingTiming?.durationMs(com.androidharness.app.agent.ThinkingTiming.now()) ?: 0)
-    }
+    val thinkingMs = thinkingElapsedMs(messages, thinkingTiming, com.androidharness.app.agent.ThinkingTiming.now())
     val title = when {
         live && showToolPhase && phase != null -> when {
             active != null -> activityLabel(phase, true)

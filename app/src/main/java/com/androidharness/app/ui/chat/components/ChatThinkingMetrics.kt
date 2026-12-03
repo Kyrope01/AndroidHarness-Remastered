@@ -18,10 +18,19 @@ import com.androidharness.app.R
 import com.androidharness.app.agent.ThinkingTiming
 import com.androidharness.app.core.ChatMessage
 import com.androidharness.app.core.ChatThinkingTotals
+import com.androidharness.app.core.Role
 import com.androidharness.app.core.chatThinkingTotals
 import com.androidharness.app.core.compactThinkingTokenCount
 import com.androidharness.app.ui.common.formatDuration
 import kotlinx.coroutines.delay
+
+/**
+ * How long a turn thought: the reasoning its messages reported, plus the span still running.
+ * Tool rounds between thoughts are not thinking time, so the wall-clock span of a turn is not used.
+ */
+internal fun thinkingElapsedMs(messages: List<ChatMessage>, timing: ThinkingTiming?, now: Long): Long =
+    messages.filter { it.role == Role.ASSISTANT && it.toolCallId == null }.sumOf { it.thinkingMs.coerceAtLeast(0) } +
+        (timing?.durationMs(now) ?: 0)
 
 /** A turn's committed reasoning time and tokens. Nothing here ticks, so the transcript never recomposes with a clock. */
 @Composable
@@ -57,10 +66,10 @@ internal fun ThinkingMetricsLabel(
     var tokenFloor by remember(streamId, live) { mutableLongStateOf(0L) }
     val tokensShown = totals.tokens.coerceAtLeast(tokenFloor)
     SideEffect { if (live && tokensShown > tokenFloor) tokenFloor = tokensShown }
-    // One clock for the whole live turn, thinking and tool calls alike; the
-    // summed reasoning spans only cover turns without a running clock.
+    // One clock for the whole live turn, thinking and tool calls alike; a saved
+    // turn reports the reasoning time in its title and in the description here.
     val elapsedMs = if (live && turnStartedAt != null) (now - turnStartedAt).coerceAtLeast(0)
-        else totals.milliseconds + (timing?.durationMs(now) ?: 0)
+        else thinkingElapsedMs(messages, timing, now)
     val duration = formatDuration(elapsedMs).ifEmpty { "0s" }
     val count = compactThinkingTokenCount(tokensShown)
     val tokens = stringResource(R.string.chat_thinking_tokens_compact, if (totals.estimated) "~$count" else count)

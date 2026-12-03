@@ -35,7 +35,7 @@ class ResearchReliabilityDeviceTest {
     private val instrumentation get() = InstrumentationRegistry.getInstrumentation()
     private val c get() = (instrumentation.targetContext.applicationContext as HarnessApp).container
 
-    @Test fun readCounterAdvancesWithoutAnotherSearchAndIgnoresFailedPages() {
+    @Test fun readRowCountsSuccessfulPagesAndIgnoresFailedOnes() {
         val search = ToolCallData("s", "web_search", "{}")
         val rows = mutableStateOf(listOf(ChatMessage(Role.ASSISTANT, toolCalls = listOf(search)),
             ChatMessage(Role.TOOL, "Search results", toolCallId = "s", generation = GenerationMetadata(
@@ -46,18 +46,20 @@ class ResearchReliabilityDeviceTest {
                     ChatActivity(rows.value, live = true, autoExpand = false)
                 } }
             } }
-            await("88"); await("2")
+            await("Thinking")
+            click("Thinking")
+            // Reads with nothing between them are one row, and it grows with each page that opened.
             for (count in 3..4) instrumentation.runOnMainSync {
                 val call = ToolCallData("read-$count", if (count == 3) "web_fetch" else "browser_read", """{"url":"https://read.test/$count"}""")
                 rows.value += listOf(ChatMessage(Role.ASSISTANT, toolCalls = listOf(call)),
                     ChatMessage(Role.TOOL, "Article", toolCallId = call.id, generation = GenerationMetadata(
                         research = ResearchReceipt(88, 100, count, 8, "https://read.test/$count", true))))
-            }.also { await(count.toString()) }
+            }.also { await(if (it == 3) "Read 1 page" else "Read 2 pages") }
             instrumentation.runOnMainSync {
                 rows.value += listOf(ChatMessage(Role.ASSISTANT, toolCalls = listOf(ToolCallData("failed", "web_fetch", "{}"))),
                     ChatMessage(Role.TOOL, "HTTP 429", toolCallId = "failed", isError = true))
             }
-            await("4"); assertNull(find("5"))
+            await("Read 2 pages"); assertNull(find("Read 3 pages"))
         }
     }
 
@@ -159,6 +161,11 @@ class ResearchReliabilityDeviceTest {
     private fun await(text: String) {
         val deadline = SystemClock.uptimeMillis() + 15000
         while (SystemClock.uptimeMillis() < deadline) { if (find(text) != null) return; SystemClock.sleep(80) }
-        error("Missing research counter: $text")
+        error("Missing: $text")
+    }
+    private fun click(text: String) {
+        var node: AccessibilityNodeInfo? = requireNotNull(find(text))
+        while (node != null && !node.isClickable) node = node.parent
+        assertTrue("Clickable control", requireNotNull(node).performAction(AccessibilityNodeInfo.ACTION_CLICK))
     }
 }

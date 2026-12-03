@@ -75,7 +75,7 @@ class ChatThinkingScrollDeviceTest {
                     assertNear("Completion keeps enough room to anchor a short turn", original.top, bounds("Keep this question visible").top)
                     assertEquals("Saving the reply must retain the position inside thinking", readingBeforeCommit,
                         await("Reasoning line", contains = true).text.toString().take(80))
-                    tap("Thoughts"); frames()
+                    tap("Thought for 2s"); frames()
                     assertNear("Closing thinking must not drop the question", original.top, bounds("Keep this question visible").top)
                 } else {
                     // Code deliberately folds finished reasoning into the work summary.

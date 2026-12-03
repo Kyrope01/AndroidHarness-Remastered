@@ -218,19 +218,19 @@ class ChatExperienceDeviceTest {
                 }
                 await("Start with one small idea you can test this week.")
                 assertFalse(chatVm.state.value.messages.any { it.text == RunRecovery.CONTINUE_PROMPT })
-                await("Thoughts")
+                await("Thought for 3s")
                 assertNull(find("Searched the web"))
                 assertNull(find("Work summary")); assertNull(find("RAW_PRIVATE_TOOL_OUTPUT"))
                 assertNull(find(RunRecovery.CONTINUE_PROMPT))
                 assertNull(find("Chat tools off")); assertNull(find("Continue in Code"))
                 screenshot("chat-reply")
-                tap("Thoughts"); await("Consider the audience and keep the first experiment small.")
+                tap("Thought for 3s"); await("Consider the audience and keep the first experiment small.")
                 screenshot("chat-thoughts-expanded")
                 scenario.onActivity { scale.value = 1.5f; theme.value = ThemeMode.DARK }
                 await("Consider the audience and keep the first experiment small.")
                 screenshot("chat-thoughts-large-dark")
                 scenario.onActivity { scale.value = 1f; theme.value = ThemeMode.LIGHT }
-                tap("Thoughts")
+                tap("Thought for 3s")
                 val count = c.sessions.sessions.first().size
                 val offerTurn = "chat-offer-fixture"
                 c.sessions.addMessage(chat, ChatMessage(Role.USER, "Apply the chosen idea to my project"), offerTurn)
@@ -330,20 +330,20 @@ class ChatExperienceDeviceTest {
                 }
                 await("What is the news today?")
                 c.sessions.addMessage(chat, ChatMessage(Role.ASSISTANT, intro, thinking = "Check the date and use reliable sources.", thinkingMs = 1000, toolCalls = listOf(search)), turn)
-                await("Thoughts")
+                await("Thought for 1s")
                 assertNull(find(intro))
-                tap("Thoughts"); await(intro)
+                tap("Thought for 1s"); await(intro)
                 c.sessions.addMessage(chat, ChatMessage(Role.TOOL, "1. Example report\n   https://example.com/report\n   RAW_SEARCH_SNIPPET", toolCallId = search.id, toolName = search.name), turn)
-                await("Searched the web"); await(intro)
+                await("Found 1 web page"); await(intro)
                 c.sessions.addMessage(chat, ChatMessage(Role.ASSISTANT, followup, thinking = "Use the original report for detail.", thinkingMs = 2000, toolCalls = listOf(fetch)), turn)
-                await("Thoughts"); await(followup)
+                await("Thought for 3s"); await(followup)
                 c.sessions.addMessage(chat, ChatMessage(Role.TOOL, "RAW_PAGE_CONTENT", toolCallId = fetch.id, toolName = fetch.name), turn)
                 c.sessions.addMessage(chat, ChatMessage(Role.ASSISTANT, "The report describes a new discovery.\n{\"type\":\"callout\",\"tone\":\"info\",\"title\":\"Today’s lead story\",\"text\":\"A new discovery was announced.\"}\n[Example report](https://example.com/report)"), turn)
-                await("Read web pages"); await(followup); await("Today’s lead story")
+                await("Read 1 page"); await(followup); await("Today’s lead story")
                 assertNull(find("{\"type\":\"callout\""))
                 screenshot("chat-nested-chronological-rich-reply")
-                tap("Thoughts")
-                awaitGone(intro); awaitGone(followup); awaitGone("Read web pages")
+                tap("Thought for 3s")
+                awaitGone(intro); awaitGone(followup); awaitGone("Read 1 page")
                 await("Today’s lead story")
                 var sourceNode = await("Sources · 1")
                 while (!sourceNode.isClickable && sourceNode.parent != null) sourceNode = sourceNode.parent
@@ -362,9 +362,9 @@ class ChatExperienceDeviceTest {
                     val vm = ChatViewModel(c, chat); store.put("chat-recreated", vm)
                     activity.setContent { HarnessTheme(dynamicColor = false) { ChatScreen(vm, {}, { _, _ -> }, {}, {}, onOpenSubagent = {}) } }
                 }
-                await("Thoughts"); await("Sources · 1")
+                await("Thought for 3s"); await("Sources · 1")
                 assertNull(find(followup))
-                tap("Thoughts"); await(followup); await("Read web pages")
+                tap("Thought for 3s"); await(followup); await("Read 1 page")
             }
         } finally {
             instrumentation.runOnMainSync { store.clear() }
@@ -674,7 +674,7 @@ class ChatExperienceDeviceTest {
             await("5s · 1.5k tokens")
             SystemClock.sleep(1200)
             await("5s · 1.5k tokens")
-            tap("Thoughts"); await("abcd".repeat(50)); await("5s · 1.5k tokens")
+            tap("Thought for 5s"); await("abcd".repeat(50)); await("5s · 1.5k tokens")
             screenshot("code-expanded-thinking-metrics")
         }
     }

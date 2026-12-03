@@ -136,13 +136,15 @@ class ChatImageInspectionDeviceTest {
             assertNotNull(find("Looked closely at the image"))
             await("Thinking")
             assertNull(find("Finished activity")); assertNull(find("Looked closely at the image"))
-            val read = ToolCallData("read", "web_fetch", "{}")
+            val read = ToolCallData("read", "web_fetch", """{"url":"https://example.com/report"}""")
             scenario.onActivity { rows.value += ChatMessage(Role.ASSISTANT, toolCalls = listOf(read)); running.value = listOf(read) }
+            // A page read is a row in the body, so the header never leaves Thinking for it.
+            SystemClock.sleep(1_050); await("Thinking")
+            clickText("Thinking")
             await("Reading a web page")
-            SystemClock.sleep(1_050); assertNotNull(find("Reading a web page")); await("Thinking")
             scenario.onActivity { rows.value += ChatMessage(Role.TOOL, "ok", toolCallId = read.id, toolName = read.name); running.value = emptyList() }
-            await("Read web pages")
-            SystemClock.sleep(1_050); assertNotNull(find("Read web pages")); await("Thinking")
+            await("Read 1 page"); await("example.com")
+            SystemClock.sleep(1_050); await("Thinking")
         }
     }
 

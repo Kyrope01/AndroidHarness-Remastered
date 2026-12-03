@@ -13,12 +13,6 @@ import kotlinx.serialization.json.jsonPrimitive
 internal object ChatActivityPresentation {
     data class Source(val title: String, val url: String, val host: String, val read: Boolean)
     data class Step(val name: String, val finished: Boolean, val failed: Boolean)
-    data class ResearchProgress(
-        val sourcesUsed: Int,
-        val sourcesMax: Int,
-        val pagesRead: Int,
-        val readsRequired: Int,
-    )
 
     fun calls(messages: List<ChatMessage>): List<ToolCallData> = messages
         .filter { it.role == Role.ASSISTANT && it.toolCallId == null }
@@ -228,47 +222,5 @@ internal object ChatActivityPresentation {
             for (image in PageImageText.parse(text)) out.putIfAbsent(image.imageUrl, image.pageUrl)
         }
         return out
-    }
-
-    /** All matching tool receipts contribute; a later fetch never waits for another search. */
-    fun researchProgress(messages: List<ChatMessage>): ResearchProgress? {
-        val results = messages.filter { it.role == Role.TOOL && !it.isError }.associateBy { it.toolCallId }
-        val pattern = Regex(
-            "\\[sources this turn: (\\d+)/(\\d+), \\d+ remaining" +
-                "(?:; pages read: (\\d+)/(\\d+) required)?",
-        )
-        var latest: ResearchProgress? = null
-        var readCount = 0
-        val readPages = hashSetOf<String>()
-        for (call in calls(messages)) {
-            val result = results[call.id] ?: continue
-            val receipt = result.generation.research
-            if (call.name in setOf("web_search", "web_fetch", "browser_read") && receipt != null) {
-                readCount = maxOf(readCount, receipt.pagesRead ?: 0)
-                if (receipt.pageRead) receipt.pageUrl?.let { readPages += canonicalResultUrl(it) }
-                if (receipt.sourcesMax != null && receipt.sourcesMax > 0 && receipt.sourcesUsed != null) latest = ResearchProgress(
-                    maxOf(latest?.sourcesUsed ?: 0, receipt.sourcesUsed), receipt.sourcesMax,
-                    readCount, receipt.readsRequired ?: latest?.readsRequired ?: 0)
-                continue
-            }
-            if (call.name == "web_fetch" || call.name == "browser_read") {
-                if (ReadableWebPage.legacyRead(result.text)) runCatching {
-                    Json.parseToJsonElement(call.argumentsJson).jsonObject["url"]?.jsonPrimitive?.content
-                }.getOrNull()?.let { readPages += canonicalResultUrl(it) }
-                continue
-            }
-            if (call.name != "web_search") continue
-            val text = result.text
-            val match = pattern.findAll(text).lastOrNull() ?: continue
-            val values = match.groupValues
-            latest = ResearchProgress(
-                sourcesUsed = maxOf(latest?.sourcesUsed ?: 0, values[1].toIntOrNull() ?: continue),
-                sourcesMax = values[2].toIntOrNull() ?: continue,
-                pagesRead = values[3].toIntOrNull() ?: 0,
-                readsRequired = values[4].toIntOrNull() ?: 0,
-            )
-            readCount = maxOf(readCount, latest.pagesRead)
-        }
-        return latest?.copy(pagesRead = maxOf(readCount, readPages.size))
     }
 }
