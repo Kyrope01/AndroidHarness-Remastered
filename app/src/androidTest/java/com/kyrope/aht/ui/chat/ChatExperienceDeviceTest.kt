@@ -671,10 +671,11 @@ class ChatExperienceDeviceTest {
             SystemClock.sleep(1200)
             assertNotEquals(first, metric()?.text?.toString())
             scenario.onActivity { timing.value = ThinkingTiming(elapsedMs = 5000); live.value = false }
-            await("5s · 1.5k tokens")
+            // A saved turn keeps its reasoning time in the title and shows the tokens alone.
+            await("Thought for 5s"); await("1.5k tokens"); await("5s · 1500 tokens")
             SystemClock.sleep(1200)
-            await("5s · 1.5k tokens")
-            tap("Thought for 5s"); await("abcd".repeat(50)); await("5s · 1.5k tokens")
+            await("1.5k tokens"); await("5s · 1500 tokens") // The saved clock does not tick.
+            tap("Thought for 5s"); await("abcd".repeat(50)); await("1.5k tokens")
             screenshot("code-expanded-thinking-metrics")
         }
     }

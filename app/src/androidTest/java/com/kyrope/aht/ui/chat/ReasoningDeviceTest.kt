@@ -86,23 +86,28 @@ class ReasoningDeviceTest {
                     ThinkingBlock("", reasoningTokens = 7)
                 } }
             } } }
-            await("5s · 120 tokens")
+            // A saved turn keeps its reasoning time in the title and shows the tokens alone.
+            await("Thought for 5s"); await("120 tokens")
             await("7 tokens") // Hidden reasoning has usage, without invented duration or text.
-            val initial = await("~1 tokens (estimated)", contains = true).text.toString()
+            val initial = await("~1 tokens", contains = true).text.toString()
             SystemClock.sleep(1_200)
-            val advanced = await("~1 tokens (estimated)", contains = true).text.toString()
+            val advanced = await("~1 tokens", contains = true).text.toString()
             assertNotEquals("Elapsed time must update without new text deltas", initial, advanced)
             scenario.onActivity { text.value = "1234567890123456" }
-            await("~4 tokens (estimated)", contains = true)
+            await("~4 tokens", contains = true)
             scenario.onActivity {
                 timing.value = timing.value.stop(ThinkingTiming.now())
                 live.value = false
                 tokens.value = 42
             }
-            val finished = await("42 tokens", contains = true).text.toString()
+            val finishedNode = await("42 tokens", contains = true)
+            val finished = finishedNode.text.toString()
+            val finishedDescription = finishedNode.contentDescription?.toString()
             assertFalse(finished.contains("estimated"))
             SystemClock.sleep(1_200)
-            assertEquals("The clock must stop when reasoning ends", finished, await("42 tokens", contains = true).text.toString())
+            val later = await("42 tokens", contains = true)
+            assertEquals("The clock must stop when reasoning ends", finished, later.text.toString())
+            assertEquals("The clock must stop when reasoning ends", finishedDescription, later.contentDescription?.toString())
             screenshot("thinking-live-and-saved-metrics")
         }
     }
