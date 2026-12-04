@@ -590,7 +590,7 @@ private fun ComposerModePicker(mode: AgentMode, onSetMode: (AgentMode) -> Unit, 
             ChevronDownGlyph(color = muted)
         }
         if (expanded) {
-            val shape = RoundedCornerShape(10.dp)
+            val shape = RoundedCornerShape(8.dp)
             Popup(
                 alignment = Alignment.BottomStart,
                 offset = IntOffset(0, -with(density) { (ComposerRow + 6.dp).roundToPx() }),
@@ -598,7 +598,7 @@ private fun ComposerModePicker(mode: AgentMode, onSetMode: (AgentMode) -> Unit, 
                 properties = PopupProperties(focusable = true),
             ) {
                 Column(
-                    Modifier.widthIn(min = 132.dp)
+                    Modifier.widthIn(min = 100.dp, max = 200.dp)
                         .shadow(8.dp, shape)
                         .clip(shape)
                         .background(scheme.surfaceContainerHigh)
