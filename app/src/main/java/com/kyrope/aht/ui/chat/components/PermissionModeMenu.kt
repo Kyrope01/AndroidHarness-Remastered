@@ -67,8 +67,12 @@ internal fun PermissionMode.description(): String = when (this) {
 }
 
 /**
- * Lists every permission mode with what it allows; Full access still needs the device credential.
- * The composer's + menu opens it from its Permissions row.
+ * One menu for how the agent works: Mode (Plan / Build) at the top, then the
+ * permission levels. Plan keeps the agent read-only, so it belongs above the
+ * permissions rather than in a separate picker beside the composer.
+ *
+ * Full access still needs the device credential. The composer's + menu opens this
+ * from its Permissions row.
  */
 @Composable
 internal fun PermissionModeMenu(
@@ -76,11 +80,22 @@ internal fun PermissionModeMenu(
     onSetMode: (PermissionMode) -> Unit,
     expanded: Boolean,
     onDismissRequest: () -> Unit,
+    agentMode: AgentMode? = null,
+    onSetAgentMode: (AgentMode) -> Unit = {},
 ) {
     val uiContext = LocalContext.current
     val haptics = LocalHapticFeedback.current
     DropdownMenu(expanded = expanded, onDismissRequest = onDismissRequest,
         modifier = Modifier.widthIn(max = 320.dp).testTag("permission-menu")) {
+        if (agentMode != null) {
+            ModeSection(agentMode = agentMode, onPick = { picked ->
+                if (picked != agentMode) {
+                    haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                    onSetAgentMode(picked)
+                }
+            })
+            HorizontalDivider(Modifier.padding(vertical = 4.dp))
+        }
         Text(stringResource(R.string.settings_agent_group_permissions),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
