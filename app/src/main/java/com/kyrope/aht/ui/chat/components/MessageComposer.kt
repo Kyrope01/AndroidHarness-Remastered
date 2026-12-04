@@ -598,7 +598,7 @@ private fun ComposerModePicker(mode: AgentMode, onSetMode: (AgentMode) -> Unit, 
                 properties = PopupProperties(focusable = true),
             ) {
                 Column(
-                    Modifier.widthIn(min = 100.dp, max = 200.dp)
+                    Modifier.widthIn(min = 90.dp, max = 160.dp)
                         .shadow(8.dp, shape)
                         .clip(shape)
                         .background(scheme.surfaceContainerHigh)
@@ -608,8 +608,7 @@ private fun ComposerModePicker(mode: AgentMode, onSetMode: (AgentMode) -> Unit, 
                     listOf(AgentMode.ACT, AgentMode.PLAN).forEach { entry ->
                         val selected = entry == mode
                         Row(
-                            Modifier.fillMaxWidth()
-                                .heightIn(min = 36.dp)
+                            Modifier.heightIn(min = 36.dp)
                                 .clip(RoundedCornerShape(6.dp))
                                 .clickable(role = Role.Button) {
                                     expanded = false
@@ -627,7 +626,10 @@ private fun ComposerModePicker(mode: AgentMode, onSetMode: (AgentMode) -> Unit, 
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
-                            if (selected) CheckGlyph(color = muted)
+                            if (selected) {
+                                Spacer(Modifier.width(8.dp))
+                                CheckGlyph(color = muted)
+                            }
                         }
                     }
                 }
