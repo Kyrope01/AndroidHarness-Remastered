@@ -272,6 +272,10 @@
     <string name="ui_queue_message">"Tin nhắn xếp hàng"</string>
     <string name="ui_describe_a_task">"Mô tả một nhiệm vụ…"</string>
     <string name="ui_message">"Tin nhắn…"</string>
+    <string name="ui_composer_placeholder">"Hỏi bất cứ điều gì, / để nhập lệnh, @ để thêm ngữ cảnh…"</string>
+    <string name="ui_mode_build">"Build"</string>
+    <string name="ui_mode_plan">"Plan"</string>
+    <string name="ui_record_voice_message">"Ghi âm tin nhắn thoại"</string>
     <string name="ui_stop_voice_input">"Dừng nhập bằng giọng nói"</string>
     <string name="ui_transcribe_voice_message">"Phiên âm tin nhắn thoại"</string>
     <string name="ui_send_message">"Gửi tin nhắn"</string>

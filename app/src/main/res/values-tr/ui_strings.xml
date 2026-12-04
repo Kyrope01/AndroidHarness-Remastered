@@ -272,6 +272,10 @@
     <string name="ui_queue_message">"Sıra mesajı"</string>
     <string name="ui_describe_a_task">"Bir görevi tanımlayın…"</string>
     <string name="ui_message">"Mesaj…"</string>
+    <string name="ui_composer_placeholder">"Her şeyi sorun, / komutlar için, @ bağlam için…"</string>
+    <string name="ui_mode_build">"Oluştur"</string>
+    <string name="ui_mode_plan">"Planla"</string>
+    <string name="ui_record_voice_message">"Sesli mesaj kaydet"</string>
     <string name="ui_stop_voice_input">"Ses girişini durdur"</string>
     <string name="ui_transcribe_voice_message">"Sesli mesajı metne dönüştür"</string>
     <string name="ui_send_message">"Mesaj gönder"</string>

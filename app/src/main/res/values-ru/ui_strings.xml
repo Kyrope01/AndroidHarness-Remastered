@@ -272,6 +272,10 @@
     <string name="ui_queue_message">"Поставить сообщение в очередь"</string>
     <string name="ui_describe_a_task">"Опишите задачу…"</string>
     <string name="ui_message">"Сообщение…"</string>
+    <string name="ui_composer_placeholder">"Спросите что угодно, / для команд, @ для контекста…"</string>
+    <string name="ui_mode_build">"Сборка"</string>
+    <string name="ui_mode_plan">"Планирование"</string>
+    <string name="ui_record_voice_message">"Записать голосовое сообщение"</string>
     <string name="ui_stop_voice_input">"Остановить голосовой ввод"</string>
     <string name="ui_transcribe_voice_message">"Распознать голосовое сообщение"</string>
     <string name="ui_send_message">"Отправить сообщение"</string>

@@ -272,6 +272,10 @@
     <string name="ui_queue_message">"대기열 메시지"</string>
     <string name="ui_describe_a_task">"작업 설명…"</string>
     <string name="ui_message">"메시지…"</string>
+    <string name="ui_composer_placeholder">"무엇이든 물어보세요, / 는 명령어, @ 는 컨텍스트…"</string>
+    <string name="ui_mode_build">"Build"</string>
+    <string name="ui_mode_plan">"Plan"</string>
+    <string name="ui_record_voice_message">"음성 메시지 녹음"</string>
     <string name="ui_stop_voice_input">"음성 입력 중지"</string>
     <string name="ui_transcribe_voice_message">"음성 메시지 녹음"</string>
     <string name="ui_send_message">"메시지 보내기"</string>

@@ -272,6 +272,10 @@
     <string name="ui_queue_message">"将消息加入队列"</string>
     <string name="ui_describe_a_task">"描述任务…"</string>
     <string name="ui_message">"输入消息…"</string>
+    <string name="ui_composer_placeholder">"问任何问题，/ 输入命令，@ 添加上下文…"</string>
+    <string name="ui_mode_build">"构建"</string>
+    <string name="ui_mode_plan">"计划"</string>
+    <string name="ui_record_voice_message">"录制语音消息"</string>
     <string name="ui_stop_voice_input">"停止语音输入"</string>
     <string name="ui_transcribe_voice_message">"转录语音消息"</string>
     <string name="ui_send_message">"发送消息"</string>

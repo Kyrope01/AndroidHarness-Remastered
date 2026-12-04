@@ -272,6 +272,10 @@
     <string name="ui_queue_message">"පණිවිඩය"</string>
     <string name="ui_describe_a_task">"මෙහෙයුමක් විස්තර කරන්න..."</string>
     <string name="ui_message">"පණිවිඩයක්…"</string>
+    <string name="ui_composer_placeholder">"ඕනෑම දෙයක් අහන්න, / විධාන සඳහා, @ සන්දර්භය සඳහා…"</string>
+    <string name="ui_mode_build">"ගොඩනැගීම"</string>
+    <string name="ui_mode_plan">"සැලැස්ම"</string>
+    <string name="ui_record_voice_message">"හඬ පණිවිඩයක් පටිගත කරන්න"</string>
     <string name="ui_stop_voice_input">"Voice input එක නතර කරන්න"</string>
     <string name="ui_transcribe_voice_message">"හඬ පණිවිඩය පරිවර්තනය කරන්න"</string>
     <string name="ui_send_message">"පණිවිඩය යැවීම"</string>

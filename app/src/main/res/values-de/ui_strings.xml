@@ -272,6 +272,10 @@
     <string name="ui_queue_message">"Nachricht in Warteschlange"</string>
     <string name="ui_describe_a_task">"Aufgabe beschreiben…"</string>
     <string name="ui_message">"Nachricht…"</string>
+    <string name="ui_composer_placeholder">"Frag alles, / für Befehle, @ für Kontext…"</string>
+    <string name="ui_mode_build">"Bauen"</string>
+    <string name="ui_mode_plan">"Planen"</string>
+    <string name="ui_record_voice_message">"Sprachnachricht aufnehmen"</string>
     <string name="ui_stop_voice_input">"Spracheingabe stoppen"</string>
     <string name="ui_transcribe_voice_message">"Sprachnachricht transkribieren"</string>
     <string name="ui_send_message">"Nachricht senden"</string>

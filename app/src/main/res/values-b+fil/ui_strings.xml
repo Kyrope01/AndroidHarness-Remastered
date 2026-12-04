@@ -272,6 +272,10 @@
     <string name="ui_queue_message">"Mensahe sa pila"</string>
     <string name="ui_describe_a_task">"Ilarawan ang isang gawain..."</string>
     <string name="ui_message">"Mensahe..."</string>
+    <string name="ui_composer_placeholder">"Magtanong ng kahit ano, / para sa mga command, @ para sa context..."</string>
+    <string name="ui_mode_build">"Build"</string>
+    <string name="ui_mode_plan">"Plan"</string>
+    <string name="ui_record_voice_message">"I-record ang voice message"</string>
     <string name="ui_stop_voice_input">"Ihinto ang pag-input ng boses"</string>
     <string name="ui_transcribe_voice_message">"I-transcribe ang voice message"</string>
     <string name="ui_send_message">"Magpadala ng mensahe"</string>

@@ -272,6 +272,10 @@
     <string name="ui_queue_message">"將訊息加入佇列"</string>
     <string name="ui_describe_a_task">"描述任務…"</string>
     <string name="ui_message">"輸入訊息…"</string>
+    <string name="ui_composer_placeholder">"問任何問題，/ 輸入指令，@ 加入上下文…"</string>
+    <string name="ui_mode_build">"建置"</string>
+    <string name="ui_mode_plan">"計劃"</string>
+    <string name="ui_record_voice_message">"錄製語音訊息"</string>
     <string name="ui_stop_voice_input">"停止語音輸入"</string>
     <string name="ui_transcribe_voice_message">"轉錄語音訊息"</string>
     <string name="ui_send_message">"傳送訊息"</string>

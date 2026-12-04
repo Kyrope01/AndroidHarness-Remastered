@@ -272,6 +272,10 @@
     <string name="ui_queue_message">"कतार संदेश"</string>
     <string name="ui_describe_a_task">"किसी कार्य का वर्णन करें..."</string>
     <string name="ui_message">"संदेश..."</string>
+    <string name="ui_composer_placeholder">"कुछ भी पूछें, / कमांड के लिए, @ संदर्भ के लिए..."</string>
+    <string name="ui_mode_build">"Build"</string>
+    <string name="ui_mode_plan">"Plan"</string>
+    <string name="ui_record_voice_message">"ध्वनि संदेश रिकॉर्ड करें"</string>
     <string name="ui_stop_voice_input">"ध्वनि इनपुट बंद करें"</string>
     <string name="ui_transcribe_voice_message">"ध्वनि संदेश ट्रांसक्राइब करें"</string>
     <string name="ui_send_message">"संदेश भेजें"</string>

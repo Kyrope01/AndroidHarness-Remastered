@@ -272,6 +272,10 @@
     <string name="ui_queue_message">"メッセージをキューに追加"</string>
     <string name="ui_describe_a_task">"タスクを説明…"</string>
     <string name="ui_message">"メッセージ…"</string>
+    <string name="ui_composer_placeholder">"何でも聞いてください。/ はコマンド、@ はコンテキスト…"</string>
+    <string name="ui_mode_build">"ビルド"</string>
+    <string name="ui_mode_plan">"プラン"</string>
+    <string name="ui_record_voice_message">"音声メッセージを録音"</string>
     <string name="ui_stop_voice_input">"音声入力を停止"</string>
     <string name="ui_transcribe_voice_message">"音声メッセージを文字起こし"</string>
     <string name="ui_send_message">"メッセージを送信"</string>

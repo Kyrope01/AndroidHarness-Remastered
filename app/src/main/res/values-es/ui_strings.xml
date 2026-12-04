@@ -272,6 +272,10 @@
     <string name="ui_queue_message">"Poner mensaje en cola"</string>
     <string name="ui_describe_a_task">"Describe una tarea…"</string>
     <string name="ui_message">"Mensaje…"</string>
+    <string name="ui_composer_placeholder">"Pregunta lo que quieras, / para comandos, @ para contexto…"</string>
+    <string name="ui_mode_build">"Construir"</string>
+    <string name="ui_mode_plan">"Planificar"</string>
+    <string name="ui_record_voice_message">"Grabar mensaje de voz"</string>
     <string name="ui_stop_voice_input">"Detener entrada de voz"</string>
     <string name="ui_transcribe_voice_message">"Transcribir mensaje de voz"</string>
     <string name="ui_send_message">"Enviar mensaje"</string>
