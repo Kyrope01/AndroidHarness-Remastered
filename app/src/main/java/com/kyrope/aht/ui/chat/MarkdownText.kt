@@ -189,6 +189,13 @@ private sealed interface Block {
 
 private data class ListItem(val marker: String, val content: String, val nested: List<ListItem>)
 
+/**
+ * A table's delimiter cell: optional alignment colons around dashes. Hoisted out
+ * of [isTableStart] because that runs once per line on every streamed re-parse,
+ * and this file parses on the main thread while text arrives.
+ */
+private val separatorCellRegex = Regex(":?-+:?")
+
 internal fun isTableStart(lines: List<String>, idx: Int): Boolean {
     if (idx + 1 >= lines.size) return false
     val header = lines[idx].trim()
@@ -196,7 +203,7 @@ internal fun isTableStart(lines: List<String>, idx: Int): Boolean {
     if (!header.contains('|') || !delimiter.contains('|')) return false
     val delimiterCells = splitTableRow(delimiter)
     return delimiterCells.size == splitTableRow(header).size &&
-        delimiterCells.all { it.matches(Regex(":?-+:?")) }
+        delimiterCells.all { it.matches(separatorCellRegex) }
 }
 
 private fun parseTableBlock(lines: List<String>, startIdx: Int): Pair<Block.Table, Int> {

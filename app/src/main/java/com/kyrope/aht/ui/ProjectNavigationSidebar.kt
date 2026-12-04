@@ -6,9 +6,7 @@ import com.kyrope.aht.ui.common.ExpressiveDropdownMenu as DropdownMenu
 import com.kyrope.aht.ui.common.ExpressiveDropdownMenuItem as DropdownMenuItem
 
 import com.kyrope.aht.R
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.togetherWith
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -473,11 +471,12 @@ private fun SidebarProjectRow(project: WorkProjectEntity, expanded: Boolean, pin
     var menu by remember { mutableStateOf(false) }
     val press = remember { MutableInteractionSource() }
     // The row rounds off and tints while its chats are open, and the chevron turns with a spring.
-    val corner by animateDpAsState(if (expanded || selected) 22.dp else 12.dp, expressiveSpatialSpec(), label = "project row shape")
-    val fill by animateColorAsState(if (selected) scheme.secondaryContainer else if (expanded) scheme.surfaceContainerHigh else scheme.surface,
-        expressiveEffectsSpec(), label = "project row color")
+    // One radius for every row (HarnessCorner), swapped instantly on selection:
+    // animating Dp here reallocated a RoundedCornerShape and re-drew the row every
+    // frame while a long chat list was on screen.
+    val fill = if (selected) scheme.secondaryContainer else if (expanded) scheme.surfaceContainerHigh else scheme.surface
     val turn by androidx.compose.animation.core.animateFloatAsState(if (expanded) 90f else 0f, expressiveSpatialSpec(), label = "project chevron")
-    val shape = RoundedCornerShape(corner.coerceAtLeast(0.dp))
+    val shape = HarnessRoundedShape
     Row(modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 2.dp).background(fill, shape),
         verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.weight(1f).expressivePressFeedback(press).clip(shape).secondaryClick { menu = true }
@@ -552,9 +551,7 @@ private fun SidebarWorkspaceHeader(workspace: ProjectEntity?, count: Int, open: 
     val press = remember { MutableInteractionSource() }
     val name = workspace?.name ?: uiContext.getString(R.string.sidebar_workspace_other)
     val turn by androidx.compose.animation.core.animateFloatAsState(if (open) 90f else 0f, expressiveSpatialSpec(), label = "workspace chevron")
-    val corner by animateDpAsState(if (open) 14.dp else 22.dp, expressiveSpatialSpec(), label = "workspace row shape")
-    val fill by animateColorAsState(if (holdsSelection) scheme.secondaryContainer else if (open) scheme.surface else scheme.surfaceContainer,
-        expressiveEffectsSpec(), label = "workspace row color")
+    val fill = if (holdsSelection) scheme.secondaryContainer else if (open) scheme.surface else scheme.surfaceContainer
     val badgeShape = if (open) MaterialShapes.Cookie6Sided.toShape() else HarnessRoundedShape
     val icon = when (workspace?.kind) {
         "APP" -> Icons.Outlined.PhoneAndroid
@@ -563,7 +560,7 @@ private fun SidebarWorkspaceHeader(workspace: ProjectEntity?, count: Int, open: 
         null -> Icons.Outlined.ChatBubbleOutline
         else -> Icons.Outlined.FolderOpen
     }
-    val shape = RoundedCornerShape(corner)
+    val shape = HarnessRoundedShape
     Row(modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 2.dp).clip(shape).background(fill, shape)
         .expressivePressFeedback(press)
         .clickable(interactionSource = press, indication = ripple(color = scheme.primary), onClick = onToggle)
@@ -605,10 +602,12 @@ private fun SidebarChatRow(chat: SessionEntity, selected: Boolean, pinned: Boole
         com.kyrope.aht.data.ConversationConfig.decode(chat.conversationJson).draftText.isNotBlank()
     }
     val active = (selecting && checked) || (!selecting && selected)
-    val rowColor by animateColorAsState(if (active) scheme.secondaryContainer
-        else if (focused) scheme.surfaceContainerHigh else scheme.surface, expressiveEffectsSpec(), label = "Chat selection")
-    val rowCorner by animateDpAsState(if (active) 28.dp else 16.dp, androidx.compose.animation.core.spring(0.65f, 500f), label = "Chat row shape")
-    val rowShape = RoundedCornerShape(rowCorner)
+    // Chat rows are the densest list in the app, so their selection is a plain
+    // swap: per-row animated colour plus animated corner radius meant every row
+    // ran two animatables and rebuilt its shape on each scroll or selection.
+    val rowColor = if (active) scheme.secondaryContainer
+        else if (focused) scheme.surfaceContainerHigh else scheme.surface
+    val rowShape = HarnessRoundedShape
     Row(Modifier.fillMaxWidth().padding(start = if (indented) 30.dp else 10.dp, end = 10.dp, top = 2.dp, bottom = 2.dp)) {
         if (indented) Box(Modifier.width(1.dp).height(56.dp).background(scheme.outlineVariant))
         Row(Modifier.weight(1f).padding(start = if (indented) 5.dp else 0.dp)

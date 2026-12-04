@@ -86,6 +86,9 @@ class TaskControlStore(private val directory: File) {
     @Synchronized fun update(id: String, transform: (TaskRecord) -> TaskRecord): TaskRecord {
         val flow = flow(id)
         val next = transform(flow.value)
+        // The run publishes token/cost counters every 2.5s; an unchanged record must
+        // not pay for a JSON encode, a temp file and an fsync four times a tick.
+        if (next == flow.value) return next
         directory.mkdirs()
         val target = file(id)
         val tmp = File(directory, "${target.name}.tmp")
