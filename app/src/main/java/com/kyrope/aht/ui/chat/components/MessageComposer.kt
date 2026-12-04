@@ -123,7 +123,7 @@ import com.kyrope.aht.ui.theme.harnessGlassChrome
  * Geometry of the composer, measured from the reference: a 12 dp box with the prompt on top and a
  * row of 32 dp faces under it. Each face sits in a 40 dp target so the row stays easy to hit.
  */
-private val ComposerCorner = 12.dp
+private val ComposerCorner = 20.dp
 private val ComposerRow = 40.dp
 private val ComposerFace = 32.dp
 

@@ -7,14 +7,14 @@ import androidx.compose.ui.unit.dp
 /**
  * Corner radii for the flat, professional look.
  *
- * Tighter than the M3 Expressive defaults: cards and sheets sit at 12–16dp
- * (calmer than the old 22–28dp squircles), small controls at 6–8dp.
+ * Softened to match the composer: cards and sheets sit at 18–22dp and small
+ * controls at 10–14dp, so nothing in the app reads squarer than the message box.
  * True pills (composer, chips) are still created inline with CircleShape.
  */
 val HarnessShapes = Shapes(
-    extraSmall = RoundedCornerShape(6.dp),
-    small = RoundedCornerShape(8.dp),
-    medium = RoundedCornerShape(12.dp),
-    large = RoundedCornerShape(16.dp),
-    extraLarge = RoundedCornerShape(24.dp),
+    extraSmall = RoundedCornerShape(10.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(18.dp),
+    large = RoundedCornerShape(22.dp),
+    extraLarge = RoundedCornerShape(28.dp),
 )

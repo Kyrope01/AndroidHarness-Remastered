@@ -107,7 +107,6 @@ class HarnessGlassDeviceTest {
             com.kyrope.aht.llm.ProviderType.OPENAI_COMPAT, "https://example.com", "alpha")
         val second = first.copy(id = "glass-two", name = "Glass Provider Two", model = "beta")
         val open = mutableStateOf(true)
-        var selected = ""
         ActivityScenario.launch(ChatListTestActivity::class.java).use { scenario ->
             scenario.onActivity { host ->
                 host.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -203,12 +202,11 @@ class HarnessGlassDeviceTest {
         }
     }
 
-    @Test fun welcomeSuggestionsAndRichTabsKeepTheirActionsWithAdjustableGlass() {
+    @Test fun welcomeWordmarkAndRichTabsKeepTheirActionsWithAdjustableGlass() {
         assumeTrue(Build.VERSION.SDK_INT >= 33)
         val rich = mutableStateOf(false)
         val chat = mutableStateOf(false)
         val transparency = mutableStateOf(.5f)
-        var selected = ""
         val response = """```harness-ui
             {"type":"card","title":"Glass response","text":"A readable card on glass.","children":[{"type":"tabs","title":"Explore","tabs":[{"title":"First","children":[{"type":"text","text":"First tab content"}]},{"title":"Second","children":[{"type":"text","text":"Second tab content"}]}]},{"type":"profile","name":"Glass profile","description":"Profile details remain readable.","sources":[{"title":"Fixture source","url":"https://example.com"}]}]}
             ```""".trimIndent()
@@ -220,18 +218,16 @@ class HarnessGlassDeviceTest {
                         liquidGlass = true, glassTransparency = transparency.value) {
                         if (rich.value) Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(20.dp)) {
                             com.kyrope.aht.ui.chat.rich.RichResponseContent(response, false, null, null)
-                        } else com.kyrope.aht.ui.chat.components.EmptyState(true, { selected = it }, {}, chatOnly = chat.value,
-                            modifier = Modifier.fillMaxSize().safeDrawingPadding())
+                        } else com.kyrope.aht.ui.chat.components.EmptyState(true, {},
+                            chatOnly = chat.value, modifier = Modifier.fillMaxSize().safeDrawingPadding())
                     }
                 }
             }
-            tap("Create a Python hello world and run it")
-            assertEquals("Create a Python hello world and run it", selected)
+            // The welcome screen is the wordmark alone: no starter prompts left to fire.
+            await("What do you want to build?")
             screenshot("welcome-code-glass").recycle()
             instrumentation.runOnMainSync { chat.value = true }
-            // Chat starters that need the user's words prefill the composer instead of sending.
-            tap("Explain a tricky topic simply")
-            assertEquals("Explain this to me simply: ", selected)
+            await("What is on your mind?")
             screenshot("welcome-chat-glass").recycle()
             instrumentation.runOnMainSync { rich.value = true; transparency.value = 0f }
             await("Glass profile")

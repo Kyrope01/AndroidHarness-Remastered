@@ -260,7 +260,6 @@ private fun ChatScreenContent(
     }.collectAsStateWithLifecycle(initialValue = emptySet())
     val conversationStart = state.conversationReady && !state.isLoadingMessages &&
         state.messages.isEmpty() && !state.busy && state.streamingText == null
-    val showChatStartControls = state.conversation.isChat && conversationStart
     var addingStartWorkspace by remember { mutableStateOf(false) }
     // The system folder picker for the add sheet's "System picker" choice.
     val startFolderPicker = androidx.activity.compose.rememberLauncherForActivityResult(
@@ -1667,41 +1666,6 @@ private fun ChatScreenContent(
                     pinnedToBottom = false
                 },
             )
-            if (showChatStartControls) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically) {
-                    com.kyrope.aht.ui.chat.components.ChatPersonalizationDropdown(
-                        personalized = state.conversation.personalizationEnabled,
-                        enabled = !state.conversationSaving,
-                        modifier = if (state.conversation.agent != null) Modifier.weight(1f) else Modifier.fillMaxWidth(),
-                        onSelect = { enabled ->
-                            viewModel.setChatSettings(state.conversation.instructions, enabled, state.conversation.imageFrequency)
-                        },
-                    )
-                    state.conversation.agent?.let { agent ->
-                        com.kyrope.aht.ui.chat.components.ChatAgentDropdown(
-                            selected = agent, agents = globalSettings.chatAgents,
-                            enabled = !state.busy && !state.conversationSaving,
-                            onSelect = ::chooseChatAgent,
-                            onCreate = { newAgentId = java.util.UUID.randomUUID().toString() },
-                            onManage = { showChatAgents = true }, modifier = Modifier.weight(1f),
-                        )
-                    }
-                }
-            }
-            if (showCodeWorkspacePicker) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically) {
-                    com.kyrope.aht.ui.chat.components.CodeWorkspaceDropdown(
-                        workspaces = startWorkspaces,
-                        selectedId = currentProject?.id,
-                        enabled = !state.busy && !state.conversationSaving,
-                        describe = viewModel::workspaceDescription,
-                        onSelect = viewModel::chooseStartWorkspace,
-                        onAdd = { addingStartWorkspace = true },
-                    )
-                }
-            }
             if (findOpen) {
                 com.kyrope.aht.ui.chat.components.FindInChatBar(
                     query = findQuery,
@@ -2005,23 +1969,21 @@ private fun ChatScreenContent(
                                         hasProvider = state.activeProvider != null,
                                         chatOnly = state.conversation.isChat,
                                         agent = state.conversation.agent,
-                                        agentSetup = {
-                                            com.kyrope.aht.ui.chat.components.ChatAgentDropdown(
-                                                selected = null, agents = globalSettings.chatAgents,
-                                                enabled = !state.busy && !state.conversationSaving,
-                                                onSelect = ::chooseChatAgent,
-                                                onCreate = { newAgentId = java.util.UUID.randomUUID().toString() },
-                                                onManage = { showChatAgents = true },
-                                                modifier = Modifier.fillMaxWidth(), setupCard = true,
-                                            )
-                                        },
-                                        onSuggestion = { viewModel.send(it) },
-                                        onStarter = { prefill ->
-                                            setComposerText(prefill)
-                                            quoteComposerFocus?.requestFocus()
-                                            scheduleKeyboard?.show()
-                                        },
-                                        startersVisible = composerText.isBlank(),
+                                        enabled = !state.busy && !state.conversationSaving,
+                                        personalized = state.conversation.personalizationEnabled,
+                                        onSelectPersonalization = { enabled -> viewModel.setChatSettings(
+                                            state.conversation.instructions, enabled, state.conversation.imageFrequency,
+                                        ) },
+                                        agents = globalSettings.chatAgents,
+                                        onSelectAgent = ::chooseChatAgent,
+                                        onCreateAgent = { newAgentId = java.util.UUID.randomUUID().toString() },
+                                        onManageAgents = { showChatAgents = true },
+                                        workspaces = startWorkspaces,
+                                        selectedWorkspaceId = startProject?.id ?: startSelection?.primaryId,
+                                        describeWorkspace = viewModel::workspaceDescription,
+                                        onSelectWorkspace = viewModel::chooseStartWorkspace,
+                                        onAddWorkspace = { addingStartWorkspace = true },
+                                        showWorkspace = showCodeWorkspacePicker,
                                         onAddProvider = { addProviderInitially = true; activeProviderManagerTarget = ModelSelectionTarget.ACTIVE },
                                     )
                                 }

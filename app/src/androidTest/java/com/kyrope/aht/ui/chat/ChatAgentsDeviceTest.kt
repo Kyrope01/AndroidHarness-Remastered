@@ -258,7 +258,7 @@ class ChatAgentsDeviceTest {
         } finally { shell("settings put system font_scale $oldScale") }
     }
 
-    @Test fun agentSetupSitsAbovePromptsAndSelectionMovesRightOfPersonalization(): Unit = runBlocking {
+    @Test fun startControlsSitAboveTheWordmarkAndSelectionMovesRightOfPersonalization(): Unit = runBlocking {
         val original = c.settings.settings.first()
         val before = c.sessions.sessions.first().map { it.id }.toSet()
         val store = ViewModelStore()
@@ -280,20 +280,20 @@ class ChatAgentsDeviceTest {
                         }
                     } }
                 }
-                val setup = Rect().also(awaitText("Set a chat agent")::getBoundsInScreen)
-                val firstPrompt = Rect().also(awaitText("Explain a tricky topic simply")::getBoundsInScreen)
-                assertTrue("Agent setup goes before starter prompts", setup.bottom < firstPrompt.top)
+                val setup = Rect().also(awaitText("Choose an agent")::getBoundsInScreen)
+                val headline = Rect().also(awaitText("What is on your mind?")::getBoundsInScreen)
+                assertTrue("Start controls go above the headline", setup.bottom < headline.top)
                 awaitText("Auto")
                 assertNull(find { it.text?.toString() == "Agent" })
-                screenshot("agent-setup-above-prompts")
+                screenshot("start-controls-above-wordmark")
                 val agent = ChatAgentProfile(name = "Layout tutor", description = "A patient guide", starters = listOf("Start a lesson"))
                 val other = ChatAgentProfile(name = "Writing partner", description = "A helpful editor", starters = listOf("Shape my draft"))
                 c.settings.saveChatAgent(agent); c.settings.saveChatAgent(other)
                 // Saving a profile alone does not add another header control.
-                awaitText("Set a chat agent")
-                tap("Set a chat agent"); awaitText("Regular Chat"); tap("Layout tutor")
-                awaitText("Start a lesson")
-                assertNull(find { it.text?.toString() == "Set a chat agent" })
+                awaitText("Choose an agent")
+                tap("Choose an agent"); awaitText("Regular Chat"); tap("Layout tutor")
+                awaitText("Layout tutor")
+                assertNull(find { it.text?.toString() == "Start a lesson" })
                 val personal = Rect().also(awaitChoice("Personalized")::getBoundsInScreen)
                 val selected = Rect().also(awaitChoice("Layout tutor")::getBoundsInScreen)
                 screenshot("agent-right-of-personalization")
@@ -301,19 +301,19 @@ class ChatAgentsDeviceTest {
                 assertTrue("The dropdowns share a row: $selected / $personal", kotlin.math.abs(selected.centerY() - personal.centerY()) < 12)
                 tap("Layout tutor"); awaitText("Regular Chat"); awaitText("Create agent")
                 screenshot("agent-matching-dropdown")
-                tap("Writing partner"); awaitText("Shape my draft")
+                tap("Writing partner"); awaitText("Writing partner")
                 tap("Personalized"); tap("Unpersonalized"); awaitText("Unpersonalized")
                 scenario.onActivity { scale.value = 1.5f }
                 awaitText("Writing partner")
                 screenshot("agent-start-controls-large-text")
                 scenario.onActivity { scale.value = 1f }
-                tap("Writing partner"); tap("Regular Chat"); awaitText("Set a chat agent")
+                tap("Writing partner"); tap("Regular Chat"); awaitText("Choose an agent")
                 tap("More options"); tap("Chat settings"); awaitText("Chat agents"); tap("Chat agents")
                 awaitText("Start a conversation")
                 screenshot("agents-from-chat-settings")
                 instrumentation.uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
-                awaitText("Set a chat agent")
-                tap("Set a chat agent"); tap("Create agent"); tap("Identity")
+                awaitText("Choose an agent")
+                tap("Choose an agent"); tap("Create agent"); tap("Identity")
                 val name = requireNotNull(find { it.isEditable })
                 assertTrue(name.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, Bundle().apply {
                     putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, "Fresh helper")
@@ -322,12 +322,12 @@ class ChatAgentsDeviceTest {
                 val createdDeadline = SystemClock.uptimeMillis() + 10_000
                 while (current.value == session && SystemClock.uptimeMillis() < createdDeadline) SystemClock.sleep(100)
                 assertNotEquals("Creating an agent opens its conversation", session, current.value)
-                assertNull(find { it.text?.toString() == "Set a chat agent" })
+                assertNull(find { it.text?.toString() == "Choose an agent" })
                 c.sessions.addMessage(current.value, com.kyrope.aht.core.ChatMessage(com.kyrope.aht.core.Role.USER, "First sent message"), "chooser-turn")
                 awaitText("First sent message")
                 instrumentation.waitForIdleSync(); SystemClock.sleep(300)
                 assertNull(find { it.text?.toString() == "Personalized" })
-                assertNull(find { it.text?.toString() == "Set a chat agent" })
+                assertNull(find { it.text?.toString() == "Choose an agent" })
                 screenshot("agent-controls-hidden-after-send")
             }
         } finally {

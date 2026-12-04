@@ -78,21 +78,46 @@ import com.kyrope.aht.ui.common.Button
 @Composable
 internal fun EmptyState(
     hasProvider: Boolean,
-    onSuggestion: (String) -> Unit,
     onAddProvider: () -> Unit,
     chatOnly: Boolean = false,
     agent: com.kyrope.aht.data.ChatAgentProfile? = null,
-    agentSetup: (@Composable () -> Unit)? = null,
+    /** Chat: personalization and the agent choice. Code: the workspace picker. */
+    personalized: Boolean = false,
+    onSelectPersonalization: (Boolean) -> Unit = {},
     /** Fill the chat list's viewport (fillParentMaxHeight) so content can center. */
     modifier: Modifier = Modifier,
-    /** Chat starters that need the user's words go to the composer instead of sending. */
-    onStarter: (String) -> Unit = onSuggestion,
-    /** Chat hides its starters once the composer has text. */
-    startersVisible: Boolean = true,
+    enabled: Boolean = true,
+    workspaces: List<com.kyrope.aht.data.db.ProjectEntity> = emptyList(),
+    selectedWorkspaceId: String? = null,
+    describeWorkspace: (com.kyrope.aht.data.db.ProjectEntity) -> com.kyrope.aht.workspace.WorkspaceDescription =
+        { com.kyrope.aht.workspace.WorkspaceDescription("", "", false) },
+    onSelectWorkspace: (String) -> Unit = {},
+    onAddWorkspace: () -> Unit = {},
+    agents: List<com.kyrope.aht.data.ChatAgentProfile> = emptyList(),
+    onSelectAgent: (com.kyrope.aht.data.ChatAgentProfile?) -> Unit = {},
+    onCreateAgent: () -> Unit = {},
+    onManageAgents: () -> Unit = {},
+    showWorkspace: Boolean = false,
 ) {
     if (hasProvider) {
-        ChatEmptyState(agent, agentSetup, startersVisible, onSend = onSuggestion, onPrefill = onStarter,
-            modifier = modifier, code = !chatOnly)
+        ChatEmptyState(
+            agent = agent,
+            enabled = enabled,
+            onSelectPersonalization = onSelectPersonalization,
+            personalized = personalized,
+            modifier = modifier,
+            code = !chatOnly,
+            workspaces = workspaces,
+            selectedWorkspaceId = selectedWorkspaceId,
+            describeWorkspace = describeWorkspace,
+            onSelectWorkspace = onSelectWorkspace,
+            onAddWorkspace = onAddWorkspace,
+            agents = agents,
+            onSelectAgent = onSelectAgent,
+            onCreateAgent = onCreateAgent,
+            onManageAgents = onManageAgents,
+            showWorkspace = showWorkspace,
+        )
         return
     }
     val uiContext = androidx.compose.ui.platform.LocalContext.current
