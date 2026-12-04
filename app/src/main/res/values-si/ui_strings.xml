@@ -275,6 +275,9 @@
     <string name="ui_composer_placeholder">"ඕනෑම දෙයක් අහන්න, / විධාන සඳහා, @ සන්දර්භය සඳහා…"</string>
     <string name="ui_mode_build">"ගොඩනැගීම"</string>
     <string name="ui_mode_plan">"සැලැස්ම"</string>
+    <string name="ui_mode_group">"මාදිලිය"</string>
+    <string name="ui_mode_build_desc">"කාර්යය සම්පූර්ණ කිරීමට කියවා, සංස්කරණය කර ධාවනය කරන්න."</string>
+    <string name="ui_mode_plan_desc">"කියවීම සහ තර්කනය පමණි. කිසිවක් වෙනස් නොකෙරේ හෝ ධාවනය නොවේ."</string>
     <string name="ui_record_voice_message">"හඬ පණිවිඩයක් පටිගත කරන්න"</string>
     <string name="ui_stop_voice_input">"Voice input එක නතර කරන්න"</string>
     <string name="ui_transcribe_voice_message">"හඬ පණිවිඩය පරිවර්තනය කරන්න"</string>

@@ -275,6 +275,9 @@
     <string name="ui_composer_placeholder">"何でも聞いてください。/ はコマンド、@ はコンテキスト…"</string>
     <string name="ui_mode_build">"ビルド"</string>
     <string name="ui_mode_plan">"プラン"</string>
+    <string name="ui_mode_group">"モード"</string>
+    <string name="ui_mode_build_desc">"読んで、編集して、実行してタスクを完了します。"</string>
+    <string name="ui_mode_plan_desc">"読み取りと考えのみ。何も変更・実行されません。"</string>
     <string name="ui_record_voice_message">"音声メッセージを録音"</string>
     <string name="ui_stop_voice_input">"音声入力を停止"</string>
     <string name="ui_transcribe_voice_message">"音声メッセージを文字起こし"</string>

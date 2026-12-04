@@ -275,6 +275,9 @@
     <string name="ui_composer_placeholder">"Спросите что угодно, / для команд, @ для контекста…"</string>
     <string name="ui_mode_build">"Сборка"</string>
     <string name="ui_mode_plan">"Планирование"</string>
+    <string name="ui_mode_group">"Режим"</string>
+    <string name="ui_mode_build_desc">"Читайте, редактируйте и запускайте, чтобы выполнить задачу."</string>
+    <string name="ui_mode_plan_desc">"Только чтение и рассуждение. Ничего не изменяется и не запускается."</string>
     <string name="ui_record_voice_message">"Записать голосовое сообщение"</string>
     <string name="ui_stop_voice_input">"Остановить голосовой ввод"</string>
     <string name="ui_transcribe_voice_message">"Распознать голосовое сообщение"</string>

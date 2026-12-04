@@ -275,6 +275,9 @@
     <string name="ui_composer_placeholder">"যেকোনো কিছু জিজ্ঞাসা করুন, / কমান্ডের জন্য, @ কনটেক্সটের জন্য…"</string>
     <string name="ui_mode_build">"Build"</string>
     <string name="ui_mode_plan">"Plan"</string>
+    <string name="ui_mode_group">"মোড"</string>
+    <string name="ui_mode_build_desc">"কাজ শেষ করতে পড়ুন, সম্পাদনা করুন এবং চালান।"</string>
+    <string name="ui_mode_plan_desc">"শুধু পড়ুন ও বিশ্লেষণ করুন। কিছুই পরিবর্তন বা চালানো হয় না।"</string>
     <string name="ui_record_voice_message">"ভয়েস বার্তা রেকর্ড করুন"</string>
     <string name="ui_stop_voice_input">"ভয়েস ইনপুট বন্ধ করুন"</string>
     <string name="ui_transcribe_voice_message">"ভয়েস বার্তা প্রতিলিপি"</string>

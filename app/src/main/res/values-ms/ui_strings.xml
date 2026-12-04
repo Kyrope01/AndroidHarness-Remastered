@@ -275,6 +275,9 @@
     <string name="ui_composer_placeholder">"Tanya apa sahaja, / untuk arahan, @ untuk konteks…"</string>
     <string name="ui_mode_build">"Bina"</string>
     <string name="ui_mode_plan">"Rancang"</string>
+    <string name="ui_mode_group">"Mod"</string>
+    <string name="ui_mode_build_desc">"Baca, edit dan jalankan untuk menyelesaikan tugasan."</string>
+    <string name="ui_mode_plan_desc">"Baca dan fikir sahaja. Tiada apa yang diubah atau dijalankan."</string>
     <string name="ui_record_voice_message">"Rakam mesej suara"</string>
     <string name="ui_stop_voice_input">"Hentikan input suara"</string>
     <string name="ui_transcribe_voice_message">"Transkripsikan mesej suara"</string>

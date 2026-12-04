@@ -275,6 +275,9 @@
     <string name="ui_composer_placeholder">"问任何问题，/ 输入命令，@ 添加上下文…"</string>
     <string name="ui_mode_build">"构建"</string>
     <string name="ui_mode_plan">"计划"</string>
+    <string name="ui_mode_group">"模式"</string>
+    <string name="ui_mode_build_desc">"阅读、编辑并运行以完成任务。"</string>
+    <string name="ui_mode_plan_desc">"仅阅读与推理，不会更改或运行任何内容。"</string>
     <string name="ui_record_voice_message">"录制语音消息"</string>
     <string name="ui_stop_voice_input">"停止语音输入"</string>
     <string name="ui_transcribe_voice_message">"转录语音消息"</string>

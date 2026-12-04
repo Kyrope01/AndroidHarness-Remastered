@@ -275,6 +275,9 @@
     <string name="ui_composer_placeholder">"Frag alles, / für Befehle, @ für Kontext…"</string>
     <string name="ui_mode_build">"Bauen"</string>
     <string name="ui_mode_plan">"Planen"</string>
+    <string name="ui_mode_group">"Modus"</string>
+    <string name="ui_mode_build_desc">"Lesen, bearbeiten und ausführen, um die Aufgabe zu erledigen."</string>
+    <string name="ui_mode_plan_desc">"Nur lesen und abwägen. Nichts wird geändert oder ausgeführt."</string>
     <string name="ui_record_voice_message">"Sprachnachricht aufnehmen"</string>
     <string name="ui_stop_voice_input">"Spracheingabe stoppen"</string>
     <string name="ui_transcribe_voice_message">"Sprachnachricht transkribieren"</string>

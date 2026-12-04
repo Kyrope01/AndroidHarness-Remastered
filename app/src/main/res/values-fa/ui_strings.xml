@@ -275,6 +275,9 @@
     <string name="ui_composer_placeholder">"هر چه می‌خواهید بپرسید، / برای دستورها، @ برای زمینه…"</string>
     <string name="ui_mode_build">"ساخت"</string>
     <string name="ui_mode_plan">"برنامه‌ریزی"</string>
+    <string name="ui_mode_group">"حالت"</string>
+    <string name="ui_mode_build_desc">"برای انجام کار بخوانید، ویرایش کنید و اجرا کنید."</string>
+    <string name="ui_mode_plan_desc">"فقط خواندن و استدلال. هیچ چیزی تغییر نمی‌کند یا اجرا نمی‌شود."</string>
     <string name="ui_record_voice_message">"ضبط پیام صوتی"</string>
     <string name="ui_stop_voice_input">"توقف ورودی صوتی"</string>
     <string name="ui_transcribe_voice_message">"رونویسی پیام صوتی"</string>

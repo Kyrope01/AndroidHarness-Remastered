@@ -275,6 +275,9 @@
     <string name="ui_composer_placeholder">"اسأل أي شيء، / للأوامر، @ للسياق…"</string>
     <string name="ui_mode_build">"بناء"</string>
     <string name="ui_mode_plan">"تخطيط"</string>
+    <string name="ui_mode_group">"الوضع"</string>
+    <string name="ui_mode_build_desc">"اقرأ وحرّر ونفّذ لإنجاز المهمة."</string>
+    <string name="ui_mode_plan_desc">"القراءة والتحليل فقط. لا يتم تغيير أو تنفيذ أي شيء."</string>
     <string name="ui_record_voice_message">"تسجيل رسالة صوتية"</string>
     <string name="ui_stop_voice_input">"إيقاف الإدخال الصوتي"</string>
     <string name="ui_transcribe_voice_message">"تفريغ الرسالة الصوتية"</string>

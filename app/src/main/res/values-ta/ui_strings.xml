@@ -275,6 +275,9 @@
     <string name="ui_composer_placeholder">"எதையும் கேளுங்கள், / கட்டளைகளுக்கு, @ சூழலுக்கு…"</string>
     <string name="ui_mode_build">"Build"</string>
     <string name="ui_mode_plan">"Plan"</string>
+    <string name="ui_mode_group">"பயன்முறை"</string>
+    <string name="ui_mode_build_desc">"பணியை முடிக்க படித்து, திருத்தி, இயக்கவும்."</string>
+    <string name="ui_mode_plan_desc">"படித்து சிந்திப்பது மட்டும். எதுவும் மாற்றப்படவோ இயக்கப்படவோ இல்லை."</string>
     <string name="ui_record_voice_message">"குரல் செய்தியைப் பதிவு செய்"</string>
     <string name="ui_stop_voice_input">"குரல் உள்ளீட்டை நிறுத்து"</string>
     <string name="ui_transcribe_voice_message">"குரல் செய்தியை எழுது"</string>

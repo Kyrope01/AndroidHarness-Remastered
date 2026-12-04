@@ -275,6 +275,9 @@
     <string name="ui_composer_placeholder">"Her şeyi sorun, / komutlar için, @ bağlam için…"</string>
     <string name="ui_mode_build">"Oluştur"</string>
     <string name="ui_mode_plan">"Planla"</string>
+    <string name="ui_mode_group">"Mod"</string>
+    <string name="ui_mode_build_desc">"Görevi tamamlamak için okuyun, düzenleyin ve çalıştırın."</string>
+    <string name="ui_mode_plan_desc">"Yalnızca okuyup akıl yürütür. Hiçbir şey değiştirilmez veya çalıştırılmaz."</string>
     <string name="ui_record_voice_message">"Sesli mesaj kaydet"</string>
     <string name="ui_stop_voice_input">"Ses girişini durdur"</string>
     <string name="ui_transcribe_voice_message">"Sesli mesajı metne dönüştür"</string>

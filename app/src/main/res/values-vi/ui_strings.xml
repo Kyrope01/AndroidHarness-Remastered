@@ -275,6 +275,9 @@
     <string name="ui_composer_placeholder">"Hỏi bất cứ điều gì, / để nhập lệnh, @ để thêm ngữ cảnh…"</string>
     <string name="ui_mode_build">"Build"</string>
     <string name="ui_mode_plan">"Plan"</string>
+    <string name="ui_mode_group">"Chế độ"</string>
+    <string name="ui_mode_build_desc">"Đọc, chỉnh sửa và chạy để hoàn thành công việc."</string>
+    <string name="ui_mode_plan_desc">"Chỉ đọc và suy luận. Không có gì bị thay đổi hay chạy."</string>
     <string name="ui_record_voice_message">"Ghi âm tin nhắn thoại"</string>
     <string name="ui_stop_voice_input">"Dừng nhập bằng giọng nói"</string>
     <string name="ui_transcribe_voice_message">"Phiên âm tin nhắn thoại"</string>

@@ -275,6 +275,9 @@
     <string name="ui_composer_placeholder">"ถามอะไรก็ได้, / สำหรับคำสั่ง, @ สำหรับบริบท..."</string>
     <string name="ui_mode_build">"Build"</string>
     <string name="ui_mode_plan">"Plan"</string>
+    <string name="ui_mode_group">"โหมด"</string>
+    <string name="ui_mode_build_desc">"อ่าน แก้ไข และรันเพื่อทำงานให้เสร็จ"</string>
+    <string name="ui_mode_plan_desc">"อ่านและวิเคราะห์เท่านั้น ไม่มีการเปลี่ยนแปลงหรือรันใด ๆ"</string>
     <string name="ui_record_voice_message">"บันทึกข้อความเสียง"</string>
     <string name="ui_stop_voice_input">"หยุดการป้อนข้อมูลด้วยเสียง"</string>
     <string name="ui_transcribe_voice_message">"ถอดเสียงข้อความเสียง"</string>

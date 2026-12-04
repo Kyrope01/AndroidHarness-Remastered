@@ -275,6 +275,9 @@
     <string name="ui_composer_placeholder">"Pergunte qualquer coisa, / para comandos, @ para contexto…"</string>
     <string name="ui_mode_build">"Construir"</string>
     <string name="ui_mode_plan">"Planejar"</string>
+    <string name="ui_mode_group">"Modo"</string>
+    <string name="ui_mode_build_desc">"Leia, edite e execute para concluir a tarefa."</string>
+    <string name="ui_mode_plan_desc">"Apenas leitura e raciocínio. Nada é alterado ou executado."</string>
     <string name="ui_record_voice_message">"Gravar mensagem de voz"</string>
     <string name="ui_stop_voice_input">"Parar entrada de voz"</string>
     <string name="ui_transcribe_voice_message">"Transcrever mensagem de voz"</string>
