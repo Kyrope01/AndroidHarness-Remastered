@@ -277,7 +277,7 @@
     <string name="ui_mode_plan">"Planifier"</string>
     <string name="ui_mode_group">"Mode"</string>
     <string name="ui_mode_build_desc">"Lire, modifier et exécuter pour accomplir la tâche."</string>
-    <string name="ui_mode_plan_desc">"Lecture et raisonnement uniquement. Rien n'est modifié ni exécuté."</string>
+    <string name="ui_mode_plan_desc">"Lecture et raisonnement uniquement. Rien n\'est modifié ni exécuté."</string>
     <string name="ui_record_voice_message">"Enregistrer un message vocal"</string>
     <string name="ui_stop_voice_input">"Arrêter la saisie vocale"</string>
     <string name="ui_transcribe_voice_message">"Transcrire le message vocal"</string>
