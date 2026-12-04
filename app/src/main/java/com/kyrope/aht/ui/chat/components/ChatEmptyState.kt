@@ -4,7 +4,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -79,7 +78,7 @@ internal fun ChatEmptyState(
     onManageAgents: () -> Unit = {},
     showWorkspace: Boolean = false,
 ) {
-    BoxWithConstraints(modifier.fillMaxWidth().fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
+    Box(modifier.fillMaxWidth().fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
                 StartControls(
@@ -105,7 +104,8 @@ internal fun ChatEmptyState(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    HarnessWordmark(fillFraction = if (maxWidth < 360.dp) 0.92f else 0.82f)
+                    // A fraction of the pane, so the letters scale with the screen.
+                    HarnessWordmark(fillFraction = 0.86f)
                     Spacer(Modifier.height(14.dp))
                     Text(
                         stringResource(if (code) R.string.ui_what_do_you_want_to_build else R.string.chat_empty_title),
