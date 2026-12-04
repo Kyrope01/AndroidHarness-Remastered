@@ -96,10 +96,10 @@ class DesktopInputDeviceTest {
         await { find("Delete") != null }
         tap("Delete"); tap("Delete chat")
         await { runBlocking { c.sessions.session(first) == null } }
+        // The welcome screen is the AH mark alone now: no starters, no funding row.
         await { find("What do you want to build?") != null }
-        assertNotNull(find("Create a Python hello world and run it"))
-        assertNotNull(find("Build a simple HTML landing page"))
-        assertNotNull(find("Donate"))
+        assertNull(find("Create a Python hello world and run it"))
+        assertNull(find("Donate"))
         assertNotNull(find("Native other chat"))
     }
 

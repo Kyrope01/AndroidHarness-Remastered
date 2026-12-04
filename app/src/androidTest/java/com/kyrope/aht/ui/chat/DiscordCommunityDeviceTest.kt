@@ -20,7 +20,7 @@ import com.kyrope.aht.HarnessApp
 import com.kyrope.aht.R
 import com.kyrope.aht.data.ThemeMode
 import com.kyrope.aht.ui.chat.components.DISCORD_INVITE_URL
-import com.kyrope.aht.ui.chat.components.EmptyState
+import com.kyrope.aht.ui.chat.components.DonationFundingNotice
 import com.kyrope.aht.ui.theme.HarnessTheme
 import java.io.File
 import kotlinx.coroutines.flow.first
@@ -39,14 +39,14 @@ class DiscordCommunityDeviceTest {
         assertEquals("https://discord.gg/NdC5K3XeWF", DISCORD_INVITE_URL)
     }
 
-    @Test fun dismissingFundingMessagePersistsAcrossRecreationAndBothSections(): Unit = runBlocking {
+    @Test fun dismissingFundingMessagePersistsAcrossRecreation(): Unit = runBlocking {
         val settings = (context.applicationContext as HarnessApp).container.settings
         val saved = settings.donationNoticeDismissed.first()
-        val chat = mutableStateOf(true)
         fun display(host: ChatListTestActivity) = host.setContent {
             HarnessTheme(ThemeMode.LIGHT, dynamicColor = false) {
                 Surface(Modifier.fillMaxSize().safeDrawingPadding()) {
-                    EmptyState(true, {}, {}, chatOnly = chat.value, modifier = Modifier.fillMaxSize())
+                    // The funding note now lives in the navigation drawer's footer.
+                    Column(Modifier.fillMaxSize()) { DonationFundingNotice() }
                 }
             }
         }
@@ -66,15 +66,11 @@ class DiscordCommunityDeviceTest {
                 scenario.onActivity(::display)
                 reveal(label(R.string.chat_support_discord))
                 assertNull(find(label(R.string.donate_funding_message)))
-                scenario.onActivity { chat.value = false }
-                reveal(label(R.string.chat_support_discord))
-                assertNull(find(label(R.string.donate_funding_message)))
             }
         } finally { settings.setDonationNoticeDismissed(saved) }
     }
 
-    @Test fun chatAndCodeOfferCoffeeAndDiscordWithLargeText() {
-        val chat = mutableStateOf(true)
+    @Test fun drawerFooterOffersCoffeeAndDiscordWithLargeText() {
         val dark = mutableStateOf(false)
         ActivityScenario.launch(ChatListTestActivity::class.java).use { scenario ->
             scenario.onActivity { host -> host.setContent {
@@ -83,18 +79,18 @@ class DiscordCommunityDeviceTest {
                     HarnessTheme(if (dark.value) ThemeMode.DARK else ThemeMode.LIGHT, dynamicColor = false) {
                         Surface(Modifier.fillMaxSize()) {
                             Box(Modifier.width(320.dp).fillMaxHeight().safeDrawingPadding()) {
-                                EmptyState(true, {}, {}, chatOnly = chat.value, modifier = Modifier.fillMaxSize())
+                                Column(Modifier.fillMaxSize()) { DonationFundingNotice() }
                             }
                         }
                     }
                 }
             } }
-            for (isChat in listOf(true, false)) for (isDark in listOf(false, true)) {
-                scenario.onActivity { chat.value = isChat; dark.value = isDark }
-                // Chat and Code show donation and Discord as two quiet chips side by side.
+            for (isDark in listOf(false, true)) {
+                scenario.onActivity { dark.value = isDark }
+                // Donation and Discord stay two quiet chips side by side.
                 reveal(label(R.string.chat_support_discord))
                 assertNotNull(find(label(R.string.ui_donate)))
-                screenshot("discord-${if (isChat) "chat" else "code"}-${if (isDark) "dark" else "light"}-row")
+                screenshot("discord-${if (isDark) "dark" else "light"}-row")
             }
         }
     }

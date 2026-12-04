@@ -1,12 +1,6 @@
 package com.kyrope.aht.ui.chat.components
 
-import android.content.ActivityNotFoundException
-import android.content.Intent
-import android.net.Uri
-import android.widget.Toast
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,7 +10,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -41,11 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -88,6 +77,8 @@ internal fun ChatEmptyState(
     onManageAgents: () -> Unit = {},
     showWorkspace: Boolean = false,
 ) {
+    val chatLabel = stringResource(R.string.chat_empty_title)
+    val codeLabel = stringResource(R.string.ui_what_do_you_want_to_build)
     Box(modifier.fillMaxWidth().fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
@@ -114,16 +105,14 @@ internal fun ChatEmptyState(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    // A fraction of the pane, so the letters scale with the screen.
-                    HarnessWordmark(fillFraction = 0.86f)
-                    Spacer(Modifier.height(14.dp))
-                    Text(
-                        stringResource(if (code) R.string.ui_what_do_you_want_to_build else R.string.chat_empty_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    // Just the mark: no headline, no starters, no funding row underneath.
+                    // The label keeps the screen findable for TalkBack and UI tests.
+                    HarnessWordmark(
+                        Modifier.semantics {
+                            contentDescription = if (code) codeLabel else chatLabel
+                        },
+                        fillFraction = 0.6f,
                     )
-                    Spacer(Modifier.height(12.dp))
-                    ChatSupportLinks()
                 }
             }
         }
@@ -278,54 +267,5 @@ private fun <T> StartDropdown(
                 }
             }
         }
-    }
-}
-
-/** Donation and community stay available but quiet, under the wordmark. */
-@Composable
-private fun ChatSupportLinks() {
-    val context = LocalContext.current
-    val noBrowserCoffee = stringResource(R.string.ui_no_browser_available_visit_buymeacoffee_com_sanuj7)
-    val noBrowserDiscord = stringResource(R.string.discord_no_browser)
-    fun open(url: String, fallback: String) {
-        try {
-            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-        } catch (_: ActivityNotFoundException) {
-            Toast.makeText(context, fallback, Toast.LENGTH_LONG).show()
-        }
-    }
-    Column(Modifier.fillMaxWidth().widthIn(max = 420.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        DonationFundingNotice()
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), modifier = Modifier.fillMaxWidth()) {
-            SupportChip(
-                painterResource(R.drawable.ic_buy_me_a_coffee), Color(0xFFFFDD00), null,
-                stringResource(R.string.ui_donate), stringResource(R.string.ui_open_buy_me_a_coffee),
-            ) { open(DONATION_URL, noBrowserCoffee) }
-            SupportChip(
-                painterResource(R.drawable.ic_discord), DiscordBlurple, Color.White,
-                stringResource(R.string.chat_support_discord), stringResource(R.string.discord_open_invite),
-            ) { open(DISCORD_INVITE_URL, noBrowserDiscord) }
-        }
-    }
-}
-
-@Composable
-private fun SupportChip(icon: Painter, badge: Color, tint: Color?, label: String, clickLabel: String, onClick: () -> Unit) {
-    val scheme = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(50)
-    Row(
-        Modifier
-            .clip(shape)
-            .clickable(role = Role.Button, onClickLabel = clickLabel, onClick = onClick)
-            .heightIn(min = 44.dp)
-            .padding(start = 8.dp, end = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(Modifier.size(24.dp).background(badge, RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
-            if (tint != null) Icon(icon, null, Modifier.size(14.dp), tint = tint)
-            else Image(icon, null, Modifier.size(18.dp))
-        }
-        Spacer(Modifier.width(8.dp))
-        Text(label, style = MaterialTheme.typography.labelLarge, color = scheme.onSurfaceVariant)
     }
 }

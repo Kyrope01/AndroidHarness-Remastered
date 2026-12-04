@@ -224,6 +224,9 @@ internal fun ProjectNavigationSidebar(
                 SidebarFooterPill(uiContext.getString(R.string.settings_page_title), Icons.Outlined.Settings,
                     currentRoute == "settings", Modifier.weight(1f), onClick = onSettings)
             }
+            // The funding note and its Donate/Discord chips live here now that the welcome
+            // screen is just the mark.
+            com.kyrope.aht.ui.chat.components.DonationFundingNotice()
         }
     }
     // The drawer's opening focus request should land here, not in chat search.
