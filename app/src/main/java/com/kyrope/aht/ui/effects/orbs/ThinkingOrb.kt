@@ -4,7 +4,7 @@
  * app/src/main/assets/licenses/kraft.txt. Kraft ports these effects from
  * Libraries.dev (https://github.com/Jakubantalik/Libraries.dev), Copyright (c) 2026
  * Jakub Antalik, MIT License. Changes: package renamed, frozen-time option removed,
- * accessibility label made overridable.
+ * accessibility label made overridable, system reduced-motion freeze removed.
  */
 package com.kyrope.aht.ui.effects.orbs
 
@@ -27,7 +27,6 @@ import com.kyrope.aht.ui.effects.core.isDark
 import com.kyrope.aht.ui.effects.core.jsRound
 import com.kyrope.aht.ui.effects.core.rememberEffectActivity
 import com.kyrope.aht.ui.effects.core.rememberEffectTime
-import com.kyrope.aht.ui.effects.core.rememberReducedMotion
 
 /**
  * Orbs that think while you wait — the port of thinking-orbs' `<ThinkingOrb>`.
@@ -35,7 +34,8 @@ import com.kyrope.aht.ui.effects.core.rememberReducedMotion
  * Nine [OrbState]s, each a dotted 3D figure that is rotated, depth-shaded and z-sorted every
  * frame. [size] picks the tuned geometry (64 or 20; 32 interpolates); [displaySize] scales the
  * drawing — not a bitmap — so any size stays sharp. [color] tints the grey ink ramp. All orbs share
- * one clock, so identical orbs stay in phase; reduced motion shows a static frame.
+ * one clock, so identical orbs stay in phase. An orb holds still only while it is off screen, its
+ * window is stopped, or [paused] is set; it keeps moving whatever the system animation scale is.
  *
  * @param description accessibility label; `null` makes the orb decorative.
  */
@@ -53,11 +53,10 @@ fun ThinkingOrb(
 ) {
     val resolved = remember(state, size) { resolvePreset(state, size) }
     val dark = theme.isDark()
-    val reduced = rememberReducedMotion()
     val activity = rememberEffectActivity()
     val time = rememberEffectTime(
         speed = resolved.speed * speed,
-        running = activity.isActive && !paused && !reduced,
+        running = activity.isActive && !paused,
     )
     val frame = remember { OrbFrame() }
 
@@ -67,8 +66,7 @@ fun ThinkingOrb(
             .size(displaySize)
             .semantics { if (description != null) contentDescription = description },
     ) {
-        val t = if (reduced) 0.6 else time.seconds
-        buildFrame(resolved.mode, size.px.toDouble(), t, resolved.opts, frame)
+        buildFrame(resolved.mode, size.px.toDouble(), time.seconds, resolved.opts, frame)
         val scale = this.size.width / size.px
         scale(scale, pivot = Offset.Zero) {
             drawOrbFrame(frame, dark, color)

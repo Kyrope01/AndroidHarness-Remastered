@@ -54,8 +54,7 @@ class EffectTime internal constructor(initialSeconds: Double) {
  * A frame-driven clock on the shared [EffectClock] epoch.
  *
  * Time advances by `dt · speed`, so speed changes never jump, and it holds still while
- * [running] is false (off-screen, backgrounded, paused, reduced motion) and resumes from where it
- * stopped.
+ * [running] is false (off-screen, backgrounded, paused) and resumes from where it stopped.
  */
 @Composable
 fun rememberEffectTime(speed: Double = 1.0, running: Boolean = true): EffectTime {
