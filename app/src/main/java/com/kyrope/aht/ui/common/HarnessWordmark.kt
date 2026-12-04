@@ -67,13 +67,17 @@ fun HarnessWordmark(
             )
         } else remember { androidx.compose.runtime.mutableFloatStateOf(0.5f) }
 
+        // The glyph box sits centred in the canvas; solving this here (rather than
+        // inside the draw lambda) lets the gradient stay a cacheable value.
+        val glyphTopY = (with(density) { boxHeight.toPx() } - Mark.VIEWPORT * scale) / 2f
+
         // Light from above, settling darker toward the baseline. Built once per size,
         // not once per frame, so the sweep only costs two draw passes.
-        val engrave = remember(topInk, bottomInk, scale) {
+        val engrave = remember(topInk, bottomInk, scale, glyphTopY) {
             Brush.verticalGradient(
                 listOf(topInk, bottomInk),
-                startY = Mark.TOP * scale,
-                endY = Mark.BOTTOM * scale,
+                startY = glyphTopY + Mark.TOP * scale,
+                endY = glyphTopY + Mark.BOTTOM * scale,
             )
         }
         val sweepPaint = remember(crest) { SolidColor(crest.copy(alpha = crest.alpha * 0.85f)) }
@@ -81,9 +85,8 @@ fun HarnessWordmark(
         Canvas(Modifier.fillMaxWidth().height(boxHeight)) {
             // Place the 24-unit box centered in the canvas, at the solved scale.
             val originX = (size.width - Mark.VIEWPORT * scale) / 2f
-            val originY = (size.height - Mark.VIEWPORT * scale) / 2f
             fun paintMonogram(brush: Brush) = withTransform({
-                translate(originX, originY)
+                translate(originX, glyphTopY)
                 scale(scale, scale, pivot = Offset.Zero)
             }) { paths.forEach { drawPath(it, brush) } }
 

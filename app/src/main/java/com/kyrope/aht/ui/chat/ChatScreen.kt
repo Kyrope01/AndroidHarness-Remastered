@@ -1754,45 +1754,47 @@ private fun ChatScreenContent(
                     map
                 }
                 // Every model that answered in a turn, in order, so a fallback mid-turn shows both.
-                val turnModels = remember(state.messages) {
+                val turnModels by remember { derivedStateOf {
                     state.messages.filter { it.turnId != null && it.role == Role.ASSISTANT }
                         .groupBy { it.turnId!! }
                         .mapValues { (_, messages) -> messages.mapNotNull { m ->
                             m.generation.model?.let { com.kyrope.aht.core.ChatExperience.modelLabel(it) ?: it }
                         }.distinct() }
-                }
-                val turnSpeeds = remember(state.messages) {
+                } }
+                val turnSpeeds by remember { derivedStateOf {
                     state.messages.filter { it.turnId != null }
                         .groupBy { it.turnId!! }
                         .mapValues { (_, messages) -> turnTokensPerSecond(messages) }
-                }
-                val turnActivities = remember(state.messages) {
-                    completedTurnActivities(state.messages)
-                }
+                } }
+                // derivedStateOf, not remember: the streaming tick republishes the
+                // whole state ~60x/s while messages is unchanged, and remember's key
+                // is only consulted on recomposition. Reading lazily means this fold
+                // over every message runs when a row actually asks for it.
+                val turnActivities by remember { derivedStateOf { completedTurnActivities(state.messages) } }
                 // Code feed: runs of read-only steps fold into one explore card while a turn works.
-                val codePlan = remember(state.messages, state.conversation.isChat) {
+                val codePlan by remember { derivedStateOf {
                     if (state.conversation.isChat) com.kyrope.aht.agent.CodeActivityGroups.Plan.EMPTY
                     else com.kyrope.aht.agent.CodeActivityGroups.plan(state.messages)
-                }
-                val chatTurns = remember(state.messages, state.conversation.isChat) {
+                } }
+                val chatTurns by remember { derivedStateOf {
                     if (state.conversation.isChat) state.messages.groupBy { it.turnId } else emptyMap()
-                }
+                } }
                 // The answer places past chat cards itself with a chats block. When it found chats
                 // and placed none, the ones it settled on go under the finished answer, so cards
                 // never pop in while it is still searching.
-                val turnHistory = remember(state.messages) {
+                val turnHistory by remember { derivedStateOf {
                     state.messages.filter { it.turnId != null }.groupBy { it.turnId!! }
                         .mapValues { (_, messages) ->
                             val answer = messages.lastOrNull { it.role == Role.ASSISTANT && it.text.isNotBlank() }?.text.orEmpty()
                             com.kyrope.aht.core.ChatHistoryPresentation.fallback(messages, answer)
                         }
                         .filterValues { it.isNotEmpty() }
-                }
-                val turnVerification = remember(state.messages) {
+                } }
+                val turnVerification by remember { derivedStateOf {
                     state.messages.filter { it.turnId != null }.groupBy { it.turnId }
                         .mapValues { (_, messages) -> com.kyrope.aht.agent.VerificationEvidence.collect(messages) }
-                }
-                val skillUsedByMessage = remember(state.messages) {
+                } }
+                val skillUsedByMessage by remember { derivedStateOf {
                     val map = HashMap<String, List<String>>()
                     for (m in state.messages) {
                         if (m.role == Role.ASSISTANT && m.id != null) {
@@ -1811,7 +1813,7 @@ private fun ChatScreenContent(
                         }
                     }
                     map
-                }
+                } }
 
                 // "Speak every reply" reads each assistant block as it lands,
                 // including progress commentary between tool calls, not just
