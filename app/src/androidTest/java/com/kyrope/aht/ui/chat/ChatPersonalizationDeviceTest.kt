@@ -280,7 +280,12 @@ class ChatPersonalizationDeviceTest {
                         Column(Modifier.fillMaxSize().safeDrawingPadding()) {
                             if (chat.value) com.kyrope.aht.ui.chat.components.ChatPersonalizationDropdown(
                                 enabled.value, true, onSelect = { enabled.value = it })
-                            EmptyState(true, {}, {}, chatOnly = chat.value, modifier = Modifier.weight(1f))
+                            EmptyState(
+                                hasProvider = true,
+                                onAddProvider = {},
+                                chatOnly = chat.value,
+                                modifier = Modifier.weight(1f),
+                            )
                         }
                     } }
                 }
