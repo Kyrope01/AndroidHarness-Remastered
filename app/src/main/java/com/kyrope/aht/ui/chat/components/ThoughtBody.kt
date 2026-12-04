@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import com.kyrope.aht.ui.theme.HarnessMono
 import com.kyrope.aht.ui.theme.LocalChatLayout
 import kotlin.math.roundToInt
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 /*
  * Geometry of a thinking body. The rail runs under the right half of the header orb; a marker
@@ -125,7 +125,7 @@ internal fun ThoughtPoint(item: ThoughtItem, widestNumber: String, modifier: Mod
 
 @Composable
 private fun BulletDot() {
-    Box(Modifier.size(5.dp).background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .85f), CircleShape))
+    Box(Modifier.size(5.dp).background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .85f), HarnessRoundedShape))
 }
 
 /**

@@ -17,7 +17,6 @@ import com.kyrope.aht.ui.chat.UserScrollObserver
 import com.kyrope.aht.ui.chat.containChatDetailScroll
 import com.kyrope.aht.ui.chat.rememberChatListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -59,6 +58,8 @@ import com.kyrope.aht.ui.effects.orbs.OrbSize
 import com.kyrope.aht.ui.effects.orbs.ThinkingOrb
 import com.kyrope.aht.ui.effects.orbs.state
 import com.kyrope.aht.ui.theme.LocalThinkingOrb
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
+import com.kyrope.aht.ui.theme.HarnessCorner
 
 /** One chronological disclosure for a Chat turn; the final answer stays outside. */
 @Composable
@@ -562,7 +563,7 @@ internal fun ChatSources(messages: List<ChatMessage>, onOpenUrl: (String) -> Uni
 @Composable
 internal fun ChatMemorySaved(label: Int = R.string.chat_memory_saved, onClick: () -> Unit = {}) {
     val scheme = MaterialTheme.colorScheme
-    Surface(onClick = onClick, shape = RoundedCornerShape(50), color = scheme.secondaryContainer.copy(alpha = 0.65f)) {
+    Surface(onClick = onClick, shape = RoundedCornerShape(HarnessCorner), color = scheme.secondaryContainer.copy(alpha = 0.65f)) {
         Row(
             Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -658,7 +659,7 @@ private fun ChatActivityGlyph(name: String?, live: Boolean, motion: Boolean) {
             0f at 2200
         }), label = "Chat eye scan").value
     }
-    Box(Modifier.size(28.dp).background(scheme.surfaceContainerHigh.copy(alpha = .65f), CircleShape), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(28.dp).background(scheme.surfaceContainerHigh.copy(alpha = .65f), HarnessRoundedShape), contentAlignment = Alignment.Center) {
         if (live) Canvas(Modifier.fillMaxSize()) {
             drawArc(scheme.onSurfaceVariant.copy(alpha = .35f), angle - 90f, 95f, false,
                 topLeft = Offset(1.dp.toPx(), 1.dp.toPx()), size = size.copy(width = size.width - 2.dp.toPx(), height = size.height - 2.dp.toPx()),

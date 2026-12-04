@@ -74,6 +74,7 @@ import kotlinx.coroutines.withContext
 import com.kyrope.aht.ui.common.Button
 import com.kyrope.aht.ui.common.IconButton
 import com.kyrope.aht.ui.common.TextButton
+import com.kyrope.aht.ui.theme.HarnessCorner
 
 /**
  * One tappable provider brand. Everything except [label] is plumbing the UI
@@ -611,7 +612,7 @@ private fun ProviderFlowHeader(
                 Spacer(Modifier.width(8.dp))
                 Surface(
                     color = scheme.surfaceContainerHigh,
-                    shape = RoundedCornerShape(50),
+                    shape = RoundedCornerShape(HarnessCorner),
                 ) {
                     Text(
                         when (step) {
@@ -902,7 +903,7 @@ private fun ProviderRow(
                         style = MaterialTheme.typography.labelSmall,
                         color = if (selected) scheme.onSecondaryContainer else scheme.onTertiaryContainer,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(50))
+                            .clip(RoundedCornerShape(HarnessCorner))
                             .background(if (selected) scheme.primary.copy(alpha = 0.16f) else scheme.tertiaryContainer)
                             .padding(horizontal = 7.dp, vertical = 2.dp),
                     )

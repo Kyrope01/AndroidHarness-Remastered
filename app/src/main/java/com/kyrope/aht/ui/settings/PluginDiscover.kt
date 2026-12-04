@@ -6,7 +6,6 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -36,6 +35,7 @@ import com.kyrope.aht.ui.common.IconButton
 import com.kyrope.aht.ui.common.OutlinedButton
 import com.kyrope.aht.ui.common.TextButton
 import com.kyrope.aht.ui.common.formatTokenCount
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 /** A pill-shaped search field shared by Discover, Installed and the skills manager. */
 @Composable
@@ -53,7 +53,7 @@ internal fun ExpressiveSearchField(
         onValueChange = onValueChange,
         modifier = modifier.fillMaxWidth().heightIn(min = 56.dp),
         singleLine = true,
-        shape = CircleShape,
+        shape = HarnessRoundedShape,
         placeholder = { Text(placeholder, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         leadingIcon = { Icon(Icons.Rounded.Search, null) },
         trailingIcon = {
@@ -97,7 +97,7 @@ internal fun <T> MenuFilterChip(
             label = { Text(if (value == default && !alwaysShowValue) label else current, maxLines = 1) },
             leadingIcon = { Icon(icon, null, Modifier.size(FilterChipDefaults.IconSize)) },
             trailingIcon = { Icon(Icons.Rounded.ArrowDropDown, null, Modifier.size(FilterChipDefaults.IconSize)) },
-            shape = CircleShape,
+            shape = HarnessRoundedShape,
             modifier = Modifier.semantics { contentDescription = "$label: $current" },
         )
         ExpressiveDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
@@ -234,7 +234,7 @@ internal fun KindBadge(kind: String, modifier: Modifier = Modifier, size: Int = 
 @Composable
 internal fun StatPill(icon: ImageVector?, text: String, modifier: Modifier = Modifier,
     container: Color = MaterialTheme.colorScheme.surfaceContainerHighest, content: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
-    Surface(modifier, shape = CircleShape, color = container, contentColor = content) {
+    Surface(modifier, shape = HarnessRoundedShape, color = container, contentColor = content) {
         Row(Modifier.padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             icon?.let { Icon(it, null, Modifier.size(14.dp)) }

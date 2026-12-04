@@ -55,6 +55,7 @@ import kotlinx.coroutines.launch
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import com.kyrope.aht.ui.common.IconButton
 import com.kyrope.aht.ui.common.TextButton
+import com.kyrope.aht.ui.theme.HarnessCorner
 
 /** Minimal full-screen image viewer: black canvas, pinch to zoom, save and share. */
 @Composable
@@ -147,7 +148,7 @@ internal fun ImageViewerDialog(
                             ).show()
                         }
                     },
-                    shape = RoundedCornerShape(50),
+                    shape = RoundedCornerShape(HarnessCorner),
                     color = Color.White,
                 ) {
                     Row(
@@ -191,7 +192,7 @@ internal fun ImageViewerDialog(
                     modifier = Modifier.align(Alignment.BottomCenter)
                         .navigationBarsPadding()
                         .padding(bottom = 20.dp)
-                        .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(50))
+                        .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(HarnessCorner))
                         .padding(horizontal = 10.dp, vertical = 4.dp),
                 )
             }

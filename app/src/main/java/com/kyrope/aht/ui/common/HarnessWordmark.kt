@@ -96,9 +96,8 @@ fun HarnessWordmark(
             val span = Mark.GLYPH_WIDTH * scale
             val travel = span + span * BAND_OVERSCAN * 2f
             val center = left - span * BAND_OVERSCAN + clock.value * travel
-            band(paint, left, span, center, span * 0.24f, crest.copy(alpha = crest.alpha * 0.14f))
-            band(paint, left, span, center, span * 0.10f, crest.copy(alpha = crest.alpha * 0.45f))
-            band(paint, left, span, center, span * 0.045f, crest.copy(alpha = crest.alpha * 0.9f))
+            // One wide, solid band: a single white sweep rather than layered stripes.
+            band(paint, left, span, center, span * 0.16f, crest.copy(alpha = crest.alpha * 0.85f))
         }
     }
 }

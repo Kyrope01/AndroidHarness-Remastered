@@ -15,7 +15,6 @@ import com.kyrope.aht.ui.theme.motionBlur
 import androidx.compose.ui.semantics.heading
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.runtime.getValue
@@ -44,6 +43,7 @@ import com.kyrope.aht.ui.common.ProviderGlyph
 import androidx.compose.ui.unit.dp
 import com.kyrope.aht.ui.common.IconButton
 import androidx.compose.material.icons.rounded.Vibration
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 @Composable
 internal fun SettingsHome(
@@ -85,7 +85,7 @@ internal fun SettingsHome(
                     }
                 },
                 singleLine = true,
-                shape = CircleShape,
+                shape = HarnessRoundedShape,
                 colors = OutlinedTextFieldDefaults.colors(
                     unfocusedContainerColor = colors.surfaceContainerHigh,
                     focusedContainerColor = colors.surfaceContainerHigh,
@@ -186,7 +186,7 @@ internal fun DesktopSettingsNavigation(
                     Icon(Icons.Rounded.Close, stringResource(R.string.settings_search_clear), Modifier.size(18.dp))
                 } },
                 textStyle = MaterialTheme.typography.bodySmall,
-                shape = CircleShape,
+                shape = HarnessRoundedShape,
                 modifier = Modifier.fillMaxWidth().padding(12.dp))
             LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)) {
                 val sections = customSections.filter { it.name.contains(query.trim(), ignoreCase = true) }

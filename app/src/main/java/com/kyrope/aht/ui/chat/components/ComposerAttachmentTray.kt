@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -56,6 +55,7 @@ import com.kyrope.aht.ui.chat.FileAttachment
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 private val TileHeight = 64.dp
 private val TileShape = RoundedCornerShape(14.dp)
@@ -170,15 +170,15 @@ private fun RemoveBadge(onRemove: () -> Unit, modifier: Modifier = Modifier) {
     Box(
         modifier
             .size(28.dp)
-            .clip(CircleShape)
+            .clip(HarnessRoundedShape)
             .clickable(onClick = onRemove)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
         Box(
-            Modifier.size(20.dp).clip(CircleShape)
+            Modifier.size(20.dp).clip(HarnessRoundedShape)
                 .background(Color.Black.copy(alpha = 0.62f))
-                .border(1.dp, Color.White.copy(alpha = 0.85f), CircleShape),
+                .border(1.dp, Color.White.copy(alpha = 0.85f), HarnessRoundedShape),
             contentAlignment = Alignment.Center,
         ) {
             Icon(Icons.Filled.Close, null, tint = Color.White, modifier = Modifier.size(12.dp))

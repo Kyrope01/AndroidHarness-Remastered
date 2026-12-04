@@ -40,7 +40,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Archive
@@ -102,6 +101,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 internal sealed interface BackupSheetMode {
     data object Export : BackupSheetMode
@@ -563,7 +563,7 @@ private fun ChatRow(
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             badge?.let {
-                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.tertiaryContainer, modifier = Modifier.padding(end = 8.dp)) {
+                Surface(shape = HarnessRoundedShape, color = MaterialTheme.colorScheme.tertiaryContainer, modifier = Modifier.padding(end = 8.dp)) {
                     Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onTertiaryContainer,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
                 }
@@ -580,7 +580,7 @@ private fun StatPill(text: String, index: Int, icon: ImageVector? = null) {
         if (pop.value < 1f) { delay(120L + index * 70L); pop.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMedium)) }
     }
     Surface(
-        shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        shape = HarnessRoundedShape, color = MaterialTheme.colorScheme.surfaceContainerHighest,
         modifier = Modifier.graphicsLayer { scaleX = pop.value; scaleY = pop.value; alpha = pop.value.coerceIn(0f, 1f) },
     ) {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -653,7 +653,7 @@ private fun SuccessPanel(
     Column(Modifier.fillMaxWidth().padding(vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Surface(
-            shape = CircleShape, color = MaterialTheme.colorScheme.primary,
+            shape = HarnessRoundedShape, color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(96.dp).graphicsLayer {
                 scaleX = badge.value; scaleY = badge.value
                 rotationZ = (1f - badge.value) * -60f
@@ -693,7 +693,7 @@ private fun FailurePanel(title: String, message: String, onRetry: (() -> Unit)?,
     Column(Modifier.fillMaxWidth().padding(vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Surface(
-            shape = CircleShape, color = MaterialTheme.colorScheme.errorContainer,
+            shape = HarnessRoundedShape, color = MaterialTheme.colorScheme.errorContainer,
             modifier = Modifier.size(88.dp).graphicsLayer { translationX = shake.value.dp.toPx() },
         ) {
             Box(contentAlignment = Alignment.Center) {

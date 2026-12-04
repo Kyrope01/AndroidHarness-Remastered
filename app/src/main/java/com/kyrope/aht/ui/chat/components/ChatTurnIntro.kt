@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -46,6 +45,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 private const val WORDMARK = "Android Harness"
 
@@ -97,7 +97,7 @@ internal fun ChatTurnIntro(started: Boolean, onFinished: () -> Unit, modifier: M
                     scaleX = 0.5f + 0.5f * p
                     scaleY = 0.5f + 0.5f * p
                 }
-                .background(scheme.surfaceContainerHigh.copy(alpha = .65f), CircleShape),
+                .background(scheme.surfaceContainerHigh.copy(alpha = .65f), HarnessRoundedShape),
             contentAlignment = Alignment.Center,
         ) {
             // The same thin working arc the live row draws, so the handoff is seamless.

@@ -12,7 +12,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -45,6 +44,7 @@ import androidx.compose.ui.res.pluralStringResource
 import com.kyrope.aht.ui.common.IconButton
 import com.kyrope.aht.ui.common.OutlinedButton
 import com.kyrope.aht.ui.common.TextButton
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -629,7 +629,7 @@ private fun pluginProgressLabel(progress: PluginProgress?): String = stringResou
 private fun PluginInstallingContent(name: String, progress: PluginProgress?) {
     Column(Modifier.fillMaxWidth().padding(vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer, shadowElevation = 6.dp) {
+        Surface(shape = HarnessRoundedShape, color = MaterialTheme.colorScheme.primaryContainer, shadowElevation = 6.dp) {
             LoadingIndicator(Modifier.padding(20.dp).size(72.dp))
         }
         Text(name, style = MaterialTheme.typography.titleLarge, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
@@ -711,7 +711,7 @@ private fun PluginInstallDialog(candidate: PreparedPlugin, workspace: WorkspaceF
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(candidate.contents.name, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    if (candidate.contents.version.isNotBlank()) Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer) {
+                    if (candidate.contents.version.isNotBlank()) Surface(shape = HarnessRoundedShape, color = MaterialTheme.colorScheme.secondaryContainer) {
                         Text(candidate.contents.version, Modifier.padding(horizontal = 10.dp, vertical = 2.dp),
                             style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
                     }

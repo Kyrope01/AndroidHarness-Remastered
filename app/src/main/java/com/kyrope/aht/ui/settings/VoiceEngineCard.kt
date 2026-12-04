@@ -79,6 +79,7 @@ import com.kyrope.aht.ui.common.FilledTonalButton
 import com.kyrope.aht.ui.theme.LocalStatusColors
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 /*
  * The two engine cards of the Voice & speech page: Listening (speech to text) and
@@ -522,7 +523,7 @@ internal fun VoiceNote(
     ) {
         if (good) {
             val success = LocalStatusColors.current.success
-            Box(Modifier.size(40.dp).background(success.copy(alpha = 0.16f), androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(40.dp).background(success.copy(alpha = 0.16f), HarnessRoundedShape), contentAlignment = Alignment.Center) {
                 Icon(icon, null, Modifier.size(20.dp), tint = success)
             }
         } else {

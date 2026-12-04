@@ -24,7 +24,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Check
@@ -36,6 +35,7 @@ import com.kyrope.aht.data.db.UsageEventEntity
 import com.kyrope.aht.llm.ModelsDev
 import com.kyrope.aht.ui.theme.LocalStatusColors
 import java.util.Locale
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 internal data class CacheUsageSummary(
     val input: Long,
@@ -167,7 +167,7 @@ internal fun CacheUsageFooter(rows: List<UsageEventEntity>, running: Boolean = f
         ) {
             if (speedLabel.isNotBlank()) {
                 Row(
-                    Modifier.background(scheme.surfaceContainerHigh, CircleShape).padding(horizontal = 10.dp, vertical = 5.dp),
+                    Modifier.background(scheme.surfaceContainerHigh, HarnessRoundedShape).padding(horizontal = 10.dp, vertical = 5.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
@@ -209,7 +209,7 @@ internal fun CacheUsageFooter(rows: List<UsageEventEntity>, running: Boolean = f
                     Text(uiContext.getString(R.string.ui_last_completed).trimStart(' ', '·').trim(),
                         style = MaterialTheme.typography.labelSmall, color = onContainer.copy(alpha = .7f), maxLines = 1)
                 }
-                if (rows.isNotEmpty()) Box(Modifier.size(22.dp).background(scheme.surfaceContainerHighest.copy(alpha = .7f), CircleShape),
+                if (rows.isNotEmpty()) Box(Modifier.size(22.dp).background(scheme.surfaceContainerHighest.copy(alpha = .7f), HarnessRoundedShape),
                     contentAlignment = Alignment.Center) {
                     Icon(Icons.Default.ExpandMore,
                         if (expanded) uiContext.getString(R.string.ui_hide_cache_details) else uiContext.getString(R.string.ui_show_cache_details),
@@ -316,8 +316,8 @@ private fun CacheRequestRow(index: Int, row: UsageEventEntity, success: androidx
                 style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant,
             )
         }
-        Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(scheme.surfaceContainerHighest)) {
-            if (valid) Box(Modifier.fillMaxHeight().fillMaxWidth(fill.value.coerceIn(0f, 1f)).clip(CircleShape)
+        Box(Modifier.fillMaxWidth().height(6.dp).clip(HarnessRoundedShape).background(scheme.surfaceContainerHighest)) {
+            if (valid) Box(Modifier.fillMaxHeight().fillMaxWidth(fill.value.coerceIn(0f, 1f)).clip(HarnessRoundedShape)
                 .background(if (row.cachedTokens > 0) success else scheme.error))
         }
     }

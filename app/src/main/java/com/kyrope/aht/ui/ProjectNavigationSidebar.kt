@@ -21,7 +21,6 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -67,6 +66,7 @@ import com.kyrope.aht.data.db.SavedAnswerRow
 import com.kyrope.aht.ui.common.Button
 import com.kyrope.aht.ui.common.Checkbox
 import com.kyrope.aht.ui.common.TextButton
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 internal enum class SidebarProjectAction { OPEN, RENAME, PIN, ARCHIVE, DELETE }
 internal enum class SidebarChatAction { SELECT, RENAME, PIN, ARCHIVE, DETAILS, DELETE }
@@ -291,7 +291,7 @@ internal fun ProjectNavigationSidebar(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp)
                             .semantics { contentDescription = uiContext.getString(R.string.ui_search_chats_and_messages) },
                         decorationBox = { field ->
-                            Row(Modifier.fillMaxWidth().heightIn(min = 50.dp).harnessGlass(scheme.surfaceContainerHigh, CircleShape)
+                            Row(Modifier.fillMaxWidth().heightIn(min = 50.dp).harnessGlass(scheme.surfaceContainerHigh, HarnessRoundedShape)
                                 .padding(start = 16.dp, end = if (query.isBlank() && !chatOnly) 12.dp else 0.dp, top = 4.dp, bottom = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically) {
                                 Icon(Icons.Outlined.Search, null, Modifier.size(18.dp), tint = scheme.onSurfaceVariant)
@@ -496,7 +496,7 @@ private fun SidebarProjectRow(project: WorkProjectEntity, expanded: Boolean, pin
                     style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant, maxLines = 1)
             }
             if (pinned) Icon(Icons.Outlined.PushPin, null, Modifier.size(12.dp), tint = scheme.onSurfaceVariant)
-            Text(count.toString(), Modifier.background(scheme.surfaceContainerHighest, CircleShape).padding(horizontal = 8.dp, vertical = 2.dp),
+            Text(count.toString(), Modifier.background(scheme.surfaceContainerHighest, HarnessRoundedShape).padding(horizontal = 8.dp, vertical = 2.dp),
                 style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
         }
         Box {
@@ -555,7 +555,7 @@ private fun SidebarWorkspaceHeader(workspace: ProjectEntity?, count: Int, open: 
     val corner by animateDpAsState(if (open) 14.dp else 22.dp, expressiveSpatialSpec(), label = "workspace row shape")
     val fill by animateColorAsState(if (holdsSelection) scheme.secondaryContainer else if (open) scheme.surface else scheme.surfaceContainer,
         expressiveEffectsSpec(), label = "workspace row color")
-    val badgeShape = if (open) MaterialShapes.Cookie6Sided.toShape() else CircleShape
+    val badgeShape = if (open) MaterialShapes.Cookie6Sided.toShape() else HarnessRoundedShape
     val icon = when (workspace?.kind) {
         "APP" -> Icons.Outlined.PhoneAndroid
         "SSH" -> Icons.Outlined.Dns
@@ -585,7 +585,7 @@ private fun SidebarWorkspaceHeader(workspace: ProjectEntity?, count: Int, open: 
                 (androidx.compose.animation.slideOutVertically(expressiveSpatialSpec()) { -it } + androidx.compose.animation.fadeOut(expressiveEffectsSpec()))
         }, label = "workspace count") { shown ->
             Text(shown.toString(), style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant,
-                modifier = Modifier.background(scheme.surfaceContainerHighest, CircleShape).padding(horizontal = 8.dp, vertical = 2.dp))
+                modifier = Modifier.background(scheme.surfaceContainerHighest, HarnessRoundedShape).padding(horizontal = 8.dp, vertical = 2.dp))
         }
     }
 }

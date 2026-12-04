@@ -8,7 +8,6 @@ import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -21,6 +20,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import com.kyrope.aht.ui.common.Switch
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 /** Keep the standard control when glass is off; glass tracks retain switch semantics and dragging. */
 @Composable
@@ -52,10 +52,10 @@ internal fun HarnessGlassSwitch(
                 drag = 0f
             })
     Box(modifier.minimumInteractiveComponentSize().then(behavior), contentAlignment = Alignment.Center) {
-        Box(Modifier.size(52.dp, 32.dp).alpha(if (enabled) 1f else .38f).harnessGlass(track, CircleShape)) {
+        Box(Modifier.size(52.dp, 32.dp).alpha(if (enabled) 1f else .38f).harnessGlass(track, HarnessRoundedShape)) {
             val offset = (position + with(density) { drag.toDp() }).coerceIn(2.dp, 26.dp)
-            Box(Modifier.offset(x = offset, y = 4.dp).size(24.dp).harnessGlass(thumb, CircleShape)
-                .background(thumb.copy(alpha = .42f), CircleShape), contentAlignment = Alignment.Center) {
+            Box(Modifier.offset(x = offset, y = 4.dp).size(24.dp).harnessGlass(thumb, HarnessRoundedShape)
+                .background(thumb.copy(alpha = .42f), HarnessRoundedShape), contentAlignment = Alignment.Center) {
                 thumbContent?.invoke()
             }
         }

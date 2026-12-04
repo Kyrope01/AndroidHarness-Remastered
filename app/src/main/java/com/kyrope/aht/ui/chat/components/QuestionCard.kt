@@ -10,7 +10,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.ui.draw.clip
@@ -47,6 +46,7 @@ import kotlinx.coroutines.delay
 import com.kyrope.aht.ui.common.Button
 import com.kyrope.aht.ui.common.FilledTonalButton
 import com.kyrope.aht.ui.common.IconButton
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 /**
  * A pending question stays in the conversation; selecting an option never submits it.
@@ -66,7 +66,7 @@ private fun RecommendedBadge() {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         modifier = Modifier
-            .background(MaterialTheme.colorScheme.tertiaryContainer, CircleShape)
+            .background(MaterialTheme.colorScheme.tertiaryContainer, HarnessRoundedShape)
             .padding(start = 6.dp, end = 9.dp, top = 3.dp, bottom = 3.dp),
     ) {
         Icon(Icons.Filled.AutoAwesome, null, Modifier.size(12.dp), tint = MaterialTheme.colorScheme.onTertiaryContainer)
@@ -86,7 +86,7 @@ private fun ChoiceMark(checked: Boolean, multi: Boolean, enabled: Boolean) {
     val fill by animateFloatAsState(if (checked) 1f else 0f, bouncySpec(), label = "choice fill")
     val ring = if (enabled) scheme.outline else scheme.outline.copy(alpha = 0.4f)
     Box(Modifier.size(26.dp), contentAlignment = Alignment.Center) {
-        Box(Modifier.size(22.dp).border(2.dp, ring, if (multi) RoundedCornerShape(7.dp) else CircleShape))
+        Box(Modifier.size(22.dp).border(2.dp, ring, if (multi) RoundedCornerShape(7.dp) else HarnessRoundedShape))
         Box(
             Modifier
                 .size(26.dp)
@@ -229,7 +229,7 @@ private fun QuestionCardBody(question: QuestionRequest, onAnswer: (String) -> Un
 
             if (autoContinueAt != null && !submitted) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.background(scheme.surfaceContainerHighest, CircleShape).padding(horizontal = 12.dp, vertical = 6.dp)) {
+                    modifier = Modifier.background(scheme.surfaceContainerHighest, HarnessRoundedShape).padding(horizontal = 12.dp, vertical = 6.dp)) {
                     Icon(Icons.Outlined.Schedule, null, Modifier.size(16.dp), tint = scheme.onSurfaceVariant)
                     Text(
                         stringResource(R.string.question_auto_continue, QuestionAutoContinue.remaining(autoContinueAt, now)),

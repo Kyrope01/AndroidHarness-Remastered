@@ -78,7 +78,6 @@ import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -189,6 +188,7 @@ import com.kyrope.aht.ui.common.Button
 import com.kyrope.aht.ui.common.IconButton
 import androidx.compose.material.icons.outlined.Edit
 import com.kyrope.aht.ui.common.TextButton
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 /**
  * The chat screen. All visual components live in `ui/chat/components/`; this file
@@ -1203,7 +1203,7 @@ private fun ChatScreenContent(
                                     Box(
                                         Modifier
                                             .size(8.dp)
-                                            .background(dotColor, CircleShape),
+                                            .background(dotColor, HarnessRoundedShape),
                                     )
                                     Spacer(Modifier.width(8.dp))
                                     Column(Modifier.weight(1f)) {
@@ -3220,7 +3220,7 @@ private fun FileEditsCard(
             subtitleMono = true,
             trailing = {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.background(scheme.surfaceContainerHighest, CircleShape).padding(horizontal = 9.dp, vertical = 3.dp)) {
+                    Box(Modifier.background(scheme.surfaceContainerHighest, HarnessRoundedShape).padding(horizontal = 9.dp, vertical = 3.dp)) {
                         DiffStatText(merged.sumOf { it.second.first }, merged.sumOf { it.second.second })
                     }
                     com.kyrope.aht.ui.chat.components.ExpandChevron(expanded,
@@ -3354,7 +3354,7 @@ private fun ScrollToBottomFab(
         HarnessGlassSurface(
             onClick = onJump,
             chrome = true,
-            shape = CircleShape,
+            shape = HarnessRoundedShape,
             color = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) androidx.compose.ui.graphics.Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
             border = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
             modifier = Modifier.size(48.dp),

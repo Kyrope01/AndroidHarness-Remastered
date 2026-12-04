@@ -4,7 +4,6 @@ import com.kyrope.aht.R
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
@@ -28,6 +27,7 @@ import kotlinx.coroutines.withContext
 import com.kyrope.aht.ui.common.Button
 import com.kyrope.aht.ui.common.FilledTonalButton
 import com.kyrope.aht.ui.common.TextButton
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 internal class EditorActions {
     var ready by mutableStateOf(false)
@@ -170,7 +170,7 @@ internal fun WorkspaceEditorScreen(
                             text = {
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                                     Text(tab.substringAfterLast('/'), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 170.dp))
-                                    if(unsaved) Surface(Modifier.size(6.dp), shape = CircleShape, color = MaterialTheme.colorScheme.primary) {}
+                                    if(unsaved) Surface(Modifier.size(6.dp), shape = HarnessRoundedShape, color = MaterialTheme.colorScheme.primary) {}
                                 }
                             })
                     }
@@ -226,7 +226,7 @@ internal fun WorkspaceEditorScreen(
                                         Column(Modifier.weight(1f)) {
                                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                                 Text(tab.substringAfterLast('/'), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                                                if(state.buffers[tab]?.dirty?.value == true) Surface(Modifier.size(6.dp), shape = CircleShape, color = MaterialTheme.colorScheme.primary) {}
+                                                if(state.buffers[tab]?.dirty?.value == true) Surface(Modifier.size(6.dp), shape = HarnessRoundedShape, color = MaterialTheme.colorScheme.primary) {}
                                             }
                                             Text(tab.substringBeforeLast('/', "."), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                         }

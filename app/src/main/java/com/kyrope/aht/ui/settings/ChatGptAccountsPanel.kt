@@ -5,7 +5,6 @@ package com.kyrope.aht.ui.settings
 import com.kyrope.aht.R
 import com.kyrope.aht.ui.common.AppLinearProgressIndicator
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
@@ -20,6 +19,7 @@ import com.kyrope.aht.chatgpt.ChatGptAccountState
 import com.kyrope.aht.ui.common.Button
 import com.kyrope.aht.ui.common.IconButton
 import com.kyrope.aht.ui.common.TextButton
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 @Composable
 internal fun ChatGptAccountsPanel(
@@ -68,7 +68,7 @@ internal fun ChatGptAccountsPanel(
                         modifier = Modifier.fillMaxWidth()) {
                         Row(Modifier.padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
                             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Surface(shape = CircleShape, color = if (selected) colors.primaryContainer else colors.surfaceContainerHigh) {
+                            Surface(shape = HarnessRoundedShape, color = if (selected) colors.primaryContainer else colors.surfaceContainerHigh) {
                                 Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) {
                                     Text(account.label.take(1).uppercase(), style = MaterialTheme.typography.titleSmall)
                                 }

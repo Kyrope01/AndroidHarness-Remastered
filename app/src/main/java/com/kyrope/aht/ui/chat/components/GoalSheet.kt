@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -119,6 +118,8 @@ import com.kyrope.aht.ui.common.IconButton
 import com.kyrope.aht.ui.common.OutlinedButton
 import com.kyrope.aht.ui.common.Switch
 import com.kyrope.aht.ui.common.TextButton
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
+import com.kyrope.aht.ui.theme.HarnessCorner
 
 private val TURN_PRESETS = listOf(5, 10, 20, 50)
 private const val EXTRA_TURNS = 10
@@ -204,7 +205,7 @@ fun GoalProgressPill(
     val description = ui.getString(R.string.goal_pill_description, statusLabel(goal, stalled), goal.turnsUsed, goal.turnLimit)
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(50),
+        shape = RoundedCornerShape(HarnessCorner),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = modifier.padding(horizontal = 12.dp, vertical = 2.dp).fillMaxWidth().semantics { contentDescription = description },
     ) {
@@ -219,7 +220,7 @@ fun GoalProgressPill(
                 color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             AnimatedVisibility(stalled, enter = scaleIn(expressiveSpatialSpec()) + fadeIn(expressiveEffectsSpec()),
                 exit = scaleOut(expressiveEffectsSpec()) + fadeOut(expressiveEffectsSpec())) {
-                Surface(onClick = onResume, shape = CircleShape, color = MaterialTheme.colorScheme.primary,
+                Surface(onClick = onResume, shape = HarnessRoundedShape, color = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary) {
                     Row(Modifier.padding(start = 6.dp, end = 10.dp, top = 3.dp, bottom = 3.dp), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -251,7 +252,7 @@ fun GoalCheckpointRow(text: String, modifier: Modifier = Modifier) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             val improving = checkpoint?.improving == true
-            Surface(shape = CircleShape, color = if (improving) scheme.tertiaryContainer else scheme.secondaryContainer,
+            Surface(shape = HarnessRoundedShape, color = if (improving) scheme.tertiaryContainer else scheme.secondaryContainer,
                 contentColor = if (improving) scheme.onTertiaryContainer else scheme.onSecondaryContainer) {
                 Row(Modifier.padding(horizontal = 8.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -551,7 +552,7 @@ private fun PartChip(part: GoalPart) {
     val scheme = MaterialTheme.colorScheme
     val fill by animateColorAsState(if (part.done) scheme.secondaryContainer else scheme.surfaceContainerHigh, expressiveEffectsSpec(), label = "part-fill")
     val content by animateColorAsState(if (part.done) scheme.onSecondaryContainer else scheme.onSurfaceVariant, expressiveEffectsSpec(), label = "part-tint")
-    Surface(shape = CircleShape, color = fill, contentColor = content) {
+    Surface(shape = HarnessRoundedShape, color = fill, contentColor = content) {
         Row(Modifier.padding(start = 8.dp, end = 10.dp, top = 5.dp, bottom = 5.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             AnimatedContent(part.done, transitionSpec = { scaleIn(expressiveSpatialSpec()) togetherWith scaleOut(expressiveEffectsSpec()) },
@@ -686,7 +687,7 @@ private fun OutcomePill(outcome: GoalCheck.Outcome) {
         GoalCheck.Outcome.BLOCKED -> Triple(scheme.tertiaryContainer, scheme.onTertiaryContainer, R.string.goal_pill_blocked)
         GoalCheck.Outcome.FAILED -> Triple(scheme.errorContainer, scheme.onErrorContainer, R.string.goal_pill_failed)
     }
-    Surface(shape = CircleShape, color = fill, contentColor = content) {
+    Surface(shape = HarnessRoundedShape, color = fill, contentColor = content) {
         Text(ui.getString(label), Modifier.padding(horizontal = 8.dp, vertical = 2.dp), style = MaterialTheme.typography.labelSmall, maxLines = 1)
     }
 }

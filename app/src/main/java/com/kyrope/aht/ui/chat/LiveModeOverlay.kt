@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -61,6 +60,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kyrope.aht.R
 import com.kyrope.aht.data.LiveModeAccess
 import com.kyrope.aht.ui.chat.components.LiveGlyph
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
+import com.kyrope.aht.ui.theme.HarnessCorner
 
 /**
  * Full-screen Live Mode. There is no send button: the microphone reopens by
@@ -101,7 +102,7 @@ private fun LiveHeader(ui: LiveUi, onClose: () -> Unit) {
             if (ui.model.isNotBlank()) Text(ui.model, style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        Surface(shape = RoundedCornerShape(HarnessCorner), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
             Text(stringResource(accessLabel(ui.access)), style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
         }
@@ -110,7 +111,7 @@ private fun LiveHeader(ui: LiveUi, onClose: () -> Unit) {
 
 @Composable
 internal fun ExperimentalTag() {
-    Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.tertiaryContainer) {
+    Surface(shape = RoundedCornerShape(HarnessCorner), color = MaterialTheme.colorScheme.tertiaryContainer) {
         Text(stringResource(R.string.live_experimental), style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onTertiaryContainer, modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp))
     }
@@ -223,9 +224,9 @@ private fun LiveOrb(ui: LiveUi, listener: LiveListener, onTap: () -> Unit) {
         else -> R.string.live_interrupt
     })
     Box(Modifier.size(132.dp), contentAlignment = Alignment.Center) {
-        Box(Modifier.size(132.dp).scale(0.72f + level * 0.28f).clip(CircleShape).background(color.copy(alpha = 0.18f)))
+        Box(Modifier.size(132.dp).scale(0.72f + level * 0.28f).clip(HarnessRoundedShape).background(color.copy(alpha = 0.18f)))
         Box(
-            Modifier.size(92.dp).scale(if (busy) breath else 1f).clip(CircleShape)
+            Modifier.size(92.dp).scale(if (busy) breath else 1f).clip(HarnessRoundedShape)
                 .background(Brush.radialGradient(listOf(color.copy(alpha = 0.95f), color.copy(alpha = 0.7f))))
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onTap)
                 .semantics { contentDescription = description },

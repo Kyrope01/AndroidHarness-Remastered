@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
@@ -63,6 +62,7 @@ import com.kyrope.aht.ui.common.DotLoading
 import com.kyrope.aht.ui.theme.HarnessMono
 import com.kyrope.aht.ui.theme.LocalStatusColors
 import com.kyrope.aht.ui.common.IconButton
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 /**
  * User messages are neutral gray bubbles (not the old accent-filled ones) so the
@@ -276,7 +276,7 @@ fun WebPreviewActionChip(
                         Box(
                             modifier = Modifier
                                 .size(6.dp)
-                                .background(statusColors.success, CircleShape),
+                                .background(statusColors.success, HarnessRoundedShape),
                         )
                         Spacer(Modifier.width(4.dp))
                     }

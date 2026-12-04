@@ -41,7 +41,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -91,6 +90,7 @@ import com.kyrope.aht.ui.theme.expressiveEffectsSpec
 import com.kyrope.aht.ui.theme.expressiveSpatialSpec
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 /** The anchor belongs ABOVE all composer accessories, not immediately above the text field. */
 @Composable
@@ -471,7 +471,7 @@ private fun SubagentChip(running: Boolean) {
                 Box(Modifier.size(32.dp).graphicsLayer { rotationZ = spin.value }
                     .background(scheme.primaryContainer, MaterialShapes.Cookie6Sided.toShape()))
             } else {
-                Box(Modifier.size(32.dp).background(scheme.secondaryContainer, CircleShape))
+                Box(Modifier.size(32.dp).background(scheme.secondaryContainer, HarnessRoundedShape))
             }
         }
         Icon(Icons.Outlined.Search, null, Modifier.size(16.dp),
@@ -501,10 +501,10 @@ private fun SubagentBubbleStatus(status: SubagentStatus) {
                     scaleX = grow
                     scaleY = grow
                     alpha = (1f - pulse.value) * .55f
-                }.background(color, CircleShape))
-                Box(Modifier.size(6.dp).background(color, CircleShape))
+                }.background(color, HarnessRoundedShape))
+                Box(Modifier.size(6.dp).background(color, HarnessRoundedShape))
             }
-            else -> Box(Modifier.size(6.dp).background(color, CircleShape))
+            else -> Box(Modifier.size(6.dp).background(color, HarnessRoundedShape))
         }
     }
 }

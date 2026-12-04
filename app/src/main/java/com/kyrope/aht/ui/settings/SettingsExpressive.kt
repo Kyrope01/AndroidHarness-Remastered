@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
@@ -73,6 +72,7 @@ import com.kyrope.aht.ui.theme.HarnessGlassSurface
 import com.kyrope.aht.ui.theme.HarnessGlassSwitch
 import com.kyrope.aht.ui.theme.LocalHarnessGlass
 import com.kyrope.aht.ui.theme.LocalStatusColors
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 /*
  * The Material 3 Expressive vocabulary of the settings screens, in one place.
@@ -243,7 +243,7 @@ internal enum class SettingsTone { PRIMARY, SECONDARY, TERTIARY, NEUTRAL }
 internal fun SettingsIconBadge(
     tone: SettingsTone = SettingsTone.PRIMARY,
     size: Dp = 40.dp,
-    shape: Shape = CircleShape,
+    shape: Shape = HarnessRoundedShape,
     modifier: Modifier = Modifier,
     content: @Composable (tint: Color) -> Unit,
 ) {
@@ -262,7 +262,7 @@ internal fun SettingsIconBadge(
     icon: ImageVector,
     tone: SettingsTone = SettingsTone.PRIMARY,
     size: Dp = 40.dp,
-    shape: Shape = CircleShape,
+    shape: Shape = HarnessRoundedShape,
     modifier: Modifier = Modifier,
 ) = SettingsIconBadge(tone, size, shape, modifier) { tint -> Icon(icon, null, Modifier.size(size * 0.5f), tint = tint) }
 
@@ -294,7 +294,7 @@ internal fun SettingsItemRow(
 internal fun SettingsStatusPill(text: String, ok: Boolean, modifier: Modifier = Modifier) {
     val success = LocalStatusColors.current.success
     val scheme = MaterialTheme.colorScheme
-    Box(modifier.background(if (ok) success.copy(alpha = 0.16f) else scheme.surfaceContainerHighest, CircleShape)) {
+    Box(modifier.background(if (ok) success.copy(alpha = 0.16f) else scheme.surfaceContainerHighest, HarnessRoundedShape)) {
         Text(
             text, Modifier.padding(horizontal = 10.dp, vertical = 4.dp), maxLines = 1,
             style = MaterialTheme.typography.labelMediumEmphasized, color = if (ok) success else scheme.onSurfaceVariant,

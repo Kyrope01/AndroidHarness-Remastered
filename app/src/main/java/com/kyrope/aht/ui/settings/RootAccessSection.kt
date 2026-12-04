@@ -35,6 +35,7 @@ import com.kyrope.aht.ui.common.FilledTonalButton
 import com.kyrope.aht.ui.common.OutlinedButton
 import com.kyrope.aht.ui.common.RadioButton
 import com.kyrope.aht.ui.common.TextButton
+import com.kyrope.aht.ui.theme.HarnessCorner
 
 @Composable
 internal fun RootAccessSection(container: AppContainer) {
@@ -88,7 +89,7 @@ internal fun RootAccessSection(container: AppContainer) {
             AccessActionPair(first = { buttonModifier ->
                 if (rootEnabled) Surface(
                     modifier = buttonModifier.heightIn(min = 48.dp),
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(HarnessCorner),
                     color = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 ) {

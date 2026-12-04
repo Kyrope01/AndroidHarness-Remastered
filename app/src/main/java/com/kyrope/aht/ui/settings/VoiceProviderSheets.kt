@@ -35,7 +35,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -102,6 +101,7 @@ import com.kyrope.aht.ui.theme.HarnessGlassModalBottomSheet as ModalBottomSheet
 import com.kyrope.aht.ui.theme.LocalStatusColors
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 /*
  * Everything the Voice & speech page opens on top of itself: the provider list
@@ -395,7 +395,7 @@ internal fun VoiceProvidersHub(
                     title = stringResource(R.string.settings_voice_add_provider),
                     subtitle = stringResource(R.string.settings_voice_add_provider_desc),
                     leading = {
-                        Box(Modifier.size(44.dp).background(scheme.primary, CircleShape), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(44.dp).background(scheme.primary, HarnessRoundedShape), contentAlignment = Alignment.Center) {
                             Icon(Icons.Rounded.Add, null, Modifier.size(24.dp), tint = scheme.onPrimary)
                         }
                     },

@@ -10,7 +10,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -45,6 +44,7 @@ import com.kyrope.aht.data.MemoryFolderTarget
 import com.kyrope.aht.data.MemoryFolders
 import com.kyrope.aht.ui.common.IconButton
 import com.kyrope.aht.ui.common.TextButton
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 /**
  * One color per folder, spread around the color wheel from the theme's primary
@@ -101,7 +101,7 @@ internal fun MemoryGroupHeader(
             Icon(Icons.Rounded.Folder, contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
         }
         Text(name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHighest) {
+        Surface(shape = HarnessRoundedShape, color = MaterialTheme.colorScheme.surfaceContainerHighest) {
             Text(count.toString(), Modifier.padding(horizontal = 10.dp, vertical = 3.dp), style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }

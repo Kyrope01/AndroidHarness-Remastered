@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -72,6 +71,7 @@ import com.kyrope.aht.ui.settings.SettingsPage
 import com.kyrope.aht.ui.settings.formatSettingNumber
 import com.kyrope.aht.ui.theme.colorScheme
 import kotlinx.coroutines.launch
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 /** Where each change stands now, read from the live settings rather than stored. */
 private enum class ChangeState { APPLIED, UNDONE, MOVED_ON }
@@ -310,13 +310,13 @@ private fun ValueChip(setting: AgentSetting?, value: String, label: String?, set
     val scheme = MaterialTheme.colorScheme
     val swatch = swatchFor(value, settings)
     Row(
-        Modifier.widthIn(max = 120.dp).clip(CircleShape)
+        Modifier.widthIn(max = 120.dp).clip(HarnessRoundedShape)
             .background(if (emphasized) scheme.primaryContainer else scheme.surfaceContainerHighest)
             .padding(horizontal = 10.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        swatch?.let { Box(Modifier.size(12.dp).clip(CircleShape).background(it).border(1.dp, scheme.outline.copy(alpha = .4f), CircleShape)) }
+        swatch?.let { Box(Modifier.size(12.dp).clip(HarnessRoundedShape).background(it).border(1.dp, scheme.outline.copy(alpha = .4f), HarnessRoundedShape)) }
         Text(
             settingValueLabel(setting, value, label, settings),
             style = MaterialTheme.typography.labelMedium,

@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
@@ -33,6 +32,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.kyrope.aht.data.ProgressBarStyle
 import com.kyrope.aht.ui.theme.LocalProgressBarStyle
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 /**
  * Minimal loading indicator: three small dots pulsing in sequence.
@@ -87,21 +87,21 @@ fun DotLoading(
             Modifier
                 .size(dotSize)
                 .graphicsLayer { alpha = alpha0 }
-                .clip(CircleShape)
+                .clip(HarnessRoundedShape)
                 .background(color),
         )
         Box(
             Modifier
                 .size(dotSize)
                 .graphicsLayer { alpha = alpha1 }
-                .clip(CircleShape)
+                .clip(HarnessRoundedShape)
                 .background(color),
         )
         Box(
             Modifier
                 .size(dotSize)
                 .graphicsLayer { alpha = alpha2 }
-                .clip(CircleShape)
+                .clip(HarnessRoundedShape)
                 .background(color),
         )
     }

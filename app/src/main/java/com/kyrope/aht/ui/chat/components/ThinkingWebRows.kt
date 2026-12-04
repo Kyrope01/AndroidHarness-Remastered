@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.Canvas
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Description
@@ -50,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import com.kyrope.aht.R
 import com.kyrope.aht.core.ChatActivityPresentation.Source
 import com.kyrope.aht.ui.chat.FaviconLoader
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 /** How many sites a search row shows beside its count. */
 private const val FAVICON_PREVIEW = 4
@@ -170,9 +170,9 @@ private fun Favicon(host: String, size: Dp) {
     val scheme = MaterialTheme.colorScheme
     Box(
         Modifier.size(size)
-            .border(1.dp, scheme.surface, CircleShape)
+            .border(1.dp, scheme.surface, HarnessRoundedShape)
             .padding(1.dp)
-            .clip(CircleShape)
+            .clip(HarnessRoundedShape)
             .background(scheme.surfaceContainerHighest),
         contentAlignment = Alignment.Center,
     ) {

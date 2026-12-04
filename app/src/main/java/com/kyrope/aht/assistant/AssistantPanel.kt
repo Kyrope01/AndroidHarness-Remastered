@@ -47,7 +47,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -191,6 +190,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.sqrt
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 /** Applies the user's own theme, then shows the panel. */
 @Composable
@@ -653,7 +653,7 @@ private fun DragHandle(modifier: Modifier) {
     val label = stringResource(R.string.assistant_drag_handle)
     Box(modifier.height(18.dp).semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
         Box(Modifier.padding(top = 6.dp).size(width = 36.dp, height = 4.dp)
-            .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f), CircleShape))
+            .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f), HarnessRoundedShape))
     }
 }
 
@@ -668,7 +668,7 @@ private fun Suggestions(grow: () -> Float, onPick: (String) -> Unit) {
         picks.forEachIndexed { i, text ->
             Surface(
                 onClick = { onPick(text) },
-                shape = CircleShape,
+                shape = HarnessRoundedShape,
                 color = MaterialTheme.colorScheme.secondaryContainer,
                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                 shadowElevation = 3.dp,
@@ -816,7 +816,7 @@ private fun ModelLine(state: AssistantUiState, onThinking: (ThinkingLevel) -> Un
                 Surface(
                     onClick = { picking = !picking },
                     enabled = pickable,
-                    shape = CircleShape,
+                    shape = HarnessRoundedShape,
                     color = if (thinking!!.active) scheme.secondaryContainer else scheme.surfaceContainerHighest,
                     contentColor = if (thinking.active) scheme.onSecondaryContainer else scheme.onSurfaceVariant,
                     modifier = Modifier.semantics { if (pickable) contentDescription = "$chip. $pickLabel" },

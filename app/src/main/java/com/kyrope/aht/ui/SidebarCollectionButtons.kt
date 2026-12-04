@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.Bookmark
@@ -50,6 +49,7 @@ import com.kyrope.aht.ui.theme.HarnessGlassMode
 import com.kyrope.aht.ui.theme.LocalHarnessGlass
 import com.kyrope.aht.ui.theme.expressiveEffectsSpec
 import com.kyrope.aht.ui.theme.expressiveSpatialSpec
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 /**
  * The Chat sidebar's two collections as Material 3 Expressive toggle buttons: the shape morphs
@@ -167,7 +167,7 @@ private fun CollectionToggle(
                     value.toString(),
                     style = MaterialTheme.typography.labelMedium,
                     modifier = Modifier
-                        .background(LocalContentColor.current.copy(alpha = .16f), CircleShape)
+                        .background(LocalContentColor.current.copy(alpha = .16f), HarnessRoundedShape)
                         .padding(horizontal = 8.dp, vertical = 1.dp),
                 )
             }

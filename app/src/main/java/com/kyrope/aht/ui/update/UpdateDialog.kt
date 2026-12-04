@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -67,6 +66,7 @@ import com.kyrope.aht.ui.common.Button
 import com.kyrope.aht.ui.common.IconButton
 import com.kyrope.aht.ui.common.OutlinedButton
 import com.kyrope.aht.ui.common.TextButton
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 /**
  * Update dialog driven by [UpdateManager.Step]. Renders release notes with
@@ -505,7 +505,7 @@ private fun DoneContent(step: UpdateManager.Step.Done, release: UpdateManager.La
             Box(
                 modifier = Modifier
                     .size(36.dp)
-                    .clip(CircleShape)
+                    .clip(HarnessRoundedShape)
                     .background(MaterialTheme.colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center,
             ) {

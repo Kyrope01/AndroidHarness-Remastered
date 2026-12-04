@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.kyrope.aht.R
 import com.kyrope.aht.data.ChatAgentProfile
+import com.kyrope.aht.ui.theme.HarnessCorner
 
 /** Uses the same trigger, popup and selected rows as the personalization choice. */
 @Composable
@@ -37,7 +38,7 @@ internal fun ChatAgentDropdown(
         val scheme = MaterialTheme.colorScheme
         val chevron by androidx.compose.animation.core.animateFloatAsState(if (expanded) 180f else 0f,
             com.kyrope.aht.ui.theme.expressiveSpatialSpec(), label = "agentPillChevron")
-        val shape = RoundedCornerShape(50)
+        val shape = RoundedCornerShape(HarnessCorner)
         Row(Modifier.clip(shape).background(scheme.secondaryContainer)
             .clickable(enabled = enabled, role = Role.Button, onClickLabel = stringResource(R.string.chat_agents_description), onClick = open)
             .heightIn(min = 44.dp).padding(start = 14.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {

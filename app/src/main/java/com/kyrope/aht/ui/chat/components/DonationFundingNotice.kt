@@ -50,6 +50,7 @@ import com.kyrope.aht.ui.common.ExpressiveIconButton
 import com.kyrope.aht.ui.theme.expressiveEffectsSpec
 import com.kyrope.aht.ui.theme.expressiveSpatialSpec
 import kotlinx.coroutines.launch
+import com.kyrope.aht.ui.theme.HarnessCorner
 
 
 
@@ -121,7 +122,7 @@ internal fun SupportRow() {
 @Composable
 private fun SupportChip(icon: Painter, badge: Color, tint: Color?, label: String, clickLabel: String, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(50)
+    val shape = RoundedCornerShape(HarnessCorner)
     Row(
         Modifier
             .clip(shape)
@@ -130,7 +131,7 @@ private fun SupportChip(icon: Painter, badge: Color, tint: Color?, label: String
             .padding(start = 8.dp, end = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(24.dp).background(badge, RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(24.dp).background(badge, RoundedCornerShape(HarnessCorner)), contentAlignment = Alignment.Center) {
             if (tint != null) Icon(icon, null, Modifier.size(14.dp), tint = tint)
             else Image(icon, null, Modifier.size(18.dp))
         }

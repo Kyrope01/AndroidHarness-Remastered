@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -66,6 +65,7 @@ import androidx.graphics.shapes.Morph
 import androidx.graphics.shapes.RoundedPolygon
 import com.kyrope.aht.ui.theme.HarnessMono
 import com.kyrope.aht.ui.theme.LocalStatusColors
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 /**
  * Shared visual language for the coding feed: every tool row, receipt, question
@@ -213,9 +213,9 @@ internal fun MorphingStatusBadge(
                     .align(Alignment.BottomEnd)
                     .size(size * 0.38f)
                     .graphicsLayer { scaleX = pip.value; scaleY = pip.value }
-                    .background(MaterialTheme.colorScheme.surfaceContainerLow, CircleShape)
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow, HarnessRoundedShape)
                     .padding(2.dp)
-                    .background(pipColor, CircleShape),
+                    .background(pipColor, HarnessRoundedShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -286,7 +286,7 @@ internal fun ExpandChevron(expanded: Boolean, contentDescription: String?, modif
         settleSpec(), label = "chevron tone",
     )
     Box(
-        modifier.size(28.dp).background(tone, CircleShape),
+        modifier.size(28.dp).background(tone, HarnessRoundedShape),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -302,7 +302,7 @@ internal fun ExpandChevron(expanded: Boolean, contentDescription: String?, modif
 internal fun StatusPill(text: String, state: WorkState, modifier: Modifier = Modifier) {
     val container by animateColorAsState(workContainer(state), settleSpec(), label = "pill container")
     val content by animateColorAsState(onWorkContainer(state), settleSpec(), label = "pill content")
-    Box(modifier.background(container, CircleShape).padding(horizontal = 9.dp, vertical = 3.dp)) {
+    Box(modifier.background(container, HarnessRoundedShape).padding(horizontal = 9.dp, vertical = 3.dp)) {
         Text(text, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Medium, color = content, maxLines = 1)
     }
 }
@@ -341,7 +341,7 @@ internal fun OutcomeStrip(outcomes: List<WorkState>, modifier: Modifier = Modifi
                     .weight(weight.toFloat())
                     .height(6.dp)
                     .graphicsLayer { alpha = if (state == WorkState.Running) glow else 1f }
-                    .clip(CircleShape)
+                    .clip(HarnessRoundedShape)
                     .background(color),
             )
         }
@@ -372,7 +372,7 @@ internal fun CodePanel(
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 6.dp)) {
                     Box(
                         Modifier.size(6.dp).background(
-                            if (tone == WorkState.Failed) scheme.error else scheme.primary, CircleShape,
+                            if (tone == WorkState.Failed) scheme.error else scheme.primary, HarnessRoundedShape,
                         ),
                     )
                     Text(

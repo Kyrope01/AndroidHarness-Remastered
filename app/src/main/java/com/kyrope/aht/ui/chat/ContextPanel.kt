@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -63,6 +62,7 @@ import com.kyrope.aht.ui.common.ThinLinearProgress
 import com.kyrope.aht.ui.common.formatTokenCount
 import com.kyrope.aht.ui.theme.HarnessMono
 import com.kyrope.aht.ui.common.TextButton
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 /**
  * Usage page of the Context and limits sheet. A wavy dial shows how full the context
@@ -153,7 +153,7 @@ fun ContextUsageContent(state: ChatUiState) {
                     Text(uiContext.getString(R.string.context_free_tokens, formatTokenCount((max - used).coerceAtLeast(0))),
                         style = MaterialTheme.typography.labelMedium,
                         color = if (tight) scheme.onErrorContainer else scheme.onSecondaryContainer,
-                        modifier = Modifier.background(chip, CircleShape).padding(horizontal = 10.dp, vertical = 4.dp))
+                        modifier = Modifier.background(chip, HarnessRoundedShape).padding(horizontal = 10.dp, vertical = 4.dp))
                 }
             }
         }
@@ -432,7 +432,7 @@ private fun BreakdownRowLine(
         modifier = modifier.fillMaxWidth().padding(vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(10.dp).clip(CircleShape).background(dot))
+        Box(Modifier.size(10.dp).clip(HarnessRoundedShape).background(dot))
         Spacer(Modifier.width(8.dp))
         Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
         Text(

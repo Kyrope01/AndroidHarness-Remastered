@@ -1,6 +1,5 @@
 package com.kyrope.aht.ui.chat.components
 
-import androidx.compose.foundation.shape.CircleShape
 
 import com.kyrope.aht.ui.common.localizedOptionLabel
 import com.kyrope.aht.R
@@ -51,6 +50,7 @@ import com.kyrope.aht.ui.theme.HarnessMono
 import com.kyrope.aht.ui.theme.LocalStatusColors
 import com.kyrope.aht.ui.theme.fastEffectsSpec
 import com.kyrope.aht.ui.common.TextButton
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 @Composable
 internal fun LiveCodeCard(draft: LiveCodeDraft, awaitingApproval: Boolean = false,
@@ -104,7 +104,7 @@ internal fun LiveCodeCard(draft: LiveCodeDraft, awaitingApproval: Boolean = fals
                             }
                             if (draft.comparisonAvailable || draft.stage != CodeDraftStage.SAVED) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                    modifier = Modifier.background(scheme.surfaceContainerHighest, CircleShape).padding(horizontal = 8.dp, vertical = 3.dp)) {
+                                    modifier = Modifier.background(scheme.surfaceContainerHighest, HarnessRoundedShape).padding(horizontal = 8.dp, vertical = 3.dp)) {
                                     if (file.added > 0 || file.removed == 0) AnimatedLineCount(file.added, '+', LocalStatusColors.current.success)
                                     if (file.removed > 0) AnimatedLineCount(file.removed, '−', scheme.error)
                                 }

@@ -14,7 +14,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -49,6 +48,7 @@ import com.kyrope.aht.ui.theme.expressiveDefaultSpatialSpec
 import com.kyrope.aht.ui.theme.expressiveEffectsSpec
 import com.kyrope.aht.ui.theme.expressiveSpatialSpec
 import kotlinx.coroutines.delay
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 /**
  * What a turn's subagents did, once all of them have stopped. Folded it is one line;
@@ -145,7 +145,7 @@ private fun SubagentTreeNode(run: SubagentRun, index: Int, last: Boolean, onOpen
                 Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Box(Modifier.size(20.dp).graphicsLayer { scaleX = pop.value; scaleY = pop.value }
-                        .background(nodeColor.copy(alpha = .16f), CircleShape), contentAlignment = Alignment.Center) {
+                        .background(nodeColor.copy(alpha = .16f), HarnessRoundedShape), contentAlignment = Alignment.Center) {
                         Icon(if (ok) Icons.Default.Check else Icons.Default.Close, null, Modifier.size(12.dp), tint = nodeColor)
                     }
                     Column(Modifier.weight(1f)) {

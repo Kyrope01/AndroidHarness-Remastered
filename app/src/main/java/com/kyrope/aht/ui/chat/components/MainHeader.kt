@@ -85,6 +85,7 @@ import com.kyrope.aht.ui.theme.fastEffectsSpec
 import com.kyrope.aht.ui.common.BiometricAuth
 import com.kyrope.aht.ui.common.ExpressiveIconButton
 import com.kyrope.aht.ui.common.TextButton
+import com.kyrope.aht.ui.theme.HarnessCorner
 
 /**
  * Phones keep the model and thinking controls together in one row.
@@ -504,8 +505,8 @@ private fun HeaderModelPicker(label: String, onPickModel: () -> Unit, modifier: 
     Row(
         modifier.then(if (compact) Modifier.widthIn(max = 136.dp).semantics { contentDescription = label } else Modifier)
             .then(if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF)
-                Modifier.harnessGlassChrome(Color.Transparent, RoundedCornerShape(50)) else Modifier)
-            .clip(if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) RoundedCornerShape(50) else RoundedCornerShape(10.dp)).clickable(onClick = onPickModel)
+                Modifier.harnessGlassChrome(Color.Transparent, RoundedCornerShape(HarnessCorner)) else Modifier)
+            .clip(if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) RoundedCornerShape(HarnessCorner) else RoundedCornerShape(10.dp)).clickable(onClick = onPickModel)
             .heightIn(min = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) 40.dp else 36.dp).padding(horizontal = 6.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -558,11 +559,11 @@ private fun SearchDepthControl(
     Box {
         Surface(
             chrome = true,
-            shape = RoundedCornerShape(50),
+            shape = RoundedCornerShape(HarnessCorner),
             color = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) Color.Transparent else if (neutral) scheme.surfaceContainerHigh else scheme.primaryContainer,
             contentColor = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) scheme.onSurface else if (neutral) scheme.onSurfaceVariant else scheme.primary,
             modifier = Modifier
-                .clip(RoundedCornerShape(50))
+                .clip(RoundedCornerShape(HarnessCorner))
                 .clickable { menu = true }
                 .semantics { contentDescription = uiContext.getString(R.string.ui_search_depth_current, label) },
         ) {

@@ -51,7 +51,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -125,6 +124,7 @@ import com.kyrope.aht.workspace.WorkspaceFs
 import kotlinx.coroutines.launch
 import com.kyrope.aht.ui.common.IconButton
 import com.kyrope.aht.ui.common.TextButton
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 enum class WebPreviewStage {
     SOURCE_HUB,
@@ -668,7 +668,7 @@ private fun SourceRowItem(
                     Box(
                         modifier = Modifier
                             .size(5.dp)
-                            .background(statusColors.success, CircleShape),
+                            .background(statusColors.success, HarnessRoundedShape),
                     )
                     Spacer(Modifier.width(3.dp))
                 }
@@ -888,7 +888,7 @@ private fun WebPageView(
                                 Box(
                                     modifier = Modifier
                                         .size(6.dp)
-                                        .background(scheme.error, CircleShape)
+                                        .background(scheme.error, HarnessRoundedShape)
                                         .align(Alignment.TopEnd),
                                 )
                             }
@@ -1650,7 +1650,7 @@ private fun AgentPulsingDot(tint: Color) {
     Box(
         modifier = Modifier
             .size(8.dp)
-            .background(tint.copy(alpha = alpha), CircleShape),
+            .background(tint.copy(alpha = alpha), HarnessRoundedShape),
     )
 }
 

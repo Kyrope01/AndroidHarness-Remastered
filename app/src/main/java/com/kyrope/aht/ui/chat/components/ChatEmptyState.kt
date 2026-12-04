@@ -46,6 +46,7 @@ import com.kyrope.aht.data.ChatAgentProfile
 import com.kyrope.aht.ui.common.ExpressiveDropdownMenu
 import com.kyrope.aht.ui.common.HarnessWordmark
 import com.kyrope.aht.ui.theme.expressiveSpatialSpec
+import com.kyrope.aht.ui.theme.HarnessCorner
 
 /**
  * New Chat / new Code conversation screen.
@@ -216,7 +217,7 @@ private fun <T> StartDropdown(
     var expanded by remember { mutableStateOf(false) }
     val chevron by animateFloatAsState(if (expanded) 180f else 0f, expressiveSpatialSpec(), label = "startChevron")
     val haptic = LocalHapticFeedback.current
-    val shape = RoundedCornerShape(50)
+    val shape = RoundedCornerShape(HarnessCorner)
     Box(modifier) {
         Row(
             Modifier

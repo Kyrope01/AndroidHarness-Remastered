@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -63,6 +62,7 @@ import com.kyrope.aht.ui.theme.LocalStatusColors
 import com.kyrope.aht.workspace.normalizeRelPath
 import java.util.zip.GZIPInputStream
 import com.kyrope.aht.ui.common.TextButton
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 /**
  * GitHub-style "Files changed" review for one chat session: every file the
@@ -241,7 +241,7 @@ private fun ChangeRow(
                             change.isNew -> successColor
                             else -> LocalStatusColors.current.warning
                         },
-                        CircleShape,
+                        HarnessRoundedShape,
                     ),
             )
             Spacer(Modifier.width(10.dp))

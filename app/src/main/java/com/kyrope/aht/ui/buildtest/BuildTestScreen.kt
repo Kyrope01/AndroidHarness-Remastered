@@ -23,7 +23,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
@@ -73,6 +72,7 @@ import com.kyrope.aht.ui.common.FilledTonalButton
 import com.kyrope.aht.ui.common.IconButton
 import com.kyrope.aht.ui.common.OutlinedButton
 import com.kyrope.aht.ui.common.TextButton
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 private data class SavedCommand(
     val id: String,
@@ -526,7 +526,7 @@ private fun RunHeroCard(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Surface(shape = CircleShape, color = statusColor.copy(alpha = 0.14f)) {
+                Surface(shape = HarnessRoundedShape, color = statusColor.copy(alpha = 0.14f)) {
                     Icon(
                         if (status == RunStatus.FAILED) Icons.Outlined.Close else Icons.Outlined.CheckCircle,
                         contentDescription = null,
@@ -618,7 +618,7 @@ private fun CommandCard(
             modifier = Modifier.padding(start = 12.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Surface(shape = CircleShape, color = scheme.primaryContainer) {
+            Surface(shape = HarnessRoundedShape, color = scheme.primaryContainer) {
                 Icon(
                     Icons.Filled.PlayArrow,
                     contentDescription = null,
@@ -728,7 +728,7 @@ private fun LiveOutputCard(
                 modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Surface(shape = CircleShape, color = if (busy) scheme.primary else scheme.outline) {
+                Surface(shape = HarnessRoundedShape, color = if (busy) scheme.primary else scheme.outline) {
                     Box(Modifier.size(8.dp))
                 }
                 Spacer(Modifier.width(9.dp))

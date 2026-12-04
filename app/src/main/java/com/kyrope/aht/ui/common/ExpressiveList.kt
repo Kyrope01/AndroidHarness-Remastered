@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Dns
@@ -56,6 +55,7 @@ import com.kyrope.aht.ui.theme.expressiveDefaultSpatialSpec
 import com.kyrope.aht.ui.theme.expressiveEffectsSpec
 import com.kyrope.aht.ui.theme.expressiveSpatialSpec
 import kotlinx.coroutines.launch
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 /*
  * Expressive list pieces for the workspace, project and file surfaces. They follow the
@@ -149,7 +149,7 @@ internal fun ExpressiveIconBadge(
 @Composable
 internal fun ExpressivePill(text: String, modifier: Modifier = Modifier, strong: Boolean = false) {
     val scheme = MaterialTheme.colorScheme
-    Box(modifier.background(if (strong) scheme.primary else scheme.surfaceContainerHighest, CircleShape)) {
+    Box(modifier.background(if (strong) scheme.primary else scheme.surfaceContainerHighest, HarnessRoundedShape)) {
         Text(text, Modifier.padding(horizontal = 10.dp, vertical = 4.dp), maxLines = 1,
             style = MaterialTheme.typography.labelMedium, color = if (strong) scheme.onPrimary else scheme.onSurfaceVariant)
     }

@@ -7,7 +7,6 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.animation.core.animateFloatAsState
@@ -34,6 +33,8 @@ import com.kyrope.aht.data.db.ProjectEntity
 import com.kyrope.aht.ui.common.Button
 import com.kyrope.aht.ui.common.IconButton
 import com.kyrope.aht.ui.common.RadioButton
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
+import com.kyrope.aht.ui.theme.HarnessCorner
 
 /** Colors and dimensions from the approved Context card, independent of wallpaper accents. */
 private data class HandoffColors(
@@ -98,7 +99,7 @@ internal fun ChatCodeHandoffCard(offer: ChatExperience.CodeHandoffOffer, enabled
 @Composable
 internal fun ChatFromChatBadge(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
-    Surface(onClick = onClick, shape = RoundedCornerShape(50),
+    Surface(onClick = onClick, shape = RoundedCornerShape(HarnessCorner),
         color = scheme.secondaryContainer.copy(alpha = .6f), contentColor = scheme.onSecondaryContainer,
         modifier = modifier) {
         Row(Modifier.padding(start = 10.dp, end = 6.dp, top = 5.dp, bottom = 5.dp),
@@ -131,7 +132,7 @@ internal fun ChatCodeHandoffSheet(projects: List<ProjectEntity>, initialProjectI
                 horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.chat_continue_code), style = handoffType(20, 28, true), modifier = Modifier.weight(1f))
                 IconButton(onClick = onDismiss, modifier = Modifier.size(44.dp)) {
-                    Box(Modifier.size(40.dp).background(colors.surface, CircleShape), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(40.dp).background(colors.surface, HarnessRoundedShape), contentAlignment = Alignment.Center) {
                         Icon(painterResource(R.drawable.ic_handoff_close), stringResource(R.string.chat_handoff_close), Modifier.size(20.dp), tint = colors.text)
                     }
                 }

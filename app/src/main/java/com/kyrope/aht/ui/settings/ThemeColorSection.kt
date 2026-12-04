@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
@@ -34,6 +33,7 @@ import com.kyrope.aht.ui.theme.amoledSurfaces
 import com.kyrope.aht.ui.theme.colorScheme
 import com.kyrope.aht.ui.theme.expressiveEffectsSpec
 import com.kyrope.aht.ui.theme.expressiveSpatialSpec
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 @Composable
 internal fun ThemeColorSection(
@@ -101,7 +101,7 @@ private fun PaletteChoice(palette: ThemePalette, scheme: ColorScheme, selected: 
             Box(contentAlignment = Alignment.Center) {
                 PaletteSwatch(scheme, Modifier.size(48.dp))
                 androidx.compose.animation.AnimatedVisibility(selected, enter = fadeIn() + scaleIn(expressiveSpatialSpec()), exit = fadeOut() + scaleOut(expressiveSpatialSpec())) {
-                    Surface(shape = CircleShape, color = scheme.primary, contentColor = scheme.onPrimary) {
+                    Surface(shape = HarnessRoundedShape, color = scheme.primary, contentColor = scheme.onPrimary) {
                         Icon(Icons.Rounded.Check, null, Modifier.padding(4.dp).size(18.dp))
                     }
                 }

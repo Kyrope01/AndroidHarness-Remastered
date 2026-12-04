@@ -51,7 +51,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -131,6 +130,7 @@ import com.kyrope.aht.ui.settings.BackupSheetMode
 import com.kyrope.aht.ui.settings.SettingsRestoreDialogs
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 /** First-run setup, one idea per page. Every step can be skipped and done later in Settings. */
 private enum class Step { WELCOME, STORAGE, RESTORE, POWERUPS, READY }
@@ -774,7 +774,7 @@ private fun ReadyChip(text: String, index: Int) {
         if (pop.value < 1f) { delay(420L + index * 90L); pop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMedium)) }
     }
     Surface(
-        shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer,
+        shape = HarnessRoundedShape, color = MaterialTheme.colorScheme.secondaryContainer,
         modifier = Modifier.graphicsLayer { scaleX = pop.value; scaleY = pop.value; alpha = pop.value.coerceIn(0f, 1f) },
     ) {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -795,7 +795,7 @@ private fun StepDots(count: Int, current: Int, modifier: Modifier = Modifier) {
             val width by animateDpAsState(if (i == current) 28.dp else 8.dp, spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMedium), label = "dot width")
             val color by animateColorAsState(
                 if (i <= current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest, label = "dot color")
-            Box(Modifier.height(8.dp).width(width).background(color, CircleShape))
+            Box(Modifier.height(8.dp).width(width).background(color, HarnessRoundedShape))
         }
     }
 }

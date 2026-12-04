@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Gavel
 import androidx.compose.material3.BasicAlertDialog
@@ -24,6 +23,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.kyrope.aht.R
 import com.kyrope.aht.data.audio.TtsError
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 /**
  * Groq blocks a model until an organization admin accepts its terms. The API
@@ -47,7 +47,7 @@ internal fun TtsTermsDialog(error: TtsError, onDismiss: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Surface(
-                    shape = CircleShape,
+                    shape = HarnessRoundedShape,
                     color = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 ) {

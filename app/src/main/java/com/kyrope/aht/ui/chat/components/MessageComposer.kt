@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -115,9 +114,10 @@ import com.kyrope.aht.ui.theme.HarnessGlassSurface as Surface
 import com.kyrope.aht.ui.theme.LocalHarnessGlass
 import com.kyrope.aht.ui.theme.expressiveSpatialSpec
 import com.kyrope.aht.ui.theme.harnessGlassChrome
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 /*
- * Geometry of the composer, measured from the reference: a 12 dp box with the prompt on top and a
+ * Geometry of the composer, measured from the reference: a 20 dp box with the prompt on top and a
  * row of 32 dp faces under it. Each face sits in a 40 dp target so the row stays easy to hit.
  */
 private val ComposerCorner = 20.dp
@@ -622,7 +622,7 @@ private fun ComposerLeadingButton(
         ) {
             Box(
                 Modifier.size(ComposerFace)
-                    .clip(CircleShape)
+                    .clip(HarnessRoundedShape)
                     .indication(interactions, ripple(color = muted)),
                 contentAlignment = Alignment.Center,
             ) {
@@ -853,7 +853,7 @@ private fun DiscardRecordingButton(onClick: () -> Unit, size: Dp = 52.dp, transc
         onClick = onClick,
         modifier = Modifier.size(size)
             .semantics { contentDescription = uiContext.getString(if (transcribing) R.string.settings_action_cancel else R.string.ui_discard_recording) },
-        shape = CircleShape,
+        shape = HarnessRoundedShape,
         colors = IconButtonDefaults.iconButtonColors(
             containerColor = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onSurfaceVariant,

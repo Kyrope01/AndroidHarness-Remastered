@@ -55,6 +55,7 @@ import com.kyrope.aht.R
 import com.kyrope.aht.ui.theme.defaultEffectsSpec
 import com.kyrope.aht.ui.theme.expressiveSpatialSpec
 import com.kyrope.aht.ui.theme.fastEffectsSpec
+import com.kyrope.aht.ui.theme.HarnessCorner
 
 /**
  * One line of agent activity, drawn inline with the transcript instead of in a card.
@@ -129,7 +130,7 @@ internal fun InlineActivityRow(
                     color = scheme.onSurfaceVariant.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (count != null && count > 1) Text("$count", style = MaterialTheme.typography.labelSmall,
-                color = scheme.onSurfaceVariant, modifier = Modifier.clip(RoundedCornerShape(50))
+                color = scheme.onSurfaceVariant, modifier = Modifier.clip(RoundedCornerShape(HarnessCorner))
                     .background(scheme.surfaceContainerHigh).padding(horizontal = 7.dp, vertical = 2.dp))
             if (state == WorkState.Failed) Text(context.getString(R.string.ui_failed_64),
                 style = MaterialTheme.typography.labelSmall, color = scheme.error)

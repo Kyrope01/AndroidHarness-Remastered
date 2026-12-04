@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -76,6 +75,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
 import kotlin.math.sqrt
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 /**
  * A living map of every memory: folders are glowing hubs, memories are the
@@ -477,7 +477,7 @@ private fun MemoryMap(
                         selected = focus == h,
                         onClick = { selected = null; focus = if (focus == h) null else h.also { flyTo(world(it), max(zoom, 1.2f)) } },
                         label = { Text("${hubNames[h]}  ${graph.hubs[h].size}", maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        leadingIcon = { Box(Modifier.size(10.dp).background(hubColors[h], CircleShape)) },
+                        leadingIcon = { Box(Modifier.size(10.dp).background(hubColors[h], HarnessRoundedShape)) },
                         colors = FilterChipDefaults.filterChipColors(containerColor = scheme.surfaceContainerHigh.copy(alpha = .9f)),
                     )
                 }
@@ -503,7 +503,7 @@ private fun MemoryMap(
             }
         }
         if (chosenNode == null) Surface(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 20.dp),
-            shape = CircleShape, color = scheme.surfaceContainerHigh.copy(alpha = .9f)) {
+            shape = HarnessRoundedShape, color = scheme.surfaceContainerHigh.copy(alpha = .9f)) {
             Text(stringResource(R.string.memory_map_hint), Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
         }
@@ -547,7 +547,7 @@ private fun MemoryMapCard(
                     related.forEachIndexed { position, (other, otherColor) ->
                         AssistChip(onClick = { onRelated(position) },
                             label = { Text(other.text.lineSequence().first(), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 220.dp)) },
-                            leadingIcon = { Box(Modifier.size(8.dp).background(otherColor, CircleShape)) })
+                            leadingIcon = { Box(Modifier.size(8.dp).background(otherColor, HarnessRoundedShape)) })
                     }
                 }
             }

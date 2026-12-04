@@ -32,6 +32,7 @@ import com.kyrope.aht.core.response.RichResponse
 import com.kyrope.aht.ui.common.Checkbox
 import com.kyrope.aht.ui.common.IconButton
 import com.kyrope.aht.ui.common.TextButton
+import com.kyrope.aht.ui.theme.HarnessCorner
 
 /** Latest explicitly changed component state can accompany a normally typed follow-up. */
 internal val LocalResponseContext = compositionLocalOf<((String, String) -> Unit)?> { null }
@@ -208,7 +209,7 @@ private fun ResponseTableStatus(kind: String) {
         "failed" -> colors.error
         else -> colors.tertiary
     }
-    Surface(color = color.copy(alpha = .10f), contentColor = color, shape = androidx.compose.foundation.shape.RoundedCornerShape(50)) {
+    Surface(color = color.copy(alpha = .10f), contentColor = color, shape = androidx.compose.foundation.shape.RoundedCornerShape(HarnessCorner)) {
         Row(Modifier.padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Icon(if (kind == "passed") androidx.compose.material.icons.Icons.Outlined.CheckCircle else if (kind == "failed") androidx.compose.material.icons.Icons.Outlined.ErrorOutline
                 else androidx.compose.material.icons.Icons.Outlined.Info, null, Modifier.size(13.dp))

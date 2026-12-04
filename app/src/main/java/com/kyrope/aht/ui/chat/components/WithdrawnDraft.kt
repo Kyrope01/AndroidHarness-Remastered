@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.kyrope.aht.R
 import com.kyrope.aht.ui.chat.rich.RichResponseContent
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 /**
  * An answer the model pulled back to research further. It stays where it
@@ -44,7 +44,7 @@ internal fun WithdrawnDraft(text: String) {
         0.35f, 1f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "Draft pulse alpha")
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(Modifier.size(7.dp).graphicsLayer { alpha = pulse }.background(scheme.primary, CircleShape))
+            Box(Modifier.size(7.dp).graphicsLayer { alpha = pulse }.background(scheme.primary, HarnessRoundedShape))
             Text(stringResource(R.string.chat_draft_checking), style = MaterialTheme.typography.labelLarge, color = scheme.onSurfaceVariant)
         }
         Box(

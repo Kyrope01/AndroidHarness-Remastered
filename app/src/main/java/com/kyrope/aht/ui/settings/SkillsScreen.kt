@@ -20,7 +20,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
@@ -67,6 +66,7 @@ import com.kyrope.aht.ui.common.SwipeDismissibleSnackbarHost
 import com.kyrope.aht.ui.common.TextButton
 import com.kyrope.aht.ui.theme.HarnessMono
 import kotlinx.coroutines.launch
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 /** What the full-screen editor opens with. [note] explains where a save lands when that is not obvious. */
 private data class SkillEditRequest(val title: String, val initial: String, val note: String? = null)
@@ -194,7 +194,7 @@ fun SkillsScreen(
                                     onClick = { source = if (source == origin.name) "" else origin.name },
                                     label = { Text("${sourceLabel(origin)} $count") },
                                     leadingIcon = { Icon(sourceIcon(origin), null, Modifier.size(FilterChipDefaults.IconSize)) },
-                                    shape = CircleShape,
+                                    shape = HarnessRoundedShape,
                                 )
                             }
                         }
@@ -353,7 +353,7 @@ private fun SelectionHeader(count: Int, allSelected: Boolean, onClose: () -> Uni
 
 @Composable
 private fun ToolbarAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, enabled: Boolean, onClick: () -> Unit) {
-    Surface(onClick = onClick, enabled = enabled, shape = CircleShape, color = androidx.compose.ui.graphics.Color.Transparent,
+    Surface(onClick = onClick, enabled = enabled, shape = HarnessRoundedShape, color = androidx.compose.ui.graphics.Color.Transparent,
         contentColor = LocalContentColor.current.copy(alpha = if (enabled) 1f else .38f)) {
         Row(Modifier.heightIn(min = 48.dp).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)) {

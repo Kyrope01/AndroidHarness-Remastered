@@ -21,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.kyrope.aht.R
 import com.kyrope.aht.ui.common.deviceHasVibrator
+import com.kyrope.aht.ui.theme.HarnessCorner
 
 /** Whether the phone in hand can use a setting, and if not, why. */
 internal sealed interface SettingsAvailability {
@@ -66,7 +67,7 @@ internal fun SettingsAvailabilityTag(availability: SettingsAvailability, modifie
         SettingsAvailability.NoVibrator -> stringResource(R.string.settings_requires_vibrator)
     }
     Row(
-        modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(50))
+        modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(HarnessCorner))
             .padding(horizontal = 8.dp, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),

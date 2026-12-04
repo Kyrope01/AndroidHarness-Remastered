@@ -70,6 +70,7 @@ import com.kyrope.aht.ui.common.FilledTonalButton
 import com.kyrope.aht.ui.common.OutlinedButton
 import com.kyrope.aht.ui.common.Switch
 import com.kyrope.aht.ui.common.TextButton
+import com.kyrope.aht.ui.theme.HarnessCorner
 
 internal fun copyPullRequestLink(context: Context, url: String) {
     context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("Pull request", url))
@@ -105,7 +106,7 @@ private fun PullRequestLinkActions(url: String, modifier: Modifier = Modifier) {
 /** A rounded pill for branch names and states; long names ellipsize instead of wrapping the row. */
 @Composable
 private fun PullRequestPill(text: String, container: Color, content: Color, mono: Boolean = false, modifier: Modifier = Modifier) {
-    Surface(color = container, contentColor = content, shape = RoundedCornerShape(50), modifier = modifier) {
+    Surface(color = container, contentColor = content, shape = RoundedCornerShape(HarnessCorner), modifier = modifier) {
         Text(text, style = MaterialTheme.typography.labelMedium, fontFamily = if (mono) HarnessMono else null,
             maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
     }

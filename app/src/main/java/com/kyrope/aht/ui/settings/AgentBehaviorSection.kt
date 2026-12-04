@@ -7,7 +7,6 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -45,6 +44,7 @@ import com.kyrope.aht.ui.common.BiometricAuth
 import com.kyrope.aht.ui.common.formatTokenCount
 import com.kyrope.aht.ui.common.RadioButton
 import com.kyrope.aht.ui.common.TextButton
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 private enum class BehaviorPicker { PERMISSIONS, CONTEXT, ITERATIONS, STEERING, AGENT_SETTINGS }
 
@@ -542,7 +542,7 @@ internal fun LiveUpdatesSetting(settings: AppSettings, onLiveUpdates: (Boolean) 
                             LiveUpdateState.BLOCKED -> MaterialTheme.colorScheme.error
                             LiveUpdateState.UNSUPPORTED -> MaterialTheme.colorScheme.onSurfaceVariant
                         }
-                        Box(Modifier.size(8.dp).background(tint, CircleShape))
+                        Box(Modifier.size(8.dp).background(tint, HarnessRoundedShape))
                         Text(
                             stringResource(state.description),
                             style = MaterialTheme.typography.bodySmall,

@@ -9,7 +9,6 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.FilterChip
 import androidx.compose.runtime.getValue
@@ -75,6 +74,7 @@ import androidx.compose.ui.unit.dp
 import com.kyrope.aht.R
 import com.kyrope.aht.ui.chat.ChatUiState
 import com.kyrope.aht.ui.chat.SlashCommands
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 /** One row of the "/" menu. [usage] names the text the command takes after it, if any. */
 internal data class SlashEntry(
@@ -206,7 +206,7 @@ internal fun SlashSuggestions(
             Column(Modifier.padding(start = 8.dp, end = 8.dp, top = 6.dp, bottom = 8.dp).animateContentSize(expressiveDefaultSpatialSpec())) {
                 // A short handle, so the panel reads as a sheet attached to the composer.
                 Box(Modifier.align(Alignment.CenterHorizontally).padding(bottom = 6.dp).size(width = 32.dp, height = 4.dp)
-                    .background(scheme.onSurfaceVariant.copy(alpha = 0.4f), CircleShape))
+                    .background(scheme.onSurfaceVariant.copy(alpha = 0.4f), HarnessRoundedShape))
                 when {
                     argumentEntry != null -> SlashRow(argumentEntry, typed = "", highlighted = false, hint = true,
                         shape = segmentShape(first = true, last = true), onClick = null)
@@ -269,7 +269,7 @@ private fun FilterChipItem(label: String, selected: Boolean, count: Int, onClick
         selected = selected,
         onClick = onClick,
         label = { Text("$label  $count", maxLines = 1) },
-        shape = CircleShape,
+        shape = HarnessRoundedShape,
         leadingIcon = {
             AnimatedVisibility(selected, enter = scaleIn(expressiveSpatialSpec()) + fadeIn(expressiveEffectsSpec()),
                 exit = scaleOut(expressiveEffectsSpec()) + fadeOut(expressiveEffectsSpec())) {
@@ -321,7 +321,7 @@ private fun SlashRow(
                 maxLines = if (hint) 2 else 1, overflow = TextOverflow.Ellipsis)
         }
         entry.usage?.let { usage ->
-            Surface(shape = CircleShape, color = if (hint) scheme.primaryContainer else scheme.surfaceContainerHighest,
+            Surface(shape = HarnessRoundedShape, color = if (hint) scheme.primaryContainer else scheme.surfaceContainerHighest,
                 contentColor = if (hint) scheme.onPrimaryContainer else scheme.onSurfaceVariant) {
                 Text(usage, Modifier.padding(horizontal = 10.dp, vertical = 4.dp).widthIn(max = 128.dp),
                     style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)

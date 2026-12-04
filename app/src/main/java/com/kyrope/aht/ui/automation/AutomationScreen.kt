@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -67,6 +66,7 @@ import com.kyrope.aht.ui.common.FilledTonalButton
 import com.kyrope.aht.ui.common.IconButton
 import com.kyrope.aht.ui.common.OutlinedButton
 import com.kyrope.aht.ui.common.TextButton
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 @Composable
 fun AutomationScreen(
@@ -317,7 +317,7 @@ private fun AutomationSummaryCard(
             ) {
                 Surface(
                     color = MaterialTheme.colorScheme.primaryContainer,
-                    shape = CircleShape,
+                    shape = HarnessRoundedShape,
                 ) {
                     Icon(
                         Icons.Outlined.AutoMode,
@@ -441,7 +441,7 @@ private fun EmptyStateCard(
         ) {
             Surface(
                 color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                shape = CircleShape,
+                shape = HarnessRoundedShape,
             ) {
                 Box(Modifier.padding(14.dp)) { icon() }
             }
@@ -504,7 +504,7 @@ private fun AutomationTaskCard(
             ) {
                 Surface(
                     color = MaterialTheme.colorScheme.primaryContainer,
-                    shape = CircleShape,
+                    shape = HarnessRoundedShape,
                 ) {
                     Icon(
                         Icons.Outlined.AutoMode,
@@ -725,7 +725,7 @@ private fun AutomationModelPill(model: String?) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     Surface(
         color = MaterialTheme.colorScheme.secondaryContainer,
-        shape = CircleShape,
+        shape = HarnessRoundedShape,
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -747,7 +747,7 @@ private fun AutomationModelPill(model: String?) {
 private fun InfoPill(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerHighest,
-        shape = CircleShape,
+        shape = HarnessRoundedShape,
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -778,7 +778,7 @@ private fun StatusPill(status: AutomationStatus, label: String = status.label())
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 
-    Surface(color = container, shape = CircleShape) {
+    Surface(color = container, shape = HarnessRoundedShape) {
         Text(
             label,
             style = MaterialTheme.typography.labelSmall,
@@ -1438,7 +1438,7 @@ private fun AutomationAiDraftCard(draft: AutomationAiDraft, onEditManually: () -
         modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = CircleShape) {
+                Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = HarnessRoundedShape) {
                     Icon(Icons.Outlined.CheckCircle, contentDescription = null,
                         tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.padding(7.dp).size(18.dp))
                 }
@@ -1630,7 +1630,7 @@ private fun AutomationEditorSection(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Surface(
                     color = MaterialTheme.colorScheme.surface,
-                    shape = CircleShape,
+                    shape = HarnessRoundedShape,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.75f)),
                 ) {
                     Icon(

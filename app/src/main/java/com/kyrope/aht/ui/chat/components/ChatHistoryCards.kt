@@ -11,7 +11,6 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
@@ -39,6 +38,7 @@ import com.kyrope.aht.ui.settings.SettingsSegment
 import com.kyrope.aht.ui.settings.SettingsSegmentGap
 import com.kyrope.aht.ui.settings.SettingsTone
 import kotlinx.coroutines.delay
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 /** How many past conversations show before the rest fold behind "Show more". */
 private const val VISIBLE_MATCHES = 3
@@ -91,7 +91,7 @@ internal fun ChatHistoryCards(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (matches.size > 1) Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer) {
+            if (matches.size > 1) Surface(shape = HarnessRoundedShape, color = MaterialTheme.colorScheme.secondaryContainer) {
                 Text(
                     matches.size.toString(),
                     Modifier.padding(horizontal = 8.dp, vertical = 2.dp),

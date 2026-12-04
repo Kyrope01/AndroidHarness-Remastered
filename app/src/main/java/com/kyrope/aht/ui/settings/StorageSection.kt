@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
@@ -53,6 +52,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import java.util.Locale
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 internal fun storageSize(bytes: Long): String {
     if (bytes < 1024) return "$bytes B"
@@ -290,7 +290,7 @@ private fun StorageSummary(report: StorageReport, cleanable: Long) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             val total = report.total.coerceAtLeast(1)
-            Row(Modifier.fillMaxWidth().height(14.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest),
+            Row(Modifier.fillMaxWidth().height(14.dp).clip(HarnessRoundedShape).background(MaterialTheme.colorScheme.surfaceContainerHighest),
                 horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 groups.filter { it.bytes > 0 }.forEach { group ->
                     Box(Modifier.weight((group.bytes.toFloat() / total).coerceAtLeast(0.01f)).fillMaxHeight().background(categoryColor(group.category)))
@@ -299,7 +299,7 @@ private fun StorageSummary(report: StorageReport, cleanable: Long) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 groups.forEach { group ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Box(Modifier.size(10.dp).clip(CircleShape).background(categoryColor(group.category)))
+                        Box(Modifier.size(10.dp).clip(HarnessRoundedShape).background(categoryColor(group.category)))
                         Text(stringResource(R.string.storage_category_summary, stringResource(storageCategoryName(group.category)), storageSize(group.bytes)),
                             style = MaterialTheme.typography.labelMedium)
                     }

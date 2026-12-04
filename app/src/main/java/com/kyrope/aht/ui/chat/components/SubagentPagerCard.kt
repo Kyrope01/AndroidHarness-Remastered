@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -55,6 +54,7 @@ import com.kyrope.aht.ui.theme.HarnessMono
 import com.kyrope.aht.ui.theme.LocalStatusColors
 import com.kyrope.aht.ui.theme.fastEffectsSpec
 import kotlinx.coroutines.launch
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 /**
  * Several parallel subagents in ONE bounded-height card instead of a vertical
@@ -261,14 +261,14 @@ private fun AgentStatusDot(running: Boolean, ok: Boolean?) {
                 ),
                 label = "agent dot alpha",
             ).value
-            Box(Modifier.size(7.dp).clip(CircleShape).background(scheme.primary.copy(alpha = pulse)))
+            Box(Modifier.size(7.dp).clip(HarnessRoundedShape).background(scheme.primary.copy(alpha = pulse)))
         }
-        ok == true -> Box(Modifier.size(7.dp).clip(CircleShape).background(success))
-        ok == false -> Box(Modifier.size(7.dp).clip(CircleShape).background(scheme.error))
+        ok == true -> Box(Modifier.size(7.dp).clip(HarnessRoundedShape).background(success))
+        ok == false -> Box(Modifier.size(7.dp).clip(HarnessRoundedShape).background(scheme.error))
         else -> Box(
             Modifier
                 .size(7.dp)
-                .clip(CircleShape)
+                .clip(HarnessRoundedShape)
                 .background(scheme.onSurfaceVariant.copy(alpha = 0.4f)),
         )
     }

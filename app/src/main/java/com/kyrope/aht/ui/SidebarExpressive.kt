@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
@@ -67,6 +66,7 @@ import androidx.compose.ui.unit.dp
 import com.kyrope.aht.ui.theme.HarnessGlassMode
 import com.kyrope.aht.ui.theme.LocalHarnessGlass
 import com.kyrope.aht.ui.theme.harnessGlass
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 internal data class SegmentOption(val label: String, val icon: ImageVector? = null)
 
@@ -100,7 +100,7 @@ internal fun SlidingSegmentedControl(
     BoxWithConstraints(
         modifier
             .fillMaxWidth()
-            .harnessGlass(scheme.surfaceContainerHigh, CircleShape)
+            .harnessGlass(scheme.surfaceContainerHigh, HarnessRoundedShape)
             .padding(4.dp),
     ) {
         val narrow = maxWidth < 170.dp * LocalDensity.current.fontScale
@@ -109,7 +109,7 @@ internal fun SlidingSegmentedControl(
                 options.forEachIndexed { index, option ->
                     val active = index == selectedIndex
                     val tone by animateColorAsState(if (active) pill else Color.Transparent, label = "segment stack")
-                    SegmentLabel(option, active, enabled, Modifier.fillMaxWidth().height(height - 8.dp).background(tone, CircleShape)) {
+                    SegmentLabel(option, active, enabled, Modifier.fillMaxWidth().height(height - 8.dp).background(tone, HarnessRoundedShape)) {
                         if (!active) onSelect(index)
                     }
                 }
@@ -151,7 +151,7 @@ private fun SegmentLabel(option: SegmentOption, active: Boolean, enabled: Boolea
     val squish by animateFloatAsState(if (pressed) 0.94f else 1f, spring(0.6f, 700f), label = "segment press")
     Row(
         modifier
-            .clip(CircleShape)
+            .clip(HarnessRoundedShape)
             .clickable(press, ripple(color = scheme.primary), enabled = enabled, onClick = onClick)
             .semantics { role = Role.Tab; selected = active }
             .graphicsLayer { scaleX = squish; scaleY = squish }
@@ -265,8 +265,8 @@ internal fun SidebarFooterPill(
     Row(
         modifier
             .graphicsLayer { scaleX = squish; scaleY = squish }
-            .clip(CircleShape)
-            .harnessGlass(fill, CircleShape)
+            .clip(HarnessRoundedShape)
+            .harnessGlass(fill, HarnessRoundedShape)
             .clickable(press, ripple(color = scheme.primary), onClick = onClick)
             .semantics { this.selected = selected }
             .heightIn(min = 48.dp)

@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.background
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -33,6 +32,7 @@ import com.kyrope.aht.ui.theme.harnessGlassChrome
 import com.kyrope.aht.ui.theme.LocalHarnessGlass
 import com.kyrope.aht.ui.theme.HarnessGlassMode
 import androidx.compose.ui.graphics.Color
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 /** Native press morphing inside the caller's existing bounds and touch target. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -41,7 +41,7 @@ internal fun ExpressiveIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    shape: Shape = CircleShape,
+    shape: Shape = HarnessRoundedShape,
     colors: IconButtonColors = IconButtonDefaults.iconButtonColors(),
     glassChrome: Boolean = false,
     preserveFill: Boolean = false,

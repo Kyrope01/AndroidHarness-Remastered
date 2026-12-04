@@ -32,7 +32,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -78,6 +77,7 @@ import com.kyrope.aht.ui.theme.expressiveEffectsSpec
 import com.kyrope.aht.ui.theme.expressiveSpatialSpec
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 /** When the floating task list opens by itself, and for how long. */
 internal object TaskPeek {
@@ -453,7 +453,7 @@ private fun TaskRing(progress: Float, done: Int, total: Int, allDone: Boolean, j
             val grow = 1f + .55f * p
             scaleX = grow; scaleY = grow
             alpha = if (p >= 1f) 0f else (1f - p) * .6f
-        }.border(2.dp, accent, CircleShape))
+        }.border(2.dp, accent, HarnessRoundedShape))
         Box(Modifier.size(RING).graphicsLayer { scaleX = bounce.value; scaleY = bounce.value }, contentAlignment = Alignment.Center) {
             AnimatedContent(face, label = "Task ring", transitionSpec = {
                 (scaleIn(expressiveSpatialSpec(), initialScale = .3f) + fadeIn(expressiveEffectsSpec())) togetherWith
@@ -467,7 +467,7 @@ private fun TaskRing(progress: Float, done: Int, total: Int, allDone: Boolean, j
                     RingFace.JUST_FINISHED -> Box(Modifier.size(RING), contentAlignment = Alignment.Center) {
                         com.kyrope.aht.ui.common.AppCircularProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxSize(),
                             color = success, trackColor = scheme.surfaceContainerLow)
-                        Box(Modifier.size(20.dp).background(success, CircleShape), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(20.dp).background(success, HarnessRoundedShape), contentAlignment = Alignment.Center) {
                             Icon(Icons.Filled.Check, null, Modifier.size(12.dp), tint = scheme.surface)
                         }
                     }
@@ -541,11 +541,11 @@ private fun TaskRow(todo: TodoItem, index: Int, first: Boolean, last: Boolean, c
                     (scaleOut(tween(120), targetScale = .5f) + fadeOut(tween(100)))
             }) { state ->
                 when (state) {
-                    TodoItem.Status.COMPLETED -> Box(Modifier.size(18.dp).background(success, CircleShape), contentAlignment = Alignment.Center) {
+                    TodoItem.Status.COMPLETED -> Box(Modifier.size(18.dp).background(success, HarnessRoundedShape), contentAlignment = Alignment.Center) {
                         Icon(Icons.Filled.Check, null, Modifier.size(12.dp), tint = scheme.surface)
                     }
                     TodoItem.Status.IN_PROGRESS -> MorphingStatusBadge(WorkState.Running, Icons.Outlined.PlayArrow, size = 18.dp, showOutcome = false)
-                    TodoItem.Status.PENDING -> Box(Modifier.size(18.dp).border(1.5.dp, scheme.outlineVariant, CircleShape))
+                    TodoItem.Status.PENDING -> Box(Modifier.size(18.dp).border(1.5.dp, scheme.outlineVariant, HarnessRoundedShape))
                 }
             }
         }

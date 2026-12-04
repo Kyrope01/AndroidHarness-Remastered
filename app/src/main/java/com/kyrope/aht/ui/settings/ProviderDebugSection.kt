@@ -21,7 +21,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
@@ -78,6 +77,7 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 /**
  * Entry point on the Troubleshooting page: the switch and the way in.
@@ -453,7 +453,7 @@ private fun RecordingDot(active: Boolean) {
         val transition = rememberInfiniteTransition(label = "recording")
         transition.animateFloat(1f, 0.35f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "recording-alpha").value
     } else 1f
-    Box(Modifier.size(10.dp).alpha(alpha).background(if (active) scheme.error else scheme.outline, CircleShape))
+    Box(Modifier.size(10.dp).alpha(alpha).background(if (active) scheme.error else scheme.outline, HarnessRoundedShape))
 }
 
 /** Three joined tiles: wide corners on the outside, tight ones where they meet. */
@@ -563,7 +563,7 @@ private fun AttemptRow(attempt: DebugTurns.Attempt, shape: Shape, onClick: () ->
 @Composable
 internal fun Pill(text: String, color: Color, content: Color) {
     Text(text, style = MaterialTheme.typography.labelSmall, color = content, maxLines = 1, overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.background(color, CircleShape).padding(horizontal = 8.dp, vertical = 3.dp))
+        modifier = Modifier.background(color, HarnessRoundedShape).padding(horizontal = 8.dp, vertical = 3.dp))
 }
 
 /**
@@ -581,7 +581,7 @@ internal fun StatusBadge(trace: DebugTrace, size: Dp) {
     val shape = when {
         broken -> MaterialShapes.Sunny.toShape()
         refused -> MaterialShapes.Cookie9Sided.toShape()
-        else -> CircleShape
+        else -> HarnessRoundedShape
     }
     val (color, content) = when {
         broken -> scheme.error to scheme.onError

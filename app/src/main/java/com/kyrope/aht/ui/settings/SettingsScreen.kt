@@ -30,7 +30,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -177,6 +176,8 @@ import com.kyrope.aht.ui.common.IconButton
 import com.kyrope.aht.ui.common.OutlinedButton
 import com.kyrope.aht.ui.common.RadioButton
 import com.kyrope.aht.ui.common.TextButton
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
+import com.kyrope.aht.ui.theme.HarnessCorner
 
 
 /** Where the settings pane is: a custom section (by path), a page, or the home list when both are null. */
@@ -790,11 +791,11 @@ private fun TerminalSection(
                 StatusText(if (container.shizuku.isServiceReady()) container.shizuku.transportLabel else stringResource(R.string.ui_ready), ok = true)
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                Surface(shape = RoundedCornerShape(HarnessCorner), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
                     Text(stringResource(R.string.settings_anchor_shared_storage) + " · " + storageText,
                         Modifier.padding(horizontal = 10.dp, vertical = 6.dp), style = MaterialTheme.typography.labelSmall)
                 }
-                Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                Surface(shape = RoundedCornerShape(HarnessCorner), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
                     Text(stringResource(R.string.settings_search_linux_title) + " · " + stringResource(if (appShellOk) R.string.ui_installed else R.string.ui_not_installed),
                         Modifier.padding(horizontal = 10.dp, vertical = 6.dp), style = MaterialTheme.typography.labelSmall)
                 }
@@ -1167,7 +1168,7 @@ private fun McpSection(container: AppContainer, onOpenPlugins: () -> Unit, onOpe
                             status?.state == "failed" -> MaterialTheme.colorScheme.error
                             else -> MaterialTheme.colorScheme.outlineVariant
                         }
-                        Box(Modifier.size(9.dp).background(dotColor, CircleShape))
+                        Box(Modifier.size(9.dp).background(dotColor, HarnessRoundedShape))
                         Spacer(Modifier.width(8.dp))
                         Text(
                             "${server.name} · ${server.type}",
@@ -2876,7 +2877,7 @@ private fun AboutSection(container: AppContainer) {
                 color = scheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
-            Surface(color = scheme.surfaceContainerHigh, shape = CircleShape) {
+            Surface(color = scheme.surfaceContainerHigh, shape = HarnessRoundedShape) {
                 Text(
                     uiContext.getString(R.string.ui_version, (version).toString()),
                     style = MaterialTheme.typography.labelMedium,
@@ -2915,7 +2916,7 @@ private fun AboutSection(container: AppContainer) {
                 Icon(Icons.Rounded.Description, contentDescription = null, tint = scheme.primary, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(10.dp))
                 Text(stringResource(R.string.settings_about_license), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                Surface(color = scheme.primaryContainer, shape = CircleShape) {
+                Surface(color = scheme.primaryContainer, shape = HarnessRoundedShape) {
                     Text(
                         uiContext.getString(R.string.ui_open_source),
                         style = MaterialTheme.typography.labelSmall,

@@ -13,7 +13,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.text.KeyboardActions
@@ -52,6 +51,7 @@ import com.kyrope.aht.ui.common.TextButton
 import com.kyrope.aht.ui.settings.SettingsPage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 @Composable
 internal fun LearnEntryCard(onClick: () -> Unit, modifier: Modifier = Modifier, compact: Boolean = false) {
@@ -306,7 +306,7 @@ private fun LearnReader(
         items(lesson.steps.size, key = { "step:$it" }) { index ->
             val step = lesson.steps[index]
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Surface(shape = CircleShape, color = scheme.secondaryContainer, contentColor = scheme.onSecondaryContainer) {
+                Surface(shape = HarnessRoundedShape, color = scheme.secondaryContainer, contentColor = scheme.onSecondaryContainer) {
                     Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) { Text("${index + 1}", style = MaterialTheme.typography.titleSmall) }
                 }
                 Column(Modifier.weight(1f).padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -412,7 +412,7 @@ private fun LearnBody(text: String) {
 @Composable
 private fun Bullet(text: String) {
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Box(Modifier.padding(top = 9.dp).size(5.dp).background(LocalContentColor.current, CircleShape))
+        Box(Modifier.padding(top = 9.dp).size(5.dp).background(LocalContentColor.current, HarnessRoundedShape))
         Box(Modifier.weight(1f)) { LearnBody(text) }
     }
 }

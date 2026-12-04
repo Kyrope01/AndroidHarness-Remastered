@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
@@ -58,6 +57,7 @@ import com.kyrope.aht.R
 import com.kyrope.aht.ui.chat.LinkPreview
 import com.kyrope.aht.ui.chat.RemoteContentLoader
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 /** The page an image came from, keyed by direct image URL. */
 internal val LocalChatImageSources = compositionLocalOf<Map<String, String>> { emptyMap() }
@@ -236,7 +236,7 @@ private fun RemotePreviewImage(url: String, play: Boolean) {
             )
         }
         if (play) {
-            Surface(shape = CircleShape, color = Color.Black.copy(alpha = .55f), modifier = Modifier.size(48.dp)) {
+            Surface(shape = HarnessRoundedShape, color = Color.Black.copy(alpha = .55f), modifier = Modifier.size(48.dp)) {
                 Icon(
                     Icons.Filled.PlayArrow,
                     contentDescription = stringResource(R.string.chat_play_video),

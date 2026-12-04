@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -55,6 +54,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.kyrope.aht.core.ChatActivityPresentation
 import kotlinx.coroutines.delay
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 /** Time each site stays on screen before the next one takes its place. */
 private const val STEP_MS = 650L
@@ -193,7 +193,7 @@ private fun SourceChip(source: ChatActivityPresentation.Source, onOpenUrl: (Stri
     val label by animateColorAsState(if (source.read) scheme.onSecondaryContainer else scheme.onSurfaceVariant, settle(400), label = "chipLabel")
     Surface(
         onClick = { onOpenUrl(source.url) },
-        shape = CircleShape,
+        shape = HarnessRoundedShape,
         color = container,
         modifier = Modifier.height(30.dp).markPreviewOrigin(),
     ) {

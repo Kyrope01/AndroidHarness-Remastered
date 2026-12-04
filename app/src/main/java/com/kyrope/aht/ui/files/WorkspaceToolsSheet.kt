@@ -12,7 +12,6 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
 import com.kyrope.aht.ui.common.AppLinearProgressIndicator
 import com.kyrope.aht.ui.common.ExpressiveEmptyState
 import com.kyrope.aht.ui.common.ExpressiveIconBadge
@@ -49,6 +48,7 @@ import com.kyrope.aht.ui.common.Button
 import com.kyrope.aht.ui.common.Checkbox
 import com.kyrope.aht.ui.common.IconButton
 import com.kyrope.aht.ui.common.TextButton
+import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 internal enum class WorkspaceToolMode { FILES, SEARCH, COMMANDS }
 internal val LocalWorkspaceToolLauncher = staticCompositionLocalOf<((WorkspaceToolMode) -> Unit)?> { null }
@@ -246,7 +246,7 @@ internal fun WorkspaceToolsSheet(
                                             }
                                         } else false
                                     }.semanticsDescription(when(mode) { WorkspaceToolMode.FILES -> uiContext.getString(R.string.ui_file_name_or_path); WorkspaceToolMode.SEARCH -> uiContext.getString(R.string.ui_find_in_project); WorkspaceToolMode.COMMANDS -> uiContext.getString(R.string.ui_search_commands) }),
-                                    enabled = !applying, singleLine = true, shape = CircleShape,
+                                    enabled = !applying, singleLine = true, shape = HarnessRoundedShape,
                                     label = { Text(when(mode) { WorkspaceToolMode.FILES -> uiContext.getString(R.string.ui_file_name_or_path); WorkspaceToolMode.SEARCH -> uiContext.getString(R.string.ui_find_in_project); WorkspaceToolMode.COMMANDS -> uiContext.getString(R.string.ui_search_commands) }) },
                                     leadingIcon = { Icon(if (mode == WorkspaceToolMode.COMMANDS) Icons.Outlined.Terminal else Icons.Outlined.Search, null) },
                                     trailingIcon = { if(query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Outlined.Close, uiContext.getString(R.string.ui_clear_query)) } },
