@@ -766,6 +766,7 @@ private fun ComposerLeadingButton(
                 )
             }
             if (permissionMode != null) {
+                val permissionLabel = uiContext.getString(R.string.ui_permission, localizedOption(permissionMode.label))
                 androidx.compose.material3.HorizontalDivider()
                 DropdownMenuItem(
                     text = {
@@ -781,7 +782,7 @@ private fun ComposerLeadingButton(
                         permissionOpen = true
                     },
                     modifier = Modifier.testTag("composer-permission")
-                        .semantics { contentDescription = uiContext.getString(R.string.ui_permission, localizedOption(permissionMode.label)) },
+                        .semantics { contentDescription = permissionLabel },
                 )
             }
             if (onToggleAutoSend != null && autoSendShowInPlus) {
