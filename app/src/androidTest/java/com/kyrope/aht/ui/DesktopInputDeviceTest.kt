@@ -59,8 +59,8 @@ class DesktopInputDeviceTest {
             val density = instrumentation.targetContext.resources.displayMetrics.density
             assertTrue("Empty desktop input stays compact and visible",
                 inputBounds.height() / density in 20f..56f)
-            assertTrue("Composer actions share the input row",
-                kotlin.math.abs(bounds(requireNotNull(find("Message actions"))).centerY() - inputBounds.centerY()) < 12 * density)
+            assertTrue("Composer actions sit under the input",
+                bounds(requireNotNull(find("Message actions"))).top >= inputBounds.bottom)
             mouseClick("Message input")
             instrumentation.sendStringSync("hello")
             await { value.value.text == "hello" }

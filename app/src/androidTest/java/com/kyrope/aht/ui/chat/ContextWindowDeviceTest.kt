@@ -28,7 +28,6 @@ import com.kyrope.aht.llm.ProviderType
 import com.kyrope.aht.ui.LocalDesktopInput
 import com.kyrope.aht.ui.LocalDesktopLayout
 import com.kyrope.aht.agent.PermissionMode
-import com.kyrope.aht.ui.chat.components.PermissionModeButton
 import com.kyrope.aht.ui.chat.components.rememberContextRing
 import com.kyrope.aht.ui.chat.components.MessageComposer
 import com.kyrope.aht.ui.theme.HarnessTheme
@@ -74,9 +73,8 @@ class ContextWindowDeviceTest {
                                         state.value = state.value.copy(estimate = estimate(50_000),
                                             taskControl = state.value.taskControl.copy(summaryOverride = "Earlier work"))
                                     }),
-                                    permissionControl = {
-                                        PermissionModeButton(permission.value, { permission.value = it })
-                                    })
+                                    permissionMode = permission.value,
+                                    onSetPermissionMode = { permission.value = it })
                             }
                         }
                     }
@@ -92,10 +90,9 @@ class ContextWindowDeviceTest {
                 scenario.onActivity { mode.intValue = layout; state.value = fixture() }
                 await(plus)
                 val plusBounds = bounds(plus)
-                val permissionBounds = bounds(permissionLabel(PermissionMode.CONFIRM_RISKY))
                 val sendBounds = bounds(context.getString(R.string.ui_send_message))
-                assertFalse(Rect.intersects(plusBounds, permissionBounds))
-                assertFalse(Rect.intersects(permissionBounds, sendBounds))
+                assertFalse("The + and send targets must not overlap", Rect.intersects(plusBounds, sendBounds))
+                assertNull("Permissions live in the + menu", find(permissionLabel(PermissionMode.CONFIRM_RISKY)))
                 // Tap: the + menu leads with context and usage.
                 click(plus)
                 await(context.getString(R.string.ui_any_file))
@@ -133,14 +130,14 @@ class ContextWindowDeviceTest {
             instrumentation.uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
             waitFor { find(context.getString(R.string.context_window_pending)) == null }
             scenario.onActivity { state.value = state.value.copy(conversation = ConversationConfig(kind = ConversationKind.CHAT)) }
-            waitFor { find(permissionLabel(PermissionMode.CONFIRM_RISKY)) == null }
             click(plus)
             await(context.getString(R.string.ui_any_file))
             assertNull("Chat has no context entry", find(contextItem))
+            assertNull("Chat has no permissions entry", find(permissionLabel(PermissionMode.CONFIRM_RISKY)))
         }
     }
 
-    @Test fun permissionButtonSwitchesModesWithIcons() {
+    @Test fun permissionMenuSwitchesModesWithIcons() {
         val permission = mutableStateOf(PermissionMode.CONFIRM_RISKY)
         val draft = mutableStateOf(TextFieldValue(""))
         ActivityScenario.launch(ChatListTestActivity::class.java).use { scenario ->
@@ -149,22 +146,23 @@ class ContextWindowDeviceTest {
                     Column(Modifier.fillMaxHeight(), verticalArrangement = Arrangement.Bottom) {
                         MessageComposer(false, draft.value, null, { draft.value = it }, {}, {}, {}, {}, {},
                             contextRing = rememberContextRing(fixture(), {}, {}),
-                            permissionControl = { PermissionModeButton(permission.value, { permission.value = it }) })
+                            permissionMode = permission.value,
+                            onSetPermissionMode = { permission.value = it })
                     }
                 }
             } } }
             fun label(mode: PermissionMode) = context.getString(R.string.ui_permission, mode.label)
-            click(label(PermissionMode.CONFIRM_RISKY))
+            val plus = context.getString(R.string.ui_message_actions)
+            fun openPermissions() { click(plus); click(label(permission.value)) }
+            openPermissions()
             PermissionMode.entries.forEach { await(it.label) }
             await(context.getString(R.string.settings_agent_perm_full_auto))
             screenshot("permission-menu")
             click(PermissionMode.FULL_AUTO.label)
             waitFor { permission.value == PermissionMode.FULL_AUTO }
-            await(label(PermissionMode.FULL_AUTO))
-            click(label(PermissionMode.FULL_AUTO))
+            openPermissions()
             click(PermissionMode.CONFIRM_ALL.label)
             waitFor { permission.value == PermissionMode.CONFIRM_ALL }
-            await(label(PermissionMode.CONFIRM_ALL))
             screenshot("permission-confirm-all")
         }
     }

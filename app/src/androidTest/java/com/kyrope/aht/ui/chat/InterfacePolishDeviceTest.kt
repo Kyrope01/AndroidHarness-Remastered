@@ -73,14 +73,16 @@ class InterfacePolishDeviceTest {
                 }
                 await("Add this after the current task")
                 val queue = context.getString(R.string.ui_queue_message)
-                val voice = context.getString(if (voiceEngine == AppSettings.VOICE_ENGINE_GROQ) R.string.ui_tap_to_lock_recording_hold_to_record else R.string.settings_page_voice_title)
-                await(queue); await(voice)
-                assertFalse("Queue and voice targets overlap on layout $mode", Rect.intersects(bounds(queue), bounds(voice)))
-                assertOnScreen(voice); assertOnScreen(queue)
+                await(queue); assertOnScreen(queue)
                 val sent = queues.get(); click(queue)
                 waitFor { queues.get() == sent + 1 }
-                await(context.getString(R.string.settings_action_stop)); await(voice)
+                val stop = context.getString(R.string.settings_action_stop)
+                await(stop); assertOnScreen(stop)
                 assertEquals("Queueing must not stop the agent", 0, stops.get())
+                // Voice lives in the + menu and must not trigger Stop.
+                click(context.getString(R.string.ui_message_actions))
+                val voice = context.getString(if (voiceEngine == AppSettings.VOICE_ENGINE_GROQ) R.string.ui_record_voice_message else R.string.settings_page_voice_title)
+                await(voice); assertOnScreen(voice)
                 val spoken = voices.get(); click(voice)
                 waitFor { voices.get() == spoken + 1 }
                 assertEquals("Voice must not trigger Stop", 0, stops.get())

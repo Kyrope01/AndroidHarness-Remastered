@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.kyrope.aht.agent.AgentMode
 import com.kyrope.aht.core.ChatMessage
 import com.kyrope.aht.core.Role
 import com.kyrope.aht.core.ToolCallData
@@ -45,42 +46,27 @@ class ComposerProgressDeviceTest {
     private val instrumentation get() = InstrumentationRegistry.getInstrumentation()
     private val context get() = instrumentation.targetContext
 
-    @Test fun focusStylingKeepsRecordingRailVisibleAndRetainsLockedRecordingActions() {
-        val recording = mutableStateOf(GroqRecordState.HOLDING)
-        val trackColor = java.util.concurrent.atomic.AtomicInteger()
+    @Test fun lockedRecordingKeepsDiscardAndTranscribeActions() {
+        val recording = mutableStateOf(GroqRecordState.LOCKED)
         val transcribed = java.util.concurrent.atomic.AtomicInteger()
+        val cancelled = java.util.concurrent.atomic.AtomicInteger()
         ActivityScenario.launch(ChatListTestActivity::class.java).use { scenario ->
             scenario.onActivity { activity -> activity.setContent {
                 CompositionLocalProvider(LocalDesktopLayout provides false, LocalDesktopInput provides false) {
                     HarnessTheme(themeMode = ThemeMode.DARK, dynamicColor = false) {
-                        trackColor.set(MaterialTheme.colorScheme.surfaceContainerHighest.toArgb())
                         Surface(Modifier.fillMaxSize().systemBarsPadding()) {
                             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Bottom) {
                                 MessageComposer(false, TextFieldValue(), null, {}, {}, {}, {}, {}, {},
                                     voiceEngine = AppSettings.VOICE_ENGINE_GROQ, groqRecordState = recording.value,
                                     recordingDurationMs = 2_000, levels = List(40) { (it % 7) / 7f },
+                                    onCancelGroqRecord = { cancelled.incrementAndGet(); recording.value = GroqRecordState.IDLE },
                                     onStopAndTranscribeGroq = { transcribed.incrementAndGet() })
                             }
                         }
                     }
                 }
             } }
-            val description = context.getString(com.kyrope.aht.R.string.ui_recording_release_to_send_slide_left_to)
-            await { find { it.contentDescription?.toString() == description } != null }
-            SystemClock.sleep(500)
-            val mic = bounds(requireNotNull(find { it.contentDescription?.toString() == description }))
-            val density = context.resources.displayMetrics.density
-            val image = requireNotNull(instrumentation.uiAutomation.takeScreenshot())
-            var railPixels = 0
-            for (x in (mic.centerX() - 12 * density).toInt()..(mic.centerX() + 12 * density).toInt()) {
-                for (y in (mic.top - 80 * density).toInt().coerceAtLeast(0)..(mic.top - 16 * density).toInt()) {
-                    if (image.getPixel(x, y) and 0xffffff == trackColor.get() and 0xffffff) railPixels++
-                }
-            }
-            image.recycle()
-            assertTrue("The recording lock rail must draw above the composer", railPixels > 200)
-            screenshot("composer-recording-rail")
-            instrumentation.runOnMainSync { recording.value = GroqRecordState.LOCKED }
+            awaitText("0:02")
             val transcribe = context.getString(com.kyrope.aht.R.string.ui_transcribe_voice_message)
             await { find { it.contentDescription?.toString() == transcribe } != null }
             var action = requireNotNull(find { it.contentDescription?.toString() == transcribe })
@@ -89,13 +75,17 @@ class ComposerProgressDeviceTest {
             assertEquals(1, transcribed.get())
             instrumentation.runOnMainSync { recording.value = GroqRecordState.TRANSCRIBING }
             awaitText(context.getString(com.kyrope.aht.R.string.voice_transcribing))
+            // Processing still offers a way out.
+            val cancel = context.getString(com.kyrope.aht.R.string.settings_action_cancel)
+            await { find { it.contentDescription?.toString() == cancel } != null }
+            assertEquals("Nothing was discarded yet", 0, cancelled.get())
             instrumentation.runOnMainSync { recording.value = GroqRecordState.IDLE }
+            awaitText(context.getString(com.kyrope.aht.R.string.ui_composer_placeholder))
         }
     }
 
-    @Test fun groqVoiceGesturesSurviveCapsuleTransitionAndKeepBusyDraftSeparate() {
+    @Test fun groqVoiceFromThePlusMenuKeepsBusyDraftSeparate() {
         val state = mutableStateOf(GroqRecordState.IDLE)
-        val armed = mutableStateOf(false)
         val samples = mutableStateOf(emptyList<Float>())
         val elapsed = mutableStateOf(0L)
         val finishes = java.util.concurrent.atomic.AtomicInteger()
@@ -120,10 +110,8 @@ class ComposerProgressDeviceTest {
                                 MessageComposer(true, TextFieldValue("Keep this queued draft"), null, {}, {},
                                     { sends.incrementAndGet() }, {}, {}, {},
                                     voiceEngine = AppSettings.VOICE_ENGINE_GROQ, groqRecordState = state.value,
-                                    recordingDurationMs = elapsed.value, levels = samples.value, cancelArmed = armed.value,
-                                    onCancelArmedChange = { armed.value = it },
+                                    recordingDurationMs = elapsed.value, levels = samples.value,
                                     onStartGroqRecord = { state.value = if (it) GroqRecordState.LOCKED else GroqRecordState.HOLDING },
-                                    onLockGroqRecord = { state.value = GroqRecordState.LOCKED },
                                     onCancelGroqRecord = { cancels.incrementAndGet(); state.value = GroqRecordState.IDLE },
                                     onStopAndTranscribeGroq = { finishes.incrementAndGet(); state.value = GroqRecordState.TRANSCRIBING })
                             }
@@ -131,14 +119,12 @@ class ComposerProgressDeviceTest {
                     }
                 }
             } }
-            val idle = context.getString(com.kyrope.aht.R.string.ui_tap_to_lock_recording_hold_to_record)
-            val density = context.resources.displayMetrics.density
-            fun node(description: String): AccessibilityNodeInfo {
-                await { find { it.contentDescription?.toString() == description } != null }
-                return requireNotNull(find { it.contentDescription?.toString() == description })
+            fun node(label: String): AccessibilityNodeInfo {
+                await { find { it.contentDescription?.toString() == label || it.text?.toString() == label } != null }
+                return requireNotNull(find { it.contentDescription?.toString() == label || it.text?.toString() == label })
             }
-            fun click(description: String) {
-                var action = node(description)
+            fun click(label: String) {
+                var action = node(label)
                 while (!action.isClickable && action.parent != null) action = action.parent
                 val target = bounds(action)
                 val down = SystemClock.uptimeMillis()
@@ -149,62 +135,92 @@ class ComposerProgressDeviceTest {
                     try { assertTrue(instrumentation.uiAutomation.injectInputEvent(event, true)) }
                     finally { event.recycle() }
                 }
+                SystemClock.sleep(250)
             }
-            fun gesture(dx: Float = 0f, dy: Float = 0f) {
-                val target = bounds(node(idle))
-                val down = SystemClock.uptimeMillis()
-                fun event(action: Int, x: Float, y: Float) {
-                    val event = android.view.MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, x, y, 0)
-                    event.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
-                    try { assertTrue(instrumentation.uiAutomation.injectInputEvent(event, true)) }
-                    finally { event.recycle() }
-                }
-                event(android.view.MotionEvent.ACTION_DOWN, target.exactCenterX(), target.exactCenterY())
-                // A stationary hold must start before release, without a synthetic move.
-                await { state.value == GroqRecordState.HOLDING }
-                for (step in 1..12) {
-                    event(android.view.MotionEvent.ACTION_MOVE, target.exactCenterX() + dx * step / 12,
-                        target.exactCenterY() + dy * step / 12)
-                    SystemClock.sleep(20)
-                }
-                event(android.view.MotionEvent.ACTION_UP, target.exactCenterX() + dx, target.exactCenterY() + dy)
-            }
-            gesture()
-            await { state.value == GroqRecordState.TRANSCRIBING }
-            assertEquals(1, finishes.get())
-            awaitText(context.getString(com.kyrope.aht.R.string.voice_transcribing))
-            assertNull("Processing cannot start another recording", find { it.contentDescription?.toString() == idle })
-            assertEquals("Voice processing never sends the existing draft", 0, sends.get())
-            screenshot("voice-transcribing")
-            click(context.getString(com.kyrope.aht.R.string.settings_action_cancel))
-            await { state.value == GroqRecordState.IDLE }
-            assertEquals(1, cancels.get())
-            gesture(dx = -125 * density)
-            await { state.value == GroqRecordState.IDLE }
-            assertEquals(2, cancels.get())
-            gesture(dy = -95 * density)
+            val plus = context.getString(com.kyrope.aht.R.string.ui_message_actions)
+            val voice = context.getString(com.kyrope.aht.R.string.ui_record_voice_message)
+            val transcribe = context.getString(com.kyrope.aht.R.string.ui_transcribe_voice_message)
+            val discard = context.getString(com.kyrope.aht.R.string.ui_discard_recording)
+            val cancel = context.getString(com.kyrope.aht.R.string.settings_action_cancel)
+            // Voice starts a hands-free take from the + menu.
+            fun startRecording() { click(plus); click(voice) }
+
+            startRecording()
             await { state.value == GroqRecordState.LOCKED }
             SystemClock.sleep(500)
             screenshot("voice-hands-free")
-            click(context.getString(com.kyrope.aht.R.string.ui_transcribe_voice_message))
+            click(transcribe)
+            await { state.value == GroqRecordState.TRANSCRIBING }
+            assertEquals(1, finishes.get())
+            awaitText(context.getString(com.kyrope.aht.R.string.voice_transcribing))
+            assertNull("Processing cannot start another recording", find { it.contentDescription?.toString() == voice })
+            assertEquals("Voice processing never sends the existing draft", 0, sends.get())
+            screenshot("voice-transcribing")
+            click(cancel)
+            await { state.value == GroqRecordState.IDLE }
+            assertEquals(1, cancels.get())
+
+            startRecording()
+            await { state.value == GroqRecordState.LOCKED }
+            click(discard)
+            await { state.value == GroqRecordState.IDLE }
+            assertEquals(2, cancels.get())
+
+            startRecording()
+            await { state.value == GroqRecordState.LOCKED }
+            click(transcribe)
             await { state.value == GroqRecordState.TRANSCRIBING }
             assertEquals(2, finishes.get())
-            assertEquals(0, sends.get())
-            instrumentation.runOnMainSync { state.value = GroqRecordState.IDLE }
-            click(idle)
-            await { state.value == GroqRecordState.LOCKED }
-            click(context.getString(com.kyrope.aht.R.string.ui_discard_recording))
+            click(cancel)
             await { state.value == GroqRecordState.IDLE }
             assertEquals(3, cancels.get())
-            click(idle)
-            await { state.value == GroqRecordState.LOCKED }
-            click(context.getString(com.kyrope.aht.R.string.ui_transcribe_voice_message))
-            await { state.value == GroqRecordState.TRANSCRIBING }
-            assertEquals(3, finishes.get())
-            click(context.getString(com.kyrope.aht.R.string.settings_action_cancel))
-            await { state.value == GroqRecordState.IDLE }
-            assertEquals(4, cancels.get())
+            assertEquals("Voice never sends the existing draft", 0, sends.get())
             awaitText("Keep this queued draft")
+        }
+    }
+
+    @Test fun modePickerSwitchesBetweenBuildAndPlan() {
+        val mode = mutableStateOf(AgentMode.ACT)
+        val chatOnly = mutableStateOf(false)
+        val picks = mutableListOf<AgentMode>()
+        ActivityScenario.launch(ChatListTestActivity::class.java).use { scenario ->
+            scenario.onActivity { activity -> activity.setContent {
+                CompositionLocalProvider(LocalDesktopLayout provides false, LocalDesktopInput provides false) {
+                    HarnessTheme(themeMode = ThemeMode.DARK, dynamicColor = false) {
+                        Surface(Modifier.fillMaxSize().systemBarsPadding()) {
+                            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Bottom) {
+                                MessageComposer(false, TextFieldValue(), null, {}, {}, {}, {}, {}, {},
+                                    chatOnly = chatOnly.value, mode = mode.value,
+                                    onSetMode = { picks += it; mode.value = it })
+                            }
+                        }
+                    }
+                }
+            } }
+            fun node(label: String): AccessibilityNodeInfo {
+                await { find { it.contentDescription?.toString() == label || it.text?.toString() == label } != null }
+                return requireNotNull(find { it.contentDescription?.toString() == label || it.text?.toString() == label })
+            }
+            fun tap(label: String) {
+                var action = node(label)
+                while (!action.isClickable && action.parent != null) action = action.parent
+                assertTrue(action.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+                SystemClock.sleep(250)
+            }
+            val build = context.getString(com.kyrope.aht.R.string.ui_mode_build)
+            val plan = context.getString(com.kyrope.aht.R.string.ui_mode_plan)
+            node(build) // the row shows the active mode
+            tap(build)
+            tap(plan)
+            await { mode.value == AgentMode.PLAN }
+            assertEquals(listOf(AgentMode.PLAN), picks)
+            node(plan) // and follows it
+            tap(plan)
+            tap(build)
+            await { mode.value == AgentMode.ACT }
+            assertEquals(listOf(AgentMode.PLAN, AgentMode.ACT), picks)
+            instrumentation.runOnMainSync { chatOnly.value = true }
+            await { find { it.text?.toString() == build } == null }
         }
     }
 
@@ -255,7 +271,7 @@ class ComposerProgressDeviceTest {
         }
     }
 
-    @Test fun mobileComposerExpandsOnFocusAndReturnsWithoutLosingTheDraft() {
+    @Test fun mobileComposerKeepsItsShapeOnFocusAndReturnsWithoutLosingTheDraft() {
         val value = mutableStateOf(TextFieldValue())
         val height = java.util.concurrent.atomic.AtomicInteger()
         val focus = java.util.concurrent.atomic.AtomicReference<androidx.compose.ui.focus.FocusManager>()
@@ -289,16 +305,17 @@ class ComposerProgressDeviceTest {
                     try { assertTrue(instrumentation.uiAutomation.injectInputEvent(event, true)) }
                     finally { event.recycle() }
                 }
-                val density = context.resources.displayMetrics.density
-                await { height.get() >= restHeight + 6 * density && bounds(awaitInput()).width() >= restWidth + 8 * density }
+                await { awaitInput().isFocused }
                 SystemClock.sleep(400)
-                assertTrue("Focus growth stays subtle", height.get() <= restHeight + 16 * density)
+                assertEquals("Focus must not resize the composer", restHeight, height.get())
+                assertEquals("Focus must not resize the input", restWidth, bounds(awaitInput()).width())
                 setText("Make this easier to read.")
                 screenshot("composer-focused-${mode.name.lowercase()}")
                 val draft = value.value
                 instrumentation.runOnMainSync { focus.get().clearFocus() }
-                await { height.get() == restHeight && bounds(awaitInput()).width() == restWidth }
+                await { !awaitInput().isFocused }
                 assertEquals("Focus changes keep text and selection", draft, value.value)
+                assertEquals("The composer keeps its size without focus", restHeight, height.get())
                 screenshot("composer-draft-${mode.name.lowercase()}")
             }
         }

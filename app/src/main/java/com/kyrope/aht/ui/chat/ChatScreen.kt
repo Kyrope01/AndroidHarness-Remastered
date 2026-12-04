@@ -2932,14 +2932,10 @@ private fun ChatScreenContent(
                         onOpenLimits = { showContext = true },
                         onCompact = { viewModel.send("/compact") },
                     ),
-                    permissionControl = if (state.conversation.isChat) null else {
-                        {
-                            com.kyrope.aht.ui.chat.components.PermissionModeButton(
-                                mode = state.permissionMode,
-                                onSetMode = viewModel::setPermissionMode,
-                            )
-                        }
-                    },
+                    permissionMode = state.permissionMode.takeIf { !state.conversation.isChat },
+                    onSetPermissionMode = viewModel::setPermissionMode,
+                    mode = state.mode,
+                    onSetMode = viewModel::setMode,
                     modifier = Modifier.onSizeChanged { glassComposerHeight = it.height },
                     chatOnly = state.conversation.isChat,
                     sendAllowed = viewModel.attachmentBlockReason() == null,
@@ -3019,7 +3015,6 @@ private fun ChatScreenContent(
                     recordingDurationMs = voiceController.recordingDurationMs,
                     levels = voiceController.levels,
                     cancelArmed = voiceController.cancelArmed,
-                    onCancelArmedChange = { voiceController.cancelArmed = it },
                     onToggleInbuiltVoice = {
                         if (!state.voicePromoSeen) {
                             viewModel.promptVoicePromo()
@@ -3093,7 +3088,6 @@ private fun ChatScreenContent(
                             audioPermissionLauncher.launch(android.Manifest.permission.RECORD_AUDIO)
                         }
                     },
-                    onLockGroqRecord = voiceController::lockGroqRecording,
                     onCancelGroqRecord = voiceController::cancelGroqRecording,
                     onStopAndTranscribeGroq = {
                         voiceController.stopAndTranscribeGroq(

@@ -179,16 +179,14 @@ class ChatAppearanceDeviceTest {
                 }
             } } } }
             await("sample.kt")
-            tap(voiceLabel); assertEquals(1, voice.get())
+            tap("Message actions"); tap(voiceLabel); assertEquals(1, voice.get())
             tap("Send message"); assertEquals(1, sent.get())
             tap("Message actions"); tap("Photo or image"); assertEquals(1, images.get())
             scenario.onActivity { busy.value = true }
             tap("Queue message"); assertEquals(2, sent.get())
             scenario.onActivity { value.value = TextFieldValue("") }
-            await(voiceLabel)
             tap("Stop"); assertEquals(1, stopped.get())
             scenario.onActivity { busy.value = false }
-            await(voiceLabel)
             val send = await("Send message")
             var action = send
             while (action.parent != null && !action.isClickable) action = action.parent
@@ -196,8 +194,10 @@ class ChatAppearanceDeviceTest {
             val density = instrumentation.targetContext.resources.displayMetrics.density
             val compactHeight = bounds(await("Message input")).height()
             assertTrue("Empty input should remain compact", compactHeight <= 64 * density)
-            val inputBottom = bounds(await("Message input")).bottom
-            assertTrue("Controls should share the input row", kotlin.math.abs(inputBottom - bounds(send).bottom) < 16 * density)
+            val inputBounds = bounds(await("Message input"))
+            val sendBounds = bounds(send)
+            assertTrue("Send sits under the input", sendBounds.top >= inputBounds.bottom)
+            assertTrue("Send stays to the right of the +", sendBounds.left > bounds(await("Message actions")).right)
             scenario.onActivity { value.value = TextFieldValue("First line\nSecond line\nThird line\nFourth line") }
             awaitGeometry("Input should grow for multiline text") { bounds(await("Message input")).height() > compactHeight + 16 * density }
             scenario.onActivity { value.value = TextFieldValue("") }
