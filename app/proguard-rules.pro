@@ -42,3 +42,14 @@
 # detects their availability before using the optional implementations.
 -dontwarn com.github.luben.zstd.**
 -dontwarn org.brotli.dec.**
+
+# Compose Foundation keeps its feature toggles in mutable static fields so a debug
+# build can flip them at runtime. HarnessApp sets one of them (the prefetch
+# composition path that crashed on chat item changes), so neither branch can be
+# dead-code eliminated while the fields stay mutable. Pinning the values R8 may
+# assume makes it collapse every guarded branch it can and drop the losing path.
+# These mirror ComposeFoundationFlags' documented release guidance; keep in sync
+# with the fields HarnessApp actually sets.
+-assumevalues class androidx.compose.foundation.ComposeFoundationFlags {
+    public static boolean isPausableCompositionInPrefetchEnabled return false;
+}
