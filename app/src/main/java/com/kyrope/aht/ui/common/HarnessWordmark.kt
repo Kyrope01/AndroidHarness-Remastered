@@ -20,7 +20,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.luminance
@@ -67,61 +67,45 @@ fun HarnessWordmark(
             )
         } else remember { androidx.compose.runtime.mutableFloatStateOf(0.5f) }
 
+        // Light from above, settling darker toward the baseline. Built once per size,
+        // not once per frame, so the sweep only costs two draw passes.
+        val engrave = remember(topInk, bottomInk, scale) {
+            Brush.verticalGradient(
+                listOf(topInk, bottomInk),
+                startY = Mark.TOP * scale,
+                endY = Mark.BOTTOM * scale,
+            )
+        }
+        val sweepPaint = remember(crest) { SolidColor(crest.copy(alpha = crest.alpha * 0.85f)) }
+
         Canvas(Modifier.fillMaxWidth().height(boxHeight)) {
             // Place the 24-unit box centered in the canvas, at the solved scale.
-            val origin = Offset(
-                (size.width - Mark.VIEWPORT * scale) / 2f,
-                (size.height - Mark.VIEWPORT * scale) / 2f,
-            )
-            val paint = { brush: Brush ->
-                withTransform({
-                    translate(origin.x, origin.y)
-                    scale(scale, scale, pivot = Offset.Zero)
-                }) {
-                    paths.forEach { drawPath(it, brush) }
-                }
-            }
+            val originX = (size.width - Mark.VIEWPORT * scale) / 2f
+            val originY = (size.height - Mark.VIEWPORT * scale) / 2f
+            fun paintMonogram(brush: Brush) = withTransform({
+                translate(originX, originY)
+                scale(scale, scale, pivot = Offset.Zero)
+            }) { paths.forEach { drawPath(it, brush) } }
 
-            // Engraving: light from above, settling darker toward the baseline.
-            paint(
-                Brush.verticalGradient(
-                    listOf(topInk, bottomInk),
-                    startY = origin.y + Mark.TOP * scale,
-                    endY = origin.y + Mark.BOTTOM * scale,
-                ),
-            )
+            paintMonogram(engrave)
 
-            // The sweep: windowed passes of the same glyphs, aligned to their own bounds.
-            val left = origin.x + Mark.LEFT * scale
+            // The sweep: one wide white band, clipped in canvas coordinates so it stays
+            // aligned to the glyphs and never rotates off them.
+            val left = originX + Mark.LEFT * scale
             val span = Mark.GLYPH_WIDTH * scale
             val travel = span + span * BAND_OVERSCAN * 2f
             val center = left - span * BAND_OVERSCAN + clock.value * travel
-            // One wide, solid band: a single white sweep rather than layered stripes.
-            band(paint, left, span, center, span * 0.16f, crest.copy(alpha = crest.alpha * 0.85f))
+            val half = span * 0.16f
+            if (center + half >= left && center - half <= left + span) {
+                clipRect(left = center - half, top = 0f, right = center + half,
+                    bottom = size.height, clipOp = ClipOp.Intersect) {
+                    paintMonogram(sweepPaint)
+                }
+            }
         }
     }
 }
 
-/** Paints the monogram clipped to a vertical window centered on [center]. */
-private fun DrawScope.band(
-    paint: (Brush) -> Unit,
-    left: Float,
-    span: Float,
-    center: Float,
-    halfWidth: Float,
-    color: Color,
-) {
-    if (center + halfWidth < left || center - halfWidth > left + span) return
-    clipRect(
-        left = center - halfWidth,
-        top = 0f,
-        right = center + halfWidth,
-        bottom = size.height,
-        clipOp = ClipOp.Intersect,
-    ) {
-        paint(androidx.compose.ui.graphics.SolidColor(color))
-    }
-}
 
 /** The merged AH monogram in a 24-unit box, same coordinates as HarnessMark's PromptMark. */
 private object Mark {

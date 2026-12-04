@@ -405,8 +405,11 @@ private fun ChatScreenContent(
     var createdScheduleIds by remember { mutableStateOf(setOf<String>()) }
     val automations by viewModel.container.automation.repository.tasks.collectAsStateWithLifecycle()
     val scheduleConnection by viewModel.container.automation.connection.collectAsStateWithLifecycle()
-    val scheduleNow by produceState(System.currentTimeMillis()) {
-        while (true) { value = System.currentTimeMillis(); delay(60_000) }
+    // Scheduled rows only need a clock while one is due or queued; otherwise the
+    // timer would recompose this whole screen (message list included) every minute.
+    val scheduleNow by produceState(System.currentTimeMillis(), automations) {
+        if (automations.none { it.activeRun != null || it.lastStatus == com.kyrope.aht.automation.AutomationStatus.QUEUED || it.nextRunAt != null }) return@produceState
+        while (true) { delay(60_000); value = System.currentTimeMillis() }
     }
     val chatSchedules = automations.filter { task ->
         (state.sessionId != null && task.targetSessionId == state.sessionId || task.id in createdScheduleIds) &&
