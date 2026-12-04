@@ -66,4 +66,27 @@ class StatsDataTest {
     @Test fun emptyWindowHasNoRequestsSessionsOrCacheScore() {
         assertEquals(StatsSnapshot(), statsSnapshot(emptyList()))
     }
+
+    @Test fun lifetimeKeepsTheRequestsOfDeletedChats() {
+        val live = SessionEntity("live", "Live chat", 1, 100, totalInputTokens = 1000,
+            totalOutputTokens = 100, requestCount = 5)
+        val rows = listOf(
+            StatsUsagePojo("live", "P", "model", 1000, 100, 0, 0, 5),
+            StatsUsagePojo("deleted", "P", "model", 300, 30, 0, 0, 2),
+        )
+        val lifetime = statsSnapshot(rows, listOf(live))
+        // The live chat counts once, from its totals; the deleted one from the rows it left behind.
+        assertEquals(1430L, lifetime.bundle.input + lifetime.bundle.output)
+        assertEquals(7L, lifetime.bundle.requests)
+        assertEquals(2, lifetime.bundle.sessionCount)
+        assertEquals(1430L, lifetime.byModel.single().totalTokens)
+    }
+
+    @Test fun undatedTotalsOfADeletedChatCountWithoutNamingAModel() {
+        val stats = statsSnapshot(listOf(StatsUsagePojo("deleted", "", "", 9000, 900, 0, 0, 12)), emptyList())
+        assertEquals(9900L, stats.bundle.input + stats.bundle.output)
+        assertEquals(12L, stats.bundle.requests)
+        assertEquals(1, stats.bundle.sessionCount)
+        assertTrue(stats.byModel.isEmpty())
+    }
 }

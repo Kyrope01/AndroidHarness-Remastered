@@ -224,10 +224,31 @@ class ChatBackupManager(
                 workspace.validateSelection(com.kyrope.aht.workspace.ChatWorkspaceSelection.decode(it))
             }
             db.withTransaction {
-                dao.insertSession(session.toEntity())
+                val entity = session.toEntity()
+                dao.insertSession(entity)
                 session.messages.map { it.toEntity(session.id) }.takeIf { it.isNotEmpty() }
                     ?.chunked(500)?.forEach { dao.insertImportedMessages(it) }
-                session.usage.map { it.toEntity(session.id) }.takeIf { it.isNotEmpty() }?.let { dao.insertUsageEvents(it) }
+                // A chat deleted and then restored still has the request rows it left behind. The
+                // backup's rows replace the ones it covers, so nothing counts twice; requests made
+                // after the backup stay and are added to the totals.
+                val events = session.usage.map { it.toEntity(session.id) }
+                if (events.isNotEmpty()) {
+                    dao.deleteUsageEventsUpTo(session.id, events.maxOf { it.createdAt })
+                    dao.insertUsageEvents(events)
+                }
+                val rows = dao.usageEvents(session.id)
+                val input = rows.sumOf { it.inputTokens }
+                val output = rows.sumOf { it.outputTokens }
+                val cached = rows.sumOf { it.cachedTokens }
+                val cacheWrite = rows.sumOf { it.cacheWriteTokens }
+                val requests = rows.size.toLong()
+                if (input > entity.totalInputTokens || output > entity.totalOutputTokens ||
+                    cached > entity.totalCachedTokens || cacheWrite > entity.totalCacheWriteTokens ||
+                    requests > entity.requestCount) {
+                    dao.setUsageTotals(session.id, maxOf(input, entity.totalInputTokens),
+                        maxOf(output, entity.totalOutputTokens), maxOf(cached, entity.totalCachedTokens),
+                        maxOf(cacheWrite, entity.totalCacheWriteTokens), maxOf(requests, entity.requestCount))
+                }
                 session.answerVersions.map { ChatAnswerVersionEntity(it.id, session.id, it.groupKey, it.messagesJson, it.createdAt) }
                     .takeIf { it.isNotEmpty() }?.let { dao.insertImportedAnswerVersions(it) }
                 session.savedAnswers.map { SavedAnswerEntity(it.messageId, session.id, it.text, it.answeredAt, it.savedAt) }

@@ -941,7 +941,8 @@ class SessionRepository(
                 db.dao().deleteSavedAnswers(session.id)
                 db.dao().deleteMessages(session.id)
                 db.dao().deleteCheckpoints(session.id)
-                db.dao().deleteUsageEvents(session.id)
+                // Model activity is history, not chat content: its rows stay, like code_activity.
+                db.dao().keepUsageForDeletedSession(session)
                 db.dao().deleteFileEdits(session.id)
                 db.dao().deleteSessionFileChanges(session.id)
                 db.dao().deleteSession(session)

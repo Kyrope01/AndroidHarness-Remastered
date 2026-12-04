@@ -13,6 +13,7 @@ import com.kyrope.aht.HarnessApp
 import com.kyrope.aht.MainActivity
 import com.kyrope.aht.data.SessionRepository
 import com.kyrope.aht.data.db.AppDatabase
+import com.kyrope.aht.data.db.MessageEntity
 import com.kyrope.aht.data.db.SessionEntity
 import com.kyrope.aht.data.db.UsageEventEntity
 import java.io.File
@@ -89,6 +90,60 @@ class StatsDeviceTest {
             val row = db.dao().statsUsageBetween(1000, 2000).first().single()
             assertEquals(2L, row.requests)
             assertEquals(2999L, row.inputTokens)
+        } finally { db.close() }
+    }
+
+    @Test fun modelActivitySurvivesDeletingEveryChat() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
+        try {
+            val now = System.currentTimeMillis()
+            seedFiveDays(db, now)
+            val repository = SessionRepository(db)
+            val all = repository.statsUsageBetween(0, Long.MAX_VALUE)
+            val before = statsSnapshot(all.first(), repository.sessions.first())
+            assertEquals(14311L, before.bundle.input + before.bundle.output)
+            assertEquals(17L, before.bundle.requests)
+
+            repository.deleteAllSessions()
+
+            assertTrue(repository.sessions.first().isEmpty())
+            val after = statsSnapshot(all.first(), repository.sessions.first())
+            assertEquals(14311L, after.bundle.input + after.bundle.output)
+            assertEquals(17L, after.bundle.requests)
+            assertEquals(2, after.bundle.sessionCount)
+            assertEquals(4411L, after.byModel.single().totalTokens)
+            // The old chat's totals are undated, so they stay out of the dated windows.
+            val week = StatsRange.WEEK.window(now)
+            assertEquals(4411L, statsSnapshot(repository.statsUsageBetween(week.since, week.until).first())
+                .bundle.let { it.input + it.output })
+        } finally { db.close() }
+    }
+
+    @Test fun deletingAForkLeavesTheParentActivityCountedOnce() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
+        try {
+            val now = System.currentTimeMillis()
+            db.dao().insertSession(SessionEntity("chat", "Parent", now, now,
+                totalInputTokens = 1000, totalOutputTokens = 100, requestCount = 1))
+            db.dao().insertMessage(MessageEntity(id = "u1", sessionId = "chat", role = "USER", text = "hi",
+                toolCallsJson = "[]", toolCallId = null, toolName = null, isError = false,
+                createdAt = now - 2, turnId = "turn"))
+            db.dao().insertMessage(MessageEntity(id = "a1", sessionId = "chat", role = "ASSISTANT", text = "hello",
+                toolCallsJson = "[]", toolCallId = null, toolName = null, isError = false,
+                createdAt = now - 1, turnId = "turn"))
+            db.dao().insertUsageEvent(UsageEventEntity(sessionId = "chat", providerName = "P", model = "M",
+                inputTokens = 1000, outputTokens = 100, createdAt = now - 1, turnId = "turn"))
+            val repository = SessionRepository(db)
+            val fork = repository.forkSession("chat", "a1")
+            assertEquals(2, repository.sessions.first().size)
+            repository.deleteSession(requireNotNull(repository.session(fork)))
+
+            val all = repository.statsUsageBetween(0, Long.MAX_VALUE).first()
+            assertEquals(1L, all.sumOf { it.requests })
+            val after = statsSnapshot(all, repository.sessions.first())
+            assertEquals(1100L, after.bundle.input + after.bundle.output)
+            assertEquals(1L, after.bundle.requests)
+            assertEquals(1, after.bundle.sessionCount)
         } finally { db.close() }
     }
 

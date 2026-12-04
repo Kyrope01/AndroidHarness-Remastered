@@ -41,9 +41,13 @@ internal data class StatsSnapshot(val bundle: StatsBundle = StatsBundle(), val b
 internal fun statsSnapshot(rows: List<StatsUsagePojo>, lifetimeSessions: List<SessionEntity>? = null): StatsSnapshot {
     // Older versions saved only session totals. Keep them in Lifetime without
     // inventing dates for those requests or attributing them to a recent chat touch.
-    val totals = lifetimeSessions?.map { s ->
-        StatsUsagePojo(s.id, "", "", s.totalInputTokens, s.totalOutputTokens,
-            s.totalCachedTokens, s.totalCacheWriteTokens, s.requestCount)
+    // A deleted chat keeps its request rows, so those are added on top of the live chats.
+    val totals = lifetimeSessions?.let { sessions ->
+        val live = sessions.mapTo(HashSet()) { it.id }
+        sessions.map { s ->
+            StatsUsagePojo(s.id, "", "", s.totalInputTokens, s.totalOutputTokens,
+                s.totalCachedTokens, s.totalCacheWriteTokens, s.requestCount)
+        } + rows.filter { it.sessionId !in live }
     } ?: rows
     val sessionTotals = totals.groupBy { it.sessionId }
     val bundle = StatsBundle(totals.sumOf { it.inputTokens }, totals.sumOf { it.outputTokens },
@@ -52,7 +56,8 @@ internal fun statsSnapshot(rows: List<StatsUsagePojo>, lifetimeSessions: List<Se
             val input = session.sumOf { it.inputTokens }
             if (input > 0) session.sumOf { it.cachedTokens }.toDouble() / input else null
         }.maxOrNull())
-    val models = rows.groupBy { it.providerName to it.model }.map { (identity, modelRows) ->
+    // An undated row carries a deleted chat's old totals and names no model.
+    val models = rows.filter { it.model.isNotBlank() }.groupBy { it.providerName to it.model }.map { (identity, modelRows) ->
         ModelUsagePojo(identity.first, identity.second, modelRows.sumOf { it.inputTokens },
             modelRows.sumOf { it.outputTokens }, modelRows.sumOf { it.cachedTokens },
             modelRows.sumOf { it.cacheWriteTokens }, modelRows.sumOf { it.requests },

@@ -387,7 +387,7 @@ interface HarnessDao {
             deleteSavedAnswers(chat.id)
             deleteMessages(chat.id)
             deleteCheckpoints(chat.id)
-            deleteUsageEvents(chat.id)
+            keepUsageForDeletedSession(chat)
             deleteFileEdits(chat.id)
             deleteSessionFileChanges(chat.id)
             deleteSession(chat)
@@ -414,7 +414,7 @@ interface HarnessDao {
             deleteSavedAnswers(chat.id)
             deleteMessages(chat.id)
             deleteCheckpoints(chat.id)
-            deleteUsageEvents(chat.id)
+            keepUsageForDeletedSession(chat)
             deleteFileEdits(chat.id)
             deleteSessionFileChanges(chat.id)
             deleteSession(chat)
@@ -444,6 +444,14 @@ interface HarnessDao {
             "requestCount = requestCount + 1, lastInputTokens = :input WHERE id = :id"
     )
     suspend fun addUsage(id: String, input: Long, output: Long, cached: Long, cacheWrite: Long)
+
+    /** Sets a chat's totals outright, for when its request rows hold more than the totals say. */
+    @Query(
+        "UPDATE sessions SET totalInputTokens = :input, totalOutputTokens = :output, " +
+            "totalCachedTokens = :cached, totalCacheWriteTokens = :cacheWrite, " +
+            "requestCount = :requests WHERE id = :id"
+    )
+    suspend fun setUsageTotals(id: String, input: Long, output: Long, cached: Long, cacheWrite: Long, requests: Long)
 
     @Query("UPDATE sessions SET compactionSummary = :summary, compactionBefore = :before WHERE id = :id")
     suspend fun setCompaction(id: String, summary: String, before: Long)
@@ -782,6 +790,74 @@ interface HarnessDao {
 
     @Query("DELETE FROM usage_events WHERE sessionId = :sessionId")
     suspend fun deleteUsageEvents(sessionId: String)
+
+    @Query("DELETE FROM usage_events WHERE sessionId = :sessionId AND createdAt <= :upToCreatedAt")
+    suspend fun deleteUsageEventsUpTo(sessionId: String, upToCreatedAt: Long)
+
+    @Query("DELETE FROM usage_events WHERE rowId = :rowId")
+    suspend fun deleteUsageEvent(rowId: Long)
+
+    /**
+     * The row another chat already holds verbatim, or null. A fork copies its parent's rows and a
+     * restored copy repeats the original's, so such a row records activity that chat never did.
+     */
+    @Query(
+        "SELECT rowId FROM usage_events WHERE sessionId != :sessionId AND turnId IS :turnId " +
+            "AND createdAt = :createdAt AND providerName = :providerName AND model = :model " +
+            "AND inputTokens = :inputTokens AND outputTokens = :outputTokens " +
+            "AND cachedTokens = :cachedTokens AND cacheWriteTokens = :cacheWriteTokens LIMIT 1"
+    )
+    suspend fun usageEventHeldByAnotherSession(
+        sessionId: String,
+        turnId: String?,
+        createdAt: Long,
+        providerName: String,
+        model: String,
+        inputTokens: Long,
+        outputTokens: Long,
+        cachedTokens: Long,
+        cacheWriteTokens: Long,
+    ): Long?
+
+    /**
+     * Model activity outlives its chat, the way code_activity does: the chat's own request rows
+     * stay in usage_events after the chat is deleted, so tokens, requests and cost keep counting.
+     *
+     * A chat older than usage_events kept only totals on its row; those become undated rows
+     * (createdAt 0, no model), one per request so the request count survives, and stay in
+     * Lifetime only. Rows another chat already holds go with the chat, because the original
+     * keeps counting them.
+     */
+    @androidx.room.Transaction
+    suspend fun keepUsageForDeletedSession(session: SessionEntity) {
+        val rows = usageEvents(session.id)
+        if (rows.isNotEmpty()) {
+            rows.forEach { row ->
+                val original = usageEventHeldByAnotherSession(
+                    session.id, row.turnId, row.createdAt, row.providerName, row.model,
+                    row.inputTokens, row.outputTokens, row.cachedTokens, row.cacheWriteTokens,
+                )
+                if (original != null) deleteUsageEvent(row.rowId)
+            }
+            return
+        }
+        if (session.requestCount <= 0 && session.totalInputTokens <= 0 && session.totalOutputTokens <= 0) return
+        // One row per request, because the stats count requests as rows. Far beyond any real chat.
+        val requests = session.requestCount.coerceIn(1L, 100_000L).toInt()
+        fun share(total: Long, index: Int): Long = total / requests + if (index == 0) total % requests else 0L
+        insertUsageEvents((0 until requests).map { index ->
+            UsageEventEntity(
+                sessionId = session.id,
+                providerName = "",
+                model = "",
+                inputTokens = share(session.totalInputTokens, index),
+                outputTokens = share(session.totalOutputTokens, index),
+                cachedTokens = share(session.totalCachedTokens, index),
+                cacheWriteTokens = share(session.totalCacheWriteTokens, index),
+                createdAt = 0,
+            )
+        })
+    }
 
     // file edits (diff chips in chat)
     @Insert
