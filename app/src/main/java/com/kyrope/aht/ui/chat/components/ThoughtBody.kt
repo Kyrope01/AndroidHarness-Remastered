@@ -60,6 +60,15 @@ internal fun thoughtBodyStyle(): TextStyle = MaterialTheme.typography.bodyMedium
     it.copy(lineHeight = it.fontSize * LocalChatLayout.current.lineSpacing)
 }
 
+/**
+ * The ink of everything in a thinking body: the points, the commentary and the web rows. Reasoning
+ * is supporting text, so it sits a little below the answer in contrast — the variant ink at 80%
+ * over whatever is behind it. That reads as darker in a dark theme and as a softer grey in a light
+ * one, so the thinking recedes in both.
+ */
+@Composable
+internal fun thoughtTextColor(): Color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+
 /** Height of one line of reasoning, so a marker can sit on the first line's centre. */
 @Composable
 internal fun thoughtLineHeight(): Dp = with(LocalDensity.current) { thoughtBodyStyle().lineHeight.toDp() }
@@ -99,7 +108,7 @@ internal fun ThoughtRow(
 @Composable
 internal fun ThoughtPoint(item: ThoughtItem, widestNumber: String, modifier: Modifier = Modifier, spacing: Dp = 0.dp) {
     val style = thoughtBodyStyle()
-    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    val color = thoughtTextColor()
     when (item.kind) {
         ThoughtKind.Bullet -> ThoughtRow({ BulletDot() }, modifier, spacing) {
             ReasoningText(item.text, style, color, Modifier.weight(1f))

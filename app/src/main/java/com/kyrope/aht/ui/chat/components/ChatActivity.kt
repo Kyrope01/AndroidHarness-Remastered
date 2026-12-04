@@ -153,7 +153,7 @@ internal fun ChatActivity(
                 is BodyRow.Point -> item(key = row.key) { ThoughtPoint(row.item, row.widestNumber, spacing = spacing) }
                 is BodyRow.Commentary -> item(key = row.key) { ThoughtRow(null, spacing = spacing) {
                     Text(RichResponse.plainText(ChatRichResponse.normalize(row.text)), Modifier.weight(1f),
-                        style = thoughtBodyStyle(), color = MaterialTheme.colorScheme.onSurface)
+                        style = thoughtBodyStyle(), color = thoughtTextColor())
                 } }
                 is BodyRow.Search -> item(key = row.key) { WebSearchRow(row.found, row.state == ToolState.Running,
                     row.state == ToolState.Failed, row.state == ToolState.Interrupted, spacing = spacing) }

@@ -65,7 +65,7 @@ internal fun WebSearchRow(
     spacing: Dp = 0.dp,
 ) {
     val style = thoughtBodyStyle()
-    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    val color = thoughtTextColor()
     val label = when {
         running -> stringResource(R.string.chat_searching)
         failed -> stringResource(R.string.chat_search_failed)
@@ -105,7 +105,7 @@ internal fun PagesReadRow(
     count: Int = pages.size,
 ) {
     val style = thoughtBodyStyle()
-    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    val color = thoughtTextColor()
     val label = when {
         running -> stringResource(R.string.chat_reading_page)
         failed -> stringResource(R.string.chat_page_failed)
