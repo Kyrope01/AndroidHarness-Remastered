@@ -139,6 +139,7 @@ class ContextWindowDeviceTest {
 
     @Test fun permissionMenuSwitchesModesWithIcons() {
         val permission = mutableStateOf(PermissionMode.CONFIRM_RISKY)
+        val agentMode = mutableStateOf(com.kyrope.aht.agent.AgentMode.ACT)
         val draft = mutableStateOf(TextFieldValue(""))
         ActivityScenario.launch(ChatListTestActivity::class.java).use { scenario ->
             scenario.onActivity { activity -> activity.setContent { HarnessTheme(ThemeMode.DARK, dynamicColor = false) {
@@ -147,7 +148,9 @@ class ContextWindowDeviceTest {
                         MessageComposer(false, draft.value, null, { draft.value = it }, {}, {}, {}, {}, {},
                             contextRing = rememberContextRing(fixture(), {}, {}),
                             permissionMode = permission.value,
-                            onSetPermissionMode = { permission.value = it })
+                            onSetPermissionMode = { permission.value = it },
+                            mode = agentMode.value,
+                            onSetMode = { agentMode.value = it })
                     }
                 }
             } } }
@@ -157,6 +160,13 @@ class ContextWindowDeviceTest {
             openPermissions()
             PermissionMode.entries.forEach { await(it.label) }
             await(context.getString(R.string.settings_agent_perm_full_auto))
+            // The Build/Plan choice lives in this menu now, above the permission levels.
+            await(context.getString(R.string.ui_mode_plan))
+            click(context.getString(R.string.ui_mode_plan))
+            waitFor { agentMode.value == com.kyrope.aht.agent.AgentMode.PLAN }
+            openPermissions()
+            click(context.getString(R.string.ui_mode_build))
+            waitFor { agentMode.value == com.kyrope.aht.agent.AgentMode.ACT }
             screenshot("permission-menu")
             click(PermissionMode.FULL_AUTO.label)
             waitFor { permission.value == PermissionMode.FULL_AUTO }

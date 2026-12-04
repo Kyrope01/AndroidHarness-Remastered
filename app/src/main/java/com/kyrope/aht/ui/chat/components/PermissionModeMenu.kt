@@ -1,6 +1,9 @@
 package com.kyrope.aht.ui.chat.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
@@ -8,12 +11,17 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.PanTool
+import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -21,10 +29,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.kyrope.aht.R
+import com.kyrope.aht.agent.AgentMode
 import com.kyrope.aht.agent.PermissionMode
 import com.kyrope.aht.ui.common.BiometricAuth
 import com.kyrope.aht.ui.common.ExpressiveDropdownMenu as DropdownMenu
@@ -109,6 +119,44 @@ internal fun PermissionModeMenu(
                     }
                 },
             )
+        }
+    }
+}
+
+/** Plan (read-only) or Build: the two ways the agent can approach a task. */
+@Composable
+private fun ModeSection(agentMode: AgentMode, onPick: (AgentMode) -> Unit) {
+    Text(stringResource(R.string.ui_mode_group),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+    AgentMode.entries.forEach { entry ->
+        val selected = entry == agentMode
+        val tint = if (entry == AgentMode.PLAN) MaterialTheme.colorScheme.tertiary
+        else MaterialTheme.colorScheme.primary
+        Row(
+            Modifier.fillMaxWidth()
+                .padding(horizontal = 8.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .clickable(role = Role.Button) { onPick(entry) }
+                .padding(horizontal = 8.dp, vertical = 8.dp)
+                .semantics { this.selected = selected },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(if (entry == AgentMode.PLAN) Icons.Outlined.Visibility else Icons.Outlined.Bolt,
+                contentDescription = null, tint = tint)
+            Column(Modifier.padding(start = 16.dp).fillMaxWidth().weight(1f)) {
+                Text(
+                    stringResource(if (entry == AgentMode.PLAN) R.string.ui_mode_plan else R.string.ui_mode_build),
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    stringResource(if (entry == AgentMode.PLAN) R.string.ui_mode_plan_desc else R.string.ui_mode_build_desc),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (selected) Icon(Icons.Filled.Check, stringResource(R.string.settings_selected), tint = tint)
         }
     }
 }

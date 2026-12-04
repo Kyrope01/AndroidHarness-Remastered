@@ -99,10 +99,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Popup
-import androidx.compose.ui.window.PopupProperties
 import com.kyrope.aht.R
 import com.kyrope.aht.agent.AgentMode
 import com.kyrope.aht.agent.PermissionMode
@@ -446,6 +443,8 @@ internal fun MessageComposer(
                         contextRing = if (chatOnly) null else contextRing,
                         permissionMode = if (chatOnly) null else permissionMode,
                         onSetPermissionMode = onSetPermissionMode,
+                        agentMode = if (chatOnly) null else mode,
+                        onSetAgentMode = onSetMode,
                         // Groq starts a hands-free take; inbuilt audio toggles its listener.
                         onVoice = if (isGroq) ({ onStartGroqRecord(true) }) else onToggleInbuiltVoice,
                         voiceLabel = uiContext.getString(
@@ -458,7 +457,6 @@ internal fun MessageComposer(
                         onAskAside = onAskAside.takeIf { busy && canSend },
                         muted = muted,
                     )
-                    if (!chatOnly) ComposerModePicker(mode, onSetMode, muted)
                     Spacer(Modifier.weight(1f))
                     when {
                         showQueueSend && onSendSteered != null -> QueueSendButton(
@@ -555,89 +553,6 @@ private fun ComposerActionButton(
     }
 }
 
-/**
- * The mode switch on the bottom row: the current mode, and a menu of both modes with a tick
- * beside the active one. The menu opens just above the row, which sits at the bottom of the screen.
- */
-@Composable
-private fun ComposerModePicker(mode: AgentMode, onSetMode: (AgentMode) -> Unit, muted: Color) {
-    val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val scheme = MaterialTheme.colorScheme
-    val density = LocalDensity.current
-    var expanded by remember { mutableStateOf(false) }
-    fun label(entry: AgentMode) = uiContext.getString(
-        if (entry == AgentMode.PLAN) R.string.ui_mode_plan else R.string.ui_mode_build,
-    )
-    Box {
-        Row(
-            Modifier.height(ComposerRow)
-                .clip(RoundedCornerShape(6.dp))
-                .background(if (expanded) scheme.onSurface.copy(alpha = 0.10f) else Color.Transparent)
-                .clickable(role = Role.Button) { expanded = true }
-                .padding(horizontal = 8.dp)
-                .testTag("composer-mode"),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                label(mode),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium,
-                color = scheme.onSurface.copy(alpha = 0.9f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Spacer(Modifier.width(4.dp))
-            ChevronDownGlyph(color = muted)
-        }
-        if (expanded) {
-            val shape = RoundedCornerShape(8.dp)
-            Popup(
-                alignment = Alignment.BottomStart,
-                offset = IntOffset(0, -with(density) { (ComposerRow + 6.dp).roundToPx() }),
-                onDismissRequest = { expanded = false },
-                properties = PopupProperties(focusable = true),
-            ) {
-                Column(
-                    Modifier.widthIn(min = 90.dp, max = 160.dp)
-                        .shadow(8.dp, shape)
-                        .clip(shape)
-                        .background(scheme.surfaceContainerHigh)
-                        .border(1.dp, scheme.outlineVariant.copy(alpha = 0.45f), shape)
-                        .padding(4.dp),
-                ) {
-                    listOf(AgentMode.ACT, AgentMode.PLAN).forEach { entry ->
-                        val selected = entry == mode
-                        Row(
-                            Modifier.heightIn(min = 36.dp)
-                                .clip(RoundedCornerShape(6.dp))
-                                .clickable(role = Role.Button) {
-                                    expanded = false
-                                    if (!selected) onSetMode(entry)
-                                }
-                                .padding(horizontal = 10.dp)
-                                .testTag("composer-mode-${entry.name.lowercase()}"),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                label(entry),
-                                Modifier.weight(1f),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = scheme.onSurface,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            if (selected) {
-                                Spacer(Modifier.width(8.dp))
-                                CheckGlyph(color = muted)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
 // ---------------------------------------------------------------------------
 // Leading Attachment Button
 // ---------------------------------------------------------------------------
@@ -661,6 +576,8 @@ private fun ComposerLeadingButton(
     contextRing: ContextRing? = null,
     permissionMode: PermissionMode? = null,
     onSetPermissionMode: (PermissionMode) -> Unit = {},
+    agentMode: AgentMode? = null,
+    onSetAgentMode: (AgentMode) -> Unit = {},
     onVoice: () -> Unit = {},
     voiceLabel: String,
     onAskAside: (() -> Unit)? = null,
@@ -838,6 +755,8 @@ private fun ComposerLeadingButton(
                 onSetMode = onSetPermissionMode,
                 expanded = permissionOpen,
                 onDismissRequest = { permissionOpen = false },
+                agentMode = agentMode,
+                onSetAgentMode = onSetAgentMode,
             )
         }
         contextRing?.popover?.invoke(contextOpen) { contextOpen = false }
@@ -1033,35 +952,5 @@ fun ImageGlyph(color: Color, modifier: Modifier = Modifier, size: Dp = 20.dp) {
             lineTo(w * 0.8f, h * 0.52f)
         }
         drawPath(ridge, color, style = Stroke(width = weight, cap = StrokeCap.Round, join = StrokeJoin.Round))
-    }
-}
-
-/** The mode picker's chevron, drawn like the Lucide icons used elsewhere in the row. */
-@Composable
-private fun ChevronDownGlyph(color: Color, size: Dp = 14.dp) {
-    Canvas(Modifier.size(size)) {
-        val w = this.size.width
-        val h = this.size.height
-        val chevron = Path().apply {
-            moveTo(w * 0.25f, h * 0.375f)
-            lineTo(w * 0.5f, h * 0.625f)
-            lineTo(w * 0.75f, h * 0.375f)
-        }
-        drawPath(chevron, color, style = Stroke(width = w * 0.1f, cap = StrokeCap.Round, join = StrokeJoin.Round))
-    }
-}
-
-/** The tick beside the active mode. */
-@Composable
-private fun CheckGlyph(color: Color, size: Dp = 14.dp) {
-    Canvas(Modifier.size(size)) {
-        val w = this.size.width
-        val h = this.size.height
-        val tick = Path().apply {
-            moveTo(w * 0.833f, h * 0.25f)
-            lineTo(w * 0.375f, h * 0.708f)
-            lineTo(w * 0.167f, h * 0.5f)
-        }
-        drawPath(tick, color, style = Stroke(width = w * 0.1f, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
 }
