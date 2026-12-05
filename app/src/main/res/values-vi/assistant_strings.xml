@@ -61,4 +61,13 @@
     <string name="assistant_check_copy">"Sao chép chi tiết"</string>
     <string name="assistant_check_copy_label">"Kiểm tra trợ lý"</string>
     <string name="assistant_check_copied">"Đã sao chép chi tiết. Dán vào báo cáo của bạn."</string>
+    <!-- Assistant glow -->
+    <string name="assistant_glow_title">Ánh sáng trợ lý</string>
+    <string name="assistant_glow_subtitle">Ánh sáng quanh trợ lý khi mở trên các ứng dụng khác</string>
+    <string name="assistant_glow_pulse_outside">Hào quang thở</string>
+    <string name="assistant_glow_pulse_inside">Phát sáng bên trong</string>
+    <string name="assistant_glow_beam">Tia xoay tròn</string>
+    <string name="assistant_glow_line">Tia viền</string>
+    <string name="assistant_glow_voice">Hào quang giọng nói</string>
+    <string name="assistant_glow_off">Tắt</string>
 </resources>

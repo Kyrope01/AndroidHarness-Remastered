@@ -5,6 +5,7 @@ import com.kyrope.aht.R
 import com.kyrope.aht.agent.PermissionMode
 import com.kyrope.aht.caveman.CavemanIntensity
 import com.kyrope.aht.data.AppSettings
+import com.kyrope.aht.data.AssistantGlowStyle
 import com.kyrope.aht.data.ChatStartMode
 import com.kyrope.aht.data.CodeStartMode
 import com.kyrope.aht.data.CustomSettingsSections
@@ -200,6 +201,9 @@ internal object AgentSettingsCatalog {
         AgentSetting("thinking_orb", R.string.thinking_orb_title, SettingsPage.APPEARANCE, enumChoice(ThinkingOrbStyle.entries.toTypedArray()),
             "Which thinking orb animation the thinking block shows.", R.string.thinking_orb_title, "thinking orb animation spinner loader dots",
             read = { it.thinkingOrb.name }, write = { r, v -> r.setThinkingOrb(ThinkingOrbStyle.valueOf(v)) }),
+        AgentSetting("assistant_glow", R.string.assistant_glow_title, SettingsPage.APPEARANCE, enumChoice(AssistantGlowStyle.entries.toTypedArray()),
+            "Which glow the digital assistant wears over other apps.", R.string.assistant_glow_title, "assistant glow halo beam edge light border pulse apps",
+            read = { it.assistantGlow.name }, write = { r, v -> r.setAssistantGlow(AssistantGlowStyle.valueOf(v)) }),
         AgentSetting("workspace_layout", R.string.settings_search_layout_title, SettingsPage.APPEARANCE, enumChoice(WorkspaceLayoutMode.entries.toTypedArray()),
             "Desktop workspace on wide screens, or phone screens.", R.string.settings_anchor_layout, "desktop tablet layout",
             read = { it.workspaceLayout.name }, write = { r, v -> r.setWorkspaceLayout(WorkspaceLayoutMode.valueOf(v)) }),

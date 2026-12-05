@@ -61,4 +61,13 @@
     <string name="assistant_check_copy">"Ayrıntıları kopyala"</string>
     <string name="assistant_check_copy_label">"Asistan denetimi"</string>
     <string name="assistant_check_copied">"Ayrıntılar kopyalandı. Raporunuza yapıştırın."</string>
+    <!-- Assistant glow -->
+    <string name="assistant_glow_title">Asistan parlaması</string>
+    <string name="assistant_glow_subtitle">Diğer uygulamaların üzerinde açıkken asistanın etrafındaki ışık</string>
+    <string name="assistant_glow_pulse_outside">Nefes alan hale</string>
+    <string name="assistant_glow_pulse_inside">İç parlama</string>
+    <string name="assistant_glow_beam">Yörünge ışını</string>
+    <string name="assistant_glow_line">Kenar ışını</string>
+    <string name="assistant_glow_voice">Ses halesi</string>
+    <string name="assistant_glow_off">Kapalı</string>
 </resources>

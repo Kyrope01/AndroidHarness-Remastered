@@ -2237,6 +2237,12 @@ private fun AppearanceSection(container: AppContainer, settings: AppSettings, sc
                 }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+            SettingsAnchor(R.string.assistant_glow_title) {
+                AssistantGlowSection(settings.assistantGlow) {
+                    scope.launch { container.settings.setAssistantGlow(it) }
+                }
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
             SettingsAnchor(R.string.chat_layout_title) {
                 ChatLayoutSection(settings.chatLayout, container.settings)
             }

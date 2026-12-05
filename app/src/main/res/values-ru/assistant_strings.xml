@@ -61,4 +61,13 @@
     <string name="assistant_check_copy">"Скопировать данные"</string>
     <string name="assistant_check_copy_label">"Проверка ассистента"</string>
     <string name="assistant_check_copied">"Данные скопированы. Вставьте их в свой отчёт."</string>
+    <!-- Assistant glow -->
+    <string name="assistant_glow_title">Свечение ассистента</string>
+    <string name="assistant_glow_subtitle">Свет вокруг ассистента, когда он открыт поверх других приложений</string>
+    <string name="assistant_glow_pulse_outside">Дышащее гало</string>
+    <string name="assistant_glow_pulse_inside">Внутреннее свечение</string>
+    <string name="assistant_glow_beam">Вращающийся луч</string>
+    <string name="assistant_glow_line">Кромка-луч</string>
+    <string name="assistant_glow_voice">Голосовое гало</string>
+    <string name="assistant_glow_off">Выкл.</string>
 </resources>

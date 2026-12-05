@@ -1,8 +1,11 @@
-Kraft (thinking orbs)
+Kraft (thinking orbs and border beam)
 https://github.com/burkido/kraft
-The thinking orbs in app/src/main/java/com/kyrope/aht/ui/effects are vendored from
-Kraft's :effects module (commit f68489c9a046b46a5bda9872fad872d447adf748), with the package
-renamed and the shared clock trimmed. Kraft ports these effects from Libraries.dev.
+The thinking orbs in app/src/main/java/com/kyrope/aht/ui/effects/orbs and the border
+beam effects in app/src/main/java/com/kyrope/aht/ui/effects/beam are vendored from
+Kraft's :effects module (commit f68489c9a046b46a5bda9872fad872d447adf748), with the
+package renamed and the shared clock trimmed. beam-spec.json (app/src/main/assets/) is
+the border-beam 1.3.0 spec extracted by Kraft. Kraft ports these effects from
+Libraries.dev.
 
 MIT License
 
@@ -35,7 +38,7 @@ for the full licence texts.
 
 ---
 
-Libraries.dev (thinking-orbs, the upstream of these effects)
+Libraries.dev (thinking orbs and border-beam, the upstream of these effects)
 https://github.com/Jakubantalik/Libraries.dev
 
 MIT License

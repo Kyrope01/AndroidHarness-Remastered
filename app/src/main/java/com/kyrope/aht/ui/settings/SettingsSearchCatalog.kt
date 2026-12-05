@@ -118,6 +118,13 @@ internal val settingsControlEntries: List<SettingsSearchEntry> = listOfNotNull(
         anchor = R.string.thinking_orb_title,
     ),
     SettingsSearchEntry(
+        R.string.assistant_glow_title,
+        R.string.assistant_glow_subtitle,
+        SettingsPage.APPEARANCE,
+        "assistant glow halo beam edge light panel apps border pulse voice halo assistant over apps appearance",
+        anchor = R.string.assistant_glow_title,
+    ),
+    SettingsSearchEntry(
         R.string.chat_layout_title,
         R.string.chat_layout_search_desc,
         SettingsPage.APPEARANCE,

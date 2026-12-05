@@ -61,4 +61,13 @@
     <string name="assistant_check_copy">"세부 정보 복사"</string>
     <string name="assistant_check_copy_label">"어시스턴트 검사"</string>
     <string name="assistant_check_copied">"세부 정보를 복사했습니다. 보고서에 붙여넣으세요."</string>
+    <!-- Assistant glow -->
+    <string name="assistant_glow_title">어시스턴트 글로우</string>
+    <string name="assistant_glow_subtitle">다른 앱 위에 열려 있는 어시스턴트 주변의 빛</string>
+    <string name="assistant_glow_pulse_outside">숨쉬는 후광</string>
+    <string name="assistant_glow_pulse_inside">내부 발광</string>
+    <string name="assistant_glow_beam">공전 빔</string>
+    <string name="assistant_glow_line">가장자리 빔</string>
+    <string name="assistant_glow_voice">음성 후광</string>
+    <string name="assistant_glow_off">끔</string>
 </resources>

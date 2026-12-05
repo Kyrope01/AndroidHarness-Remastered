@@ -61,4 +61,13 @@
     <string name="assistant_check_copy">"คัดลอกรายละเอียด"</string>
     <string name="assistant_check_copy_label">"การตรวจผู้ช่วย"</string>
     <string name="assistant_check_copied">"คัดลอกรายละเอียดแล้ว วางในรายงานของคุณ"</string>
+    <!-- Assistant glow -->
+    <string name="assistant_glow_title">แสงออร่าผู้ช่วย</string>
+    <string name="assistant_glow_subtitle">แสงรอบผู้ช่วยเมื่อเปิดทับแอปอื่น</string>
+    <string name="assistant_glow_pulse_outside">ออร่าหายใจ</string>
+    <string name="assistant_glow_pulse_inside">แสงเรืองภายใน</string>
+    <string name="assistant_glow_beam">ลำแสงโคจร</string>
+    <string name="assistant_glow_line">ลำแสงขอบ</string>
+    <string name="assistant_glow_voice">ออร่าเสียง</string>
+    <string name="assistant_glow_off">ปิด</string>
 </resources>

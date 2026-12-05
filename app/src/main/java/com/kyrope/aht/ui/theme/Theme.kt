@@ -16,6 +16,7 @@ import com.kyrope.aht.data.ThemeMode
 import com.kyrope.aht.data.ProgressBarStyle
 import com.kyrope.aht.data.ThinkingOrbStyle
 import com.kyrope.aht.data.ThemePalette
+import com.kyrope.aht.ui.effects.core.LocalEffectDarkTheme
 
 val LocalProgressBarStyle = staticCompositionLocalOf { ProgressBarStyle.SQUIGGLY }
 val LocalThinkingOrb = staticCompositionLocalOf { ThinkingOrbStyle.ORBITS }
@@ -79,6 +80,8 @@ fun HarnessTheme(
     CompositionLocalProvider(
         LocalStatusColors provides (if (dark) StatusDark else StatusLight),
         LocalProgressBarStyle provides progressBarStyle,
+        // The vendored effects read their `auto` theme from this, including the assistant's glow.
+        LocalEffectDarkTheme provides dark,
         LocalThinkingOrb provides thinkingOrb,
         LocalChatLayout provides chatLayout,
         LocalMotionBlur provides MotionBlurStyle(motionBlurEnabled, motionBlurIntensity),

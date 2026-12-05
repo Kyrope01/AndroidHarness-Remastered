@@ -61,4 +61,13 @@
     <string name="assistant_check_copy">"Details kopieren"</string>
     <string name="assistant_check_copy_label">"Assistenz-Prüfung"</string>
     <string name="assistant_check_copied">"Details kopiert. Füge sie in deinen Bericht ein."</string>
+    <!-- Assistant glow -->
+    <string name="assistant_glow_title">Assistenten-Leuchten</string>
+    <string name="assistant_glow_subtitle">Licht um den Assistenten, wenn er über anderen Apps geöffnet ist</string>
+    <string name="assistant_glow_pulse_outside">Atmender Heiligenschein</string>
+    <string name="assistant_glow_pulse_inside">Inneres Leuchten</string>
+    <string name="assistant_glow_beam">Umkreisender Lichtstrahl</string>
+    <string name="assistant_glow_line">Randstrahl</string>
+    <string name="assistant_glow_voice">Sprach-Heiligenschein</string>
+    <string name="assistant_glow_off">Aus</string>
 </resources>

@@ -61,4 +61,13 @@
     <string name="assistant_check_copy">"विवरण कॉपी करें"</string>
     <string name="assistant_check_copy_label">"सहायक जाँच"</string>
     <string name="assistant_check_copied">"विवरण कॉपी हो गए। उन्हें अपनी रिपोर्ट में चिपकाएं।"</string>
+    <!-- Assistant glow -->
+    <string name="assistant_glow_title">सहायक ग्लो</string>
+    <string name="assistant_glow_subtitle">अन्य ऐप्स के ऊपर खुले सहायक के चारों ओर रोशनी</string>
+    <string name="assistant_glow_pulse_outside">श्वास लेता हेलो</string>
+    <string name="assistant_glow_pulse_inside">आंतरिक ग्लो</string>
+    <string name="assistant_glow_beam">परिक्रमा बीम</string>
+    <string name="assistant_glow_line">एज बीम</string>
+    <string name="assistant_glow_voice">वॉइस हेलो</string>
+    <string name="assistant_glow_off">बंद</string>
 </resources>

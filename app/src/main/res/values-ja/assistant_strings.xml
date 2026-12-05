@@ -61,4 +61,13 @@
     <string name="assistant_check_copy">"詳細をコピー"</string>
     <string name="assistant_check_copy_label">"アシスタントチェック"</string>
     <string name="assistant_check_copied">"詳細をコピーしました。レポートに貼り付けてください。"</string>
+    <!-- Assistant glow -->
+    <string name="assistant_glow_title">アシスタントのグロー</string>
+    <string name="assistant_glow_subtitle">他のアプリの上に表示されているアシスタントを照らす光</string>
+    <string name="assistant_glow_pulse_outside">息づくハロー</string>
+    <string name="assistant_glow_pulse_inside">インナーグロー</string>
+    <string name="assistant_glow_beam">周回ビーム</string>
+    <string name="assistant_glow_line">エッジビーム</string>
+    <string name="assistant_glow_voice">音声ハロー</string>
+    <string name="assistant_glow_off">オフ</string>
 </resources>

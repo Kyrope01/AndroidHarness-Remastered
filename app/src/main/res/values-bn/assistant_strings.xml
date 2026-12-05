@@ -61,4 +61,13 @@
     <string name="assistant_check_copy">"বিস্তারিত কপি করুন"</string>
     <string name="assistant_check_copy_label">"সহায়ক পরীক্ষা"</string>
     <string name="assistant_check_copied">"বিস্তারিত কপি হয়েছে। আপনার রিপোর্টে পেস্ট করুন।"</string>
+    <!-- Assistant glow -->
+    <string name="assistant_glow_title">সহকারী গ্লো</string>
+    <string name="assistant_glow_subtitle">অন্য অ্যাপের ওপর খোলা থাকলে সহকারীর চারপাশে আলো</string>
+    <string name="assistant_glow_pulse_outside">শ্বাস-প্রশ্বাসের মতো হ্যালো</string>
+    <string name="assistant_glow_pulse_inside">অভ্যন্তরীণ আলো</string>
+    <string name="assistant_glow_beam">ঘূর্ণায়মান রে</string>
+    <string name="assistant_glow_line">এজ বিম</string>
+    <string name="assistant_glow_voice">ভয়েস হ্যালো</string>
+    <string name="assistant_glow_off">বন্ধ</string>
 </resources>

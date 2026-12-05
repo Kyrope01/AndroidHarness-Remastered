@@ -55,18 +55,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Keyboard
-import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Screenshot
-import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -104,6 +100,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.asImageBitmap
@@ -130,6 +127,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -175,9 +173,7 @@ import com.kyrope.aht.ui.chat.components.QuestionCard
 import com.kyrope.aht.ui.chat.keepLiveHeight
 import com.kyrope.aht.ui.chat.rememberPacedText
 import com.kyrope.aht.ui.chat.rememberVoiceInputController
-import com.kyrope.aht.ui.common.FilledIconButton
 import com.kyrope.aht.ui.common.FilledTonalButton
-import com.kyrope.aht.ui.common.IconButton
 import com.kyrope.aht.ui.common.TextButton
 import com.kyrope.aht.ui.common.RumbleFlow
 import com.kyrope.aht.ui.common.rememberRumble
@@ -190,6 +186,24 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.sqrt
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.material3.ripple
+import com.kyrope.aht.data.AssistantGlowStyle
+import com.kyrope.aht.ui.chat.components.MicGlyph
+import com.kyrope.aht.ui.chat.components.StopGlyph
+import com.kyrope.aht.ui.effects.beam.BeamColorVariant
+import com.kyrope.aht.ui.effects.beam.BeamSize
+import com.kyrope.aht.ui.effects.beam.BorderBeam
+import com.kyrope.aht.ui.effects.core.EffectTheme
+import com.kyrope.aht.ui.theme.harnessGlassChrome
 import com.kyrope.aht.ui.theme.HarnessRoundedShape
 
 /** Applies the user's own theme, then shows the panel. */
@@ -396,16 +410,18 @@ private fun AssistantPanel(
                 .background(Brush.verticalGradient(colorStops = ScrimStops.map { (at, a) -> at to scheme.scrim.copy(alpha = a) }.toTypedArray()))
                 .pointerInput(Unit) { detectTapGestures { dismiss() } },
         )
-        HarnessHalo(
-            showKey,
-            engaged = (engaged || state.hasConversation) && !voice.listening,
-            listening = voice.listening,
-            working = state.busy,
-            reduceMotion = reduceMotion,
-            level = voice::level,
-            fade = { glow.value.coerceIn(0f, 1f) },
-            rise = { rise.value },
-        )
+        if (settings.assistantGlow == AssistantGlowStyle.VOICE) {
+            HarnessHalo(
+                showKey,
+                engaged = (engaged || state.hasConversation) && !voice.listening,
+                listening = voice.listening,
+                working = state.busy,
+                reduceMotion = reduceMotion,
+                level = voice::level,
+                fade = { glow.value.coerceIn(0f, 1f) },
+                rise = { rise.value },
+            )
+        }
 
         BoxWithConstraints(
             Modifier.fillMaxSize()
@@ -542,6 +558,14 @@ private fun AssistantPanel(
             val corner = lerp(32.dp, 28.dp, open)
             val shape = RoundedCornerShape(corner)
             val revealPx = with(density) { 48.dp.toPx() }
+            // The glow the user picked for the assistant-over-apps panel.
+            val beamSize = when (settings.assistantGlow) {
+                AssistantGlowStyle.PULSE_OUTSIDE -> BeamSize.PulseOutside
+                AssistantGlowStyle.PULSE_INSIDE -> BeamSize.PulseInner
+                AssistantGlowStyle.BEAM -> BeamSize.Md
+                AssistantGlowStyle.LINE -> BeamSize.Line
+                else -> null
+            }
 
             Column(
                 Modifier.fillMaxWidth().widthIn(max = 640.dp),
@@ -555,6 +579,7 @@ private fun AssistantPanel(
                     exit = fadeOut(tween(120)) + shrinkVertically(tween(160)),
                 ) { Suggestions(grow = { grow.value }, onPick = { engaged = true; voice.cancel(); send(it, withScreen = true) }) }
 
+                val panel: @Composable () -> Unit = {
                 Surface(
                     shape = shape,
                     color = scheme.surfaceContainerHigh,
@@ -630,6 +655,17 @@ private fun AssistantPanel(
                         )
                     }
                 }
+                }
+                // One stable subtree: the glow only fades in and out around the same panel, so
+                // switching styles never remounts the field mid-sentence.
+                BorderBeam(
+                    Modifier,
+                    size = beamSize ?: BeamSize.Line,
+                    colorVariant = BeamColorVariant.Colorful,
+                    theme = EffectTheme.Auto,
+                    active = beamSize != null && !leaving,
+                    borderRadius = corner,
+                ) { panel() }
             }
         }
     }
@@ -704,63 +740,170 @@ private fun InputRow(
     onKeyboard: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
-    Row(
-        Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 8.dp).heightIn(min = 48.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, stringResource(R.string.assistant_close)) }
-
-        Box(Modifier.weight(1f).padding(horizontal = 6.dp), contentAlignment = Alignment.CenterStart) {
-            AnimatedContent(voiceMode, transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) }, label = "assistantMode") { speaking ->
-                if (speaking) VoiceLine(voice)
-                else Box(contentAlignment = Alignment.CenterStart) {
-                    if (draft.isEmpty()) Text(
-                        stringResource(if (state.sessionId == null) R.string.assistant_input_hint else R.string.assistant_input_hint_follow_up),
-                        style = MaterialTheme.typography.bodyLarge, color = scheme.onSurfaceVariant, maxLines = 1,
-                    )
-                    BasicTextField(
-                        draft, onDraft,
-                        Modifier.fillMaxWidth().focusRequester(focus).onFocusChanged { if (it.isFocused) onFocused() },
-                        textStyle = MaterialTheme.typography.bodyLarge.copy(color = scheme.onSurface),
-                        cursorBrush = SolidColor(scheme.primary),
-                        maxLines = 5,
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                        keyboardActions = KeyboardActions(onSend = { onSend() }),
-                    )
-                }
-            }
-        }
-
-        if (voiceMode && !state.busy) {
-            IconButton(onClick = onKeyboard) { Icon(Icons.Rounded.Keyboard, stringResource(R.string.assistant_keyboard)) }
-        }
-        // One main button that changes job: talk, send, or stop.
-        val job = when {
-            state.busy -> ButtonJob.STOP
-            !voiceMode && draft.isNotBlank() -> ButtonJob.SEND
-            else -> ButtonJob.MIC
-        }
-        val listening = voice.listening
-        val pulse by animateFloatAsState(if (listening) 1f + voice.level() * 0.18f else 1f, spring(stiffness = 300f), label = "micPulse")
-        FilledIconButton(
-            onClick = { when (job) { ButtonJob.STOP -> onStop(); ButtonJob.SEND -> onSend(); ButtonJob.MIC -> onMic() } },
-            enabled = !voice.transcribing,
-            colors = if (job == ButtonJob.MIC && !listening) IconButtonDefaults.filledTonalIconButtonColors()
-                else IconButtonDefaults.filledIconButtonColors(),
-            modifier = Modifier.size(48.dp).graphicsLayer { scaleX = pulse; scaleY = pulse },
+    val shape = RoundedCornerShape(20.dp)
+    val panel = scheme.surfaceContainerHigh
+    val dark = panel.luminance() < 0.5f
+    val muted = scheme.onSurfaceVariant.copy(alpha = if (dark) 0.66f else 0.88f)
+    Column(Modifier.fillMaxWidth().padding(horizontal = 6.dp).padding(bottom = 8.dp)) {
+        // The message box: one rounded glass slab with the prompt on top and the control row under it.
+        Box(
+            Modifier.fillMaxWidth().clip(shape).harnessGlassChrome(panel, shape, centerOpacityFloor = .32f),
         ) {
-            AnimatedContent(job to listening, transitionSpec = {
-                (scaleIn(spring(dampingRatio = 0.55f, stiffness = 500f)) + fadeIn()) togetherWith (scaleOut() + fadeOut())
-            }, label = "assistantButton") { (shown, live) ->
-                when (shown) {
-                    ButtonJob.STOP -> Icon(Icons.Rounded.Stop, stringResource(R.string.assistant_stop))
-                    ButtonJob.SEND -> Icon(Icons.Rounded.ArrowUpward, stringResource(R.string.assistant_send))
-                    ButtonJob.MIC -> Icon(if (live) Icons.Rounded.ArrowUpward else Icons.Rounded.Mic,
-                        stringResource(if (live) R.string.assistant_send else R.string.assistant_mic))
+            Column {
+                // Prompt row: the field, or the live transcript, sitting in the box.
+                Row(
+                    Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    AnimatedContent(voiceMode, transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) }, label = "assistantMode") { speaking ->
+                        if (speaking) VoiceLine(voice) else {
+                            val hint = stringResource(if (state.sessionId == null) R.string.assistant_input_hint else R.string.assistant_input_hint_follow_up)
+                            Box(Modifier.fillMaxWidth().heightIn(min = 32.dp), contentAlignment = Alignment.CenterStart) {
+                                if (draft.isEmpty()) Text(
+                                    hint,
+                                    style = MaterialTheme.typography.bodyMedium.copy(color = muted),
+                                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                )
+                                BasicTextField(
+                                    draft, onDraft,
+                                    Modifier.fillMaxWidth().focusRequester(focus).onFocusChanged { if (it.isFocused) onFocused() },
+                                    textStyle = MaterialTheme.typography.bodyMedium.copy(
+                                        color = scheme.onSurface,
+                                        platformStyle = PlatformTextStyle(includeFontPadding = false),
+                                        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
+                                    ),
+                                    cursorBrush = SolidColor(scheme.primary),
+                                    maxLines = 6,
+                                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Send),
+                                    keyboardActions = KeyboardActions(onSend = { onSend() }),
+                                )
+                            }
+                        }
+                    }
+                }
+                // The composer's control row: quiet escape hatch on the left, the action face on the right.
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 40.dp).padding(start = 4.dp, end = 4.dp, bottom = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    FaceButton(
+                        onClick = onClose,
+                        label = stringResource(R.string.assistant_close),
+                        container = Color.Transparent,
+                        ripple = muted,
+                        shape = HarnessRoundedShape,
+                    ) {
+                        Icon(Icons.Rounded.Close, contentDescription = null, tint = muted, modifier = Modifier.size(20.dp))
+                    }
+                    Spacer(Modifier.weight(1f))
+                    if (voiceMode && !state.busy) {
+                        FaceButton(
+                            onClick = onKeyboard,
+                            label = stringResource(R.string.assistant_keyboard),
+                            container = Color.Transparent,
+                            ripple = muted,
+                            shape = HarnessRoundedShape,
+                        ) {
+                            Icon(Icons.Rounded.Keyboard, contentDescription = null, tint = muted, modifier = Modifier.size(20.dp))
+                        }
+                    }
+                    // One main face that changes job: talk, send, or stop — the chat composer's faces.
+                    val job = when {
+                        state.busy -> ButtonJob.STOP
+                        !voiceMode && draft.isNotBlank() -> ButtonJob.SEND
+                        else -> ButtonJob.MIC
+                    }
+                    val listening = voice.listening
+                    // A half-finished transcript is not a decision yet: every face waits, as before.
+                    val transcribing = voice.transcribing
+                    val pulse by animateFloatAsState(if (listening) 1f + voice.level() * 0.18f else 1f, spring(stiffness = 300f), label = "micPulse")
+                    when (job) {
+                        ButtonJob.STOP -> FaceButton(
+                            onClick = onStop,
+                            label = stringResource(R.string.assistant_stop),
+                            container = scheme.error,
+                            ripple = scheme.onError,
+                            enabled = !transcribing,
+                        ) { StopGlyph(scheme.onError, size = 18.dp) }
+                        ButtonJob.SEND -> FaceButton(
+                            onClick = onSend,
+                            enabled = !transcribing,
+                            label = stringResource(R.string.assistant_send),
+                            container = scheme.onSurface,
+                            ripple = scheme.surface,
+                        ) {
+                            Icon(painterResource(R.drawable.ic_chat_arrow_up), contentDescription = null,
+                                modifier = Modifier.size(20.dp), tint = scheme.surface)
+                        }
+                        ButtonJob.MIC -> FaceButton(
+                            onClick = onMic,
+                            label = stringResource(if (listening) R.string.assistant_send else R.string.assistant_mic),
+                            container = if (listening) scheme.primary else scheme.secondaryContainer,
+                            ripple = if (listening) scheme.onPrimary else scheme.onSecondaryContainer,
+                            enabled = !transcribing,
+                            pulse = pulse,
+                        ) {
+                            AnimatedContent(listening, transitionSpec = {
+                                (scaleIn(spring(dampingRatio = 0.55f, stiffness = 500f)) + fadeIn()) togetherWith (scaleOut() + fadeOut())
+                            }, label = "micFace") { live ->
+                                if (live) Icon(painterResource(R.drawable.ic_chat_arrow_up), contentDescription = null,
+                                    modifier = Modifier.size(20.dp), tint = scheme.onPrimary)
+                                else MicGlyph(scheme.onSecondaryContainer, size = 20.dp)
+                            }
+                        }
+                    }
                 }
             }
         }
+    }
+}
+
+/**
+ * One tappable face: the composer's 40 dp target around a 32 dp core. Haptic confirm on tap,
+ * a press-scale spring, and the same two face shapes the message box uses.
+ */
+@Composable
+private fun FaceButton(
+    onClick: () -> Unit,
+    label: String,
+    container: Color,
+    ripple: Color,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    pulse: Float = 1f,
+    shape: Shape = RoundedCornerShape(8.dp),
+    content: @Composable () -> Unit,
+) {
+    val interactions = remember { MutableInteractionSource() }
+    val pressed by interactions.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (pressed) .92f else 1f, label = "faceScale")
+    val haptics = LocalHapticFeedback.current
+    Box(
+        modifier
+            .size(40.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .combinedClickable(
+                interactionSource = interactions,
+                indication = null,
+                enabled = enabled,
+                role = SemanticsRole.Button,
+                onClickLabel = label,
+                onClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                    onClick()
+                },
+            )
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            Modifier.size(32.dp)
+                .graphicsLayer { scaleX = pulse * scale; scaleY = pulse * scale; alpha = if (enabled) 1f else 0.5f }
+                .clip(shape)
+                .background(container)
+                .indication(interactions, ripple(color = ripple)),
+            contentAlignment = Alignment.Center,
+        ) { content() }
     }
 }
 

@@ -61,4 +61,13 @@
     <string name="assistant_check_copy">"複製詳情"</string>
     <string name="assistant_check_copy_label">"助理檢查"</string>
     <string name="assistant_check_copied">"詳情已複製。請貼到你的回報中。"</string>
+    <!-- Assistant glow -->
+    <string name="assistant_glow_title">助手光暈</string>
+    <string name="assistant_glow_subtitle">助手覆蓋在其他應用程式上時的光效</string>
+    <string name="assistant_glow_pulse_outside">呼吸光暈</string>
+    <string name="assistant_glow_pulse_inside">內發光</string>
+    <string name="assistant_glow_beam">環繞光束</string>
+    <string name="assistant_glow_line">邊緣光束</string>
+    <string name="assistant_glow_voice">語音光暈</string>
+    <string name="assistant_glow_off">關閉</string>
 </resources>

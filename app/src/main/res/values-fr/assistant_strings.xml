@@ -61,4 +61,13 @@
     <string name="assistant_check_copy">"Copier les détails"</string>
     <string name="assistant_check_copy_label">"Contrôle de l\'assistant"</string>
     <string name="assistant_check_copied">"Détails copiés. Collez-les dans votre rapport."</string>
+    <!-- Assistant glow -->
+    <string name="assistant_glow_title">Halo de l’assistant</string>
+    <string name="assistant_glow_subtitle">Lumière autour de l’assistant lorsqu’il est ouvert par-dessus d’autres applications</string>
+    <string name="assistant_glow_pulse_outside">Halo respirant</string>
+    <string name="assistant_glow_pulse_inside">Lueur intérieure</string>
+    <string name="assistant_glow_beam">Faisceau orbital</string>
+    <string name="assistant_glow_line">Faisceau de bord</string>
+    <string name="assistant_glow_voice">Halo vocal</string>
+    <string name="assistant_glow_off">Désactivé</string>
 </resources>

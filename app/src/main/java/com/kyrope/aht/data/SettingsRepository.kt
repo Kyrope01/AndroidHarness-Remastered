@@ -26,6 +26,10 @@ enum class ProgressBarStyle { FLAT, SQUIGGLY }
 @kotlinx.serialization.Serializable
 enum class ThinkingOrbStyle { ORBITS, GLOBE, RUBIK, WAVE, WEB, BRAID, RIBBON, RING, MORPH }
 
+/** How the digital assistant lights the screen while it works over other apps. */
+@kotlinx.serialization.Serializable
+enum class AssistantGlowStyle { PULSE_OUTSIDE, PULSE_INSIDE, BEAM, LINE, VOICE, OFF }
+
 @kotlinx.serialization.Serializable
 data class AppSettings(
     val permissionMode: PermissionMode = PermissionMode.CONFIRM_RISKY,
@@ -50,6 +54,8 @@ data class AppSettings(
     val motionBlurIntensity: Float = 0.5f,
     val progressBarStyle: ProgressBarStyle = ProgressBarStyle.SQUIGGLY,
     val thinkingOrb: ThinkingOrbStyle = ThinkingOrbStyle.ORBITS,
+    /** Which glow the digital assistant wears over other apps. */
+    val assistantGlow: AssistantGlowStyle = AssistantGlowStyle.PULSE_OUTSIDE,
     val chatLayout: ChatLayoutStyle = ChatLayoutStyle(),
     val workspaceLayout: WorkspaceLayoutMode = WorkspaceLayoutMode.AUTO,
     val editorWordWrap: Boolean = false,
@@ -363,6 +369,7 @@ class SettingsRepository(private val context: Context) {
         val MOTION_BLUR_INTENSITY = floatPreferencesKey("motion_blur_intensity")
         val PROGRESS_BAR_STYLE = stringPreferencesKey("progress_bar_style")
         val THINKING_ORB = stringPreferencesKey("thinking_orb")
+        val ASSISTANT_GLOW = stringPreferencesKey("assistant_glow")
         val CHAT_DENSITY = stringPreferencesKey("chat_density")
         val CHAT_LINE_SPACING = floatPreferencesKey("chat_line_spacing")
         val CHAT_SIDE_MARGIN = intPreferencesKey("chat_side_margin")
@@ -518,6 +525,8 @@ class SettingsRepository(private val context: Context) {
                 ?: ProgressBarStyle.SQUIGGLY,
             thinkingOrb = ThinkingOrbStyle.entries.firstOrNull { it.name == prefs[Keys.THINKING_ORB] }
                 ?: ThinkingOrbStyle.ORBITS,
+            assistantGlow = AssistantGlowStyle.entries.firstOrNull { it.name == prefs[Keys.ASSISTANT_GLOW] }
+                ?: AssistantGlowStyle.PULSE_OUTSIDE,
             chatLayout = ChatLayoutStyle(
                 density = ChatDensity.entries.firstOrNull { it.name == prefs[Keys.CHAT_DENSITY] } ?: ChatDensity.DEFAULT,
                 lineSpacing = ChatLayoutStyle.clampLineSpacing(prefs[Keys.CHAT_LINE_SPACING]),
@@ -674,6 +683,7 @@ class SettingsRepository(private val context: Context) {
             p[Keys.MOTION_BLUR_INTENSITY] = s.motionBlurIntensity.let { if (it.isFinite()) it.coerceIn(0f, 1f) else .5f }
             p[Keys.PROGRESS_BAR_STYLE] = s.progressBarStyle.name
             p[Keys.THINKING_ORB] = s.thinkingOrb.name
+            p[Keys.ASSISTANT_GLOW] = s.assistantGlow.name
             p[Keys.CHAT_DENSITY] = s.chatLayout.density.name
             p[Keys.CHAT_LINE_SPACING] = ChatLayoutStyle.clampLineSpacing(s.chatLayout.lineSpacing)
             p[Keys.CHAT_SIDE_MARGIN] = ChatLayoutStyle.clampSideMargin(s.chatLayout.sideMargin)
@@ -1005,6 +1015,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setThinkingOrb(style: ThinkingOrbStyle) {
         context.settingsStore.edit { it[Keys.THINKING_ORB] = style.name }
+    }
+
+    suspend fun setAssistantGlow(style: AssistantGlowStyle) {
+        context.settingsStore.edit { it[Keys.ASSISTANT_GLOW] = style.name }
     }
 
     suspend fun setWorkspaceLayout(mode: WorkspaceLayoutMode) {

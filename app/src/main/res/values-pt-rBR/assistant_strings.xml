@@ -61,4 +61,13 @@
     <string name="assistant_check_copy">"Copiar detalhes"</string>
     <string name="assistant_check_copy_label">"Verificação do assistente"</string>
     <string name="assistant_check_copied">"Detalhes copiados. Cole-os no seu relatório."</string>
+    <!-- Assistant glow -->
+    <string name="assistant_glow_title">Brilho do assistente</string>
+    <string name="assistant_glow_subtitle">Luz ao redor do assistente quando aberto sobre outros aplicativos</string>
+    <string name="assistant_glow_pulse_outside">Halo respirante</string>
+    <string name="assistant_glow_pulse_inside">Brilho interno</string>
+    <string name="assistant_glow_beam">Feixe orbital</string>
+    <string name="assistant_glow_line">Feixe de borda</string>
+    <string name="assistant_glow_voice">Halo de voz</string>
+    <string name="assistant_glow_off">Desativado</string>
 </resources>

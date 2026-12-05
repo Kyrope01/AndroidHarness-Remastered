@@ -61,4 +61,13 @@
     <string name="assistant_check_copy">"විස්තර පිටපත් කරන්න"</string>
     <string name="assistant_check_copy_label">"සහායක පරීක්ෂාව"</string>
     <string name="assistant_check_copied">"විස්තර පිටපත් විය. ඔබේ වාර්තාවට අලවන්න."</string>
+    <!-- Assistant glow -->
+    <string name="assistant_glow_title">සහායක දිළිසීම</string>
+    <string name="assistant_glow_subtitle">වෙනත් ඇප් උඩින් විවෘත වී ඇති විට සහායකයා වටා ආලෝකය</string>
+    <string name="assistant_glow_pulse_outside">හුස්ම ගන්නා ආලෝක වළල්ල</string>
+    <string name="assistant_glow_pulse_inside">අභ්‍යන්තර දිළිසීම</string>
+    <string name="assistant_glow_beam">කක්ෂීය කදම්භය</string>
+    <string name="assistant_glow_line">දාර කදම්භය</string>
+    <string name="assistant_glow_voice">හඬ ආලෝක වළල්ල</string>
+    <string name="assistant_glow_off">අක්‍රිය</string>
 </resources>

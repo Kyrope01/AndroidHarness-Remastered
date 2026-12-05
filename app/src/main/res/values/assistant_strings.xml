@@ -63,4 +63,13 @@
     <string name="settings_read_image_text">Read text in images</string>
     <string name="settings_read_image_text_desc">For models that cannot see images, the text in your pictures and screenshots is read on this phone and sent instead. Works offline.</string>
     <string name="chat_attachment_read_as_text">This model cannot see images, so only the text in them is sent.</string>
+    <!-- Assistant glow -->
+    <string name="assistant_glow_title">Assistant glow</string>
+    <string name="assistant_glow_subtitle">Light around the assistant when it is over other apps</string>
+    <string name="assistant_glow_pulse_outside">Breathing halo</string>
+    <string name="assistant_glow_pulse_inside">Inner glow</string>
+    <string name="assistant_glow_beam">Orbiting beam</string>
+    <string name="assistant_glow_line">Edge beam</string>
+    <string name="assistant_glow_voice">Voice halo</string>
+    <string name="assistant_glow_off">Off</string>
 </resources>

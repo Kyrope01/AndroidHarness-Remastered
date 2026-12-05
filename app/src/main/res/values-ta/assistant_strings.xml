@@ -61,4 +61,13 @@
     <string name="assistant_check_copy">"விவரங்களை நகலெடு"</string>
     <string name="assistant_check_copy_label">"உதவியாளர் சரிபார்ப்பு"</string>
     <string name="assistant_check_copied">"விவரங்கள் நகலெடுக்கப்பட்டன. உங்கள் அறிக்கையில் ஒட்டவும்."</string>
+    <!-- Assistant glow -->
+    <string name="assistant_glow_title">உதவியாளர் ஒளி</string>
+    <string name="assistant_glow_subtitle">பிற செயலிகளின் மேல் திறக்கப்படும் உதவியாளரைச் சுற்றியுள்ள ஒளி</string>
+    <string name="assistant_glow_pulse_outside">சுவாசிக்கும் ஒளிவளையம்</string>
+    <string name="assistant_glow_pulse_inside">உள் ஒளி</string>
+    <string name="assistant_glow_beam">சுழலும் கற்றை</string>
+    <string name="assistant_glow_line">விளிம்பு கற்றை</string>
+    <string name="assistant_glow_voice">குரல் ஒளிவளையம்</string>
+    <string name="assistant_glow_off">முடக்கு</string>
 </resources>
