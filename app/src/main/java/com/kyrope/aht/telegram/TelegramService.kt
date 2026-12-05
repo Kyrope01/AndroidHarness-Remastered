@@ -28,9 +28,19 @@ internal class TelegramService : Service() {
         if (Build.VERSION.SDK_INT >= 34) startForeground(ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         else startForeground(ID, notification)
         val power = getSystemService(PowerManager::class.java)
-        wakeLock = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "harness:telegram").apply { setReferenceCounted(false); acquire(600_000) }
+        // Held only while remote control is actually enabled and polled. A re-armed
+        // lock that ignored whether the service had any work kept the CPU awake
+        // forever, which is the opposite of what a background service should cost.
+        wakeLock = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "harness:telegram").apply {
+            setReferenceCounted(false)
+            acquire(600_000)
+        }
         scope.launch {
-            while (isActive) { delay(540_000); wakeLock?.acquire(600_000) }
+            while (isActive) {
+                delay(540_000)
+                val wanted = manager.setup.state.value.enabled && manager.runtime.value.running
+                if (wanted) wakeLock?.acquire(600_000) else wakeLock?.release()
+            }
         }
         scope.launch {
             combine(manager.setup.state, manager.runtime, manager.pairing, manager.error) { setup, runtime, pairing, error ->

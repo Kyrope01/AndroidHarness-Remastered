@@ -27,6 +27,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.sync.Mutex
@@ -1754,7 +1755,12 @@ class AgentEngine(
                 recommended = choices.recommended,
             )
             emitEvent(AgentEvent.QuestionNeeded(request))
-            val answer = request.response.await()
+            // A bare await parked the run forever when nothing answered it.
+            val answer = try {
+                withTimeout(DECISION_TIMEOUT_MS) { request.response.await() }
+            } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
+                throw TaskPaused("The question was not answered within ${DECISION_TIMEOUT_MS / 60_000} minutes.")
+            }
             return ToolResult(true, if (request.autoAnswered) QuestionAutoContinue.toolResult(answer) else "The user answered: $answer")
         }
 
@@ -1789,7 +1795,15 @@ class AgentEngine(
                 }).messages.forEach { emitEvent(AgentEvent.Notice(it)) }
             }
             emitEvent(AgentEvent.ApprovalNeeded(request))
-            return request.response.await()
+            // Same reasoning as the question above: an answered-never prompt must not
+            // keep the run (and its wake lock) alive indefinitely.
+            return try {
+                withTimeout(DECISION_TIMEOUT_MS) { request.response.await() }
+            } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
+                request.response.complete(false)
+                emitEvent(AgentEvent.Notice("No approval was given within ${DECISION_TIMEOUT_MS / 60_000} minutes, so this step was skipped."))
+                false
+            }
         }
         val approved = when {
             hookAsk != null && !isPkgInstall && tool !is com.kyrope.aht.tools.AppSettingsChangeTool &&
@@ -2878,6 +2892,13 @@ ${if (appSettings.subagentsEnabled) "- For broad exploration whose raw output wo
     }
 
     companion object {
+        /**
+         * How long a question or approval may stay unanswered before the run gives up.
+         * Matches the run's idle watchdog so a parked prompt and an idle run end at the
+         * same point instead of one silently holding the other alive.
+         */
+        internal const val DECISION_TIMEOUT_MS = 45 * 60 * 1000L
+
         private val PARALLEL_READ_EXCLUSIONS = setOf("ask_user", "browser_wait_for", "create_artifact", "subagent_wait", "subagent_stop")
 
         /** Everything that starts or controls a subagent. The Sub-Agent switch removes all of it. */

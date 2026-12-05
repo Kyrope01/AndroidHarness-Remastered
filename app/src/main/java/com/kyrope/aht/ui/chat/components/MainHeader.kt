@@ -659,26 +659,41 @@ internal fun HeaderThinkingControl(
     val horizontalOffset = if (layoutDirection == LayoutDirection.Ltr) menuLeft - anchorBounds.left
         else anchorBounds.right - menuLeft - menuWidth
     Box(Modifier.onGloballyPositioned { anchorBounds = it.boundsInWindow() }) {
-        // The visible badge stays small; clickable expands its touch target as needed.
-        Box(
-            Modifier.widthIn(max = 148.dp).heightIn(min = 36.dp).clip(RoundedCornerShape(if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) 100.dp else 8.dp)).clickable { onMenuChange(true) },
-            contentAlignment = Alignment.Center,
+        // Built exactly like HeaderModelPicker: same glass chrome, same HarnessCorner,
+        // same labelLarge text and trailing chevron. It used to be a filled Surface
+        // pill, which read as a button sitting next to the model name rather than as
+        // its peer.
+        Row(
+            Modifier.widthIn(max = 148.dp)
+                .then(if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF)
+                    Modifier.harnessGlassChrome(Color.Transparent, RoundedCornerShape(HarnessCorner)) else Modifier)
+                .clip(if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) RoundedCornerShape(HarnessCorner) else RoundedCornerShape(10.dp))
+                .clickable { onMenuChange(true) }
+                .heightIn(min = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) 40.dp else 36.dp)
+                .padding(horizontal = 6.dp, vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Surface(
-                chrome = true,
-                shape = RoundedCornerShape(if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) 100.dp else 8.dp),
-                color = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) Color.Transparent else if (thinkingOn) scheme.primaryContainer else scheme.surfaceContainerHigh,
-                contentColor = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) scheme.onSurface else if (thinkingOn) scheme.primary else scheme.onSurfaceVariant,
-            ) {
-                Row(Modifier.heightIn(min = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) 40.dp else 28.dp).padding(horizontal = 8.dp, vertical = 3.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Icon(painterResource(R.drawable.ic_brain), contentDescription = uiContext.getString(R.string.ui_thinking_level), modifier = Modifier.size(if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) 18.dp else 14.dp),
-                        tint = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) scheme.onSurface else if (thinkingOn) scheme.primary else scheme.onSurfaceVariant)
-                    Spacer(Modifier.width(4.dp))
-                    Text(resolved?.label ?: localizedOption(thinkingLevel.label), maxLines = 1, overflow = TextOverflow.Ellipsis, style = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) MaterialTheme.typography.labelLarge else MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Medium)
-                }
-            }
+            Icon(
+                painterResource(R.drawable.ic_brain),
+                contentDescription = uiContext.getString(R.string.ui_thinking_level),
+                tint = if (thinkingOn) scheme.primary else scheme.onSurfaceVariant,
+                modifier = Modifier.size(if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) 18.dp else 14.dp),
+            )
+            Spacer(Modifier.width(4.dp))
+            Text(
+                resolved?.label ?: localizedOption(thinkingLevel.label),
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) MaterialTheme.typography.labelLarge else MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Spacer(Modifier.width(4.dp))
+            Icon(
+                Icons.Filled.KeyboardArrowDown,
+                contentDescription = uiContext.getString(R.string.ui_thinking_options),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(14.dp),
+            )
         }
         DropdownMenu(
             expanded = thinkingMenu,

@@ -381,6 +381,9 @@ class RunManager(
         val text = textOut
         val thinking = thinkingOut
         if (text == null && thinking == null) return
+        // Text arriving is the clearest sign a run is alive; the idle watchdog
+        // reads this so a slow-but-working model is never mistaken for a stall.
+        progressAt(sessionId, System.currentTimeMillis())
         stateOf(sessionId).update { st ->
             st.copy(
                 // An iteration that starts streaming gets a stable id up front;
@@ -634,6 +637,7 @@ class RunManager(
             var promptJob: Job? = null
             var flushJob: Job? = null
             var usageJob: Job? = null
+            var watchdogJob: Job? = null
             var completed = false
             var finishedNormally = false
             var recoverableInterruption = false
@@ -641,20 +645,61 @@ class RunManager(
                 startSignal.await()
                 check(canRun()) { context.getString(com.kyrope.aht.R.string.background_run_blocked) }
                 kotlin.coroutines.coroutineContext.ensureActive()
+                // Both timers below re-armed themselves for the whole life of the run,
+                // including the long stretches where nothing streams and nothing changes
+                // (waiting on a human approval, or a provider that has gone quiet). Each
+                // one now sleeps while the state it publishes is already current.
+                //
                 // SSE chunks arrive far faster than frames render; batch them so
                 // the UI updates at a steady cadence regardless of model speed.
                 flushJob = launch {
                     while (isActive) {
                         delay(STREAM_FLUSH_MS)
+                        // flushDeltas is a no-op unless a delta arrived since the last tick.
                         flushDeltas(sid)
                     }
                 }
                 // Disk persistence must never stall publication of incoming text.
+                // TaskControlStore.update writes a temp file and fsyncs, so the tick
+                // only runs while there is a live turn to report elapsed time for.
                 usageJob = launch {
                     while (isActive) {
-                        delay(2_500)
+                        delay(USAGE_TICK_MS)
+                        if (!isRunning(sid)) continue
                         val usage = budget.usage()
-                        controls.update(sid) { it.copy(usedTokens = usage.first, usedCost = usage.second, elapsedMs = usage.third) }
+                        controls.update(sid) {
+                            it.copy(usedTokens = usage.first, usedCost = usage.second, elapsedMs = usage.third)
+                        }
+                    }
+                }
+                // The only thing that ever ended a run was the model answering, a limit,
+                // or a tap. A run parked on an approval card, or one whose socket keeps
+                // returning keep-alive comments, stayed alive indefinitely: the wake lock
+                // and both timers above stayed with it. Nothing else in the app watches
+                // for "no work is happening", so this does.
+                watchdogJob = launch {
+                    while (isActive) {
+                        delay(IDLE_WATCHDOG_TICK_MS)
+                        val state = stateOf(sid).value
+                        val last = progressSince(state)
+                        if (state.runningCalls.isNotEmpty() || state.currentToolAction != null) {
+                            progressAt(sid, System.currentTimeMillis()); continue
+                        }
+                        // A prompt on screen is a human decision, handled separately by
+                        // the prompt itself; it is not a stall.
+                        if (state.pendingApproval != null || state.pendingQuestion != null ||
+                            state.pendingEnvironment != null || state.installingEnvironment != null) {
+                            progressAt(sid, System.currentTimeMillis()); continue
+                        }
+                        // Text arriving on a slow model is still progress.
+                        if (state.streamingText != null || state.streamingThinking != null) {
+                            progressAt(sid, System.currentTimeMillis()); continue
+                        }
+                        val silentFor = System.currentTimeMillis() - last
+                        if (silentFor < RUN_IDLE_TIMEOUT_MS) continue
+                        controls.update(sid) { it.copy(reason = context.getString(com.kyrope.aht.R.string.task_stopped_no_activity)) }
+                        stop(sid)
+                        break
                     }
                 }
                 // Mirror blocking prompts into RuntimeNotifier so the foreground
@@ -758,6 +803,8 @@ class RunManager(
                 flushJob?.cancel()
                 usageJob?.cancel()
                 promptJob?.cancel()
+                watchdogJob?.cancel()
+                lastProgressAt.remove(sid)
                 val usage = budget.usage()
                 val cancelled = live.value.cancelled
                 if (record.initialPromptId.startsWith("telegram-")) runCatching {
@@ -1931,6 +1978,31 @@ class RunManager(
 
         /** UI refreshes at ~30 fps; network chunks are consumed independently. */
         private const val STREAM_FLUSH_MS = 16L
+
+        /** How often the elapsed-time/usage row is refreshed while a turn runs. */
+        private const val USAGE_TICK_MS = 2_500L
+
+        /** How often the idle watchdog looks at a run for signs of life. */
+        private const val IDLE_WATCHDOG_TICK_MS = 30_000L
+
+        /**
+         * How long a run may show no activity at all before it is stopped.
+         *
+         * Generous on purpose: a reasoning model can think for many minutes without
+         * emitting anything, and a run parked on an approval card is excluded
+         * separately. This exists to end runs that will never finish on their own —
+         * an unanswered approval on a background run, or a socket that only sends
+         * keep-alive comments — not to cut short slow work.
+         */
+        private const val RUN_IDLE_TIMEOUT_MS = 45 * 60 * 1000L
+
+        /** Last moment a run was seen doing something, keyed by session. */
+        private val lastProgressAt = java.util.concurrent.ConcurrentHashMap<String, Long>()
+
+        internal fun progressAt(sessionId: String, at: Long) { lastProgressAt[sessionId] = at }
+
+        internal fun progressSince(state: LiveRunState): Long =
+            lastProgressAt[state.sessionId] ?: System.currentTimeMillis()
 
         /**
          * The blocking prompts of [state] as answerable notification payloads.
