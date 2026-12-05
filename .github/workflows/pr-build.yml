@@ -1,9 +1,17 @@
 name: PR build
 
-# Verifies every pull request that touches build inputs: unit tests plus a debug
-# APK build, using the same toolchain as the nightly "Debug build" workflow.
-# The intent is to catch a broken change during review instead of at the next
-# nightly run, and to give reviewers a green/red signal on the PR itself.
+# Verifies every pull request that touches build inputs: unit tests plus a
+# RELEASE (minified, R8-optimised) APK, using the same toolchain as the
+# "Optimized build" workflow.
+#
+# A release APK is what a device should run: the debug variant carries no R8, no
+# resource shrinking, no dead-code removal and every BuildConfig.DEBUG fast-path,
+# which costs 20-40% of frame time on Compose. Building release here means the
+# artifact reviewers download is the same shape as the shipped one, so a
+# performance regression shows up during review instead of at the next nightly.
+#
+# Release is signed with the debug signing config (see app/build.gradle.kts
+# signingConfigs), so the APK installs with no extra keystore setup.
 
 on:
   pull_request:
@@ -26,7 +34,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -48,6 +56,8 @@ jobs:
       - name: Install Vulkan shader compiler
         run: sudo apt-get update && sudo apt-get install -y glslc
 
+      # Tests run against the debug variant: the unit-test source set is bound to
+      # it, and R8 would obfuscate class names the assertions read.
       - name: Run unit tests
         run: ./gradlew :app:testDebugUnitTest --no-daemon --stacktrace
 
@@ -58,11 +68,52 @@ jobs:
           name: pr-unit-test-report
           path: app/build/reports/tests/testDebugUnitTest
 
-      - name: Build debug APK
-        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
+      # assembleRelease also runs prepareGpuRuntimeRelease, which generates the
+      # assets/gpu-runtime/<abi>.json manifests the app reads at runtime and the
+      # matching .gz packages under build/outputs/gpuRuntime/release.
+      - name: Build release APK
+        run: ./gradlew :app:assembleRelease --no-daemon --stacktrace
 
-      - name: Upload debug APK
+      # An APK that cannot be opened is a broken download, not a broken build.
+      # Proving the archive and its signature here means a failed extraction on a
+      # device points at the transfer, and the checksum lets anyone confirm it.
+      - name: Verify release APK
+        run: |
+          set -euo pipefail
+          apk=app/build/outputs/apk/release/app-release.apk
+          ls -l "$apk"
+          unzip -t "$apk" > /dev/null
+          echo "archive OK: $apk"
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          BT=$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs "$apk"
+          if [ -x "$BT/aapt2" ]; then "$BT/aapt2" dump badging "$apk" | head -3
+          else "$BT/aapt" dump badging "$apk" | head -3; fi
+
+      - name: Collect artifact
+        id: apk
+        run: |
+          set -euo pipefail
+          SHA=$(git rev-parse --short HEAD)
+          PR="${{ github.event.pull_request.number }}"
+          NAME="AndroidHarness-pr${PR}-${SHA}.apk"
+          mkdir dist
+          cp app/build/outputs/apk/release/app-release.apk "dist/${NAME}"
+          # ProGuard/R8 mapping for deobfuscating stack traces from this build.
+          MAPPING=app/build/outputs/mapping/release/mapping.txt
+          if [ -f "$MAPPING" ]; then cp "$MAPPING" "dist/AndroidHarness-pr${PR}-${SHA}-mapping.txt"; fi
+          ( cd dist && find . -maxdepth 1 -type f -print0 \
+              | sort -z | xargs -0 sha256sum > SHA256SUMS.txt && cat SHA256SUMS.txt )
+          echo "name=${NAME}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload release APK
         uses: actions/upload-artifact@v7
         with:
-          name: AndroidHarness-Remastered-debug
-          path: app/build/outputs/apk/debug/*.apk
+          # Stable name so re-runs replace one artifact instead of piling up.
+          name: AndroidHarness-Remastered-release
+          path: dist/*
+          if-no-files-found: error
+          # APKs are already deflate-compressed; storing them keeps the artifact
+          # byte-identical to the APK so an interrupted download is obvious.
+          compression-level: 0
+          retention-days: 30
