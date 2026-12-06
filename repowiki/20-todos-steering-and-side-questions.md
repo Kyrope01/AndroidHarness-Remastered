@@ -104,21 +104,21 @@ Nothing is persisted except usage. `RunManager.askAside` records usage under `SI
 - `TodoStore` is injected into `RunManager` and `AgentEngine`, so alternative stores can be supplied in tests.
 - `SideQuestionSheet` receives plain callbacks (`onAsk`, `onStop`, `onDismiss`, `onOpenUrl`), so another surface can host the same state machine.
 
-Sources: [app/src/main/java/com/kyrope/aht/agent/SideQuestions.kt](../app/src/main/java/com/kyrope/aht/agent/SideQuestions.kt)#L19-L151)
+Sources: [app/src/main/java/com/kyrope/ahr/agent/SideQuestions.kt](../app/src/main/java/com/kyrope/ahr/agent/SideQuestions.kt)#L19-L151)
 
 ## Source files
 
-- `app/src/main/java/com/kyrope/aht/agent/TodoStore.kt`
-- `app/src/main/java/com/kyrope/aht/agent/TodoPrompt.kt`
-- `app/src/main/java/com/kyrope/aht/tools/MoreTools.kt`
-- `app/src/main/java/com/kyrope/aht/agent/Steering.kt`
-- `app/src/main/java/com/kyrope/aht/data/SteeringMode.kt`
-- `app/src/main/java/com/kyrope/aht/agent/SideQuestions.kt`
-- `app/src/main/java/com/kyrope/aht/agent/AgentEngine.kt`
-- `app/src/main/java/com/kyrope/aht/agent/RunManager.kt`
-- `app/src/main/java/com/kyrope/aht/agent/RunFollowUps.kt`
-- `app/src/main/java/com/kyrope/aht/agent/TaskControl.kt`
-- `app/src/main/java/com/kyrope/aht/ui/chat/SideQuestionState.kt`
-- `app/src/main/java/com/kyrope/aht/ui/chat/components/SideQuestionSheet.kt`
-- `app/src/main/java/com/kyrope/aht/ui/chat/ChatViewModel.kt`
-- `app/src/main/java/com/kyrope/aht/ui/chat/TaskControls.kt`
+- `app/src/main/java/com/kyrope/ahr/agent/TodoStore.kt`
+- `app/src/main/java/com/kyrope/ahr/agent/TodoPrompt.kt`
+- `app/src/main/java/com/kyrope/ahr/tools/MoreTools.kt`
+- `app/src/main/java/com/kyrope/ahr/agent/Steering.kt`
+- `app/src/main/java/com/kyrope/ahr/data/SteeringMode.kt`
+- `app/src/main/java/com/kyrope/ahr/agent/SideQuestions.kt`
+- `app/src/main/java/com/kyrope/ahr/agent/AgentEngine.kt`
+- `app/src/main/java/com/kyrope/ahr/agent/RunManager.kt`
+- `app/src/main/java/com/kyrope/ahr/agent/RunFollowUps.kt`
+- `app/src/main/java/com/kyrope/ahr/agent/TaskControl.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/chat/SideQuestionState.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/chat/components/SideQuestionSheet.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/chat/ChatViewModel.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/chat/TaskControls.kt`

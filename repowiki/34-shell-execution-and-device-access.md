@@ -118,21 +118,21 @@ Wireless ADB is a full ADB client implementation. `AdbKey` generates and signs w
 
 - FEATURES.md says Wireless ADB commands run as UID 2000 and that UID 0 features stay out of reach. The runner accepts either 2000 or 0 in `testUid`, which matches an ADB shell that is itself root on a rooted build; there is no per-command block that rejects a root UID from the wireless transport.
 
-Sources: [app/src/main/java/com/kyrope/aht/tools/ShellTool.kt](../app/src/main/java/com/kyrope/aht/tools/ShellTool.kt)#L44-L142), [app/src/main/java/com/kyrope/aht/data/env/DeviceAccessPolicy.kt](../app/src/main/java/com/kyrope/aht/data/env/DeviceAccessPolicy.kt)#L5-L100), [app/src/main/java/com/kyrope/aht/data/env/DeviceAccessManager.kt](../app/src/main/java/com/kyrope/aht/data/env/DeviceAccessManager.kt)#L139-L188), [app/src/main/java/com/kyrope/aht/data/env/ShellTierRouter.kt](../app/src/main/java/com/kyrope/aht/data/env/ShellTierRouter.kt)#L111-L308)
+Sources: [app/src/main/java/com/kyrope/ahr/tools/ShellTool.kt](../app/src/main/java/com/kyrope/ahr/tools/ShellTool.kt)#L44-L142), [app/src/main/java/com/kyrope/ahr/data/env/DeviceAccessPolicy.kt](../app/src/main/java/com/kyrope/ahr/data/env/DeviceAccessPolicy.kt)#L5-L100), [app/src/main/java/com/kyrope/ahr/data/env/DeviceAccessManager.kt](../app/src/main/java/com/kyrope/ahr/data/env/DeviceAccessManager.kt)#L139-L188), [app/src/main/java/com/kyrope/ahr/data/env/ShellTierRouter.kt](../app/src/main/java/com/kyrope/ahr/data/env/ShellTierRouter.kt)#L111-L308)
 
 ## Source files
 
-- `app/src/main/java/com/kyrope/aht/tools/ShellTool.kt`
-- `app/src/main/java/com/kyrope/aht/tools/WorkspaceToolRouting.kt`
-- `app/src/main/java/com/kyrope/aht/tools/ExecScratchRouting.kt`
-- `app/src/main/java/com/kyrope/aht/data/env/DeviceAccessManager.kt`
-- `app/src/main/java/com/kyrope/aht/data/env/DeviceAccessPolicy.kt`
-- `app/src/main/java/com/kyrope/aht/data/env/DeviceAccessStore.kt`
-- `app/src/main/java/com/kyrope/aht/data/env/ShellTierRouter.kt`
-- `app/src/main/java/com/kyrope/aht/data/env/ShellAccessProvider.kt`
-- `app/src/main/java/com/kyrope/aht/data/env/ShizukuManager.kt`
-- `app/src/main/java/com/kyrope/aht/data/env/RootManager.kt`
-- `app/src/main/java/com/kyrope/aht/data/env/DhizukuManager.kt`
-- `app/src/main/java/com/kyrope/aht/data/env/LinuxEnvironment.kt`
-- `app/src/main/java/com/kyrope/aht/data/env/adb/WirelessAdbManager.kt`
-- `app/src/main/java/com/kyrope/aht/workspace/SshFs.kt`
+- `app/src/main/java/com/kyrope/ahr/tools/ShellTool.kt`
+- `app/src/main/java/com/kyrope/ahr/tools/WorkspaceToolRouting.kt`
+- `app/src/main/java/com/kyrope/ahr/tools/ExecScratchRouting.kt`
+- `app/src/main/java/com/kyrope/ahr/data/env/DeviceAccessManager.kt`
+- `app/src/main/java/com/kyrope/ahr/data/env/DeviceAccessPolicy.kt`
+- `app/src/main/java/com/kyrope/ahr/data/env/DeviceAccessStore.kt`
+- `app/src/main/java/com/kyrope/ahr/data/env/ShellTierRouter.kt`
+- `app/src/main/java/com/kyrope/ahr/data/env/ShellAccessProvider.kt`
+- `app/src/main/java/com/kyrope/ahr/data/env/ShizukuManager.kt`
+- `app/src/main/java/com/kyrope/ahr/data/env/RootManager.kt`
+- `app/src/main/java/com/kyrope/ahr/data/env/DhizukuManager.kt`
+- `app/src/main/java/com/kyrope/ahr/data/env/LinuxEnvironment.kt`
+- `app/src/main/java/com/kyrope/ahr/data/env/adb/WirelessAdbManager.kt`
+- `app/src/main/java/com/kyrope/ahr/workspace/SshFs.kt`

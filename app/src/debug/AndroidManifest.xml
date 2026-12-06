@@ -4,11 +4,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
         <activity
-            android:name="com.kyrope.aht.ui.chat.ChatListTestActivity"
+            android:name="com.kyrope.ahr.ui.chat.ChatListTestActivity"
             android:exported="false"
             android:theme="@android:style/Theme.Material.Light.NoActionBar" />
         <activity
-            android:name="com.kyrope.aht.browser.TestHostActivity"
+            android:name="com.kyrope.ahr.browser.TestHostActivity"
             android:exported="false"
             android:theme="@android:style/Theme.Material.Light.NoActionBar" />
     </application>

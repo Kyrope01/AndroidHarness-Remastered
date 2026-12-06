@@ -114,25 +114,25 @@ Local models and ChatGPT connections are explicitly excluded. `withoutLocalModel
 - There is no separate "backup portability" subsystem. Portability is implemented by `SettingsBackupPolicy` and `BackupProvider` inside the general settings backup.
 - Proxy and key pool values are encrypted at rest, but the backup file itself is only protected by the general backup format. This page does not claim additional encryption for provider credentials beyond what `SettingsBackup` and `BackupEncryption` provide.
 
-Sources: [app/src/main/java/com/kyrope/aht/data/ProviderRepository.kt](../app/src/main/java/com/kyrope/aht/data/ProviderRepository.kt)#L27-L154), [app/src/main/java/com/kyrope/aht/data/ProviderRepository.kt](../app/src/main/java/com/kyrope/aht/data/ProviderRepository.kt)#L240-L327), [app/src/main/java/com/kyrope/aht/data/ProviderListPreferences.kt](../app/src/main/java/com/kyrope/aht/data/ProviderListPreferences.kt)#L7-L34), [app/src/main/java/com/kyrope/aht/llm/ProviderControls.kt](../app/src/main/java/com/kyrope/aht/llm/ProviderControls.kt)#L6-L75), [app/src/main/java/com/kyrope/aht/llm/ProviderHeaders.kt](../app/src/main/java/com/kyrope/aht/llm/ProviderHeaders.kt)#L8-L56), [app/src/main/java/com/kyrope/aht/llm/RotatingKeyProvider.kt](../app/src/main/java/com/kyrope/aht/llm/RotatingKeyProvider.kt)#L11-L83), [app/src/main/java/com/kyrope/aht/llm/FallbackPolicy.kt](../app/src/main/java/com/kyrope/aht/llm/FallbackPolicy.kt)#L8-L48), [app/src/main/java/com/kyrope/aht/llm/FallbackProvider.kt](../app/src/main/java/com/kyrope/aht/llm/FallbackProvider.kt)#L35-L178), [app/src/main/java/com/kyrope/aht/ui/settings/FallbackEditorSheet.kt](../app/src/main/java/com/kyrope/aht/ui/settings/FallbackEditorSheet.kt)#L33-L270), [app/src/main/java/com/kyrope/aht/ui/settings/ProviderManagerSheet.kt](../app/src/main/java/com/kyrope/aht/ui/settings/ProviderManagerSheet.kt)#L42-L187)
+Sources: [app/src/main/java/com/kyrope/ahr/data/ProviderRepository.kt](../app/src/main/java/com/kyrope/ahr/data/ProviderRepository.kt)#L27-L154), [app/src/main/java/com/kyrope/ahr/data/ProviderRepository.kt](../app/src/main/java/com/kyrope/ahr/data/ProviderRepository.kt)#L240-L327), [app/src/main/java/com/kyrope/ahr/data/ProviderListPreferences.kt](../app/src/main/java/com/kyrope/ahr/data/ProviderListPreferences.kt)#L7-L34), [app/src/main/java/com/kyrope/ahr/llm/ProviderControls.kt](../app/src/main/java/com/kyrope/ahr/llm/ProviderControls.kt)#L6-L75), [app/src/main/java/com/kyrope/ahr/llm/ProviderHeaders.kt](../app/src/main/java/com/kyrope/ahr/llm/ProviderHeaders.kt)#L8-L56), [app/src/main/java/com/kyrope/ahr/llm/RotatingKeyProvider.kt](../app/src/main/java/com/kyrope/ahr/llm/RotatingKeyProvider.kt)#L11-L83), [app/src/main/java/com/kyrope/ahr/llm/FallbackPolicy.kt](../app/src/main/java/com/kyrope/ahr/llm/FallbackPolicy.kt)#L8-L48), [app/src/main/java/com/kyrope/ahr/llm/FallbackProvider.kt](../app/src/main/java/com/kyrope/ahr/llm/FallbackProvider.kt)#L35-L178), [app/src/main/java/com/kyrope/ahr/ui/settings/FallbackEditorSheet.kt](../app/src/main/java/com/kyrope/ahr/ui/settings/FallbackEditorSheet.kt)#L33-L270), [app/src/main/java/com/kyrope/ahr/ui/settings/ProviderManagerSheet.kt](../app/src/main/java/com/kyrope/ahr/ui/settings/ProviderManagerSheet.kt)#L42-L187)
 
 ## Source files
 
-- `app/src/main/java/com/kyrope/aht/data/ProviderRepository.kt`
-- `app/src/main/java/com/kyrope/aht/data/ProviderListPreferences.kt`
-- `app/src/main/java/com/kyrope/aht/llm/ProviderControls.kt`
-- `app/src/main/java/com/kyrope/aht/llm/ProviderHeaders.kt`
-- `app/src/main/java/com/kyrope/aht/llm/ProviderModelSearch.kt`
-- `app/src/main/java/com/kyrope/aht/llm/RotatingKeyProvider.kt`
-- `app/src/main/java/com/kyrope/aht/llm/FallbackPolicy.kt`
-- `app/src/main/java/com/kyrope/aht/llm/FallbackProvider.kt`
-- `app/src/main/java/com/kyrope/aht/ui/settings/FallbackEditorSheet.kt`
-- `app/src/main/java/com/kyrope/aht/ui/settings/ProviderManagerSheet.kt`
-- `app/src/main/java/com/kyrope/aht/ui/settings/ProviderSheet.kt`
-- `app/src/main/java/com/kyrope/aht/ui/settings/ProviderListCard.kt`
-- `app/src/main/java/com/kyrope/aht/ui/settings/ProviderBulkActions.kt`
-- `app/src/main/java/com/kyrope/aht/ui/settings/ProviderKeysEditor.kt`
-- `app/src/main/java/com/kyrope/aht/ui/settings/ProviderControlsSheet.kt`
-- `app/src/main/java/com/kyrope/aht/data/KeyStoreManager.kt`
-- `app/src/main/java/com/kyrope/aht/data/SettingsBackup.kt`
-- `app/src/main/java/com/kyrope/aht/agent/TaskControl.kt`
+- `app/src/main/java/com/kyrope/ahr/data/ProviderRepository.kt`
+- `app/src/main/java/com/kyrope/ahr/data/ProviderListPreferences.kt`
+- `app/src/main/java/com/kyrope/ahr/llm/ProviderControls.kt`
+- `app/src/main/java/com/kyrope/ahr/llm/ProviderHeaders.kt`
+- `app/src/main/java/com/kyrope/ahr/llm/ProviderModelSearch.kt`
+- `app/src/main/java/com/kyrope/ahr/llm/RotatingKeyProvider.kt`
+- `app/src/main/java/com/kyrope/ahr/llm/FallbackPolicy.kt`
+- `app/src/main/java/com/kyrope/ahr/llm/FallbackProvider.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/settings/FallbackEditorSheet.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/settings/ProviderManagerSheet.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/settings/ProviderSheet.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/settings/ProviderListCard.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/settings/ProviderBulkActions.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/settings/ProviderKeysEditor.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/settings/ProviderControlsSheet.kt`
+- `app/src/main/java/com/kyrope/ahr/data/KeyStoreManager.kt`
+- `app/src/main/java/com/kyrope/ahr/data/SettingsBackup.kt`
+- `app/src/main/java/com/kyrope/ahr/agent/TaskControl.kt`

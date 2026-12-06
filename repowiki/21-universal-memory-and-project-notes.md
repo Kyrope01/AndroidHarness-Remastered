@@ -136,22 +136,22 @@ When a project configuration is present, `memory_write` caps the core file to `m
 - Tools are registered per run and removed when memory or personalization is off.
 - Backup formats accept a project remap function, so other callers can restore into a mapped workspace.
 
-Sources: [app/src/main/java/com/kyrope/aht/data/MemoryRepository.kt](../app/src/main/java/com/kyrope/aht/data/MemoryRepository.kt)#L124-L157)
+Sources: [app/src/main/java/com/kyrope/ahr/data/MemoryRepository.kt](../app/src/main/java/com/kyrope/ahr/data/MemoryRepository.kt)#L124-L157)
 
 ## Source files
 
-- `app/src/main/java/com/kyrope/aht/tools/UniversalMemoryTools.kt`
-- `app/src/main/java/com/kyrope/aht/tools/MemoryTools.kt`
-- `app/src/main/java/com/kyrope/aht/tools/InteractiveTools.kt`
-- `app/src/main/java/com/kyrope/aht/data/MemoryRepository.kt`
-- `app/src/main/java/com/kyrope/aht/data/MemoryPolicy.kt`
-- `app/src/main/java/com/kyrope/aht/data/MemoryBackup.kt`
-- `app/src/main/java/com/kyrope/aht/data/SettingsRepository.kt`
-- `app/src/main/java/com/kyrope/aht/data/db/Database.kt`
-- `app/src/main/java/com/kyrope/aht/agent/MemoryNotes.kt`
-- `app/src/main/java/com/kyrope/aht/agent/MemoryTopics.kt`
-- `app/src/main/java/com/kyrope/aht/workspace/ProjectMemory.kt`
-- `app/src/main/java/com/kyrope/aht/ui/settings/MemorySection.kt`
-- `app/src/main/java/com/kyrope/aht/ui/chat/components/ChatMemoryReceipt.kt`
-- `app/src/main/java/com/kyrope/aht/core/ChatActivityPresentation.kt`
-- `app/src/main/java/com/kyrope/aht/agent/AgentEngine.kt`
+- `app/src/main/java/com/kyrope/ahr/tools/UniversalMemoryTools.kt`
+- `app/src/main/java/com/kyrope/ahr/tools/MemoryTools.kt`
+- `app/src/main/java/com/kyrope/ahr/tools/InteractiveTools.kt`
+- `app/src/main/java/com/kyrope/ahr/data/MemoryRepository.kt`
+- `app/src/main/java/com/kyrope/ahr/data/MemoryPolicy.kt`
+- `app/src/main/java/com/kyrope/ahr/data/MemoryBackup.kt`
+- `app/src/main/java/com/kyrope/ahr/data/SettingsRepository.kt`
+- `app/src/main/java/com/kyrope/ahr/data/db/Database.kt`
+- `app/src/main/java/com/kyrope/ahr/agent/MemoryNotes.kt`
+- `app/src/main/java/com/kyrope/ahr/agent/MemoryTopics.kt`
+- `app/src/main/java/com/kyrope/ahr/workspace/ProjectMemory.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/settings/MemorySection.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/chat/components/ChatMemoryReceipt.kt`
+- `app/src/main/java/com/kyrope/ahr/core/ChatActivityPresentation.kt`
+- `app/src/main/java/com/kyrope/ahr/agent/AgentEngine.kt`

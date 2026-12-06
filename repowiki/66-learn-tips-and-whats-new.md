@@ -109,25 +109,25 @@ flowchart TD
 - The `sources` field in each lesson is present in the asset and used for review, but no UI exposes it.
 - Learn progress is stored outside `SettingsRepository`, so it does not travel with settings backups.
 
-Sources: [app/src/main/java/com/kyrope/aht/ui/learn/LearnSection.kt](../app/src/main/java/com/kyrope/aht/ui/learn/LearnSection.kt)#L77-L121)
+Sources: [app/src/main/java/com/kyrope/ahr/ui/learn/LearnSection.kt](../app/src/main/java/com/kyrope/ahr/ui/learn/LearnSection.kt)#L77-L121)
 
 ## Source files
 
-- `app/src/main/java/com/kyrope/aht/ui/learn/LearnCatalog.kt`
-- `app/src/main/java/com/kyrope/aht/ui/learn/LearnSection.kt`
-- `app/src/main/java/com/kyrope/aht/ui/chat/RunTips.kt`
-- `app/src/main/java/com/kyrope/aht/ui/chat/components/RunTipCard.kt`
-- `app/src/main/java/com/kyrope/aht/ui/whatsnew/WhatsNewDialog.kt`
-- `app/src/main/java/com/kyrope/aht/ui/whatsnew/WhatsNewStore.kt`
-- `app/src/main/java/com/kyrope/aht/ui/settings/SettingsScreen.kt`
-- `app/src/main/java/com/kyrope/aht/ui/settings/SettingsNavigation.kt`
-- `app/src/main/java/com/kyrope/aht/ui/settings/SettingsHome.kt`
-- `app/src/main/java/com/kyrope/aht/ui/settings/AgentBehaviorSection.kt`
-- `app/src/main/java/com/kyrope/aht/ui/settings/AgentSettingsCatalog.kt`
-- `app/src/main/java/com/kyrope/aht/ui/AppNav.kt`
-- `app/src/main/java/com/kyrope/aht/ui/chat/ChatScreen.kt`
-- `app/src/main/java/com/kyrope/aht/data/SettingsRepository.kt`
-- `app/src/main/java/com/kyrope/aht/MainActivity.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/learn/LearnCatalog.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/learn/LearnSection.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/chat/RunTips.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/chat/components/RunTipCard.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/whatsnew/WhatsNewDialog.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/whatsnew/WhatsNewStore.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/settings/SettingsScreen.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/settings/SettingsNavigation.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/settings/SettingsHome.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/settings/AgentBehaviorSection.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/settings/AgentSettingsCatalog.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/AppNav.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/chat/ChatScreen.kt`
+- `app/src/main/java/com/kyrope/ahr/data/SettingsRepository.kt`
+- `app/src/main/java/com/kyrope/ahr/MainActivity.kt`
 - `app/src/main/assets/learn/guide.json`
 - `app/src/main/res/values/learn_strings.xml`
 - `app/src/main/res/values/tips_strings.xml`

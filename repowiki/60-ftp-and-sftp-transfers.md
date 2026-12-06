@@ -129,19 +129,19 @@ Apply never deletes. A target that exists is either skipped (when the replace to
 - `SyncManager.preview` requires `fs.shellRoot`, so SAF-only workspaces cannot sync even though the UI shows a "local workspace required" warning; this is stated in `FEATURES.md:97` only indirectly.
 - The FTP server reports a client count through `clientsChanged`, but the count is incremented per accepted socket, not per authenticated session (`FtpShareServer.kt:49-51`).
 
-Sources: [data/transfer/SyncConnections.kt](../app/src/main/java/com/kyrope/aht/data/transfer/SyncConnections.kt)#L18-L187), [data/transfer/SyncManager.kt](../app/src/main/java/com/kyrope/aht/data/transfer/SyncManager.kt)#L12-L75), [data/transfer/TransferFiles.kt](../app/src/main/java/com/kyrope/aht/data/transfer/TransferFiles.kt)#L11-L184), [data/transfer/FtpShareManager.kt](../app/src/main/java/com/kyrope/aht/data/transfer/FtpShareManager.kt)#L14-L59), [data/transfer/FtpShareServer.kt](../app/src/main/java/com/kyrope/aht/data/transfer/FtpShareServer.kt)#L16-L214), [data/transfer/FtpShareService.kt](../app/src/main/java/com/kyrope/aht/data/transfer/FtpShareService.kt)#L10-L31), [ui/transfer/TransferSettings.kt](../app/src/main/java/com/kyrope/aht/ui/transfer/TransferSettings.kt)#L39-L239)
+Sources: [data/transfer/SyncConnections.kt](../app/src/main/java/com/kyrope/ahr/data/transfer/SyncConnections.kt)#L18-L187), [data/transfer/SyncManager.kt](../app/src/main/java/com/kyrope/ahr/data/transfer/SyncManager.kt)#L12-L75), [data/transfer/TransferFiles.kt](../app/src/main/java/com/kyrope/ahr/data/transfer/TransferFiles.kt)#L11-L184), [data/transfer/FtpShareManager.kt](../app/src/main/java/com/kyrope/ahr/data/transfer/FtpShareManager.kt)#L14-L59), [data/transfer/FtpShareServer.kt](../app/src/main/java/com/kyrope/ahr/data/transfer/FtpShareServer.kt)#L16-L214), [data/transfer/FtpShareService.kt](../app/src/main/java/com/kyrope/ahr/data/transfer/FtpShareService.kt)#L10-L31), [ui/transfer/TransferSettings.kt](../app/src/main/java/com/kyrope/ahr/ui/transfer/TransferSettings.kt)#L39-L239)
 
 ## Source files
 
-- `app/src/main/java/com/kyrope/aht/data/transfer/SyncConnections.kt`
-- `app/src/main/java/com/kyrope/aht/data/transfer/SyncManager.kt`
-- `app/src/main/java/com/kyrope/aht/data/transfer/TransferFiles.kt`
-- `app/src/main/java/com/kyrope/aht/data/transfer/TransferSockets.kt`
-- `app/src/main/java/com/kyrope/aht/data/transfer/TransferSockets.kt`
-- `app/src/main/java/com/kyrope/aht/data/transfer/FtpShareManager.kt`
-- `app/src/main/java/com/kyrope/aht/data/transfer/FtpShareServer.kt`
-- `app/src/main/java/com/kyrope/aht/data/transfer/FtpShareService.kt`
-- `app/src/main/java/com/kyrope/aht/ui/transfer/TransferSettings.kt`
-- `app/src/main/java/com/kyrope/aht/agent/RunManager.kt`
-- `app/src/main/java/com/kyrope/aht/HarnessApp.kt`
+- `app/src/main/java/com/kyrope/ahr/data/transfer/SyncConnections.kt`
+- `app/src/main/java/com/kyrope/ahr/data/transfer/SyncManager.kt`
+- `app/src/main/java/com/kyrope/ahr/data/transfer/TransferFiles.kt`
+- `app/src/main/java/com/kyrope/ahr/data/transfer/TransferSockets.kt`
+- `app/src/main/java/com/kyrope/ahr/data/transfer/TransferSockets.kt`
+- `app/src/main/java/com/kyrope/ahr/data/transfer/FtpShareManager.kt`
+- `app/src/main/java/com/kyrope/ahr/data/transfer/FtpShareServer.kt`
+- `app/src/main/java/com/kyrope/ahr/data/transfer/FtpShareService.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/transfer/TransferSettings.kt`
+- `app/src/main/java/com/kyrope/ahr/agent/RunManager.kt`
+- `app/src/main/java/com/kyrope/ahr/HarnessApp.kt`
 - `app/src/main/AndroidManifest.xml`

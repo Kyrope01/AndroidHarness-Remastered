@@ -137,16 +137,16 @@ Multi-select selection state is cleared when the drawer closes on phone layouts 
 - `FEATURES.md` line 9 says batch delete deletes histories "in one transaction". Confirmed in `deleteSessions`.
 - `FEATURES.md` line 45 says paging does not change the context used by the model. The model reads `historyFor`, which uses `messagesSince(compactionBefore)` (lines 167 to 178), independent of the UI window. No gap found.
 
-Sources: [app/src/main/java/com/kyrope/aht/data/SessionRepository.kt](../app/src/main/java/com/kyrope/aht/data/SessionRepository.kt)#L81-L102), [app/src/main/java/com/kyrope/aht/data/ConversationStartup.kt](../app/src/main/java/com/kyrope/aht/data/ConversationStartup.kt)#L41-L55), [app/src/main/java/com/kyrope/aht/data/db/Database.kt](../app/src/main/java/com/kyrope/aht/data/db/Database.kt)#L406-L422), [app/src/main/java/com/kyrope/aht/ui/ProjectNavigationSidebar.kt](../app/src/main/java/com/kyrope/aht/ui/ProjectNavigationSidebar.kt)#L79-L93)
+Sources: [app/src/main/java/com/kyrope/ahr/data/SessionRepository.kt](../app/src/main/java/com/kyrope/ahr/data/SessionRepository.kt)#L81-L102), [app/src/main/java/com/kyrope/ahr/data/ConversationStartup.kt](../app/src/main/java/com/kyrope/ahr/data/ConversationStartup.kt)#L41-L55), [app/src/main/java/com/kyrope/ahr/data/db/Database.kt](../app/src/main/java/com/kyrope/ahr/data/db/Database.kt)#L406-L422), [app/src/main/java/com/kyrope/ahr/ui/ProjectNavigationSidebar.kt](../app/src/main/java/com/kyrope/ahr/ui/ProjectNavigationSidebar.kt)#L79-L93)
 
 ## Source files
 
-- `app/src/main/java/com/kyrope/aht/data/SessionRepository.kt`
-- `app/src/main/java/com/kyrope/aht/data/ConversationConfig.kt`
-- `app/src/main/java/com/kyrope/aht/data/ConversationStartup.kt`
-- `app/src/main/java/com/kyrope/aht/data/db/Database.kt`
-- `app/src/main/java/com/kyrope/aht/data/SettingsRepository.kt`
-- `app/src/main/java/com/kyrope/aht/ui/AppNav.kt`
-- `app/src/main/java/com/kyrope/aht/ui/ProjectNavigationSidebar.kt`
-- `app/src/main/java/com/kyrope/aht/ui/chat/ChatViewModel.kt`
-- `app/src/main/java/com/kyrope/aht/ui/chat/ChatScreen.kt`
+- `app/src/main/java/com/kyrope/ahr/data/SessionRepository.kt`
+- `app/src/main/java/com/kyrope/ahr/data/ConversationConfig.kt`
+- `app/src/main/java/com/kyrope/ahr/data/ConversationStartup.kt`
+- `app/src/main/java/com/kyrope/ahr/data/db/Database.kt`
+- `app/src/main/java/com/kyrope/ahr/data/SettingsRepository.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/AppNav.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/ProjectNavigationSidebar.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/chat/ChatViewModel.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/chat/ChatScreen.kt`

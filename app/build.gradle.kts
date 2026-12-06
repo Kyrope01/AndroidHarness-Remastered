@@ -27,6 +27,10 @@ val githubBuildProperties = Properties().apply {
 // Load only from the ignored local build settings; never from public CI variables.
 // Device Flow never embeds an OAuth client secret or auth backend.
 val githubClientId = githubBuildProperties.getProperty("GITHUB_CLIENT_ID", "")
+// Google Drive & Sync sign-in uses the same ignored local settings file; the
+// desktop OAuth client is registered by whoever owns the build, never public CI.
+val driveClientId = githubBuildProperties.getProperty("DRIVE_CLIENT_ID", "")
+val driveClientSecret = githubBuildProperties.getProperty("DRIVE_CLIENT_SECRET", "")
 val distributionChannel = providers.gradleProperty("distribution").getOrElse("github")
 require(distributionChannel in setOf("github", "play")) { "distribution must be github or play" }
 require(githubClientId.matches(Regex("[A-Za-z0-9]*"))) { "Invalid GitHub OAuth Client ID" }
@@ -42,7 +46,7 @@ val hasNdk: Boolean = run {
 android {
     if (distributionChannel == "play") dynamicFeatures += setOf(":local_gpu")
     sourceSets.getByName("main").java.srcDir("src/${distributionChannel}Delivery/java")
-    namespace = "com.kyrope.aht"
+    namespace = "com.kyrope.ahr"
     // The in-app picker must be able to switch languages without a Play download.
     bundle { language { enableSplit = false } }
     compileSdk = 37
@@ -59,12 +63,14 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.kyrope.aht"
+        applicationId = "com.kyrope.ahr"
         minSdk = 26
         targetSdk = 36
         versionCode = 41
         versionName = "4.1"
         buildConfigField("String", "GITHUB_CLIENT_ID", "\"$githubClientId\"")
+        buildConfigField("String", "DRIVE_CLIENT_ID", "\"$driveClientId\"")
+        buildConfigField("String", "DRIVE_CLIENT_SECRET", "\"$driveClientSecret\"")
         buildConfigField("boolean", "PLAY_DISTRIBUTION", (distributionChannel == "play").toString())
         if (hasNdk) {
             ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64") }

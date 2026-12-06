@@ -155,18 +155,18 @@ The composer shows the skill as a removable badge (`MessageComposer.kt:293-317`)
 - Snippets have no editing flow, only add and delete (`SlashCommandsSection`), and `SnippetRepository` performs no name uniqueness or length validation beyond non-blank trimmed values.
 - `/auto compact` is accepted as an alias but is not listed in the `/` menu or `FEATURES.md`; the documented spelling is `/autocompact`.
 
-Sources: [app/src/main/java/com/kyrope/aht/ui/chat/SlashCommands.kt](../app/src/main/java/com/kyrope/aht/ui/chat/SlashCommands.kt)#L11-L244), [app/src/main/java/com/kyrope/aht/ui/chat/ChatViewModel.kt](../app/src/main/java/com/kyrope/aht/ui/chat/ChatViewModel.kt)#L816-L940), [app/src/main/java/com/kyrope/aht/ui/chat/ChatViewModel.kt](../app/src/main/java/com/kyrope/aht/ui/chat/ChatViewModel.kt)#L1087-L1137), [app/src/main/java/com/kyrope/aht/ui/chat/components/StatusBars.kt](../app/src/main/java/com/kyrope/aht/ui/chat/components/StatusBars.kt)#L314-L356), [app/src/main/java/com/kyrope/aht/data/SnippetRepository.kt](../app/src/main/java/com/kyrope/aht/data/SnippetRepository.kt)#L9-L19), [app/src/main/java/com/kyrope/aht/agent/Steering.kt](../app/src/main/java/com/kyrope/aht/agent/Steering.kt)#L11-L34), [app/src/main/java/com/kyrope/aht/agent/SideQuestions.kt](../app/src/main/java/com/kyrope/aht/agent/SideQuestions.kt)#L65-L152), [app/src/main/java/com/kyrope/aht/agent/RunManager.kt](../app/src/main/java/com/kyrope/aht/agent/RunManager.kt)#L1180-L1206)
+Sources: [app/src/main/java/com/kyrope/ahr/ui/chat/SlashCommands.kt](../app/src/main/java/com/kyrope/ahr/ui/chat/SlashCommands.kt)#L11-L244), [app/src/main/java/com/kyrope/ahr/ui/chat/ChatViewModel.kt](../app/src/main/java/com/kyrope/ahr/ui/chat/ChatViewModel.kt)#L816-L940), [app/src/main/java/com/kyrope/ahr/ui/chat/ChatViewModel.kt](../app/src/main/java/com/kyrope/ahr/ui/chat/ChatViewModel.kt)#L1087-L1137), [app/src/main/java/com/kyrope/ahr/ui/chat/components/StatusBars.kt](../app/src/main/java/com/kyrope/ahr/ui/chat/components/StatusBars.kt)#L314-L356), [app/src/main/java/com/kyrope/ahr/data/SnippetRepository.kt](../app/src/main/java/com/kyrope/ahr/data/SnippetRepository.kt)#L9-L19), [app/src/main/java/com/kyrope/ahr/agent/Steering.kt](../app/src/main/java/com/kyrope/ahr/agent/Steering.kt)#L11-L34), [app/src/main/java/com/kyrope/ahr/agent/SideQuestions.kt](../app/src/main/java/com/kyrope/ahr/agent/SideQuestions.kt)#L65-L152), [app/src/main/java/com/kyrope/ahr/agent/RunManager.kt](../app/src/main/java/com/kyrope/ahr/agent/RunManager.kt)#L1180-L1206)
 
 ## Source files
 
-- `app/src/main/java/com/kyrope/aht/ui/chat/SlashCommands.kt`
-- `app/src/main/java/com/kyrope/aht/ui/chat/ChatViewModel.kt`
-- `app/src/main/java/com/kyrope/aht/ui/chat/ChatScreen.kt`
-- `app/src/main/java/com/kyrope/aht/ui/chat/components/StatusBars.kt`
-- `app/src/main/java/com/kyrope/aht/ui/chat/components/MessageComposer.kt`
-- `app/src/main/java/com/kyrope/aht/data/SnippetRepository.kt`
-- `app/src/main/java/com/kyrope/aht/data/db/Database.kt`
-- `app/src/main/java/com/kyrope/aht/agent/Steering.kt`
-- `app/src/main/java/com/kyrope/aht/agent/SideQuestions.kt`
-- `app/src/main/java/com/kyrope/aht/agent/RunManager.kt`
-- `app/src/main/java/com/kyrope/aht/ui/settings/SettingsScreen.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/chat/SlashCommands.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/chat/ChatViewModel.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/chat/ChatScreen.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/chat/components/StatusBars.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/chat/components/MessageComposer.kt`
+- `app/src/main/java/com/kyrope/ahr/data/SnippetRepository.kt`
+- `app/src/main/java/com/kyrope/ahr/data/db/Database.kt`
+- `app/src/main/java/com/kyrope/ahr/agent/Steering.kt`
+- `app/src/main/java/com/kyrope/ahr/agent/SideQuestions.kt`
+- `app/src/main/java/com/kyrope/ahr/agent/RunManager.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/settings/SettingsScreen.kt`

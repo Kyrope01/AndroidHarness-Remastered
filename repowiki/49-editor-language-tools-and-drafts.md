@@ -115,28 +115,28 @@ Project search uses `ProjectSearchOptions` for query, match case, regex, include
 
 - `engine.js` is a single minified bundle of 10.7 MB. The bundled package versions are verified from `assets/editor-tools/LICENSES.txt` (TypeScript 5.9.3, prettier 3.9.6, vscode-html-languageservice 5.6.2, vscode-css-languageservice 6.3.10, vscode-json-languageservice 5.6.3). The per-language operation routing inside that bundle was not read line by line.
 
-Sources: [app/src/main/java/com/kyrope/aht/ui/files/WorkspaceEditorScreen.kt](../app/src/main/java/com/kyrope/aht/ui/files/WorkspaceEditorScreen.kt)#L49-L248), [app/src/main/java/com/kyrope/aht/ui/files/CodeEditorScreen.kt](../app/src/main/java/com/kyrope/aht/ui/files/CodeEditorScreen.kt)#L106-L1071), [app/src/main/java/com/kyrope/aht/ui/files/EditorDraftStore.kt](../app/src/main/java/com/kyrope/aht/ui/files/EditorDraftStore.kt)#L15-L129), [app/src/main/java/com/kyrope/aht/ui/files/EditorTabsStore.kt](../app/src/main/java/com/kyrope/aht/ui/files/EditorTabsStore.kt)#L19-L89), [app/src/main/java/com/kyrope/aht/ui/files/SmartEditorEngine.kt](../app/src/main/java/com/kyrope/aht/ui/files/SmartEditorEngine.kt)#L26-L136), [app/src/main/assets/editor-tools/host.js](../app/src/main/assets/editor-tools/host.js)#L1-L6)
+Sources: [app/src/main/java/com/kyrope/ahr/ui/files/WorkspaceEditorScreen.kt](../app/src/main/java/com/kyrope/ahr/ui/files/WorkspaceEditorScreen.kt)#L49-L248), [app/src/main/java/com/kyrope/ahr/ui/files/CodeEditorScreen.kt](../app/src/main/java/com/kyrope/ahr/ui/files/CodeEditorScreen.kt)#L106-L1071), [app/src/main/java/com/kyrope/ahr/ui/files/EditorDraftStore.kt](../app/src/main/java/com/kyrope/ahr/ui/files/EditorDraftStore.kt)#L15-L129), [app/src/main/java/com/kyrope/ahr/ui/files/EditorTabsStore.kt](../app/src/main/java/com/kyrope/ahr/ui/files/EditorTabsStore.kt)#L19-L89), [app/src/main/java/com/kyrope/ahr/ui/files/SmartEditorEngine.kt](../app/src/main/java/com/kyrope/ahr/ui/files/SmartEditorEngine.kt)#L26-L136), [app/src/main/assets/editor-tools/host.js](../app/src/main/assets/editor-tools/host.js)#L1-L6)
 
 ## Source files
 
-- `app/src/main/java/com/kyrope/aht/ui/files/WorkspaceEditorScreen.kt`
-- `app/src/main/java/com/kyrope/aht/ui/files/CodeEditorScreen.kt`
-- `app/src/main/java/com/kyrope/aht/ui/files/EditorBufferViewModel.kt`
-- `app/src/main/java/com/kyrope/aht/ui/files/EditorDraftStore.kt`
-- `app/src/main/java/com/kyrope/aht/ui/files/EditorTabsStore.kt`
-- `app/src/main/java/com/kyrope/aht/ui/files/EditorFileCodec.kt`
-- `app/src/main/java/com/kyrope/aht/ui/files/EditorSave.kt`
-- `app/src/main/java/com/kyrope/aht/ui/files/EditorNavigationGuard.kt`
-- `app/src/main/java/com/kyrope/aht/ui/files/BasicCodeLanguage.kt`
-- `app/src/main/java/com/kyrope/aht/ui/files/MaterialCompletionAdapter.kt`
-- `app/src/main/java/com/kyrope/aht/ui/files/SmartEditorWorkspace.kt`
-- `app/src/main/java/com/kyrope/aht/ui/files/SmartEditorController.kt`
-- `app/src/main/java/com/kyrope/aht/ui/files/SmartEditorEngine.kt`
-- `app/src/main/java/com/kyrope/aht/ui/files/SmartEditorSheet.kt`
-- `app/src/main/java/com/kyrope/aht/ui/files/WorkspaceSearch.kt`
-- `app/src/main/java/com/kyrope/aht/ui/files/WorkspaceToolsSheet.kt`
-- `app/src/main/java/com/kyrope/aht/ui/files/MarkdownPreview.kt`
-- `app/src/main/java/com/kyrope/aht/ui/files/SelectedCode.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/files/WorkspaceEditorScreen.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/files/CodeEditorScreen.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/files/EditorBufferViewModel.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/files/EditorDraftStore.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/files/EditorTabsStore.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/files/EditorFileCodec.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/files/EditorSave.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/files/EditorNavigationGuard.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/files/BasicCodeLanguage.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/files/MaterialCompletionAdapter.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/files/SmartEditorWorkspace.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/files/SmartEditorController.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/files/SmartEditorEngine.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/files/SmartEditorSheet.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/files/WorkspaceSearch.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/files/WorkspaceToolsSheet.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/files/MarkdownPreview.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/files/SelectedCode.kt`
 - `app/src/main/assets/editor-tools/index.html`
 - `app/src/main/assets/editor-tools/host.js`
 - `app/src/main/assets/editor-tools/engine.js`

@@ -142,29 +142,29 @@ Theme values come from `rememberArtifactTheme` (`ui/chat/rich/ArtifactThemeState
 - `FEATURES.md` line 13 says Chat does not create saved artifacts, and line 32 says existing artifacts remain available. Confirmed: `create_artifact` is absent from `ChatExperience.tools`, and `ArtifactCard` still renders stored `artifactJson`.
 - `FEATURES.md` line 34 says a titled placeholder holds the space while a visual streams. Confirmed by `Part.PendingVisual` and `PendingVisualCard`.
 
-Sources: [app/src/main/java/com/kyrope/aht/core/response/RichResponse.kt](../app/src/main/java/com/kyrope/aht/core/response/RichResponse.kt)#L8-L137), [app/src/main/java/com/kyrope/aht/ui/chat/rich/RichResponseContent.kt](../app/src/main/java/com/kyrope/aht/ui/chat/rich/RichResponseContent.kt)#L58-L226), [app/src/main/java/com/kyrope/aht/ui/chat/rich/InlineResponsePreview.kt](../app/src/main/java/com/kyrope/aht/ui/chat/rich/InlineResponsePreview.kt)#L33-L103), [app/src/main/java/com/kyrope/aht/artifacts/ArtifactSandbox.kt](../app/src/main/java/com/kyrope/aht/artifacts/ArtifactSandbox.kt)#L4-L55)
+Sources: [app/src/main/java/com/kyrope/ahr/core/response/RichResponse.kt](../app/src/main/java/com/kyrope/ahr/core/response/RichResponse.kt)#L8-L137), [app/src/main/java/com/kyrope/ahr/ui/chat/rich/RichResponseContent.kt](../app/src/main/java/com/kyrope/ahr/ui/chat/rich/RichResponseContent.kt)#L58-L226), [app/src/main/java/com/kyrope/ahr/ui/chat/rich/InlineResponsePreview.kt](../app/src/main/java/com/kyrope/ahr/ui/chat/rich/InlineResponsePreview.kt)#L33-L103), [app/src/main/java/com/kyrope/ahr/artifacts/ArtifactSandbox.kt](../app/src/main/java/com/kyrope/ahr/artifacts/ArtifactSandbox.kt)#L4-L55)
 
 ## Source files
 
-- `app/src/main/java/com/kyrope/aht/core/response/RichResponse.kt`
-- `app/src/main/java/com/kyrope/aht/core/response/ChatRichResponse.kt`
-- `app/src/main/java/com/kyrope/aht/core/response/CalculatorMath.kt`
-- `app/src/main/java/com/kyrope/aht/core/response/ResponseAttachment.kt`
-- `app/src/main/java/com/kyrope/aht/core/response/ResponseTableData.kt`
-- `app/src/main/java/com/kyrope/aht/core/response/ResponseDiff.kt`
-- `app/src/main/java/com/kyrope/aht/ui/chat/rich/RichResponseContent.kt`
-- `app/src/main/java/com/kyrope/aht/ui/chat/rich/ResponseChart.kt`
-- `app/src/main/java/com/kyrope/aht/ui/chat/rich/ResponseCalculator.kt`
-- `app/src/main/java/com/kyrope/aht/ui/chat/rich/ResponseDataComponents.kt`
-- `app/src/main/java/com/kyrope/aht/ui/chat/rich/ResponseMediaComponents.kt`
-- `app/src/main/java/com/kyrope/aht/ui/chat/rich/ResponseProfile.kt`
-- `app/src/main/java/com/kyrope/aht/ui/chat/rich/InlineResponsePreview.kt`
-- `app/src/main/java/com/kyrope/aht/ui/chat/rich/ArtifactThemeState.kt`
-- `app/src/main/java/com/kyrope/aht/artifacts/ArtifactSandbox.kt`
-- `app/src/main/java/com/kyrope/aht/artifacts/ArtifactTheme.kt`
-- `app/src/main/java/com/kyrope/aht/artifacts/ArtifactWebView.kt`
-- `app/src/main/java/com/kyrope/aht/artifacts/ChatArtifact.kt`
-- `app/src/main/java/com/kyrope/aht/ui/chat/components/ArtifactCard.kt`
-- `app/src/main/java/com/kyrope/aht/tools/ArtifactTools.kt`
-- `app/src/main/java/com/kyrope/aht/tools/VisualGuideTool.kt`
-- `app/src/main/java/com/kyrope/aht/core/ChatExperience.kt`
+- `app/src/main/java/com/kyrope/ahr/core/response/RichResponse.kt`
+- `app/src/main/java/com/kyrope/ahr/core/response/ChatRichResponse.kt`
+- `app/src/main/java/com/kyrope/ahr/core/response/CalculatorMath.kt`
+- `app/src/main/java/com/kyrope/ahr/core/response/ResponseAttachment.kt`
+- `app/src/main/java/com/kyrope/ahr/core/response/ResponseTableData.kt`
+- `app/src/main/java/com/kyrope/ahr/core/response/ResponseDiff.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/chat/rich/RichResponseContent.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/chat/rich/ResponseChart.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/chat/rich/ResponseCalculator.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/chat/rich/ResponseDataComponents.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/chat/rich/ResponseMediaComponents.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/chat/rich/ResponseProfile.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/chat/rich/InlineResponsePreview.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/chat/rich/ArtifactThemeState.kt`
+- `app/src/main/java/com/kyrope/ahr/artifacts/ArtifactSandbox.kt`
+- `app/src/main/java/com/kyrope/ahr/artifacts/ArtifactTheme.kt`
+- `app/src/main/java/com/kyrope/ahr/artifacts/ArtifactWebView.kt`
+- `app/src/main/java/com/kyrope/ahr/artifacts/ChatArtifact.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/chat/components/ArtifactCard.kt`
+- `app/src/main/java/com/kyrope/ahr/tools/ArtifactTools.kt`
+- `app/src/main/java/com/kyrope/ahr/tools/VisualGuideTool.kt`
+- `app/src/main/java/com/kyrope/ahr/core/ChatExperience.kt`

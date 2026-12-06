@@ -101,17 +101,17 @@ Persistence and lifetime:
 - `PluginStarters.listings` (`PluginManager.kt:291-294`) is defined but `PluginManager.search` never adds it to any `CatalogSection`. The two starter bundles are therefore only reachable if code supplies a `PluginOrigin(kind = "builtin")`; Discover does not show them.
 - `PluginCatalog.setup` distinguishes only skills, remote MCP servers and local MCP servers. A plugin bundle's runtimes are unknown until `PluginManifest.inspect` runs, which is why the filter intentionally returns null for plugin listings (`PluginCatalog.kt:106-116`).
 
-Sources: [app/src/main/java/com/kyrope/aht/plugins/PluginManager.kt](../app/src/main/java/com/kyrope/aht/plugins/PluginManager.kt)#L34-L287), [app/src/main/java/com/kyrope/aht/plugins/PluginStore.kt](../app/src/main/java/com/kyrope/aht/plugins/PluginStore.kt)#L14-L113), [app/src/main/java/com/kyrope/aht/plugins/PluginCatalog.kt](../app/src/main/java/com/kyrope/aht/plugins/PluginCatalog.kt)#L38-L153), [app/src/main/java/com/kyrope/aht/plugins/PluginDownloads.kt](../app/src/main/java/com/kyrope/aht/plugins/PluginDownloads.kt)#L18-L268), [app/src/main/java/com/kyrope/aht/plugins/PluginMarketplaces.kt](../app/src/main/java/com/kyrope/aht/plugins/PluginMarketplaces.kt)#L12-L97), [app/src/main/java/com/kyrope/aht/ui/settings/PluginManagerSection.kt](../app/src/main/java/com/kyrope/aht/ui/settings/PluginManagerSection.kt)#L52-L473), [app/src/main/java/com/kyrope/aht/ui/settings/PluginDiscover.kt](../app/src/main/java/com/kyrope/aht/ui/settings/PluginDiscover.kt)#L146-L317)
+Sources: [app/src/main/java/com/kyrope/ahr/plugins/PluginManager.kt](../app/src/main/java/com/kyrope/ahr/plugins/PluginManager.kt)#L34-L287), [app/src/main/java/com/kyrope/ahr/plugins/PluginStore.kt](../app/src/main/java/com/kyrope/ahr/plugins/PluginStore.kt)#L14-L113), [app/src/main/java/com/kyrope/ahr/plugins/PluginCatalog.kt](../app/src/main/java/com/kyrope/ahr/plugins/PluginCatalog.kt)#L38-L153), [app/src/main/java/com/kyrope/ahr/plugins/PluginDownloads.kt](../app/src/main/java/com/kyrope/ahr/plugins/PluginDownloads.kt)#L18-L268), [app/src/main/java/com/kyrope/ahr/plugins/PluginMarketplaces.kt](../app/src/main/java/com/kyrope/ahr/plugins/PluginMarketplaces.kt)#L12-L97), [app/src/main/java/com/kyrope/ahr/ui/settings/PluginManagerSection.kt](../app/src/main/java/com/kyrope/ahr/ui/settings/PluginManagerSection.kt)#L52-L473), [app/src/main/java/com/kyrope/ahr/ui/settings/PluginDiscover.kt](../app/src/main/java/com/kyrope/ahr/ui/settings/PluginDiscover.kt)#L146-L317)
 
 ## Source files
 
-- `app/src/main/java/com/kyrope/aht/plugins/PluginManager.kt`
-- `app/src/main/java/com/kyrope/aht/plugins/PluginStore.kt`
-- `app/src/main/java/com/kyrope/aht/plugins/PluginCatalog.kt`
-- `app/src/main/java/com/kyrope/aht/plugins/PluginDownloads.kt`
-- `app/src/main/java/com/kyrope/aht/plugins/PluginMarketplaces.kt`
-- `app/src/main/java/com/kyrope/aht/plugins/PluginModels.kt`
-- `app/src/main/java/com/kyrope/aht/ui/settings/PluginManagerSection.kt`
-- `app/src/main/java/com/kyrope/aht/ui/settings/PluginDiscover.kt`
-- `app/src/main/java/com/kyrope/aht/config/HarnessConfig.kt`
-- `app/src/main/java/com/kyrope/aht/HarnessApp.kt`
+- `app/src/main/java/com/kyrope/ahr/plugins/PluginManager.kt`
+- `app/src/main/java/com/kyrope/ahr/plugins/PluginStore.kt`
+- `app/src/main/java/com/kyrope/ahr/plugins/PluginCatalog.kt`
+- `app/src/main/java/com/kyrope/ahr/plugins/PluginDownloads.kt`
+- `app/src/main/java/com/kyrope/ahr/plugins/PluginMarketplaces.kt`
+- `app/src/main/java/com/kyrope/ahr/plugins/PluginModels.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/settings/PluginManagerSection.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/settings/PluginDiscover.kt`
+- `app/src/main/java/com/kyrope/ahr/config/HarnessConfig.kt`
+- `app/src/main/java/com/kyrope/ahr/HarnessApp.kt`

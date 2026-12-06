@@ -161,15 +161,15 @@ A cancellation before commit writes "Compaction stopped. History was kept." A fa
 - `ContextHygiene.shrinkToolResults` accepts `recentFull`, `maxChars`, and `maxImages` overrides for tests or future policies.
 - `AgentEngine.estimateFor` is public and used by the `/compact` path to recompute the panel estimate.
 
-Sources: [app/src/main/java/com/kyrope/aht/agent/ContextHygiene.kt](../app/src/main/java/com/kyrope/aht/agent/ContextHygiene.kt)#L11-L128)
+Sources: [app/src/main/java/com/kyrope/ahr/agent/ContextHygiene.kt](../app/src/main/java/com/kyrope/ahr/agent/ContextHygiene.kt)#L11-L128)
 
 ## Source files
 
-- `app/src/main/java/com/kyrope/aht/agent/ContextHygiene.kt`
-- `app/src/main/java/com/kyrope/aht/agent/HistoryCompactor.kt`
-- `app/src/main/java/com/kyrope/aht/agent/AutoCompaction.kt`
-- `app/src/main/java/com/kyrope/aht/agent/ChatContextPolicy.kt`
-- `app/src/main/java/com/kyrope/aht/ui/chat/ContextPanel.kt`
-- `app/src/main/java/com/kyrope/aht/ui/chat/components/ChatThinkingMetrics.kt`
-- `app/src/main/java/com/kyrope/aht/core/ChatThinkingMetrics.kt`
-- `app/src/main/java/com/kyrope/aht/data/SessionRepository.kt`
+- `app/src/main/java/com/kyrope/ahr/agent/ContextHygiene.kt`
+- `app/src/main/java/com/kyrope/ahr/agent/HistoryCompactor.kt`
+- `app/src/main/java/com/kyrope/ahr/agent/AutoCompaction.kt`
+- `app/src/main/java/com/kyrope/ahr/agent/ChatContextPolicy.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/chat/ContextPanel.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/chat/components/ChatThinkingMetrics.kt`
+- `app/src/main/java/com/kyrope/ahr/core/ChatThinkingMetrics.kt`
+- `app/src/main/java/com/kyrope/ahr/data/SessionRepository.kt`

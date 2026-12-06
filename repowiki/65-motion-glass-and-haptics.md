@@ -121,26 +121,26 @@ flowchart LR
 - Spacing is tracked per player instance, not process-wide, so the settings preview and the chat get independent `lastPlayed` clocks.
 - The flow waits are fixed by `FlowSpec`; spacing affects discrete cues only.
 
-Sources: [app/src/main/java/com/kyrope/aht/ui/theme/HarnessGlass.kt](../app/src/main/java/com/kyrope/aht/ui/theme/HarnessGlass.kt)#L44-L281)
+Sources: [app/src/main/java/com/kyrope/ahr/ui/theme/HarnessGlass.kt](../app/src/main/java/com/kyrope/ahr/ui/theme/HarnessGlass.kt)#L44-L281)
 
 ## Source files
 
-- `app/src/main/java/com/kyrope/aht/ui/theme/Motion.kt`
-- `app/src/main/java/com/kyrope/aht/ui/theme/Shape.kt`
-- `app/src/main/java/com/kyrope/aht/ui/theme/HarnessGlass.kt`
-- `app/src/main/java/com/kyrope/aht/ui/theme/HarnessGlassDialogs.kt`
-- `app/src/main/java/com/kyrope/aht/ui/theme/HarnessGlassSheets.kt`
-- `app/src/main/java/com/kyrope/aht/ui/theme/HarnessGlassSwitch.kt`
-- `app/src/main/java/com/kyrope/aht/ui/common/ExpressiveButtons.kt`
-- `app/src/main/java/com/kyrope/aht/ui/common/ExpressiveMenu.kt`
-- `app/src/main/java/com/kyrope/aht/ui/common/ExpressiveControls.kt`
-- `app/src/main/java/com/kyrope/aht/ui/settings/HarnessGlassSection.kt`
-- `app/src/main/java/com/kyrope/aht/data/Rumble.kt`
-- `app/src/main/java/com/kyrope/aht/ui/common/Rumble.kt`
-- `app/src/main/java/com/kyrope/aht/ui/chat/RumbleDirector.kt`
-- `app/src/main/java/com/kyrope/aht/ui/settings/RumbleSection.kt`
-- `app/src/main/java/com/kyrope/aht/ui/chat/ChatScreen.kt`
-- `app/src/main/java/com/kyrope/aht/ui/chat/components/ChatActivity.kt`
-- `app/src/main/java/com/kyrope/aht/data/SettingsRepository.kt`
-- `app/src/main/java/com/kyrope/aht/data/FeatureAvailability.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/theme/Motion.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/theme/Shape.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/theme/HarnessGlass.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/theme/HarnessGlassDialogs.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/theme/HarnessGlassSheets.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/theme/HarnessGlassSwitch.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/common/ExpressiveButtons.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/common/ExpressiveMenu.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/common/ExpressiveControls.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/settings/HarnessGlassSection.kt`
+- `app/src/main/java/com/kyrope/ahr/data/Rumble.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/common/Rumble.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/chat/RumbleDirector.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/settings/RumbleSection.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/chat/ChatScreen.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/chat/components/ChatActivity.kt`
+- `app/src/main/java/com/kyrope/ahr/data/SettingsRepository.kt`
+- `app/src/main/java/com/kyrope/ahr/data/FeatureAvailability.kt`
 - `app/src/main/res/values/chat_rumble_strings.xml`

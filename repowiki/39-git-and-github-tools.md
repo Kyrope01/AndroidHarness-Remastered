@@ -97,24 +97,24 @@ Persistence split: credentials live in encrypted preferences, repository content
 - FEATURES.md line 73 lists git status, diff, commit, log, show, branch, checkout, push and pull but does not mention branch deletion or pull request creation. Both exist here (`git_branch_manage` and `github_create_pull_request`), so the feature list is incomplete rather than the implementation.
 - The Commit & push sheet has no merge or rebase action. `git` conflicts are reported and the user must resolve them with the agent or a terminal; only `git_pull` exposes merge and rebase modes.
 
-Sources: [app/src/main/java/com/kyrope/aht/tools/GitTools.kt](../app/src/main/java/com/kyrope/aht/tools/GitTools.kt)#L25-L273), [app/src/main/java/com/kyrope/aht/github/GitHubRepository.kt](../app/src/main/java/com/kyrope/aht/github/GitHubRepository.kt)#L69-L196), [app/src/main/java/com/kyrope/aht/github/GitHubWorkspaces.kt](../app/src/main/java/com/kyrope/aht/github/GitHubWorkspaces.kt)#L18-L139), [app/src/main/java/com/kyrope/aht/data/env/GitHubProvision.kt](../app/src/main/java/com/kyrope/aht/data/env/GitHubProvision.kt)#L23-L114)
+Sources: [app/src/main/java/com/kyrope/ahr/tools/GitTools.kt](../app/src/main/java/com/kyrope/ahr/tools/GitTools.kt)#L25-L273), [app/src/main/java/com/kyrope/ahr/github/GitHubRepository.kt](../app/src/main/java/com/kyrope/ahr/github/GitHubRepository.kt)#L69-L196), [app/src/main/java/com/kyrope/ahr/github/GitHubWorkspaces.kt](../app/src/main/java/com/kyrope/ahr/github/GitHubWorkspaces.kt)#L18-L139), [app/src/main/java/com/kyrope/ahr/data/env/GitHubProvision.kt](../app/src/main/java/com/kyrope/ahr/data/env/GitHubProvision.kt)#L23-L114)
 
 ## Source files
 
-- `app/src/main/java/com/kyrope/aht/tools/GitTools.kt`
-- `app/src/main/java/com/kyrope/aht/tools/GitHubTools.kt`
-- `app/src/main/java/com/kyrope/aht/tools/GitHubPullRequestTool.kt`
-- `app/src/main/java/com/kyrope/aht/github/GitHubAuth.kt`
-- `app/src/main/java/com/kyrope/aht/github/GitHubRepository.kt`
-- `app/src/main/java/com/kyrope/aht/github/GitHubWorkspaces.kt`
-- `app/src/main/java/com/kyrope/aht/github/GitHubPullRequests.kt`
-- `app/src/main/java/com/kyrope/aht/github/GitChangeTree.kt`
-- `app/src/main/java/com/kyrope/aht/ui/github/GitHubDialogs.kt`
-- `app/src/main/java/com/kyrope/aht/ui/github/GitHubChangePicker.kt`
-- `app/src/main/java/com/kyrope/aht/ui/github/GitHubImportPicker.kt`
-- `app/src/main/java/com/kyrope/aht/ui/github/PullRequestUi.kt`
-- `app/src/main/java/com/kyrope/aht/data/env/GitHubProvision.kt`
-- `app/src/main/java/com/kyrope/aht/data/env/LinuxEnvironment.kt`
-- `app/src/main/java/com/kyrope/aht/HarnessApp.kt`
-- `app/src/main/java/com/kyrope/aht/tools/Tool.kt`
-- `app/src/main/java/com/kyrope/aht/automation/AutomationManager.kt`
+- `app/src/main/java/com/kyrope/ahr/tools/GitTools.kt`
+- `app/src/main/java/com/kyrope/ahr/tools/GitHubTools.kt`
+- `app/src/main/java/com/kyrope/ahr/tools/GitHubPullRequestTool.kt`
+- `app/src/main/java/com/kyrope/ahr/github/GitHubAuth.kt`
+- `app/src/main/java/com/kyrope/ahr/github/GitHubRepository.kt`
+- `app/src/main/java/com/kyrope/ahr/github/GitHubWorkspaces.kt`
+- `app/src/main/java/com/kyrope/ahr/github/GitHubPullRequests.kt`
+- `app/src/main/java/com/kyrope/ahr/github/GitChangeTree.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/github/GitHubDialogs.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/github/GitHubChangePicker.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/github/GitHubImportPicker.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/github/PullRequestUi.kt`
+- `app/src/main/java/com/kyrope/ahr/data/env/GitHubProvision.kt`
+- `app/src/main/java/com/kyrope/ahr/data/env/LinuxEnvironment.kt`
+- `app/src/main/java/com/kyrope/ahr/HarnessApp.kt`
+- `app/src/main/java/com/kyrope/ahr/tools/Tool.kt`
+- `app/src/main/java/com/kyrope/ahr/automation/AutomationManager.kt`

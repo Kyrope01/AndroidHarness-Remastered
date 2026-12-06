@@ -145,20 +145,20 @@ Because the key is the session id, consecutive requests in one chat, including r
 - **`StreamRetrier.run`**: injectable `sleep`, `stallTimeoutMs`, and `allowRetries`.
 - **`PromptCachePolicy.supportsKey`**: the single switch for adding another endpoint that accepts explicit cache routing.
 
-Sources: [app/src/main/java/com/kyrope/aht/llm/FallbackProvider.kt](../app/src/main/java/com/kyrope/aht/llm/FallbackProvider.kt)#L46-L177)
+Sources: [app/src/main/java/com/kyrope/ahr/llm/FallbackProvider.kt](../app/src/main/java/com/kyrope/ahr/llm/FallbackProvider.kt)#L46-L177)
 
 ## Source files
 
-- `app/src/main/java/com/kyrope/aht/agent/StreamRetrier.kt`
-- `app/src/main/java/com/kyrope/aht/agent/RetryPolicy.kt`
-- `app/src/main/java/com/kyrope/aht/llm/FallbackProvider.kt`
-- `app/src/main/java/com/kyrope/aht/llm/FallbackPolicy.kt`
-- `app/src/main/java/com/kyrope/aht/llm/PromptCachePolicy.kt`
-- `app/src/main/java/com/kyrope/aht/llm/ProviderRetryAfter.kt`
-- `app/src/main/java/com/kyrope/aht/llm/HarnessFreeLimit.kt`
-- `app/src/main/java/com/kyrope/aht/llm/Llm.kt`
-- `app/src/main/java/com/kyrope/aht/llm/OpenAiCompatProvider.kt`
-- `app/src/main/java/com/kyrope/aht/llm/AnthropicProvider.kt`
-- `app/src/main/java/com/kyrope/aht/llm/GeminiProvider.kt`
-- `app/src/main/java/com/kyrope/aht/llm/OpenAiResponsesProvider.kt`
-- `app/src/main/java/com/kyrope/aht/llm/HarnessProvider.kt`
+- `app/src/main/java/com/kyrope/ahr/agent/StreamRetrier.kt`
+- `app/src/main/java/com/kyrope/ahr/agent/RetryPolicy.kt`
+- `app/src/main/java/com/kyrope/ahr/llm/FallbackProvider.kt`
+- `app/src/main/java/com/kyrope/ahr/llm/FallbackPolicy.kt`
+- `app/src/main/java/com/kyrope/ahr/llm/PromptCachePolicy.kt`
+- `app/src/main/java/com/kyrope/ahr/llm/ProviderRetryAfter.kt`
+- `app/src/main/java/com/kyrope/ahr/llm/HarnessFreeLimit.kt`
+- `app/src/main/java/com/kyrope/ahr/llm/Llm.kt`
+- `app/src/main/java/com/kyrope/ahr/llm/OpenAiCompatProvider.kt`
+- `app/src/main/java/com/kyrope/ahr/llm/AnthropicProvider.kt`
+- `app/src/main/java/com/kyrope/ahr/llm/GeminiProvider.kt`
+- `app/src/main/java/com/kyrope/ahr/llm/OpenAiResponsesProvider.kt`
+- `app/src/main/java/com/kyrope/ahr/llm/HarnessProvider.kt`

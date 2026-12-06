@@ -104,17 +104,17 @@ DeepSeek has two shaping rules. `estimateAt` doubles the price during the peak w
 - `StatsBundle.peakHitRate` is computed and never consumed by the current UI. Only the aggregate `cached / input` rate is displayed.
 - `GenerationMetadata` has no price field. Prices are recomputed from token rows and current rates, so historical costs change when catalog prices change unless explicit `inputPrice`, `cacheReadPrice` and `cacheWritePrice` were saved on the usage row.
 
-Sources: [app/src/main/java/com/kyrope/aht/llm/ModelPrices.kt](../app/src/main/java/com/kyrope/aht/llm/ModelPrices.kt)#L3-L159), [app/src/main/java/com/kyrope/aht/llm/ModelsDev.kt](../app/src/main/java/com/kyrope/aht/llm/ModelsDev.kt)#L251-L313), [app/src/main/java/com/kyrope/aht/data/db/Database.kt](../app/src/main/java/com/kyrope/aht/data/db/Database.kt)#L159-L200), [app/src/main/java/com/kyrope/aht/data/db/Database.kt](../app/src/main/java/com/kyrope/aht/data/db/Database.kt)#L238-L278), [app/src/main/java/com/kyrope/aht/data/db/Database.kt](../app/src/main/java/com/kyrope/aht/data/db/Database.kt)#L603-L656), [app/src/main/java/com/kyrope/aht/data/SessionRepository.kt](../app/src/main/java/com/kyrope/aht/data/SessionRepository.kt)#L583-L618), [app/src/main/java/com/kyrope/aht/ui/stats/StatsData.kt](../app/src/main/java/com/kyrope/aht/ui/stats/StatsData.kt)#L9-L65), [app/src/main/java/com/kyrope/aht/ui/stats/StatsScreen.kt](../app/src/main/java/com/kyrope/aht/ui/stats/StatsScreen.kt)#L47-L184), [app/src/main/java/com/kyrope/aht/agent/RunManager.kt](../app/src/main/java/com/kyrope/aht/agent/RunManager.kt)#L625-L646), [app/src/main/java/com/kyrope/aht/core/GenerationMetadata.kt](../app/src/main/java/com/kyrope/aht/core/GenerationMetadata.kt)#L46-L69)
+Sources: [app/src/main/java/com/kyrope/ahr/llm/ModelPrices.kt](../app/src/main/java/com/kyrope/ahr/llm/ModelPrices.kt)#L3-L159), [app/src/main/java/com/kyrope/ahr/llm/ModelsDev.kt](../app/src/main/java/com/kyrope/ahr/llm/ModelsDev.kt)#L251-L313), [app/src/main/java/com/kyrope/ahr/data/db/Database.kt](../app/src/main/java/com/kyrope/ahr/data/db/Database.kt)#L159-L200), [app/src/main/java/com/kyrope/ahr/data/db/Database.kt](../app/src/main/java/com/kyrope/ahr/data/db/Database.kt)#L238-L278), [app/src/main/java/com/kyrope/ahr/data/db/Database.kt](../app/src/main/java/com/kyrope/ahr/data/db/Database.kt)#L603-L656), [app/src/main/java/com/kyrope/ahr/data/SessionRepository.kt](../app/src/main/java/com/kyrope/ahr/data/SessionRepository.kt)#L583-L618), [app/src/main/java/com/kyrope/ahr/ui/stats/StatsData.kt](../app/src/main/java/com/kyrope/ahr/ui/stats/StatsData.kt)#L9-L65), [app/src/main/java/com/kyrope/ahr/ui/stats/StatsScreen.kt](../app/src/main/java/com/kyrope/ahr/ui/stats/StatsScreen.kt)#L47-L184), [app/src/main/java/com/kyrope/ahr/agent/RunManager.kt](../app/src/main/java/com/kyrope/ahr/agent/RunManager.kt)#L625-L646), [app/src/main/java/com/kyrope/ahr/core/GenerationMetadata.kt](../app/src/main/java/com/kyrope/ahr/core/GenerationMetadata.kt)#L46-L69)
 
 ## Source files
 
-- `app/src/main/java/com/kyrope/aht/llm/ModelPrices.kt`
-- `app/src/main/java/com/kyrope/aht/llm/ModelsDev.kt`
-- `app/src/main/java/com/kyrope/aht/data/db/Database.kt`
-- `app/src/main/java/com/kyrope/aht/data/SessionRepository.kt`
-- `app/src/main/java/com/kyrope/aht/ui/stats/StatsData.kt`
-- `app/src/main/java/com/kyrope/aht/ui/stats/StatsScreen.kt`
-- `app/src/main/java/com/kyrope/aht/agent/RunManager.kt`
-- `app/src/main/java/com/kyrope/aht/ui/chat/ContextPanel.kt`
-- `app/src/main/java/com/kyrope/aht/ui/chat/ChatScreen.kt`
-- `app/src/main/java/com/kyrope/aht/core/GenerationMetadata.kt`
+- `app/src/main/java/com/kyrope/ahr/llm/ModelPrices.kt`
+- `app/src/main/java/com/kyrope/ahr/llm/ModelsDev.kt`
+- `app/src/main/java/com/kyrope/ahr/data/db/Database.kt`
+- `app/src/main/java/com/kyrope/ahr/data/SessionRepository.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/stats/StatsData.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/stats/StatsScreen.kt`
+- `app/src/main/java/com/kyrope/ahr/agent/RunManager.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/chat/ContextPanel.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/chat/ChatScreen.kt`
+- `app/src/main/java/com/kyrope/ahr/core/GenerationMetadata.kt`

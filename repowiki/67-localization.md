@@ -104,7 +104,7 @@ flowchart TD
 - There is no automated check that every locale has the same key set. The current 5-key gap is intentional because those keys are non-translatable, but a future untranslated key would fall back silently.
 - The picker has no search or grouping. It is a flat list of 23 rows, and the contribution link is the only path for adding a language.
 
-Sources: [app/src/main/java/com/kyrope/aht/ui/settings/LanguageSection.kt](../app/src/main/java/com/kyrope/aht/ui/settings/LanguageSection.kt)#L26-L121)
+Sources: [app/src/main/java/com/kyrope/ahr/ui/settings/LanguageSection.kt](../app/src/main/java/com/kyrope/ahr/ui/settings/LanguageSection.kt)#L26-L121)
 
 ## Source files
 
@@ -117,14 +117,14 @@ Sources: [app/src/main/java/com/kyrope/aht/ui/settings/LanguageSection.kt](../ap
 - `app/src/main/res/values/ui_extra_strings.xml`
 - `app/src/main/res/xml/locales_config.xml`
 - `app/src/main/AndroidManifest.xml`
-- `app/src/main/java/com/kyrope/aht/ui/settings/AppLanguage.kt`
-- `app/src/main/java/com/kyrope/aht/ui/settings/LanguageSection.kt`
-- `app/src/main/java/com/kyrope/aht/ui/settings/SettingsNavigation.kt`
-- `app/src/main/java/com/kyrope/aht/MainActivity.kt`
-- `app/src/main/java/com/kyrope/aht/ui/common/LeftToRightContent.kt`
-- `app/src/main/java/com/kyrope/aht/ui/theme/HarnessGlassSwitch.kt`
-- `app/src/main/java/com/kyrope/aht/ui/AppNav.kt`
-- `app/src/main/java/com/kyrope/aht/data/env/LocaleCommand.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/settings/AppLanguage.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/settings/LanguageSection.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/settings/SettingsNavigation.kt`
+- `app/src/main/java/com/kyrope/ahr/MainActivity.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/common/LeftToRightContent.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/theme/HarnessGlassSwitch.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/AppNav.kt`
+- `app/src/main/java/com/kyrope/ahr/data/env/LocaleCommand.kt`
 - `app/src/main/assets/learn/guide.json`
 - `app/src/main/assets/learn/guide-*.json`
-- `app/src/main/java/com/kyrope/aht/ui/learn/LearnGuideAssets.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/learn/LearnGuideAssets.kt`

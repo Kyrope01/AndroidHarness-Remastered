@@ -165,17 +165,17 @@ The sidebar's Projects view lists `WorkProjectEntity` rows from `WorkspaceManage
 - **New layout rule**: change `useWorkspacePanes` thresholds or add a `WorkspaceLayoutMode` value and its settings label.
 - **New screen chrome**: use `AppHeader` so back, menu, insets, and divider behavior stay consistent.
 
-Sources: [app/src/main/java/com/kyrope/aht/ui/AppNav.kt](../app/src/main/java/com/kyrope/aht/ui/AppNav.kt)#L104-L1305), [app/src/main/java/com/kyrope/aht/ui/ProjectNavigationSidebar.kt](../app/src/main/java/com/kyrope/aht/ui/ProjectNavigationSidebar.kt)#L68-L554), [app/src/main/java/com/kyrope/aht/ui/WorkspaceSplitLayout.kt](../app/src/main/java/com/kyrope/aht/ui/WorkspaceSplitLayout.kt)#L23-L96), [app/src/main/java/com/kyrope/aht/data/WorkspaceLayoutMode.kt](../app/src/main/java/com/kyrope/aht/data/WorkspaceLayoutMode.kt)#L5-L29), [app/src/main/java/com/kyrope/aht/ui/DesktopUi.kt](../app/src/main/java/com/kyrope/aht/ui/DesktopUi.kt)#L6-L27), [app/src/main/java/com/kyrope/aht/ui/theme/Theme.kt](../app/src/main/java/com/kyrope/aht/ui/theme/Theme.kt)#L30-L85), [app/src/main/java/com/kyrope/aht/MainActivity.kt](../app/src/main/java/com/kyrope/aht/MainActivity.kt)#L68-L336)
+Sources: [app/src/main/java/com/kyrope/ahr/ui/AppNav.kt](../app/src/main/java/com/kyrope/ahr/ui/AppNav.kt)#L104-L1305), [app/src/main/java/com/kyrope/ahr/ui/ProjectNavigationSidebar.kt](../app/src/main/java/com/kyrope/ahr/ui/ProjectNavigationSidebar.kt)#L68-L554), [app/src/main/java/com/kyrope/ahr/ui/WorkspaceSplitLayout.kt](../app/src/main/java/com/kyrope/ahr/ui/WorkspaceSplitLayout.kt)#L23-L96), [app/src/main/java/com/kyrope/ahr/data/WorkspaceLayoutMode.kt](../app/src/main/java/com/kyrope/ahr/data/WorkspaceLayoutMode.kt)#L5-L29), [app/src/main/java/com/kyrope/ahr/ui/DesktopUi.kt](../app/src/main/java/com/kyrope/ahr/ui/DesktopUi.kt)#L6-L27), [app/src/main/java/com/kyrope/ahr/ui/theme/Theme.kt](../app/src/main/java/com/kyrope/ahr/ui/theme/Theme.kt)#L30-L85), [app/src/main/java/com/kyrope/ahr/MainActivity.kt](../app/src/main/java/com/kyrope/ahr/MainActivity.kt)#L68-L336)
 
 ## Source files
 
-- `app/src/main/java/com/kyrope/aht/ui/AppNav.kt`
-- `app/src/main/java/com/kyrope/aht/ui/ProjectNavigationSidebar.kt`
-- `app/src/main/java/com/kyrope/aht/ui/WorkspaceSplitLayout.kt`
-- `app/src/main/java/com/kyrope/aht/ui/DesktopUi.kt`
-- `app/src/main/java/com/kyrope/aht/ui/NavigationGestures.kt`
-- `app/src/main/java/com/kyrope/aht/ui/ChatWorkspaceScreen.kt`
-- `app/src/main/java/com/kyrope/aht/ui/common/AppHeader.kt`
-- `app/src/main/java/com/kyrope/aht/ui/theme/Theme.kt`
-- `app/src/main/java/com/kyrope/aht/ui/theme/HarnessGlass.kt`
-- `app/src/main/java/com/kyrope/aht/data/WorkspaceLayoutMode.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/AppNav.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/ProjectNavigationSidebar.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/WorkspaceSplitLayout.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/DesktopUi.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/NavigationGestures.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/ChatWorkspaceScreen.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/common/AppHeader.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/theme/Theme.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/theme/HarnessGlass.kt`
+- `app/src/main/java/com/kyrope/ahr/data/WorkspaceLayoutMode.kt`
