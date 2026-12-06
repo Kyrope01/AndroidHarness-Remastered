@@ -97,16 +97,16 @@ Connection identity is `config.name` for app-side servers, or `name + "_ws_" + s
 - `unapprovedWorkspaceServers` appends a synthetic `Plugin: <name>` entry for every plugin when the workspace is unapproved (`McpManager.kt:289-L290`), so the chat prompt can list names that are not real servers.
 - `workspaceUsers` is a plain `HashMap` keyed by connection name while `connections` is guarded by `synchronized(connections)`; the two use the same monitor, which is correct but easy to break in a refactor.
 
-Sources: [app/src/main/java/com/kyrope/aht/tools/mcp/McpManager.kt](../app/src/main/java/com/kyrope/aht/tools/mcp/McpManager.kt)#L319-L377), [app/src/main/java/com/kyrope/aht/tools/mcp/McpModels.kt](../app/src/main/java/com/kyrope/aht/tools/mcp/McpModels.kt)#L83-L211), [app/src/main/java/com/kyrope/aht/ui/settings/SettingsScreen.kt](../app/src/main/java/com/kyrope/aht/ui/settings/SettingsScreen.kt)#L1747-L1891), [app/src/main/java/com/kyrope/aht/agent/RunManager.kt](../app/src/main/java/com/kyrope/aht/agent/RunManager.kt)#L586-L619)
+Sources: [app/src/main/java/com/kyrope/ahr/tools/mcp/McpManager.kt](../app/src/main/java/com/kyrope/ahr/tools/mcp/McpManager.kt)#L319-L377), [app/src/main/java/com/kyrope/ahr/tools/mcp/McpModels.kt](../app/src/main/java/com/kyrope/ahr/tools/mcp/McpModels.kt)#L83-L211), [app/src/main/java/com/kyrope/ahr/ui/settings/SettingsScreen.kt](../app/src/main/java/com/kyrope/ahr/ui/settings/SettingsScreen.kt)#L1747-L1891), [app/src/main/java/com/kyrope/ahr/agent/RunManager.kt](../app/src/main/java/com/kyrope/ahr/agent/RunManager.kt)#L586-L619)
 
 ## Source files
 
-- `app/src/main/java/com/kyrope/aht/tools/mcp/McpManager.kt`
-- `app/src/main/java/com/kyrope/aht/tools/mcp/McpModels.kt`
-- `app/src/main/java/com/kyrope/aht/tools/mcp/McpReconnectPolicy.kt`
-- `app/src/main/java/com/kyrope/aht/ui/settings/SettingsScreen.kt`
-- `app/src/main/java/com/kyrope/aht/ui/settings/PluginMcpServersSection.kt`
-- `app/src/main/java/com/kyrope/aht/ui/settings/TroubleshootingSection.kt`
-- `app/src/main/java/com/kyrope/aht/ui/chat/ChatViewModel.kt`
-- `app/src/main/java/com/kyrope/aht/agent/RunManager.kt`
-- `app/src/main/java/com/kyrope/aht/data/SettingsBackup.kt`
+- `app/src/main/java/com/kyrope/ahr/tools/mcp/McpManager.kt`
+- `app/src/main/java/com/kyrope/ahr/tools/mcp/McpModels.kt`
+- `app/src/main/java/com/kyrope/ahr/tools/mcp/McpReconnectPolicy.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/settings/SettingsScreen.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/settings/PluginMcpServersSection.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/settings/TroubleshootingSection.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/chat/ChatViewModel.kt`
+- `app/src/main/java/com/kyrope/ahr/agent/RunManager.kt`
+- `app/src/main/java/com/kyrope/ahr/data/SettingsBackup.kt`

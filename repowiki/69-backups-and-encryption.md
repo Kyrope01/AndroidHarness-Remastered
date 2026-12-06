@@ -134,15 +134,15 @@ Export and unlock errors are mapped, never passed through raw. `settingsBackupEx
 - The settings backup does not include chat history, and the chat backup does not include settings. Moving a full install requires both files.
 - `SettingsBackup.restore` imports MCP servers with `enabled = false`; the user must re-enable each one after restore (`SettingsBackup.kt:285`).
 
-Sources: [data/SettingsBackup.kt](../app/src/main/java/com/kyrope/aht/data/SettingsBackup.kt)#L17-L304), [data/BackupEncryption.kt](../app/src/main/java/com/kyrope/aht/data/BackupEncryption.kt)#L10-L50), [data/ChatBackup.kt](../app/src/main/java/com/kyrope/aht/data/ChatBackup.kt)#L24-L318), [data/MemoryBackup.kt](../app/src/main/java/com/kyrope/aht/data/MemoryBackup.kt)#L7-L145), [ui/settings/SettingsBackupSection.kt](../app/src/main/java/com/kyrope/aht/ui/settings/SettingsBackupSection.kt)#L42-L219), [ui/settings/ChatRestoreDialog.kt](../app/src/main/java/com/kyrope/aht/ui/settings/ChatRestoreDialog.kt)#L23-L83)
+Sources: [data/SettingsBackup.kt](../app/src/main/java/com/kyrope/ahr/data/SettingsBackup.kt)#L17-L304), [data/BackupEncryption.kt](../app/src/main/java/com/kyrope/ahr/data/BackupEncryption.kt)#L10-L50), [data/ChatBackup.kt](../app/src/main/java/com/kyrope/ahr/data/ChatBackup.kt)#L24-L318), [data/MemoryBackup.kt](../app/src/main/java/com/kyrope/ahr/data/MemoryBackup.kt)#L7-L145), [ui/settings/SettingsBackupSection.kt](../app/src/main/java/com/kyrope/ahr/ui/settings/SettingsBackupSection.kt)#L42-L219), [ui/settings/ChatRestoreDialog.kt](../app/src/main/java/com/kyrope/ahr/ui/settings/ChatRestoreDialog.kt)#L23-L83)
 
 ## Source files
 
-- `app/src/main/java/com/kyrope/aht/data/SettingsBackup.kt`
-- `app/src/main/java/com/kyrope/aht/data/BackupEncryption.kt`
-- `app/src/main/java/com/kyrope/aht/data/ChatBackup.kt`
-- `app/src/main/java/com/kyrope/aht/data/MemoryBackup.kt`
-- `app/src/main/java/com/kyrope/aht/data/KeyStoreManager.kt`
-- `app/src/main/java/com/kyrope/aht/ui/settings/SettingsBackupSection.kt`
-- `app/src/main/java/com/kyrope/aht/ui/settings/ChatRestoreDialog.kt`
-- `app/src/main/java/com/kyrope/aht/ui/settings/SettingsScreen.kt`
+- `app/src/main/java/com/kyrope/ahr/data/SettingsBackup.kt`
+- `app/src/main/java/com/kyrope/ahr/data/BackupEncryption.kt`
+- `app/src/main/java/com/kyrope/ahr/data/ChatBackup.kt`
+- `app/src/main/java/com/kyrope/ahr/data/MemoryBackup.kt`
+- `app/src/main/java/com/kyrope/ahr/data/KeyStoreManager.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/settings/SettingsBackupSection.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/settings/ChatRestoreDialog.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/settings/SettingsScreen.kt`

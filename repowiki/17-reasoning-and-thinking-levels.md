@@ -129,15 +129,15 @@ The provider also reports the configured label through `StreamEvent.ThinkingConf
 - **`CustomReasoningSheet.onDetectLevels`**: a suspend callback supplied by the caller to query a provider for its levels.
 - **`RequestOptions.customReasoning` and `customThinkingLevels`**: maps keyed by `CustomReasoning.key`, carried across transport-only redirects by `forTransportRoute` (`Llm.kt` lines 95 to 106).
 
-Sources: [app/src/main/java/com/kyrope/aht/agent/ThinkingSpecs.kt](../app/src/main/java/com/kyrope/aht/agent/ThinkingSpecs.kt)#L104-L187)
+Sources: [app/src/main/java/com/kyrope/ahr/agent/ThinkingSpecs.kt](../app/src/main/java/com/kyrope/ahr/agent/ThinkingSpecs.kt)#L104-L187)
 
 ## Source files
 
-- `app/src/main/java/com/kyrope/aht/agent/ThinkingLevel.kt`
-- `app/src/main/java/com/kyrope/aht/agent/ThinkingSpecs.kt`
-- `app/src/main/java/com/kyrope/aht/agent/CustomReasoning.kt`
-- `app/src/main/java/com/kyrope/aht/llm/ModelReasoning.kt`
-- `app/src/main/java/com/kyrope/aht/llm/ReasoningDefaults.kt`
-- `app/src/main/java/com/kyrope/aht/llm/ReasoningMapping.kt`
-- `app/src/main/java/com/kyrope/aht/ui/chat/components/CustomReasoningSheet.kt`
-- `app/src/main/java/com/kyrope/aht/ui/common/ModelReasoningIcon.kt`
+- `app/src/main/java/com/kyrope/ahr/agent/ThinkingLevel.kt`
+- `app/src/main/java/com/kyrope/ahr/agent/ThinkingSpecs.kt`
+- `app/src/main/java/com/kyrope/ahr/agent/CustomReasoning.kt`
+- `app/src/main/java/com/kyrope/ahr/llm/ModelReasoning.kt`
+- `app/src/main/java/com/kyrope/ahr/llm/ReasoningDefaults.kt`
+- `app/src/main/java/com/kyrope/ahr/llm/ReasoningMapping.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/chat/components/CustomReasoningSheet.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/common/ModelReasoningIcon.kt`

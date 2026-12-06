@@ -152,33 +152,33 @@ The comments state the reasons: the keystore-wrapped credentials, plaintext MCP 
 - The app lock falls back to unlocked when the device has no enrolled biometric or credential. That is intentional lockout protection, but it means the lock is not a hard boundary on a device with no screen lock.
 - The manifest declares `MANAGE_EXTERNAL_STORAGE`, Shizuku, install-packages and local-network permissions. The app's runtime behaviour is gated by user actions, but the platform permission surface is broad by design.
 
-Sources: [agent/AgentEngine.kt](../app/src/main/java/com/kyrope/aht/agent/AgentEngine.kt)#L42-L68), [agent/AgentEngine.kt](../app/src/main/java/com/kyrope/aht/agent/AgentEngine.kt)#L1187-L1382), [agent/RunManager.kt](../app/src/main/java/com/kyrope/aht/agent/RunManager.kt)#L1017-L1040), [agent/RememberedGrants.kt](../app/src/main/java/com/kyrope/aht/agent/RememberedGrants.kt)#L7-L42), [tools/ShellPolicy.kt](../app/src/main/java/com/kyrope/aht/tools/ShellPolicy.kt)#L8-L47), [ui/common/BiometricAuth.kt](../app/src/main/java/com/kyrope/aht/ui/common/BiometricAuth.kt)#L12-L113), [data/KeyStoreManager.kt](../app/src/main/java/com/kyrope/aht/data/KeyStoreManager.kt)#L9-L42), [data/ScreenshotPolicy.kt](../app/src/main/java/com/kyrope/aht/data/ScreenshotPolicy.kt)#L6-L45), [MainActivity.kt](../app/src/main/java/com/kyrope/aht/MainActivity.kt)#L116-L283), [AndroidManifest.xml](../app/src/main/AndroidManifest.xml)#L66-L78), [res/xml/backup_rules.xml](../app/src/main/res/xml/backup_rules.xml)#L1-L20), [res/xml/data_extraction_rules.xml](../app/src/main/res/xml/data_extraction_rules.xml)#L1-L38), [artifacts/ArtifactSandbox.kt](../app/src/main/java/com/kyrope/aht/artifacts/ArtifactSandbox.kt)#L5-L44), [artifacts/ArtifactWebView.kt](../app/src/main/java/com/kyrope/aht/artifacts/ArtifactWebView.kt)#L25-L96), [workspace/WorkspaceFs.kt](../app/src/main/java/com/kyrope/aht/workspace/WorkspaceFs.kt)#L95-L108), [tools/PublicHttpAddresses.kt](../app/src/main/java/com/kyrope/aht/tools/PublicHttpAddresses.kt)#L7-L38)
+Sources: [agent/AgentEngine.kt](../app/src/main/java/com/kyrope/ahr/agent/AgentEngine.kt)#L42-L68), [agent/AgentEngine.kt](../app/src/main/java/com/kyrope/ahr/agent/AgentEngine.kt)#L1187-L1382), [agent/RunManager.kt](../app/src/main/java/com/kyrope/ahr/agent/RunManager.kt)#L1017-L1040), [agent/RememberedGrants.kt](../app/src/main/java/com/kyrope/ahr/agent/RememberedGrants.kt)#L7-L42), [tools/ShellPolicy.kt](../app/src/main/java/com/kyrope/ahr/tools/ShellPolicy.kt)#L8-L47), [ui/common/BiometricAuth.kt](../app/src/main/java/com/kyrope/ahr/ui/common/BiometricAuth.kt)#L12-L113), [data/KeyStoreManager.kt](../app/src/main/java/com/kyrope/ahr/data/KeyStoreManager.kt)#L9-L42), [data/ScreenshotPolicy.kt](../app/src/main/java/com/kyrope/ahr/data/ScreenshotPolicy.kt)#L6-L45), [MainActivity.kt](../app/src/main/java/com/kyrope/ahr/MainActivity.kt)#L116-L283), [AndroidManifest.xml](../app/src/main/AndroidManifest.xml)#L66-L78), [res/xml/backup_rules.xml](../app/src/main/res/xml/backup_rules.xml)#L1-L20), [res/xml/data_extraction_rules.xml](../app/src/main/res/xml/data_extraction_rules.xml)#L1-L38), [artifacts/ArtifactSandbox.kt](../app/src/main/java/com/kyrope/ahr/artifacts/ArtifactSandbox.kt)#L5-L44), [artifacts/ArtifactWebView.kt](../app/src/main/java/com/kyrope/ahr/artifacts/ArtifactWebView.kt)#L25-L96), [workspace/WorkspaceFs.kt](../app/src/main/java/com/kyrope/ahr/workspace/WorkspaceFs.kt)#L95-L108), [tools/PublicHttpAddresses.kt](../app/src/main/java/com/kyrope/ahr/tools/PublicHttpAddresses.kt)#L7-L38)
 
 ## Source files
 
-- `app/src/main/java/com/kyrope/aht/agent/AgentEngine.kt`
-- `app/src/main/java/com/kyrope/aht/agent/RunManager.kt`
-- `app/src/main/java/com/kyrope/aht/agent/RememberedGrants.kt`
-- `app/src/main/java/com/kyrope/aht/tools/ShellPolicy.kt`
-- `app/src/main/java/com/kyrope/aht/tools/InteractiveTools.kt`
-- `app/src/main/java/com/kyrope/aht/tools/WorkspaceToolRouting.kt`
-- `app/src/main/java/com/kyrope/aht/tools/PublicHttpAddresses.kt`
-- `app/src/main/java/com/kyrope/aht/tools/NetTools.kt`
-- `app/src/main/java/com/kyrope/aht/ui/common/BiometricAuth.kt`
-- `app/src/main/java/com/kyrope/aht/ui/common/SecureScreenEffect.kt`
-- `app/src/main/java/com/kyrope/aht/ui/settings/AgentBehaviorSection.kt`
-- `app/src/main/java/com/kyrope/aht/ui/settings/RememberedPermissionsSection.kt`
-- `app/src/main/java/com/kyrope/aht/ui/settings/SettingsBackupSection.kt`
-- `app/src/main/java/com/kyrope/aht/ui/ChatWorkspaceScreen.kt`
-- `app/src/main/java/com/kyrope/aht/ui/chat/components/ActionCards.kt`
-- `app/src/main/java/com/kyrope/aht/data/KeyStoreManager.kt`
-- `app/src/main/java/com/kyrope/aht/data/ScreenshotPolicy.kt`
-- `app/src/main/java/com/kyrope/aht/workspace/WorkspaceFs.kt`
-- `app/src/main/java/com/kyrope/aht/workspace/ChatWorkspaces.kt`
-- `app/src/main/java/com/kyrope/aht/artifacts/ArtifactSandbox.kt`
-- `app/src/main/java/com/kyrope/aht/artifacts/ArtifactWebView.kt`
-- `app/src/main/java/com/kyrope/aht/browser/BrowserController.kt`
-- `app/src/main/java/com/kyrope/aht/MainActivity.kt`
+- `app/src/main/java/com/kyrope/ahr/agent/AgentEngine.kt`
+- `app/src/main/java/com/kyrope/ahr/agent/RunManager.kt`
+- `app/src/main/java/com/kyrope/ahr/agent/RememberedGrants.kt`
+- `app/src/main/java/com/kyrope/ahr/tools/ShellPolicy.kt`
+- `app/src/main/java/com/kyrope/ahr/tools/InteractiveTools.kt`
+- `app/src/main/java/com/kyrope/ahr/tools/WorkspaceToolRouting.kt`
+- `app/src/main/java/com/kyrope/ahr/tools/PublicHttpAddresses.kt`
+- `app/src/main/java/com/kyrope/ahr/tools/NetTools.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/common/BiometricAuth.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/common/SecureScreenEffect.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/settings/AgentBehaviorSection.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/settings/RememberedPermissionsSection.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/settings/SettingsBackupSection.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/ChatWorkspaceScreen.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/chat/components/ActionCards.kt`
+- `app/src/main/java/com/kyrope/ahr/data/KeyStoreManager.kt`
+- `app/src/main/java/com/kyrope/ahr/data/ScreenshotPolicy.kt`
+- `app/src/main/java/com/kyrope/ahr/workspace/WorkspaceFs.kt`
+- `app/src/main/java/com/kyrope/ahr/workspace/ChatWorkspaces.kt`
+- `app/src/main/java/com/kyrope/ahr/artifacts/ArtifactSandbox.kt`
+- `app/src/main/java/com/kyrope/ahr/artifacts/ArtifactWebView.kt`
+- `app/src/main/java/com/kyrope/ahr/browser/BrowserController.kt`
+- `app/src/main/java/com/kyrope/ahr/MainActivity.kt`
 - `app/src/main/AndroidManifest.xml`
 - `app/src/main/res/xml/backup_rules.xml`
 - `app/src/main/res/xml/data_extraction_rules.xml`

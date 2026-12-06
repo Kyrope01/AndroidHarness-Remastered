@@ -103,19 +103,19 @@ Previews are not persisted. `Diff.unified` output is recomputed from the entity'
 - `apply_patch` approval previews are the raw patch text capped at 6000 characters (`agent/AgentEngine.kt:1643`), not a computed resulting diff. The approval card therefore shows the patch, not the post-apply file.
 - `ApplyPatchTool.Hunk.context` is populated as `emptyList()` by the parser and never used. Context matching is driven entirely by `Hunk.lines`, so the field is dead state rather than a supported structure.
 
-Sources: [app/src/main/java/com/kyrope/aht/tools/PatchTools.kt](../app/src/main/java/com/kyrope/aht/tools/PatchTools.kt)#L92-L216), [app/src/main/java/com/kyrope/aht/tools/FuzzyEdit.kt](../app/src/main/java/com/kyrope/aht/tools/FuzzyEdit.kt)#L18-L95), [app/src/main/java/com/kyrope/aht/core/Diff.kt](../app/src/main/java/com/kyrope/aht/core/Diff.kt)#L38-L316), [app/src/main/java/com/kyrope/aht/agent/AgentEngine.kt](../app/src/main/java/com/kyrope/aht/agent/AgentEngine.kt)#L1533-L1644)
+Sources: [app/src/main/java/com/kyrope/ahr/tools/PatchTools.kt](../app/src/main/java/com/kyrope/ahr/tools/PatchTools.kt)#L92-L216), [app/src/main/java/com/kyrope/ahr/tools/FuzzyEdit.kt](../app/src/main/java/com/kyrope/ahr/tools/FuzzyEdit.kt)#L18-L95), [app/src/main/java/com/kyrope/ahr/core/Diff.kt](../app/src/main/java/com/kyrope/ahr/core/Diff.kt)#L38-L316), [app/src/main/java/com/kyrope/ahr/agent/AgentEngine.kt](../app/src/main/java/com/kyrope/ahr/agent/AgentEngine.kt)#L1533-L1644)
 
 ## Source files
 
-- `app/src/main/java/com/kyrope/aht/tools/PatchTools.kt`
-- `app/src/main/java/com/kyrope/aht/tools/FuzzyEdit.kt`
-- `app/src/main/java/com/kyrope/aht/core/Diff.kt`
-- `app/src/main/java/com/kyrope/aht/tools/FileTools.kt`
-- `app/src/main/java/com/kyrope/aht/tools/MoreTools.kt`
-- `app/src/main/java/com/kyrope/aht/tools/Tool.kt`
-- `app/src/main/java/com/kyrope/aht/agent/AgentEngine.kt`
-- `app/src/main/java/com/kyrope/aht/agent/RunManager.kt`
-- `app/src/main/java/com/kyrope/aht/data/SessionRepository.kt`
-- `app/src/main/java/com/kyrope/aht/ui/files/ChangesScreen.kt`
-- `app/src/main/java/com/kyrope/aht/ui/chat/ChatViewModel.kt`
-- `app/src/main/java/com/kyrope/aht/workspace/WorkspaceFs.kt`
+- `app/src/main/java/com/kyrope/ahr/tools/PatchTools.kt`
+- `app/src/main/java/com/kyrope/ahr/tools/FuzzyEdit.kt`
+- `app/src/main/java/com/kyrope/ahr/core/Diff.kt`
+- `app/src/main/java/com/kyrope/ahr/tools/FileTools.kt`
+- `app/src/main/java/com/kyrope/ahr/tools/MoreTools.kt`
+- `app/src/main/java/com/kyrope/ahr/tools/Tool.kt`
+- `app/src/main/java/com/kyrope/ahr/agent/AgentEngine.kt`
+- `app/src/main/java/com/kyrope/ahr/agent/RunManager.kt`
+- `app/src/main/java/com/kyrope/ahr/data/SessionRepository.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/files/ChangesScreen.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/chat/ChatViewModel.kt`
+- `app/src/main/java/com/kyrope/ahr/workspace/WorkspaceFs.kt`

@@ -150,18 +150,18 @@ The label combines setup, runtime and pairing state: pairing candidate, waiting 
 - There is no attachment, image or voice message support in either direction; Telegram is text, buttons and callback queries only.
 - The runtime label is derived from text matching on `action` ("approval", "answer"), not from a typed enum (`TelegramGateway.kt:13-15`).
 
-Sources: [telegram/TelegramGateway.kt](../app/src/main/java/com/kyrope/aht/telegram/TelegramGateway.kt)#L19-L433), [telegram/TelegramGatewayStore.kt](../app/src/main/java/com/kyrope/aht/telegram/TelegramGatewayStore.kt)#L53-L145), [telegram/TelegramManager.kt](../app/src/main/java/com/kyrope/aht/telegram/TelegramManager.kt)#L14-L179), [telegram/TelegramSetupRepository.kt](../app/src/main/java/com/kyrope/aht/telegram/TelegramSetupRepository.kt)#L12-L169), [telegram/TelegramBotClient.kt](../app/src/main/java/com/kyrope/aht/telegram/TelegramBotClient.kt)#L37-L171), [telegram/TelegramAgentBridge.kt](../app/src/main/java/com/kyrope/aht/telegram/TelegramAgentBridge.kt)#L21-L156), [telegram/TelegramService.kt](../app/src/main/java/com/kyrope/aht/telegram/TelegramService.kt)#L19-L98), [ui/settings/TelegramSection.kt](../app/src/main/java/com/kyrope/aht/ui/settings/TelegramSection.kt)#L66-L334)
+Sources: [telegram/TelegramGateway.kt](../app/src/main/java/com/kyrope/ahr/telegram/TelegramGateway.kt)#L19-L433), [telegram/TelegramGatewayStore.kt](../app/src/main/java/com/kyrope/ahr/telegram/TelegramGatewayStore.kt)#L53-L145), [telegram/TelegramManager.kt](../app/src/main/java/com/kyrope/ahr/telegram/TelegramManager.kt)#L14-L179), [telegram/TelegramSetupRepository.kt](../app/src/main/java/com/kyrope/ahr/telegram/TelegramSetupRepository.kt)#L12-L169), [telegram/TelegramBotClient.kt](../app/src/main/java/com/kyrope/ahr/telegram/TelegramBotClient.kt)#L37-L171), [telegram/TelegramAgentBridge.kt](../app/src/main/java/com/kyrope/ahr/telegram/TelegramAgentBridge.kt)#L21-L156), [telegram/TelegramService.kt](../app/src/main/java/com/kyrope/ahr/telegram/TelegramService.kt)#L19-L98), [ui/settings/TelegramSection.kt](../app/src/main/java/com/kyrope/ahr/ui/settings/TelegramSection.kt)#L66-L334)
 
 ## Source files
 
-- `app/src/main/java/com/kyrope/aht/telegram/TelegramGateway.kt`
-- `app/src/main/java/com/kyrope/aht/telegram/TelegramGatewayStore.kt`
-- `app/src/main/java/com/kyrope/aht/telegram/TelegramManager.kt`
-- `app/src/main/java/com/kyrope/aht/telegram/TelegramSetupRepository.kt`
-- `app/src/main/java/com/kyrope/aht/telegram/TelegramBotClient.kt`
-- `app/src/main/java/com/kyrope/aht/telegram/TelegramAgentBridge.kt`
-- `app/src/main/java/com/kyrope/aht/telegram/TelegramService.kt`
-- `app/src/main/java/com/kyrope/aht/telegram/TelegramFormatting.kt`
-- `app/src/main/java/com/kyrope/aht/ui/settings/TelegramSection.kt`
-- `app/src/main/java/com/kyrope/aht/data/KeyStoreManager.kt`
+- `app/src/main/java/com/kyrope/ahr/telegram/TelegramGateway.kt`
+- `app/src/main/java/com/kyrope/ahr/telegram/TelegramGatewayStore.kt`
+- `app/src/main/java/com/kyrope/ahr/telegram/TelegramManager.kt`
+- `app/src/main/java/com/kyrope/ahr/telegram/TelegramSetupRepository.kt`
+- `app/src/main/java/com/kyrope/ahr/telegram/TelegramBotClient.kt`
+- `app/src/main/java/com/kyrope/ahr/telegram/TelegramAgentBridge.kt`
+- `app/src/main/java/com/kyrope/ahr/telegram/TelegramService.kt`
+- `app/src/main/java/com/kyrope/ahr/telegram/TelegramFormatting.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/settings/TelegramSection.kt`
+- `app/src/main/java/com/kyrope/ahr/data/KeyStoreManager.kt`
 - `app/src/main/AndroidManifest.xml`

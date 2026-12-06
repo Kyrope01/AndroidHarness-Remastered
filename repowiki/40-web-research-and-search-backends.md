@@ -110,21 +110,21 @@ Budgets are per turn, not persisted. `SearchSourceBudget` is created when a run 
 - Tavily search requests never send language or country, even when the caller supplies them. Only freshness and the deep flag change the payload.
 - `SearchSourceBudget` has no persistence. Restarting the app or starting a new turn resets the source and read counters.
 
-Sources: [app/src/main/java/com/kyrope/aht/tools/SearchBackends.kt](../app/src/main/java/com/kyrope/aht/tools/SearchBackends.kt)#L25-L541), [app/src/main/java/com/kyrope/aht/tools/SearchBudget.kt](../app/src/main/java/com/kyrope/aht/tools/SearchBudget.kt)#L11-L108), [app/src/main/java/com/kyrope/aht/tools/ResearchHttp.kt](../app/src/main/java/com/kyrope/aht/tools/ResearchHttp.kt)#L28-L160), [app/src/main/java/com/kyrope/aht/tools/MoreTools.kt](../app/src/main/java/com/kyrope/aht/tools/MoreTools.kt)#L219-L356)
+Sources: [app/src/main/java/com/kyrope/ahr/tools/SearchBackends.kt](../app/src/main/java/com/kyrope/ahr/tools/SearchBackends.kt)#L25-L541), [app/src/main/java/com/kyrope/ahr/tools/SearchBudget.kt](../app/src/main/java/com/kyrope/ahr/tools/SearchBudget.kt)#L11-L108), [app/src/main/java/com/kyrope/ahr/tools/ResearchHttp.kt](../app/src/main/java/com/kyrope/ahr/tools/ResearchHttp.kt)#L28-L160), [app/src/main/java/com/kyrope/ahr/tools/MoreTools.kt](../app/src/main/java/com/kyrope/ahr/tools/MoreTools.kt)#L219-L356)
 
 ## Source files
 
-- `app/src/main/java/com/kyrope/aht/tools/SearchBackends.kt`
-- `app/src/main/java/com/kyrope/aht/tools/SearchBudget.kt`
-- `app/src/main/java/com/kyrope/aht/tools/ResearchHttp.kt`
-- `app/src/main/java/com/kyrope/aht/tools/TavilyPageReader.kt`
-- `app/src/main/java/com/kyrope/aht/tools/StructuredPageText.kt`
-- `app/src/main/java/com/kyrope/aht/tools/WebSearchText.kt`
-- `app/src/main/java/com/kyrope/aht/tools/PageImages.kt`
-- `app/src/main/java/com/kyrope/aht/tools/NetTools.kt`
-- `app/src/main/java/com/kyrope/aht/tools/MoreTools.kt`
-- `app/src/main/java/com/kyrope/aht/core/ResearchReceipt.kt`
-- `app/src/main/java/com/kyrope/aht/data/SearchDepth.kt`
-- `app/src/main/java/com/kyrope/aht/data/SettingsRepository.kt`
-- `app/src/main/java/com/kyrope/aht/HarnessApp.kt`
-- `app/src/main/java/com/kyrope/aht/agent/AgentEngine.kt`
+- `app/src/main/java/com/kyrope/ahr/tools/SearchBackends.kt`
+- `app/src/main/java/com/kyrope/ahr/tools/SearchBudget.kt`
+- `app/src/main/java/com/kyrope/ahr/tools/ResearchHttp.kt`
+- `app/src/main/java/com/kyrope/ahr/tools/TavilyPageReader.kt`
+- `app/src/main/java/com/kyrope/ahr/tools/StructuredPageText.kt`
+- `app/src/main/java/com/kyrope/ahr/tools/WebSearchText.kt`
+- `app/src/main/java/com/kyrope/ahr/tools/PageImages.kt`
+- `app/src/main/java/com/kyrope/ahr/tools/NetTools.kt`
+- `app/src/main/java/com/kyrope/ahr/tools/MoreTools.kt`
+- `app/src/main/java/com/kyrope/ahr/core/ResearchReceipt.kt`
+- `app/src/main/java/com/kyrope/ahr/data/SearchDepth.kt`
+- `app/src/main/java/com/kyrope/ahr/data/SettingsRepository.kt`
+- `app/src/main/java/com/kyrope/ahr/HarnessApp.kt`
+- `app/src/main/java/com/kyrope/ahr/agent/AgentEngine.kt`

@@ -151,22 +151,22 @@ The editor has two modes. Ask AI keeps a turn list and needs a draft before Save
 - `AutomationStatus.FAILED` is defined and rendered as a problem state, but no code path assigns it; verification exhaustion and exceptions use `BLOCKED` (`AutomationRepository.kt:15`; `AutomationManager.kt:307`, `338`).
 - `FEATURES.md:65` describes a "cron-like schedule", but the implementation supports only manual, once, hourly and daily (`AutomationRepository.kt:11-12`).
 
-Sources: [automation/AutomationRepository.kt](../app/src/main/java/com/kyrope/aht/automation/AutomationRepository.kt)#L11-L134), [automation/AutomationManager.kt](../app/src/main/java/com/kyrope/aht/automation/AutomationManager.kt)#L18-L363), [automation/AutomationWorker.kt](../app/src/main/java/com/kyrope/aht/automation/AutomationWorker.kt)#L17-L74), [automation/AutomationNetwork.kt](../app/src/main/java/com/kyrope/aht/automation/AutomationNetwork.kt)#L10-L42), [automation/AutomationRecovery.kt](../app/src/main/java/com/kyrope/aht/automation/AutomationRecovery.kt)#L5-L13), [automation/AutomationAiPlanner.kt](../app/src/main/java/com/kyrope/aht/automation/AutomationAiPlanner.kt)#L22-L201), [ui/automation/AutomationScreen.kt](../app/src/main/java/com/kyrope/aht/ui/automation/AutomationScreen.kt)#L70-L654)
+Sources: [automation/AutomationRepository.kt](../app/src/main/java/com/kyrope/ahr/automation/AutomationRepository.kt)#L11-L134), [automation/AutomationManager.kt](../app/src/main/java/com/kyrope/ahr/automation/AutomationManager.kt)#L18-L363), [automation/AutomationWorker.kt](../app/src/main/java/com/kyrope/ahr/automation/AutomationWorker.kt)#L17-L74), [automation/AutomationNetwork.kt](../app/src/main/java/com/kyrope/ahr/automation/AutomationNetwork.kt)#L10-L42), [automation/AutomationRecovery.kt](../app/src/main/java/com/kyrope/ahr/automation/AutomationRecovery.kt)#L5-L13), [automation/AutomationAiPlanner.kt](../app/src/main/java/com/kyrope/ahr/automation/AutomationAiPlanner.kt)#L22-L201), [ui/automation/AutomationScreen.kt](../app/src/main/java/com/kyrope/ahr/ui/automation/AutomationScreen.kt)#L70-L654)
 
 ## Source files
 
-- `app/src/main/java/com/kyrope/aht/automation/AutomationRepository.kt`
-- `app/src/main/java/com/kyrope/aht/automation/AutomationManager.kt`
-- `app/src/main/java/com/kyrope/aht/automation/AutomationWorker.kt`
-- `app/src/main/java/com/kyrope/aht/automation/AutomationNetwork.kt`
-- `app/src/main/java/com/kyrope/aht/automation/AutomationRecovery.kt`
-- `app/src/main/java/com/kyrope/aht/automation/AutomationAiPlanner.kt`
-- `app/src/main/java/com/kyrope/aht/automation/AutomationActionReceiver.kt`
-- `app/src/main/java/com/kyrope/aht/ui/automation/AutomationScreen.kt`
-- `app/src/main/java/com/kyrope/aht/ui/automation/ScheduleMessageSheet.kt`
-- `app/src/main/java/com/kyrope/aht/ui/automation/ScheduledMessageRow.kt`
-- `app/src/main/java/com/kyrope/aht/agent/RunManager.kt`
-- `app/src/main/java/com/kyrope/aht/workspace/ProjectDeletion.kt`
-- `app/src/main/java/com/kyrope/aht/ui/AppNav.kt`
-- `app/src/main/java/com/kyrope/aht/ui/chat/ChatScreen.kt`
+- `app/src/main/java/com/kyrope/ahr/automation/AutomationRepository.kt`
+- `app/src/main/java/com/kyrope/ahr/automation/AutomationManager.kt`
+- `app/src/main/java/com/kyrope/ahr/automation/AutomationWorker.kt`
+- `app/src/main/java/com/kyrope/ahr/automation/AutomationNetwork.kt`
+- `app/src/main/java/com/kyrope/ahr/automation/AutomationRecovery.kt`
+- `app/src/main/java/com/kyrope/ahr/automation/AutomationAiPlanner.kt`
+- `app/src/main/java/com/kyrope/ahr/automation/AutomationActionReceiver.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/automation/AutomationScreen.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/automation/ScheduleMessageSheet.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/automation/ScheduledMessageRow.kt`
+- `app/src/main/java/com/kyrope/ahr/agent/RunManager.kt`
+- `app/src/main/java/com/kyrope/ahr/workspace/ProjectDeletion.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/AppNav.kt`
+- `app/src/main/java/com/kyrope/ahr/ui/chat/ChatScreen.kt`
 - `app/src/main/AndroidManifest.xml`
