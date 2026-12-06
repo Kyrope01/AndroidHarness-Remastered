@@ -339,10 +339,9 @@ fun AppNav(container: AppContainer) {
     androidx.compose.runtime.LaunchedEffect(Unit) {
         container.pendingSessionId.collect { sid -> nav.navigateToConversation("chat/$sid") }
     }
-    // Every app open pulls chats that arrived through Google Drive and retries
-    // uploads that failed while away. No-op unless Sync Chats is on.
+    // Pull new chats and retry failed uploads whenever the app opens.
     androidx.compose.runtime.LaunchedEffect(container) {
-        container.drive.syncOnAppOpen()
+        container.chatSync.syncOnAppOpen()
     }
     androidx.compose.runtime.LaunchedEffect(container) {
         container.pendingImportedWorkspace.collect { projectId ->

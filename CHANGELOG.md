@@ -4,11 +4,7 @@
 
 ### Added
 
-- **Google Drive & Sync:** Settings gains a Google Drive & Sync page that links a Google account through a Custom Tab, keeps credentials in the app's KeyStore-backed prefs, and stores everything in a single AndroidHarness folder in that account's Drive. Sync Chats uploads each chat as its own archive with a timestamp record beside it and merges the other direction: chats this phone is missing arrive complete with images and usage stats, chats both sides have are replaced only when the other device changed them later, and chats are never deleted. Uploads run when an answer finishes and on every app open, with failed uploads retried on the next sync. The workspace switcher offers Upload to Drive, copying a workspace into AndroidHarness/workspaces with its folder structure.
-
-### Changed
-
-- The source, native and application package is now `com.kyrope.ahr` (debug builds use `com.kyrope.ahr.debug`), correcting the former `aht` spelling throughout code, tests and documentation.
+- **Chat Sync across devices**: Settings → Chat Sync links devices with a one-time code, with no account or password to create. The first device starts a private group and the others join it by typing the code; chats then merge in both directions, a chat that only one device has arrives on the others, a chat both sides changed is replaced only when the newer copy is from elsewhere, and nothing is ever deleted. Each chat is synced again as soon as its reply finishes and whenever the app opens, and uploads that could not reach the server are retried on the next sync. Syncs run over anonymous sign-in and Firestore rules that keep every chat readable only inside the group, and the rules the project needs ship in firestore.rules.
 
 ## 4.1 (2026-11-25)
 

@@ -27,10 +27,10 @@ val githubBuildProperties = Properties().apply {
 // Load only from the ignored local build settings; never from public CI variables.
 // Device Flow never embeds an OAuth client secret or auth backend.
 val githubClientId = githubBuildProperties.getProperty("GITHUB_CLIENT_ID", "")
-// Google Drive & Sync sign-in uses the same ignored local settings file; the
-// desktop OAuth client is registered by whoever owns the build, never public CI.
-val driveClientId = githubBuildProperties.getProperty("DRIVE_CLIENT_ID", "")
-val driveClientSecret = githubBuildProperties.getProperty("DRIVE_CLIENT_SECRET", "")
+// Firebase identifies the app to its REST services. This is a public project
+// identifier, not a user credential; access is still enforced by server rules.
+val firebaseWebApiKey = githubBuildProperties.getProperty("FIREBASE_WEB_API_KEY", "")
+val firebaseProjectId = githubBuildProperties.getProperty("FIREBASE_PROJECT_ID", "")
 val distributionChannel = providers.gradleProperty("distribution").getOrElse("github")
 require(distributionChannel in setOf("github", "play")) { "distribution must be github or play" }
 require(githubClientId.matches(Regex("[A-Za-z0-9]*"))) { "Invalid GitHub OAuth Client ID" }
@@ -69,8 +69,8 @@ android {
         versionCode = 41
         versionName = "4.1"
         buildConfigField("String", "GITHUB_CLIENT_ID", "\"$githubClientId\"")
-        buildConfigField("String", "DRIVE_CLIENT_ID", "\"$driveClientId\"")
-        buildConfigField("String", "DRIVE_CLIENT_SECRET", "\"$driveClientSecret\"")
+        buildConfigField("String", "FIREBASE_WEB_API_KEY", "\"$firebaseWebApiKey\"")
+        buildConfigField("String", "FIREBASE_PROJECT_ID", "\"$firebaseProjectId\"")
         buildConfigField("boolean", "PLAY_DISTRIBUTION", (distributionChannel == "play").toString())
         if (hasNdk) {
             ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64") }

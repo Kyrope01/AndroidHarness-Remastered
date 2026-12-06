@@ -235,12 +235,12 @@ data class AppSettings(
     val subagentsEnabled: Boolean = true,
     /** Lets the agent show a card with buttons to Android's storage access pages. Never grants anything itself. */
     val storageAccessCards: Boolean = true,
-    /** Google Drive & Sync: chats upload and merge in the AndroidHarness folder on their own. */
-    val syncChatsToDrive: Boolean = false,
-    /** When the last Google Drive chat sync finished, 0 when it never ran. */
-    val driveLastChatSync: Long = 0L,
-    /** Chats whose upload to Google Drive failed and must be retried. */
-    val drivePendingChatUploads: Set<String> = emptySet(),
+    /** Anonymous, code-linked chat sync across this user's devices. */
+    val chatSyncEnabled: Boolean = false,
+    /** When the last chat sync finished, 0 when it never ran. */
+    val chatSyncLastSynced: Long = 0L,
+    /** Chats whose upload failed and must be retried. */
+    val chatSyncPendingUploads: Set<String> = emptySet(),
     /** Seconds a stream may stay silent before the run pauses with a stall error. */
     val streamStallTimeoutSeconds: Int = com.kyrope.ahr.agent.StreamRetrier.DEFAULT_STALL_TIMEOUT_SECONDS,
     /**
@@ -483,9 +483,9 @@ class SettingsRepository(private val context: Context) {
         val SHOW_TODO_LIST = booleanPreferencesKey("show_todo_list")
         val SUBAGENTS_ENABLED = booleanPreferencesKey("subagents_enabled")
         val STORAGE_ACCESS_CARDS = booleanPreferencesKey("storage_access_cards")
-        val SYNC_CHATS_TO_DRIVE = booleanPreferencesKey("sync_chats_to_drive")
-        val DRIVE_LAST_CHAT_SYNC = longPreferencesKey("drive_last_chat_sync")
-        val DRIVE_PENDING_CHAT_UPLOADS = stringSetPreferencesKey("drive_pending_chat_uploads")
+        val CHAT_SYNC_ENABLED = booleanPreferencesKey("chat_sync_enabled")
+        val CHAT_SYNC_LAST_SYNCED = longPreferencesKey("chat_sync_last_synced")
+        val CHAT_SYNC_PENDING_UPLOADS = stringSetPreferencesKey("chat_sync_pending_uploads")
         val STREAM_STALL_TIMEOUT_SECONDS = intPreferencesKey("stream_stall_timeout_seconds")
         val STREAM_FILE_WRITES_AS_TEXT = booleanPreferencesKey("stream_file_writes_as_text")
         val BUFFERED_TOOL_CALL_MODELS = stringSetPreferencesKey("buffered_tool_call_models")
@@ -655,9 +655,9 @@ class SettingsRepository(private val context: Context) {
             showTodoList = prefs[Keys.SHOW_TODO_LIST] ?: true,
             subagentsEnabled = prefs[Keys.SUBAGENTS_ENABLED] ?: true,
             storageAccessCards = prefs[Keys.STORAGE_ACCESS_CARDS] ?: true,
-            syncChatsToDrive = prefs[Keys.SYNC_CHATS_TO_DRIVE] ?: false,
-            driveLastChatSync = prefs[Keys.DRIVE_LAST_CHAT_SYNC] ?: 0L,
-            drivePendingChatUploads = prefs[Keys.DRIVE_PENDING_CHAT_UPLOADS] ?: emptySet(),
+            chatSyncEnabled = prefs[Keys.CHAT_SYNC_ENABLED] ?: false,
+            chatSyncLastSynced = prefs[Keys.CHAT_SYNC_LAST_SYNCED] ?: 0L,
+            chatSyncPendingUploads = prefs[Keys.CHAT_SYNC_PENDING_UPLOADS] ?: emptySet(),
             streamStallTimeoutSeconds = prefs[Keys.STREAM_STALL_TIMEOUT_SECONDS]
                 ?: com.kyrope.ahr.agent.StreamRetrier.DEFAULT_STALL_TIMEOUT_SECONDS,
             streamFileWritesAsText = prefs[Keys.STREAM_FILE_WRITES_AS_TEXT] ?: true,
@@ -856,17 +856,17 @@ class SettingsRepository(private val context: Context) {
         context.settingsStore.edit { it[Keys.STORAGE_ACCESS_CARDS] = enabled }
     }
 
-    suspend fun setSyncChatsToDrive(enabled: Boolean) {
-        context.settingsStore.edit { it[Keys.SYNC_CHATS_TO_DRIVE] = enabled }
+    suspend fun setChatSyncEnabled(enabled: Boolean) {
+        context.settingsStore.edit { it[Keys.CHAT_SYNC_ENABLED] = enabled }
     }
 
-    suspend fun setDriveLastChatSync(at: Long) {
-        context.settingsStore.edit { it[Keys.DRIVE_LAST_CHAT_SYNC] = at }
+    suspend fun setChatSyncLastSynced(at: Long) {
+        context.settingsStore.edit { it[Keys.CHAT_SYNC_LAST_SYNCED] = at }
     }
 
-    suspend fun setDrivePendingChatUploads(ids: Set<String>) {
+    suspend fun setChatSyncPendingUploads(ids: Set<String>) {
         context.settingsStore.edit {
-            if (ids.isEmpty()) it.remove(Keys.DRIVE_PENDING_CHAT_UPLOADS) else it[Keys.DRIVE_PENDING_CHAT_UPLOADS] = ids
+            if (ids.isEmpty()) it.remove(Keys.CHAT_SYNC_PENDING_UPLOADS) else it[Keys.CHAT_SYNC_PENDING_UPLOADS] = ids
         }
     }
 

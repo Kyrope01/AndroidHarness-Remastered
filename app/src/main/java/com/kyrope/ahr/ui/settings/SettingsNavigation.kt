@@ -72,11 +72,11 @@ internal enum class SettingsPage(
         R.string.settings_group_integrations,
         "oauth login git pat token scopes import commit push preset automation",
     ),
-    GOOGLE_DRIVE(
-        R.string.settings_page_google_drive_title,
-        R.string.settings_page_google_drive_desc,
+    CHAT_SYNC(
+        R.string.settings_page_chat_sync_title,
+        R.string.settings_page_chat_sync_desc,
         R.string.settings_group_integrations,
-        "google drive sync chats across devices backup upload sign in oauth folder androidharness workspace copy",
+        "chat sync devices link qr code anonymous firebase conversations backup",
     ),
     CONNECTED_ACCOUNTS(
         R.string.settings_page_accounts_title,
@@ -312,7 +312,7 @@ internal val settingsHomePages = listOf(
     SettingsPage.ASSISTANT,
     SettingsPage.MODELS, SettingsPage.CONNECTED_ACCOUNTS, SettingsPage.LOCAL_MODELS, SettingsPage.NINE_ROUTER,
     SettingsPage.CHAT_OPTIONS, SettingsPage.CODING, SettingsPage.MEMORY, SettingsPage.VOICE, SettingsPage.LIVE_MODE,
-    SettingsPage.SEARCH, SettingsPage.MCP, SettingsPage.GITHUB, SettingsPage.TELEGRAM, SettingsPage.GOOGLE_DRIVE,
+    SettingsPage.SEARCH, SettingsPage.MCP, SettingsPage.GITHUB, SettingsPage.TELEGRAM, SettingsPage.CHAT_SYNC,
     SettingsPage.APPEARANCE, SettingsPage.LANGUAGE, SettingsPage.RUMBLE,
     SettingsPage.PRIVACY, SettingsPage.BACKGROUND, SettingsPage.STORAGE,
     SettingsPage.BACKUP, SettingsPage.SYNC, SettingsPage.FTP_SERVER, SettingsPage.USAGE,
@@ -448,7 +448,7 @@ internal fun settingsDeepLink(target: String): SettingsPage? = when (target) {
     "voice" -> SettingsPage.VOICE
     "live", "live-mode" -> SettingsPage.LIVE_MODE
     "telegram" -> SettingsPage.TELEGRAM
-    "google-drive", "drive", "google" -> SettingsPage.GOOGLE_DRIVE
+    "chat-sync", "device-sync", "link-device" -> SettingsPage.CHAT_SYNC
     "plugins", "plugin-manager" -> SettingsPage.PLUGINS
     "configuration", "config" -> SettingsPage.CONFIGURATION
     "agent" -> SettingsPage.AGENT

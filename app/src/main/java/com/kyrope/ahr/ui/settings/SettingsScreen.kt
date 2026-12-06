@@ -576,7 +576,7 @@ private fun SettingsScreenContent(
                         SettingsPage.MCP -> McpSection(container, onOpenPlugins = { openPage(SettingsPage.PLUGINS) },
                             onOpenConfiguration = { openPage(SettingsPage.CONFIGURATION) })
                         SettingsPage.TELEGRAM -> TelegramSection(container)
-                        SettingsPage.GOOGLE_DRIVE -> GoogleDriveSyncSection(container)
+                        SettingsPage.CHAT_SYNC -> ChatSyncSection(container)
                         SettingsPage.WORKSPACE -> {
                             RememberedPermissionsSection(container)
                             WorkspaceSection(

@@ -87,8 +87,8 @@ class ChatBackupManager(
     }
 
     /**
-     * The same backup as [exportTo], in memory instead of a file, for the Google
-     * Drive sync feature. A single chat archive is what one chat's upload carries.
+     * The same backup as [exportTo], in memory instead of a file. A single chat
+     * archive is what one chat's sync upload carries.
      */
     suspend fun archiveBytes(
         options: ExportOptions = ExportOptions(),
@@ -326,7 +326,7 @@ class ChatBackupManager(
     }
 
     /**
-     * Merges one chat that arrived from another device (Google Drive sync). A chat
+     * Merges one chat that arrived from another device. A chat
      * the phone does not have is added; a chat it has is replaced only when the
      * incoming copy changed later, and nothing is ever deleted. [images] carries
      * the archive's photo files under imagesDir, written only when missing.

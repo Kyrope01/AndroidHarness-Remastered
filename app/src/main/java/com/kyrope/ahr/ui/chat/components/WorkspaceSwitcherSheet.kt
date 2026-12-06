@@ -12,7 +12,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.DriveFileMove
-import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.CreateNewFolder
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Edit
@@ -20,9 +19,7 @@ import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -85,9 +82,6 @@ fun WorkspaceSwitcher(
     val workspaces by container.workspace.projects.collectAsStateWithLifecycle(initialValue = emptyList())
     val projects by container.workspace.workProjects.collectAsStateWithLifecycle(initialValue = emptyList())
     val chatProject by remember(sessionId) { container.workspace.workProjectForChat(sessionId) }.collectAsStateWithLifecycle(initialValue = null)
-    val driveState by container.drive.auth.state.collectAsStateWithLifecycle()
-    var driveUpload by remember { mutableStateOf<Pair<Int, Int>?>(null) }
-    var driveUploadNote by remember { mutableStateOf<String?>(null) }
     var stage by remember { mutableStateOf(SwitcherStage.LIST) }
     fun fail(e: Exception) = onError(e.message ?: context.getString(R.string.ui_could_not_add_workspace))
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
@@ -116,27 +110,6 @@ fun WorkspaceSwitcher(
                     catch (e: Exception) { fail(e) }
                 }
             },
-            onUploadToDrive = if (driveState.linked && currentWorkspaceId != null) ({
-                scope.launch {
-                    val project = workspaces.firstOrNull { it.id == currentWorkspaceId } ?: return@launch
-                    driveUploadNote = null
-                    driveUpload = 0 to 0
-                    try {
-                        val count = container.drive.uploadWorkspace(project.name, container.workspace.fsFor(project)) { done, total, _ ->
-                            driveUpload = done to total
-                        }
-                        driveUploadNote = context.getString(R.string.drive_upload_done, count)
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        fail(e)
-                    } finally {
-                        driveUpload = null
-                    }
-                }
-            }) else null,
-            driveUploading = driveUpload,
-            driveUploadNote = driveUploadNote,
         )
         SwitcherStage.ADD -> AddWorkspaceDialog(container, onDismiss = onDismiss,
             onPickSaf = { stage = SwitcherStage.PICKING; picker.launch(null) }, onSelected = { onSelect(it) }, activateWorkspace = sessionId == null)
@@ -181,11 +154,6 @@ private fun WorkspaceSwitcherSheet(
     onManage: (() -> Unit)?,
     onDismiss: () -> Unit,
     onDelete: (ProjectEntity) -> Unit,
-    /** Copies the workspace into the AndroidHarness folder in Google Drive. */
-    onUploadToDrive: (() -> Unit)? = null,
-    /** Files copied and the workspace total while the upload runs. */
-    driveUploading: Pair<Int, Int>? = null,
-    driveUploadNote: String? = null,
 ) {
     val context = LocalContext.current
     val scheme = MaterialTheme.colorScheme
@@ -243,29 +211,12 @@ private fun WorkspaceSwitcherSheet(
                             onNewProject?.let { add(Triple(Icons.Outlined.Layers, R.string.wp_new_project to (if (chat) R.string.wp_new_project_from_chat_sub else R.string.wp_new_project_sub), it)) }
                             onMoveToProject?.let { add(Triple(Icons.AutoMirrored.Outlined.DriveFileMove, R.string.wp_move_to_project to R.string.wp_move_to_project_sub, it)) }
                             onManage?.let { add(Triple(Icons.Outlined.Tune, R.string.wp_manage_workspaces to R.string.wp_manage_workspaces_sub, it)) }
-                            onUploadToDrive?.let { add(Triple(Icons.Outlined.Backup, R.string.drive_upload_workspace to R.string.drive_upload_workspace_sub, it)) }
                         }
                         item(key = "actions-gap") { ExpressiveSectionLabel(context.getString(R.string.wp_workspace_more)) }
                         itemsIndexed(actions, key = { _, it -> "action-${it.second.first}" }) { index, (icon, text, action) ->
                             ExpressiveListRow(index, actions.size, context.getString(text.first), subtitle = context.getString(text.second), onClick = action,
                                 leading = { ExpressiveIconBadge(icon, container = if (index == 0) scheme.primaryContainer else scheme.tertiaryContainer,
                                     tint = if (index == 0) scheme.onPrimaryContainer else scheme.onTertiaryContainer) })
-                        }
-                        if (driveUploading != null || driveUploadNote != null) {
-                            item(key = "drive-upload") {
-                                Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    if (driveUploading != null) {
-                                        LinearProgressIndicator(Modifier.fillMaxWidth())
-                                        Text(
-                                            context.getString(R.string.drive_uploading, driveUploading.first + 1, driveUploading.second),
-                                            style = MaterialTheme.typography.bodySmall,
-                                        )
-                                    }
-                                    driveUploadNote?.let {
-                                        Text(it, style = MaterialTheme.typography.bodySmall, color = scheme.primary)
-                                    }
-                                }
-                            }
                         }
                     }
                 }

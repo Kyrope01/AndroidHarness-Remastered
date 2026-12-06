@@ -73,7 +73,7 @@ class RunManager(
     private val canRun: suspend () -> Boolean = { true },
     /**
      * Runs once a turn reaches its end, with the session id, inside the run's
-     * non-cancellable cleanup. Used to push the finished chat to Google Drive.
+     * non-cancellable cleanup. Used to push the finished chat to the user's linked devices.
      */
     private val onTurnFinished: suspend (String) -> Unit = {},
 ) {
@@ -809,8 +809,8 @@ class RunManager(
                 }
                 mainRunningSessionIds.update { it - sid }
                 runningSessionIds.update { if (hasActiveSubagents(sid)) it else it - sid }
-                // The finished chat goes to Google Drive here, still inside the
-                // non-cancellable cleanup, so a sync survives the job ending.
+                // The finished chat syncs here, still inside the non-cancellable
+                // cleanup, so an upload survives the job ending.
                 runCatching { onTurnFinished(sid) }
                 synchronized(lock) {
                     turnIds.remove(sid)

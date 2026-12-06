@@ -230,10 +230,12 @@ class AppContainer(val appContext: Context) {
             com.kyrope.ahr.data.ConversationConfig.decode(destination.conversationJson), settings.settings.first())
     }
     val chatBackup by lazy { ChatBackupManager(db, appContext, workspace) }
-    /** Google Drive & Sync: sign-in, chat sync and workspace uploads. */
-    val drive by lazy {
-        com.kyrope.ahr.drive.DriveSyncManager(
-            auth = com.kyrope.ahr.drive.DriveAuth(appContext, keys),
+    /** Anonymous account linking and chat sync, with no sign-in required. */
+    val chatSync by lazy {
+        com.kyrope.ahr.chatsync.ChatSyncManager(
+            api = com.kyrope.ahr.chatsync.FirebaseSyncApi(
+                BuildConfig.FIREBASE_WEB_API_KEY, BuildConfig.FIREBASE_PROJECT_ID, keys,
+            ),
             chatBackup = chatBackup,
             settings = settings,
         )
@@ -473,8 +475,8 @@ class AppContainer(val appContext: Context) {
         repoMap = repoMap,
         chatModels = chatModels,
         canRun = runtimePolicy::canRun,
-        // A finished chat turn pushes itself to Google Drive when chat sync is on.
-        onTurnFinished = { sessionId -> drive.onChatTurnFinished(sessionId) },
+        // A finished chat turn pushes itself to the linked devices.
+        onTurnFinished = { sessionId -> chatSync.onChatTurnFinished(sessionId) },
     )
     val githubRepositories = com.kyrope.ahr.github.GitHubWorkspaces(this)
     val automation = com.kyrope.ahr.automation.AutomationManager(this)
