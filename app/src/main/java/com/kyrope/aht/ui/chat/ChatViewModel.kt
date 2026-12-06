@@ -1670,6 +1670,15 @@ class ChatViewModel(
                             _state.update { it.copy(attachments = it.attachments + stored.file.name) }
                         }
                     }
+                } else if (VideoFrames.isVideo(name, mime) && _state.value.conversation.isChat) {
+                    if (!active()) return@launch
+                    // Frames are images: a chat whose model cannot take them fails at the
+                    // provider, so refuse here with the same reason photos give.
+                    if (_state.value.imageInputSupport() == false && !_state.value.readImageText) {
+                        throw AttachmentProblem(AttachmentImportStatus.UNSUPPORTED,
+                            c.appContext.getString(R.string.chat_attachment_model_unsupported))
+                    }
+                    attachVideoFrames(uri, name, id, target)
                 } else {
                     val pdf = FileAttachments.isPdf(name, mime)
                     val pdfExtract = if (pdf) resolver.openInputStream(uri)?.use { PdfTextExtractor.extract(it) } else null
@@ -1815,6 +1824,40 @@ class ChatViewModel(
             }
             return ".harness/attachments/$unique" to copied
         } catch (e: Exception) { runCatching { node.delete() }; throw e }
+    }
+
+    /**
+     * Chat has no shell or file tools, so a video reaches the model the only way it can:
+     * as stills. Frames are sampled evenly, labelled with their timecode, and attached as
+     * ordinary images — the normal vision path (tray, image inventory, view_chat_image) applies.
+     */
+    private suspend fun attachVideoFrames(uri: Uri, name: String, importId: String, target: AttachTarget) {
+        val frames = VideoFrames.extract(c.appContext, uri)
+        if (frames.isEmpty()) {
+            throw AttachmentProblem(AttachmentImportStatus.FAILED,
+                c.appContext.getString(R.string.chat_attachment_failed))
+        }
+        val refs = frames.mapIndexed { index, frame ->
+            try {
+                val caption = "${name.take(120)} · frame ${index + 1}/${frames.size} @ ${VideoFrames.timecode(frame.timeMs)}"
+                c.images.saveFrame(frame.bitmap, caption)
+            } finally {
+                frame.bitmap.recycle()
+            }
+        }
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main.immediate) {
+            if (importsOf(target).any { it.id == importId }) {
+                if (target == AttachTarget.EDIT) {
+                    editAddedImages += refs.map { it.name }
+                    updateEditDraft { it.copy(images = it.images + refs) }
+                } else {
+                    pendingAttachments += refs
+                    _state.update { it.copy(attachments = it.attachments + refs.map { ref -> ref.name }) }
+                }
+            } else {
+                refs.forEach { c.images.delete(it.name) }
+            }
+        }
     }
 
     /** Preserve distinct size, unsupported-content, and read-failure states for the composer. */

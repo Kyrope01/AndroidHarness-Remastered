@@ -57,7 +57,7 @@ private fun OrbChoice(style: ThinkingOrbStyle, isSelected: Boolean, onClick: () 
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            ThinkingOrb(style.state, Modifier, size = OrbSize.S32, displaySize = 32.dp, color = scheme.primary, description = null)
+            ThinkingOrb(style.state, Modifier, size = OrbSize.S32, displaySize = 44.8.dp, color = scheme.primary, description = null)
             Text(stringResource(style.label), style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }

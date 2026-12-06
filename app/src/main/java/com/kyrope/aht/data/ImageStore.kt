@@ -124,6 +124,14 @@ class ImageStore(private val context: Context) {
         } catch (e: Exception) { file.delete(); throw e }
     }
 
+    /** A video frame kept as a plain JPEG attachment; the caller owns the bitmap afterwards. */
+    internal fun saveFrame(bitmap: Bitmap, caption: String): com.kyrope.aht.core.ImageRef {
+        val file = File(dir, "frame-${UUID.randomUUID()}.jpg")
+        file.outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.JPEG, 82, it)) { "Frame could not be encoded" } }
+        return com.kyrope.aht.core.ImageRef(file.name, "image/jpeg", width = bitmap.width, height = bitmap.height,
+            bytes = file.length(), caption = caption, origin = "user_upload")
+    }
+
     internal fun savePageCapture(bitmap: Bitmap, pageUrl: String, caption: String): com.kyrope.aht.core.ImageRef {
         val scale = (MAX_EDGE.toFloat() / maxOf(bitmap.width, bitmap.height)).coerceAtMost(1f)
         val preview = if (scale < 1f) Bitmap.createScaledBitmap(bitmap, (bitmap.width * scale).toInt().coerceAtLeast(1),

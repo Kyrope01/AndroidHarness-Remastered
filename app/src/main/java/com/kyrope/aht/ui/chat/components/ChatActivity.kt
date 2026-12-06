@@ -447,7 +447,7 @@ private fun ChatActivityRow(
         val header: @Composable () -> Unit = {
             if (thinking) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 // The orb keeps moving for as long as the row is on screen, finished turn or not.
-                ThinkingOrb(LocalThinkingOrb.current.state, Modifier, size = OrbSize.S20, displaySize = 16.dp,
+                ThinkingOrb(LocalThinkingOrb.current.state, Modifier, size = OrbSize.S20, displaySize = 22.4.dp,
                     color = scheme.primary, description = null)
                 Spacer(Modifier.width(8.dp))
                 AnimatedContent(title, transitionSpec = {
