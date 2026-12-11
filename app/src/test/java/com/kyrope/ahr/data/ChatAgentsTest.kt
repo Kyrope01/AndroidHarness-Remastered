@@ -13,7 +13,7 @@ class ChatAgentsTest {
         val original = agent.copy(model = ChatModelChoice("provider", "model"), persona = "Patient",
             knowledge = listOf(AgentKnowledge("source", "notes.md", "The Moon orbits Earth.")),
             skills = listOf(AgentSkill("explain", "Use examples.")))
-        val stored = ConversationConfig.encode(ConversationConfig(ConversationKind.CHAT, agent = original))
+        val stored = ConversationConfig.encode(ConversationConfig(agent = original))
         val edited = original.copy(instructions = "Different", knowledge = emptyList(), model = ChatModelChoice("other", "other"))
         assertNotEquals(edited, ConversationConfig.decode(stored).agent)
         assertEquals(original, ConversationConfig.decode(stored).agent)
@@ -32,7 +32,7 @@ class ChatAgentsTest {
     }
 
     @Test fun historyRequiresMatchingAgentOrExplicitSharedAccess() {
-        val regular = ConversationConfig(ConversationKind.CHAT)
+        val regular = ConversationConfig()
         val code = ConversationConfig()
         val own = regular.copy(agent = agent)
         val foreign = regular.copy(agent = agent.copy(id = "writer"))

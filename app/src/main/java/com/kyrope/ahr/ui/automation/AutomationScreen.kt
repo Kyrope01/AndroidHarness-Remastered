@@ -81,7 +81,7 @@ fun AutomationScreen(
     val manager = container.automation
     val allTasks by manager.repository.tasks.collectAsStateWithLifecycle()
     val allHistory by manager.repository.history.collectAsStateWithLifecycle()
-    val projects by container.workspace.projects.collectAsStateWithLifecycle(initialValue = emptyList())
+    val projects by container.workspace.userProjects.collectAsStateWithLifecycle(initialValue = emptyList())
     val tasks = if (projectId == null) allTasks else allTasks.filter { it.projectId == projectId }
     val taskIds = tasks.map { it.id }.toSet()
     val history = if (projectId == null) allHistory else allHistory.filter { it.taskId in taskIds }

@@ -1,5 +1,12 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
+    <string name="wp_chat_own_title">This chat\'s workspace</string>
+    <string name="wp_chat_own_current_sub">Private folder for this chat; deleted with it</string>
+    <string name="wp_chat_own_reconnect_sub">Return to this chat\'s private workspace</string>
+    <string name="settings_resume_last_conversation">Resume last conversation</string>
+    <string name="settings_resume_last_conversation_desc">Open the chat you were last in when the app launches. Off starts a fresh chat.</string>
+    <string name="search_all_chats">Search across chats</string>
+    <string name="search_all_chats_desc">Let the assistant find and read your other chats when it needs context.</string>
     <string name="settings_group_github">"GitHub ඒකාබද්ධ කිරීම"</string>
     <string name="settings_group_special_providers">"විශේෂ සැපයුම්කරුවන්"</string>
     <string name="settings_group_your_assistant">"ඔබේ සහායකයා"</string>
@@ -86,8 +93,6 @@
     <string name="settings_search_tool_iterations_desc">"නියෝජිත හැසිරීම · නියෝජිත මෙවලම් නැවත සීමා කිරීම"</string>
     <string name="settings_search_project_instructions_title">"ව්‍යාපෘතිය උපදෙස් (AGENTS.md)"</string>
     <string name="settings_search_project_instructions_desc">"නියෝජිත හැසිරීම · සෑම ධාවනයකටම එන්නත් කරන වැඩපිළිවෙළ උපදෙස් සංස්කරණය කරන්න"</string>
-    <string name="settings_search_start_code_title">"කේතනය අරඹන්න"</string>
-    <string name="settings_search_start_code_desc">"කේතය · නව කේත සංවාදය ආරම්භ කිරීම හෝ නවතම එක දිගටම"</string>
     <string name="settings_search_show_live_code_title">"Live Code පෙන්වන්න"</string>
     <string name="settings_search_show_live_code_desc">"චැට් සහ නියෝග · පෙර දැක්වීමේ කේත නිෂ්පාදන සහ රේඛා වෙනස්කම්"</string>
     <string name="settings_search_repo_map_title">"වැඩපිළිවෙළ කේත දර්ශකය (Repo Map)"</string>
@@ -812,21 +817,6 @@
     <string name="settings_group_chat_options">"කතාබහ"</string>
     <string name="settings_page_chat_options_title">"කතාබස් සැකසීම්"</string>
     <string name="settings_page_chat_options_desc">"චැට් උපදෙස්, රූප සහ ආරම්භක"</string>
-    <string name="settings_start_screen">"තිරය ආරම්භ කරන්න"</string>
-    <string name="settings_start_code_desc">"Application ආරම්භ කරන විට විවෘත කේතය"</string>
-    <string name="settings_start_chat_desc">"app එක ආරම්භ කරන විට චැට් එක open කරන්න."</string>
-    <string name="settings_start_last_selected">"අවසන් තෝරා"</string>
-    <string name="settings_start_last_desc">"ඔබ අන්තිමට භාවිතා කරන ඕනෑම කොටසක් විවෘත කරන්න."</string>
-    <string name="settings_chat_start">"චැට් ආරම්භ කරන්න"</string>
-    <string name="settings_chat_start_new">"නව කතාබහක්"</string>
-    <string name="settings_chat_start_new_desc">"සෑම විටම ඔබ චැට් විවෘත කරන විට නව සංවාදය ආරම්භ කරන්න."</string>
-    <string name="settings_chat_start_last">"අවසන් චැට්"</string>
-    <string name="settings_chat_start_last_desc">"ඔබ චැට් විවෘත කරන විට නවතම සංවාදය දිගටම කරන්න."</string>
-    <string name="settings_start_code">"කේතනය අරඹන්න"</string>
-    <string name="settings_start_code_new">"New Code චැට්"</string>
-    <string name="settings_start_code_new_desc">"ඔබ විවෘත කරන සෑම විටම නව කේත සංවාදය ආරම්භ කරන්න."</string>
-    <string name="settings_start_code_last">"අවසන් කේතය චැට්"</string>
-    <string name="settings_start_code_last_desc">"ඔබ කේතය විවෘත කරන විට නවතම කේත සංවාදය දිගටම කරන්න."</string>
     <string name="settings_page_memory_title">"මතකය"</string>
     <string name="settings_page_memory_desc">"සහකාරිය මතක් කරන දේ සමාලෝචනය සහ කළමනාකරණය"</string>
     <string name="settings_page_coding_title">"කේතනය"</string>
@@ -943,10 +933,6 @@
     <string name="memory_section_label">"මතකය කොටස"</string>
     <string name="memory_chat_enabled">"චැට් මතකය"</string>
     <string name="memory_chat_enabled_desc">"චැට් එකේ මතකයන් ගබඩා කරන්න."</string>
-    <string name="memory_code_enabled">"කේත මතකය"</string>
-    <string name="memory_code_enabled_desc">"කේතය තුළ මතකයන් සහ ව්‍යාපෘති සටහන් භාවිතා කිරීම සහ ඉතිරි කිරීම."</string>
-    <string name="memory_chat_cross">"චැට් බලන්න Code Memories"</string>
-    <string name="memory_code_cross">"කේතය බලන්න චැට් මතකය"</string>
     <string name="memory_cross_desc">"අවශ් ය නම් අනිත් කොටසින් අදාළ කරුණු සොයා ගත හැකිය."</string>
     <string name="memory_shared_explanation">"පවතින මතකයන් හුවමාරු කර ඇත.ඔබ එය සංස්කරණය කරන විට චැට් හෝ කේතය වෙත සෑම කෙනෙකුම මාරු කළ හැකිය."</string>
     <string name="memory_consolidate">"මතකයන් ශක්තිමත් කිරීම"</string>
@@ -1031,10 +1017,6 @@
         <item quantity="one">"සේවාව තවත් මිනිත්තු %1$dකින් නැවත උත්සාහ කිරීමට යෝජනා කරයි."</item>
         <item quantity="other">"සේවාව තවත් මිනිත්තු %1$dකින් නැවත උත්සාහ කිරීමට යෝජනා කරයි."</item>
     </plurals>
-    <string name="chat_search_code_chats">"Chat හට Code කතාබහ සෙවීමට ඉඩ දෙන්න"</string>
-    <string name="chat_search_code_chats_desc">"ඒවා ගැන ඔබ අසන විට ඔබේ ව්‍යාපෘතිවල පෙර Code සංවාද සොයා කියවන්න. මෙය off කර ඇති විටත් Chat ඉතිහාසය සෙවිය හැක."</string>
-    <string name="code_search_chat_chats">"Code හට Chat කතාබහ සෙවීමට ඉඩ දෙන්න"</string>
-    <string name="code_search_chat_chats_desc">"ඒවා ගැන ඔබ අසන විට පෙර Chat සංවාද සොයා කියවන්න. මෙය off කර ඇති විටත් Code ඉතිහාසය සෙවිය හැක."</string>
     <string name="chat_history_matches">"පෙර සංවාද"</string>
     <string name="chat_history_kind_chat">"කතාබහ"</string>
     <string name="chat_history_kind_code">"කේත"</string>
@@ -1354,4 +1336,25 @@
     <string name="goal_set">"ඉලක්කය සකසන ලදී. පරීක්ෂාවක් අවසන් යැයි කියන තුරු නියෝජිතයා ඉදිරියට යයි, උපරිම වට %1$d දක්වා. එය නිරීක්ෂණය කිරීමට පණිවිඩ කොටුවට ඉහළින් ඇති ඉලක්ක තීරුව තට්ටු කරන්න."</string>
     <string name="goal_cleared">"ඉලක්කය ඉවත් කරන ලදී."</string>
     <string name="goal_none">"මෙම චැට් එකේ ඉලක්කයක් නැත. /goal සහ අවසන් වීමේ අර්ථය ලියන්න, උදා: /goal සියලු පරීක්ෂණ සමත් වේ."</string>
+    <!-- Fallback to English until translations land; keeps locale coverage complete. -->
+    <string name="settings_page_chat_sync_title">Chat Sync</string>
+    <string name="settings_page_chat_sync_desc">Keep chats in sync across your devices</string>
+    <string name="chat_sync_note">Chats stay on the phone like always. Sync adds copies in a private group only your devices can read.</string>
+    <string name="chat_sync_unconfigured">This build has no chat sync backend. Add FIREBASE_WEB_API_KEY and FIREBASE_PROJECT_ID to local.properties and rebuild.</string>
+    <string name="chat_sync_on">Sync on</string>
+    <string name="chat_sync_off">Sync off</string>
+    <string name="chat_sync_start">Link this device</string>
+    <string name="chat_sync_now">Sync now</string>
+    <string name="chat_sync_syncing">Syncing…</string>
+    <string name="chat_sync_share_code">Enter this code on the other device, then this phone starts syncing:</string>
+    <string name="chat_sync_code_expires">Code: %1$s (expires in 15 minutes, single use)</string>
+    <string name="chat_sync_code_expired">That link code has expired.</string>
+    <string name="chat_sync_linked_body">This device is linked. Add another device with a code, or sync now.</string>
+    <string name="chat_sync_add_device">Link another device</string>
+    <string name="chat_sync_new_code">Make a new code</string>
+    <string name="chat_sync_code">Link code: %1$s</string>
+    <string name="chat_sync_off_title">Turn chat sync off?</string>
+    <string name="chat_sync_off_body">This phone stops taking part in the group. Chats on it are not deleted, and it stops syncing with the others.</string>
+    <string name="chat_sync_result">%1$d uploaded, %2$d merged from your devices</string>
+    <string name="chat_sync_error">Chat sync: %1$s</string>
 </resources>

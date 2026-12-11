@@ -1256,7 +1256,6 @@
         }
       ],
       "related": [
-        "chat-handoff",
         "browser-preview",
         "artifacts"
       ],
@@ -1275,64 +1274,6 @@
       ],
       "keywords": "وحدة محاكاة وهمية نموذج بالحجم الطبيعي تصميم مخطط الرسم البياني الرسم البياني القطعة التفاعلية HTML SVG آلة حاسبة",
       "example": "أرني نموذجًا تفاعليًا لمؤقت الدراسة. اسمحوا لي أن أغير مدة الجلسة. اجعلها قائمة بذاتها وسهلة الاستخدام."
-    },
-    {
-      "id": "chat-handoff",
-      "category": "chat",
-      "title": "متابعة فكرة في الكود",
-      "summary": "تحويل المحادثة إلى عمل المشروع مع السياق الصحيح.",
-      "location": "الدردشة ← الاستمرار في الرمز / بطاقة التسليم عند عرضها.",
-      "before": [
-        "لديك فكرة أو إجابة مفيدة في الدردشة.",
-        "اختر مساحة عمل لعمل الكود."
-      ],
-      "steps": [
-        {
-          "title": "وصف ما ينبغي بناؤه",
-          "body": "اطلب مواصلة الفكرة في الكود. قد تقدم الدردشة أيضًا عملية تسليم عندما يحتاج طلبك إلى تغييرات في الملف أو أوامر."
-        },
-        {
-          "title": "قم بمراجعة عملية التسليم",
-          "body": "اقرأ المهمة/السياق المقترح واختر مساحة العمل التي يجب أن تتلقى العمل. قم بتأكيد أي اختيارات يظهرها تدفق التسليم."
-        },
-        {
-          "title": "تحقق من محادثة الرمز",
-          "body": "بمجرد فتحه، تحقق من مساحة العمل والنموذج المحددين. أضف أي قيود مفقودة، مثل اللغة أو الاختبار أو الملفات التي يجب تجنبها."
-        },
-        {
-          "title": "مراجعة واختبار التنفيذ",
-          "body": "استخدم نشاط التعليمات البرمجية وتغييرات الملفات وعمليات فحص المشروع لفحص ما تم تغييره بالفعل. ارجع إلى الدردشة الأصلية عندما تريد مناقشة الفكرة بشكل أكبر."
-        }
-      ],
-      "outcome": "يحتوي جانب التعليمات البرمجية على سياق المهمة اللازمة للعمل في المشروع المختار.",
-      "limits": [
-        "لا تثبت عملية التسليم أن المهمة قد تم تنفيذها. لا يزال تشغيل التعليمات البرمجية بحاجة إلى إكماله والتحقق منه.",
-        "لا تحصل الدردشة نفسها على أدوات تحرير مساحة العمل أو أدوات الصدفة بعد تقديم عملية التسليم."
-      ],
-      "fixes": [
-        {
-          "problem": "تم تحديد المجلد الخطأ",
-          "solution": "توقف قبل إجراء التعديلات، واختر مساحة العمل الصحيحة، وأعد تحديد المكان الذي ينتمي إليه العمل."
-        }
-      ],
-      "related": [
-        "first-code",
-        "workspaces",
-        "chat-visuals"
-      ],
-      "actions": [
-        {
-          "kind": "screen",
-          "target": "CODE",
-          "label": "فتح الكود"
-        }
-      ],
-      "sources": [
-        "ui/chat/components/ChatCodeHandoff.kt",
-        "core/ChatExperience.kt",
-        "ui/chat/ChatViewModel.kt"
-      ],
-      "keywords": ""
     },
     {
       "id": "messages-and-retries",
@@ -6002,7 +5943,6 @@
       ],
       "related": [
         "chat-attachments",
-        "chat-handoff",
         "chat-research"
       ],
       "actions": [
@@ -6088,6 +6028,68 @@
         "ui/settings/AssistantSetupSection.kt"
       ],
       "keywords": "assistant مساعد رقمي تطبيق طاقة رئيسية زاوية سحب شاشة لقطة overlay فوق تطبيقات أخرى"
+    },
+    {
+      "id": "chat-sync",
+      "category": "chat",
+      "title": "Sync your chats across devices",
+      "summary": "Link your phones and desktops with a one-time code so conversations follow you everywhere.",
+      "location": "Settings → Chat Sync",
+      "before": [
+        "The app installed on every device you want to sync.",
+        "A chat worth syncing."
+      ],
+      "steps": [
+        {
+          "title": "Open Chat Sync",
+          "body": "On the first device, open Settings, then Chat Sync, and choose the option to link this device."
+        },
+        {
+          "title": "Copy the link code",
+          "body": "A short single-use code appears. It expires after 15 minutes, so use it straight away."
+        },
+        {
+          "title": "Enter the code on the other device",
+          "body": "On the second device open Settings, Chat Sync, and choose to link it with a code. Type the same code there."
+        },
+        {
+          "title": "Both devices now stay in sync",
+          "body": "Chats upload after each answer finishes and when the app opens. Chats that exist only on the other device appear here; nothing is deleted, and newer versions replace older ones."
+        }
+      ],
+      "outcome": "The same conversations are available on every linked device, with no account to create.",
+      "limits": [
+        "Sync needs the app's Firebase project to be configured; without it the Chat Sync screen shows as not configured.",
+        "A link code works once and expires after 15 minutes. Generate a new one for each additional device.",
+        "Deleting a chat on one device does not delete it elsewhere; remove it everywhere if you want it gone."
+      ],
+      "fixes": [
+        {
+          "problem": "The code does not work",
+          "solution": "Codes expire after 15 minutes and can be used once. Go back to the first device and create a new code."
+        },
+        {
+          "problem": "A chat is missing on this device",
+          "solution": "Open the app and stay on the Chat Sync screen for a moment; missing chats download automatically when the app opens."
+        }
+      ],
+      "related": [
+        "chat-backup",
+        "settings-backup"
+      ],
+      "actions": [
+        {
+          "kind": "settings",
+          "target": "CHAT_SYNC",
+          "label": "Open Chat Sync"
+        }
+      ],
+      "sources": [
+        "chatsync/ChatSyncManager.kt",
+        "chatsync/FirebaseSyncApi.kt",
+        "ui/settings/ChatSyncSection.kt"
+      ],
+      "keywords": "sync chats devices phone tablet firebase link code multiple devices cross device"
     }
   ]
 }

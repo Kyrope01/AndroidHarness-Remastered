@@ -64,7 +64,6 @@ private var lastTipShownAt = Long.MIN_VALUE / 2
 @Composable
 internal fun RunTipHost(
     busy: Boolean,
-    isChat: Boolean,
     settings: AppSettings,
     onShown: (cursor: Int) -> Unit,
     onOpen: (RunTip) -> Unit,
@@ -77,13 +76,13 @@ internal fun RunTipHost(
     val latest by rememberUpdatedState(settings)
     val latestShown by rememberUpdatedState(onShown)
     LaunchedEffect(tipId) { tipId?.let { id -> RunTips.all.firstOrNull { it.id == id }?.let { shown = it } } }
-    LaunchedEffect(busy, isChat, expanded) {
+    LaunchedEffect(busy, expanded) {
         if (busy) {
             if (tipId != null) return@LaunchedEffect
             delay(RunTips.DELAY_MS)
             val now = SystemClock.elapsedRealtime()
             if (now - lastTipShownAt < RunTips.COOLDOWN_MS) return@LaunchedEffect
-            RunTips.next(latest, isChat)?.let { (tip, cursor) ->
+            RunTips.next(latest)?.let { (tip, cursor) ->
                 lastTipShownAt = now
                 expanded = false
                 tipId = tip.id

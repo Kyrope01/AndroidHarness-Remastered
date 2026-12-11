@@ -39,7 +39,7 @@ import com.kyrope.ahr.ui.common.TextButton
 internal fun SyncSettingsSection(c: AppContainer) {
     val manager = c.sync
     val state by manager.state.collectAsStateWithLifecycle()
-    val projects by c.workspace.projects.collectAsStateWithLifecycle(initialValue = emptyList())
+    val projects by c.workspace.userProjects.collectAsStateWithLifecycle(initialValue = emptyList())
     var selectedProject by remember { mutableStateOf<String?>(null) }
     var profiles by remember { mutableStateOf<List<SyncProfile>>(emptyList()) }
     var selectedProfile by remember { mutableStateOf<String?>(null) }
@@ -184,7 +184,7 @@ private fun SyncConnectionDialog(c: AppContainer, initial: SyncProfile, onDismis
 @Composable
 internal fun FtpServerSection(c: AppContainer) {
     val state by c.ftpShare.state.collectAsStateWithLifecycle()
-    val projects by c.workspace.projects.collectAsStateWithLifecycle(initialValue = emptyList())
+    val projects by c.workspace.userProjects.collectAsStateWithLifecycle(initialValue = emptyList())
     var projectId by remember { mutableStateOf<String?>(null) }
     val project = projects.firstOrNull { it.id == projectId } ?: projects.firstOrNull()
     val fs = remember(project) { project?.let { runCatching { c.workspace.fsFor(it) }.getOrNull() } }

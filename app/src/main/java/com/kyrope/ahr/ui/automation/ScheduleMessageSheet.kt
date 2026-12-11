@@ -58,7 +58,7 @@ internal fun ScheduleMessageSheet(
     defaultProjectId: String? = null,
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val projects by container.workspace.projects.collectAsStateWithLifecycle(initialValue = emptyList())
+    val projects by container.workspace.userProjects.collectAsStateWithLifecycle(initialValue = emptyList())
     val sessions by container.sessions.sessions.collectAsStateWithLifecycle(initialValue = emptyList())
     val providers by container.providers.providers.collectAsStateWithLifecycle(initialValue = emptyList())
     val catalogs by container.providers.catalogs.collectAsStateWithLifecycle(initialValue = emptyMap())

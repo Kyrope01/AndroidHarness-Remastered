@@ -74,7 +74,7 @@ internal fun rememberContextMeter(state: ChatUiState): ContextMeter {
 
 @Composable
 internal fun rememberContextRing(state: ChatUiState, onOpenLimits: () -> Unit, onCompact: () -> Unit): ContextRing? {
-    if (state.conversation.isChat) return null
+    // unified: always show
     val meter = rememberContextMeter(state)
     val latestState by rememberUpdatedState(state)
     val latestLimits by rememberUpdatedState(onOpenLimits)

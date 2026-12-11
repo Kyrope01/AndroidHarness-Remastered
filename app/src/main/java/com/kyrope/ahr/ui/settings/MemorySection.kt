@@ -76,13 +76,6 @@ internal fun MemoryOptionsSection(
                 }
                 MemoryPreferenceRow(stringResource(R.string.memory_chat_enabled), stringResource(R.string.memory_chat_enabled_desc),
                     settings.chatMemoryEnabled, settings.memoryEnabled) { value -> work.launch { container.settings.setSectionMemoryEnabled(MemorySection.CHAT, value) } }
-                MemoryPreferenceRow(stringResource(R.string.memory_chat_cross), stringResource(R.string.memory_cross_desc),
-                    settings.chatRecallCodeMemory, settings.memoryEnabled && settings.chatMemoryEnabled && settings.codeMemoryEnabled) { value -> work.launch { container.settings.setCrossSectionMemory(MemorySection.CHAT, value) } }
-                HorizontalDivider(Modifier.padding(horizontal = 16.dp))
-                MemoryPreferenceRow(stringResource(R.string.memory_code_enabled), stringResource(R.string.memory_code_enabled_desc),
-                    settings.codeMemoryEnabled, settings.memoryEnabled) { value -> work.launch { container.settings.setSectionMemoryEnabled(MemorySection.CODE, value) } }
-                MemoryPreferenceRow(stringResource(R.string.memory_code_cross), stringResource(R.string.memory_cross_desc),
-                    settings.codeRecallChatMemory, settings.memoryEnabled && settings.codeMemoryEnabled && settings.chatMemoryEnabled) { value -> work.launch { container.settings.setCrossSectionMemory(MemorySection.CODE, value) } }
                 HorizontalDivider(Modifier.padding(horizontal = 16.dp))
                 MemoryPreferenceRow(stringResource(R.string.memory_entry_unlimited), stringResource(R.string.memory_entry_unlimited_desc),
                     settings.memoryEntryUnlimited, settings.memoryEnabled) { value -> work.launch { container.settings.setMemoryEntryUnlimited(value) } }
@@ -165,7 +158,7 @@ private fun MemoryEntryLimitDialog(initial: Int, onDismiss: () -> Unit, onSave: 
 @Composable
 internal fun MemoryManagerSection(container: AppContainer) {
     val memories by container.memory.memories.collectAsStateWithLifecycle(initialValue = emptyList())
-    val projects by container.workspace.projects.collectAsStateWithLifecycle(initialValue = emptyList())
+    val projects by container.workspace.userProjects.collectAsStateWithLifecycle(initialValue = emptyList())
     val scope = rememberCoroutineScope()
     var query by rememberSaveable { mutableStateOf("") }
     var adding by remember { mutableStateOf(false) }

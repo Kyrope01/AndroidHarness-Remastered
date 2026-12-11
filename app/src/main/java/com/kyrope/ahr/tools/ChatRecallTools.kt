@@ -2,7 +2,6 @@ package com.kyrope.ahr.tools
 
 import com.kyrope.ahr.core.ChatHistoryMatch
 import com.kyrope.ahr.core.ChatHistoryReceipt
-import com.kyrope.ahr.data.ConversationConfig
 import com.kyrope.ahr.core.ChatMessage
 import com.kyrope.ahr.core.Role
 import com.kyrope.ahr.core.response.RichResponse
@@ -88,7 +87,7 @@ class SearchChatsTool(
             .append(CHAT_CARDS_HINT)
         return ToolResult(true, out.toString(), chatHistory = ChatHistoryReceipt(ranked.map { hit ->
             ChatHistoryMatch(hit.sessionId, hit.messageId, hit.sessionTitle.ifBlank { "Untitled chat" }.take(100),
-                ChatSearch.snippet(hit.text, needles, MAX_SNIPPET_CHARS).text, hit.kind, hit.createdAt)
+                ChatSearch.snippet(hit.text, needles, MAX_SNIPPET_CHARS).text, hit.createdAt)
         }))
     }
 }
@@ -117,7 +116,7 @@ class RecentChatsTool(
         if (list.isEmpty()) return ToolResult(true, "No other chats yet.")
         val out = StringBuilder("[recent_chats]\n")
         list.forEach { session ->
-            val kind = if (com.kyrope.ahr.data.ConversationConfig.decode(session.conversationJson).isChat) "Chat" else "Code"
+            val kind = "Chat"
             out.append("- ").append(day(session.updatedAt)).append(" · ").append(kind)
                 .append(" · \"").append(session.title.take(100)).append("\"")
                 .append(" · session: ").append(session.id).append('\n')
@@ -125,8 +124,7 @@ class RecentChatsTool(
         out.append("[Use read_chat_snippet with a session ID and no message ID to read the latest messages.]\n")
             .append(CHAT_CARDS_HINT)
         return ToolResult(true, out.toString(), chatHistory = ChatHistoryReceipt(list.map { session ->
-            ChatHistoryMatch(session.id, title = session.title.take(100),
-                kind = ConversationConfig.decode(session.conversationJson).kind, updatedAt = session.updatedAt)
+            ChatHistoryMatch(session.id, title = session.title.take(100), updatedAt = session.updatedAt)
         }))
     }
 }
@@ -197,7 +195,7 @@ class ReadChatSnippetTool(
         val anchor = visible.getOrNull(target) ?: visible.last()
         return ToolResult(true, out.toString().trimEnd(), chatHistory = ChatHistoryReceipt(listOf(
             ChatHistoryMatch(sid, anchor.first.id, title.take(100), anchor.second.take(MAX_SNIPPET_CHARS),
-                ConversationConfig.decode(meta.conversationJson).kind, anchor.first.createdAt)
+                anchor.first.createdAt)
         )))
     }
 }

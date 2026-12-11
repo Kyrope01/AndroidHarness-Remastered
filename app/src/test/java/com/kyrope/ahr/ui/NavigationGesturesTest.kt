@@ -11,7 +11,7 @@ class NavigationGesturesTest {
         }
     }
     @Test fun workspaceRoutesRetainDrawerNavigation() {
-        for (route in listOf("chat?kind={kind}", "chat/{sessionId}?messageId={messageId}",
+        for (route in listOf("chat", "chat/{sessionId}?messageId={messageId}",
             "terminal?sessionId={sessionId}", "files?sessionId={sessionId}", "projects", "project/{projectId}")) {
             assertTrue("Drawer swipe on $route", drawerSwipeAllowed(route))
         }

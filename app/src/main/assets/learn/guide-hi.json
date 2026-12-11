@@ -1256,7 +1256,6 @@
         }
       ],
       "related": [
-        "chat-handoff",
         "browser-preview",
         "artifacts"
       ],
@@ -1275,64 +1274,6 @@
       ],
       "keywords": "मॉक मॉकिंग मॉड्यूल मॉकअप डिज़ाइन चार्ट ग्राफ आरेख इंटरैक्टिव विजेट HTML SVG कैलकुलेटर",
       "example": "मुझे एक इंटरैक्टिव अध्ययन टाइमर मॉकअप दिखाएँ। मुझे सत्र की अवधि बदलने दीजिये. इसे आत्मनिर्भर और उपयोग में आसान रखें।"
-    },
-    {
-      "id": "chat-handoff",
-      "category": "chat",
-      "title": "कोड में एक विचार जारी रखें",
-      "summary": "बातचीत को सही संदर्भ के साथ प्रोजेक्ट कार्य में बदलें।",
-      "location": "चैट → पेशकश किए जाने पर कोड/हैंडऑफ़ कार्ड जारी रखें।",
-      "before": [
-        "चैट में कोई विचार या उपयोगी उत्तर रखें।",
-        "कोड कार्य के लिए एक कार्यक्षेत्र चुनें।"
-      ],
-      "steps": [
-        {
-          "title": "बताएं कि क्या बनाया जाना चाहिए",
-          "body": "कोड में विचार जारी रखने के लिए कहें. जब आपके अनुरोध को फ़ाइल परिवर्तन या आदेशों की आवश्यकता हो तो चैट एक हैंडऑफ़ भी प्रदान कर सकता है।"
-        },
-        {
-          "title": "हैंडऑफ़ की समीक्षा करें",
-          "body": "प्रस्तावित कार्य/संदर्भ को पढ़ें और वह कार्यक्षेत्र चुनें जिसे कार्य मिलना चाहिए। हैंडऑफ़ प्रवाह द्वारा दिखाए गए किसी भी विकल्प की पुष्टि करें।"
-        },
-        {
-          "title": "कोड वार्तालाप की जाँच करें",
-          "body": "एक बार खुलने के बाद, चयनित कार्यक्षेत्र और मॉडल को सत्यापित करें। कोई भी बाधा जो गायब थी, जैसे भाषा, परीक्षण, या फ़ाइलों से बचने के लिए उन्हें जोड़ें।"
-        },
-        {
-          "title": "कार्यान्वयन की समीक्षा और परीक्षण करें",
-          "body": "वास्तव में क्या परिवर्तन हुआ, इसका निरीक्षण करने के लिए कोड गतिविधि, फ़ाइल परिवर्तन और प्रोजेक्ट जाँच का उपयोग करें। जब आप इस विचार पर आगे चर्चा करना चाहें तो मूल चैट पर वापस लौटें।"
-        }
-      ],
-      "outcome": "कोड पक्ष में चुने गए प्रोजेक्ट पर काम करने के लिए आवश्यक कार्य संदर्भ है।",
-      "limits": [
-        "हैंडऑफ़ यह साबित नहीं करता कि कार्य क्रियान्वित किया गया है। कोड रन को अभी भी पूरा करने और जाँचने की आवश्यकता है।",
-        "हैंडऑफ़ की पेशकश के बाद चैट को कार्यक्षेत्र संपादन या शेल टूल प्राप्त नहीं होते हैं।"
-      ],
-      "fixes": [
-        {
-          "problem": "ग़लत फ़ोल्डर चयनित है",
-          "solution": "संपादन से पहले रुकें, सही कार्यक्षेत्र चुनें और पुनः बताएं कि कार्य कहां है।"
-        }
-      ],
-      "related": [
-        "first-code",
-        "workspaces",
-        "chat-visuals"
-      ],
-      "actions": [
-        {
-          "kind": "screen",
-          "target": "CODE",
-          "label": "कोड खोलें"
-        }
-      ],
-      "sources": [
-        "ui/chat/components/ChatCodeHandoff.kt",
-        "core/ChatExperience.kt",
-        "ui/chat/ChatViewModel.kt"
-      ],
-      "keywords": ""
     },
     {
       "id": "messages-and-retries",
@@ -6002,7 +5943,6 @@
       ],
       "related": [
         "chat-attachments",
-        "chat-handoff",
         "chat-research"
       ],
       "actions": [
@@ -6088,6 +6028,68 @@
         "ui/settings/AssistantSetupSection.kt"
       ],
       "keywords": "assistant सहायक डिजिटल सहायक ऐप पावर होम कोना स्वाइप स्क्रीन स्क्रीनशॉट overlay अन्य ऐप्स के ऊपर"
+    },
+    {
+      "id": "chat-sync",
+      "category": "chat",
+      "title": "Sync your chats across devices",
+      "summary": "Link your phones and desktops with a one-time code so conversations follow you everywhere.",
+      "location": "Settings → Chat Sync",
+      "before": [
+        "The app installed on every device you want to sync.",
+        "A chat worth syncing."
+      ],
+      "steps": [
+        {
+          "title": "Open Chat Sync",
+          "body": "On the first device, open Settings, then Chat Sync, and choose the option to link this device."
+        },
+        {
+          "title": "Copy the link code",
+          "body": "A short single-use code appears. It expires after 15 minutes, so use it straight away."
+        },
+        {
+          "title": "Enter the code on the other device",
+          "body": "On the second device open Settings, Chat Sync, and choose to link it with a code. Type the same code there."
+        },
+        {
+          "title": "Both devices now stay in sync",
+          "body": "Chats upload after each answer finishes and when the app opens. Chats that exist only on the other device appear here; nothing is deleted, and newer versions replace older ones."
+        }
+      ],
+      "outcome": "The same conversations are available on every linked device, with no account to create.",
+      "limits": [
+        "Sync needs the app's Firebase project to be configured; without it the Chat Sync screen shows as not configured.",
+        "A link code works once and expires after 15 minutes. Generate a new one for each additional device.",
+        "Deleting a chat on one device does not delete it elsewhere; remove it everywhere if you want it gone."
+      ],
+      "fixes": [
+        {
+          "problem": "The code does not work",
+          "solution": "Codes expire after 15 minutes and can be used once. Go back to the first device and create a new code."
+        },
+        {
+          "problem": "A chat is missing on this device",
+          "solution": "Open the app and stay on the Chat Sync screen for a moment; missing chats download automatically when the app opens."
+        }
+      ],
+      "related": [
+        "chat-backup",
+        "settings-backup"
+      ],
+      "actions": [
+        {
+          "kind": "settings",
+          "target": "CHAT_SYNC",
+          "label": "Open Chat Sync"
+        }
+      ],
+      "sources": [
+        "chatsync/ChatSyncManager.kt",
+        "chatsync/FirebaseSyncApi.kt",
+        "ui/settings/ChatSyncSection.kt"
+      ],
+      "keywords": "sync chats devices phone tablet firebase link code multiple devices cross device"
     }
   ]
 }

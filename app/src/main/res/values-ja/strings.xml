@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="wp_chat_own_title">This chat\'s workspace</string>
+    <string name="wp_chat_own_current_sub">Private folder for this chat; deleted with it</string>
+    <string name="wp_chat_own_reconnect_sub">Return to this chat\'s private workspace</string>
+    <string name="settings_resume_last_conversation">Resume last conversation</string>
+    <string name="settings_resume_last_conversation_desc">Open the chat you were last in when the app launches. Off starts a fresh chat.</string>
+    <string name="search_all_chats">Search across chats</string>
+    <string name="search_all_chats_desc">Let the assistant find and read your other chats when it needs context.</string>
     <string name="settings_group_github">"GitHub連携"</string>
     <string name="settings_group_special_providers">"特別なプロバイダー"</string>
     <string name="settings_group_your_assistant">"アシスタント"</string>
@@ -86,8 +93,6 @@
     <string name="settings_search_tool_iterations_desc">"エージェントの動作 · エージェントのツール反復を制限"</string>
     <string name="settings_search_project_instructions_title">"プロジェクト指示 (AGENTS.md)"</string>
     <string name="settings_search_project_instructions_desc">"エージェントの動作 · 各実行に注入されるワークスペース指示を編集"</string>
-    <string name="settings_search_start_code_title">"コーディングを開始"</string>
-    <string name="settings_search_start_code_desc">"コーディング · 新しいCode会話を開始、または最新のものを継続"</string>
     <string name="settings_search_show_live_code_title">"ライブコードを表示"</string>
     <string name="settings_search_show_live_code_desc">"チャットとコマンド · コード生成と行変更をプレビュー"</string>
     <string name="settings_search_repo_map_title">"ワークスペースコードインデックス (Repo map)"</string>
@@ -811,21 +816,6 @@
     <string name="settings_group_chat_options">"Chat"</string>
     <string name="settings_page_chat_options_title">チャット設定</string>
     <string name="settings_page_chat_options_desc">チャットの指示、画像、起動設定</string>
-    <string name="settings_start_screen">"開始画面"</string>
-    <string name="settings_start_code_desc">"アプリ起動時にCodeを開きます。"</string>
-    <string name="settings_start_chat_desc">"アプリ起動時にChatを開きます。"</string>
-    <string name="settings_start_last_selected">"最後に選択した項目"</string>
-    <string name="settings_start_last_desc">"最後に使用したセクションを開きます。"</string>
-    <string name="settings_chat_start">"チャットを開始"</string>
-    <string name="settings_chat_start_new">"新しいチャット"</string>
-    <string name="settings_chat_start_new_desc">"Chatを開くたびに新しい会話を開始します。"</string>
-    <string name="settings_chat_start_last">"最後のチャット"</string>
-    <string name="settings_chat_start_last_desc">"Chatを開くと、直近の会話を続けます。"</string>
-    <string name="settings_start_code">"Codeを開始"</string>
-    <string name="settings_start_code_new">"新しいCodeチャット"</string>
-    <string name="settings_start_code_new_desc">"Codeを開くたびに新しいCode会話を開始します。"</string>
-    <string name="settings_start_code_last">"最後のCodeチャット"</string>
-    <string name="settings_start_code_last_desc">"Codeを開くと、直近のCode会話を続けます。"</string>
     <string name="settings_page_memory_title">"メモリ"</string>
     <string name="settings_page_memory_desc">"アシスタントが記憶している内容を確認・管理します。"</string>
     <string name="settings_page_coding_title">"コーディング"</string>
@@ -942,10 +932,6 @@
     <string name="memory_section_label">"メモリセクション"</string>
     <string name="memory_chat_enabled">"チャットメモリ"</string>
     <string name="memory_chat_enabled_desc">"チャットでメモリを使用・保存します。"</string>
-    <string name="memory_code_enabled">"コードメモリ"</string>
-    <string name="memory_code_enabled_desc">"Codeでメモリとプロジェクトノートを使用・保存します。"</string>
-    <string name="memory_chat_cross">"チャットがCodeのメモリを参照できるようにする"</string>
-    <string name="memory_code_cross">"Codeがチャットのメモリを参照できるようにする"</string>
     <string name="memory_cross_desc">"必要に応じて、アシスタントが他のセクションの関連情報を参照できます。"</string>
     <string name="memory_shared_explanation">"既存のメモリは共有されています。編集時にそれぞれをチャットまたはCodeに移動できます。"</string>
     <string name="memory_consolidate">"メモリを統合"</string>
@@ -1028,10 +1014,6 @@
     <plurals name="harness_free_retry_minutes">
         <item quantity="other">サービスは約 %1$d 分後に再試行することを推奨しています。</item>
     </plurals>
-    <string name="chat_search_code_chats">"チャットに Code のチャット検索を許可"</string>
-    <string name="chat_search_code_chats_desc">"話題に出たとき、プロジェクト内の過去の Code 会話を検索して読めます。オフでもチャット履歴は検索できます。"</string>
-    <string name="code_search_chat_chats">"Code にチャット検索を許可"</string>
-    <string name="code_search_chat_chats_desc">"話題に出たとき、過去のチャット会話を検索して読めます。オフでも Code 履歴は検索できます。"</string>
     <string name="chat_history_matches">"過去の会話"</string>
     <string name="chat_history_kind_chat">"チャット"</string>
     <string name="chat_history_kind_code">"Code"</string>
@@ -1341,4 +1323,25 @@
     <string name="goal_set">"ゴールを設定しました。チェックが完了と判断するまで、最大 %1$d ターン続けます。メッセージ欄の上のゴールバーをタップすると進捗を追えます。"</string>
     <string name="goal_cleared">"ゴールを解除しました。"</string>
     <string name="goal_none">"このチャットにゴールはありません。/goal の後に完了の条件を書きます。例: /goal すべてのテストに合格"</string>
+    <!-- Fallback to English until translations land; keeps locale coverage complete. -->
+    <string name="settings_page_chat_sync_title">Chat Sync</string>
+    <string name="settings_page_chat_sync_desc">Keep chats in sync across your devices</string>
+    <string name="chat_sync_note">Chats stay on the phone like always. Sync adds copies in a private group only your devices can read.</string>
+    <string name="chat_sync_unconfigured">This build has no chat sync backend. Add FIREBASE_WEB_API_KEY and FIREBASE_PROJECT_ID to local.properties and rebuild.</string>
+    <string name="chat_sync_on">Sync on</string>
+    <string name="chat_sync_off">Sync off</string>
+    <string name="chat_sync_start">Link this device</string>
+    <string name="chat_sync_now">Sync now</string>
+    <string name="chat_sync_syncing">Syncing…</string>
+    <string name="chat_sync_share_code">Enter this code on the other device, then this phone starts syncing:</string>
+    <string name="chat_sync_code_expires">Code: %1$s (expires in 15 minutes, single use)</string>
+    <string name="chat_sync_code_expired">That link code has expired.</string>
+    <string name="chat_sync_linked_body">This device is linked. Add another device with a code, or sync now.</string>
+    <string name="chat_sync_add_device">Link another device</string>
+    <string name="chat_sync_new_code">Make a new code</string>
+    <string name="chat_sync_code">Link code: %1$s</string>
+    <string name="chat_sync_off_title">Turn chat sync off?</string>
+    <string name="chat_sync_off_body">This phone stops taking part in the group. Chats on it are not deleted, and it stops syncing with the others.</string>
+    <string name="chat_sync_result">%1$d uploaded, %2$d merged from your devices</string>
+    <string name="chat_sync_error">Chat sync: %1$s</string>
 </resources>

@@ -6,8 +6,6 @@ import com.kyrope.ahr.agent.PermissionMode
 import com.kyrope.ahr.caveman.CavemanIntensity
 import com.kyrope.ahr.data.AppSettings
 import com.kyrope.ahr.data.AssistantGlowStyle
-import com.kyrope.ahr.data.ChatStartMode
-import com.kyrope.ahr.data.CodeStartMode
 import com.kyrope.ahr.data.CustomSettingsSections
 import com.kyrope.ahr.data.CustomThemePalette
 import com.kyrope.ahr.data.ImageFrequency
@@ -18,7 +16,6 @@ import com.kyrope.ahr.data.RUMBLE_MIN_SPACING_MS
 import com.kyrope.ahr.data.RumbleEngine
 import com.kyrope.ahr.data.SearchDepth
 import com.kyrope.ahr.data.SettingsRepository
-import com.kyrope.ahr.data.StartScreen
 import com.kyrope.ahr.data.SteeringMode
 import com.kyrope.ahr.data.ThemeMode
 import com.kyrope.ahr.data.ThemePalette
@@ -238,22 +235,6 @@ internal object AgentSettingsCatalog {
             "Pause rumble while battery saver is on.", keywords = "haptics battery",
             read = { it.rumbleSkipOnBatterySaver.toString() }, write = { r, v -> r.setRumbleSkipOnBatterySaver(bool(v)) }),
         // Chat options
-        AgentSetting("start_screen", R.string.settings_start_screen, SettingsPage.CHAT_OPTIONS, enumChoice(StartScreen.entries.toTypedArray(),
-            mapOf("LAST_SELECTED" to R.string.settings_start_last_selected)),
-            "What the app opens to: CODE, CHAT, or the last one used.", R.string.settings_start_screen, "launch open startup",
-            read = { it.startScreen.name }, write = { r, v -> r.setStartScreen(StartScreen.valueOf(v)) }),
-        AgentSetting("chat_start", R.string.settings_chat_start, SettingsPage.CHAT_OPTIONS, enumChoice(ChatStartMode.entries.toTypedArray(),
-            mapOf("NEW_CHAT" to R.string.settings_chat_start_new, "LAST_CHAT" to R.string.settings_chat_start_last)),
-            "Chat opens a new chat or continues the last one.", R.string.settings_chat_start, "resume continue new chat",
-            read = { it.chatStart.name }, write = { r, v -> r.setChatStart(ChatStartMode.valueOf(v)) }),
-        AgentSetting("code_start", R.string.settings_start_code, SettingsPage.CODING, enumChoice(CodeStartMode.entries.toTypedArray(),
-            mapOf("NEW_CODE" to R.string.settings_start_code_new, "LAST_CODE" to R.string.settings_start_code_last)),
-            "Code opens a new conversation or continues the last one.", R.string.settings_start_code, "resume continue code",
-            read = { it.codeStart.name }, write = { r, v -> r.setCodeStart(CodeStartMode.valueOf(v)) }),
-        AgentSetting("code_search_chat_chats", R.string.code_search_chat_chats, SettingsPage.CODING, SettingKind.Toggle,
-            "Let Code find and read past Chat conversations when the user asks about them.",
-            R.string.code_search_chat_chats, "history past conversations search chat chats cross share recall",
-            sensitive = true, read = { it.codeSearchChatChats.toString() }, write = { r, v -> r.setCodeSearchChatChats(bool(v)) }),
         AgentSetting("chat_instructions", R.string.chat_global_instructions, SettingsPage.CHAT_OPTIONS, SettingKind.Text(4_000),
             "Custom instructions added to every Chat conversation.", R.string.chat_global_instructions, "custom instructions persona system prompt",
             sensitive = true, read = { it.chatInstructions }, write = { r, v -> r.setChatInstructions(v) }),
@@ -270,9 +251,9 @@ internal object AgentSettingsCatalog {
         AgentSetting("chat_reminders", R.string.reminders_title, SettingsPage.CHAT_OPTIONS, SettingKind.Toggle,
             "Lets Chat set reminders that show as notifications.", keywords = "reminders remind alarm notification",
             read = { it.chatRemindersEnabled.toString() }, write = { r, v -> r.setChatRemindersEnabled(bool(v)) }),
-        AgentSetting("chat_search_code_chats", R.string.chat_search_code_chats, SettingsPage.CHAT_OPTIONS, SettingKind.Toggle,
-            "Let Chat find and read past Code conversations across projects when the user asks about them.",
-            R.string.chat_search_code_chats, "history past conversations search code chats cross share recall",
+        AgentSetting("chat_search_code_chats", R.string.search_all_chats, SettingsPage.CHAT_OPTIONS, SettingKind.Toggle,
+            "Let the assistant find and read your other chats when it needs context.",
+            R.string.search_all_chats, "history past conversations search chats cross share recall",
             sensitive = true, read = { it.chatSearchCodeChats.toString() }, write = { r, v -> r.setChatSearchCodeChats(bool(v)) }),
         AgentSetting("keep_thinking_collapsed", R.string.chat_keep_thinking_collapsed, SettingsPage.CHAT_OPTIONS, SettingKind.Toggle,
             "Keep the model's thinking folded away while it streams.", keywords = "reasoning thoughts expand",
@@ -282,21 +263,11 @@ internal object AgentSettingsCatalog {
             "Master switch for saved memories.", keywords = "remember recall memories",
             read = { it.memoryEnabled.toString() }, write = { r, v -> r.setMemoryEnabled(bool(v)) }),
         AgentSetting("chat_memory", R.string.memory_chat_enabled, SettingsPage.MEMORY, SettingKind.Toggle,
-            "Memory in Chat.", keywords = "remember chat",
-            read = { it.chatMemoryEnabled.toString() }, write = { r, v -> r.setSectionMemoryEnabled(com.kyrope.ahr.data.MemorySection.CHAT, bool(v)) }),
-        AgentSetting("code_memory", R.string.memory_code_enabled, SettingsPage.MEMORY, SettingKind.Toggle,
-            "Memory in Code.", keywords = "remember code",
-            read = { it.codeMemoryEnabled.toString() }, write = { r, v -> r.setSectionMemoryEnabled(com.kyrope.ahr.data.MemorySection.CODE, bool(v)) }),
-        AgentSetting("chat_recall_code_memory", R.string.memory_chat_cross, SettingsPage.MEMORY, SettingKind.Toggle,
-            "Let Chat look up memories saved in Code.", keywords = "memory cross share chat code recall",
-            sensitive = true, read = { it.chatRecallCodeMemory.toString() },
-            write = { r, v -> r.setCrossSectionMemory(com.kyrope.ahr.data.MemorySection.CHAT, bool(v)) }),
-        AgentSetting("code_recall_chat_memory", R.string.memory_code_cross, SettingsPage.MEMORY, SettingKind.Toggle,
-            "Let Code look up memories saved in Chat.", keywords = "memory cross share chat code recall",
-            sensitive = true, read = { it.codeRecallChatMemory.toString() },
-            write = { r, v -> r.setCrossSectionMemory(com.kyrope.ahr.data.MemorySection.CODE, bool(v)) }),
+            "Memory in conversations. Turning it on lets the assistant recall saved facts about you.",
+            keywords = "remember recall memories",
+            sensitive = true, read = { it.chatMemoryEnabled.toString() }, write = { r, v -> r.setSectionMemoryEnabled(com.kyrope.ahr.data.MemorySection.CHAT, bool(v)) }),
         AgentSetting("memory_entry_unlimited", R.string.memory_entry_unlimited, SettingsPage.MEMORY, SettingKind.Toggle,
-            "Remove the per-entry character limit for Chat and Code memories. Off by default.",
+            "Remove the per-entry character limit for memories. Off by default.",
             keywords = "memory unlimited characters length size limit",
             read = { it.memoryEntryUnlimited.toString() }, write = { r, v -> r.setMemoryEntryUnlimited(bool(v)) }),
         AgentSetting("memory_entry_max_chars", R.string.memory_entry_max_chars, SettingsPage.MEMORY,

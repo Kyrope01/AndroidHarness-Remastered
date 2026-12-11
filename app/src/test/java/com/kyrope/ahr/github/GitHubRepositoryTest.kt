@@ -18,6 +18,10 @@ class GitHubRepositoryTest {
         val process = ProcessBuilder(listOf("git") + args).directory(cwd).apply {
             environment()["GIT_CONFIG_GLOBAL"] = "/dev/null"
             environment()["GIT_CONFIG_NOSYSTEM"] = "1"
+            // Git >= 2.46 refuses to run inside a bare repository unless told otherwise.
+            environment()["GIT_CONFIG_COUNT"] = "1"
+            environment()["GIT_CONFIG_KEY_0"] = "safe.bareRepository"
+            environment()["GIT_CONFIG_VALUE_0"] = "all"
         }.start()
         val out = process.inputStream.bufferedReader().readText()
         val err = process.errorStream.bufferedReader().readText()

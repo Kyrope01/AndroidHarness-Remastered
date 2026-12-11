@@ -27,7 +27,7 @@ import com.kyrope.ahr.ui.common.TextButton
 @Composable
 fun ProjectMemoryScreen(container: AppContainer, projectId: String, onBack: () -> Unit) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val projects by container.workspace.projects.collectAsStateWithLifecycle(initialValue = emptyList())
+    val projects by container.workspace.userProjects.collectAsStateWithLifecycle(initialValue = emptyList())
     val project = projects.firstOrNull { it.id == projectId }
     var baseline by rememberSaveable(projectId) { mutableStateOf("") }
     var draft by rememberSaveable(projectId) { mutableStateOf("") }

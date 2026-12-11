@@ -43,7 +43,7 @@ class WorkspaceManager(
     private val context: Context,
     private val dao: HarnessDao,
     private val sshConnections: SshConnections? = null,
-) {
+) : com.kyrope.ahr.data.ChatWorkspaceLifecycle {
     val appPrivateRoot: File =
         (context.getExternalFilesDir(null) ?: context.filesDir)
             .resolve("workspace")
@@ -55,7 +55,11 @@ class WorkspaceManager(
      */
     val sharedFolder: File get() = File(android.os.Environment.getExternalStorageDirectory(), SHARED_FOLDER_NAME)
 
+    /** All rows, including chat-owned workspaces. Internal resolution only; UI should use [userProjects]. */
     val projects: Flow<List<ProjectEntity>> = dao.projectsFlow()
+
+    /** Workspaces the user created or the app provides. Chat-owned workspaces are never listed here. */
+    val userProjects: Flow<List<ProjectEntity>> = dao.projectsFlow().map { list -> list.filter { it.kind != KIND_CHAT } }
 
     /** Projects the user created. Adding a workspace never adds one. */
     val workProjects: Flow<List<WorkProjectEntity>> = dao.workProjectsFlow()
@@ -121,7 +125,8 @@ class WorkspaceManager(
         }
     }
 
-    val currentProject: Flow<ProjectEntity> = projects.map { list ->
+    val currentProject: Flow<ProjectEntity> = projects.map { rows ->
+        val list = rows.filter { it.kind != KIND_CHAT }
         list.firstOrNull() ?: ensureDefaultProject(list)
     }
 
@@ -134,8 +139,13 @@ class WorkspaceManager(
     /** The recent workspace is only a default for new chats. Existing chats own their assignment. */
     fun projectForChat(sessionId: String?): Flow<ProjectEntity?> = if (sessionId == null) currentProject else flow {
         val session = dao.session(sessionId)
-        if (session != null && session.projectId == null) {
-            dao.bindSessionProject(sessionId, currentProjectOnce().id)
+        if (session != null) {
+            // A session whose workspace vanished (restored backup, removed folder) falls back to
+            // its own private workspace instead of the shared default.
+            val owned = session.projectId?.let { dao.project(it) }
+            if (owned == null) {
+                runCatching { ensureForSession(sessionId, session.title) }.getOrNull()?.let { dao.setSessionProject(sessionId, it) }
+            }
         }
         emitAll(combine(dao.sessionFlow(sessionId), projects) { saved, available ->
             available.firstOrNull { it.id == saved?.projectId }
@@ -223,7 +233,8 @@ class WorkspaceManager(
     /** Call through RunManager, which guards active tasks and saved file changes. */
     suspend fun assignSession(sessionId: String, projectId: String) {
         requireNotNull(dao.session(sessionId)) { "This chat no longer exists" }
-        requireNotNull(dao.project(projectId)) { "This workspace no longer exists" }
+        val target = requireNotNull(dao.project(projectId)) { "This workspace no longer exists" }
+        require(target.kind != KIND_CHAT) { "That workspace belongs to another chat. Open that chat instead." }
         dao.setSessionProject(sessionId, projectId)
         setActiveProject(projectId)
     }
@@ -242,6 +253,7 @@ class WorkspaceManager(
     }
 
     fun fsFor(project: ProjectEntity): WorkspaceFs = when {
+        project.kind == KIND_CHAT -> FileFs(File(requireNotNull(project.uri) { "Chat workspace path is missing." }))
         project.kind == KIND_SSH -> SshFs(requireNotNull(sshConnections),
             kotlinx.serialization.json.Json.decodeFromString<SshLocation>(requireNotNull(project.uri)))
         project.kind == KIND_SAF && project.uri != null -> {
@@ -322,6 +334,7 @@ class WorkspaceManager(
      * stops being held open.
      */
     suspend fun deleteProject(project: ProjectEntity) {
+        require(project.kind != KIND_CHAT) { "Chat workspaces belong to their chat. Delete the chat instead." }
         if (project.kind == KIND_APP) return
         check(dao.projectSessionCount(project.id) == 0) {
             "This workspace belongs to saved chats. Delete those chats before removing it."
@@ -332,6 +345,68 @@ class WorkspaceManager(
         dao.deleteProject(project)
         releaseProjectResources(project)
     }
+
+    // region ChatWorkspaceLifecycle — per-chat private workspaces
+
+    private val chatWorkspaceRoot: File get() = File(context.filesDir, "chat-workspaces")
+
+    private fun chatWorkspaceLabel(title: String): String =
+        title.trim().ifBlank { "Chat workspace" }.take(100)
+
+    private fun ownedWorkspaceDir(sessionId: String): File {
+        val dir = File(chatWorkspaceRoot, sessionId)
+        // Session ids are UUIDs; reject anything that could escape the root.
+        require(dir.parentFile?.canonicalFile == chatWorkspaceRoot.canonicalFile) { "Invalid chat workspace id." }
+        return dir
+    }
+
+    override suspend fun createOwnedForSession(sessionId: String, title: String): String {
+        val existing = dao.projectsOwnedBy(sessionId).firstOrNull()
+        if (existing != null) return existing.id
+        val dir = ownedWorkspaceDir(sessionId).apply { mkdirs() }
+        val project = ProjectEntity(
+            id = UUID.randomUUID().toString(),
+            name = chatWorkspaceLabel(title),
+            kind = KIND_CHAT,
+            uri = dir.absolutePath,
+            lastUsedAt = System.currentTimeMillis(),
+            ownerSessionId = sessionId,
+        )
+        dao.insertProject(project)
+        return project.id
+    }
+
+    override suspend fun ensureForSession(sessionId: String, title: String): String =
+        dao.projectsOwnedBy(sessionId).firstOrNull { File(it.uri ?: "").isDirectory }?.id
+            ?: createOwnedForSession(sessionId, title)
+
+    override suspend fun renameForSession(sessionId: String, title: String) {
+        dao.projectsOwnedBy(sessionId).forEach { dao.renameProject(it.id, chatWorkspaceLabel(title)) }
+    }
+
+    override suspend fun deleteForSession(sessionId: String) {
+        val owned = dao.projectsOwnedBy(sessionId)
+        if (owned.isEmpty()) return
+        dao.deleteProjectsById(owned.map { it.id })
+        owned.forEach { row ->
+            val uri = row.uri ?: return@forEach
+            val dir = runCatching { File(uri).canonicalFile }.getOrNull() ?: return@forEach
+            val root = runCatching { chatWorkspaceRoot.canonicalFile }.getOrNull() ?: return@forEach
+            if (dir.path.startsWith(root.path + File.separator)) dir.deleteRecursively()
+        }
+    }
+
+    /** Clears a connected workspace and points the chat back at its own private one (creating it if missing). */
+    suspend fun disconnectChatWorkspace(sessionId: String) {
+        val title = dao.session(sessionId)?.title ?: "Chat workspace"
+        val ownedId = ensureForSession(sessionId, title)
+        dao.setSessionProject(sessionId, ownedId)
+    }
+
+    /** The chat's private workspace if it has one. */
+    suspend fun ownedWorkspaceFor(sessionId: String): ProjectEntity? = dao.projectsOwnedBy(sessionId).firstOrNull()
+
+    // endregion
 
     suspend fun projectChats(projectId: String) = dao.projectSessions(projectId)
 
@@ -422,6 +497,11 @@ class WorkspaceManager(
         val kindSub: String
         val shellCapable: Boolean
         when (project.kind) {
+            KIND_CHAT -> {
+                kindLabel = "Chat workspace"
+                kindSub = "Private to this chat: files here are deleted when the chat is deleted"
+                shellCapable = true
+            }
             KIND_SSH -> {
                 kindLabel = "SSH workspace"
                 kindSub = "Files, terminal and Git on the connected host"
@@ -486,6 +566,7 @@ class WorkspaceManager(
         const val KIND_SAF = "SAF"
         const val KIND_SHELL = "SHELL"
         const val KIND_SSH = "SSH"
+        const val KIND_CHAT = "CHAT"
         const val SHARED_FOLDER_NAME = "AndroidHarness"
 
         /**
@@ -510,7 +591,7 @@ class WorkspaceManager(
             resolveSaf: (String) -> String? = { SafPathResolver.resolve(it.toUri()) },
         ): ProjectEntity? {
             val key = dedupeKey(kind, uri, resolveSaf) ?: return null
-            return projects.firstOrNull { dedupeKey(it.kind, it.uri, resolveSaf) == key }
+            return projects.firstOrNull { it.kind != KIND_CHAT && dedupeKey(it.kind, it.uri, resolveSaf) == key }
         }
 
         /**

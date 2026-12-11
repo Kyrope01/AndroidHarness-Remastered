@@ -8,7 +8,7 @@ import org.junit.Test
 class ChatHistoryTest {
     private val chat = ConversationConfig(ConversationKind.CHAT)
     private val code = ConversationConfig(ConversationKind.CODE)
-    private val hit = ChatHistoryMatch("saved", "message", "Earlier work", "A useful answer", ConversationKind.CHAT, 123)
+    private val hit = ChatHistoryMatch("saved", "message", "Earlier work", "A useful answer", 123)
 
     @Test fun defaultsAndOldSettingsAllowBothDirections() {
         val old = Json.decodeFromString<AppSettings>("{}")
@@ -16,15 +16,16 @@ class ChatHistoryTest {
         assertTrue(ChatHistoryPolicy.canRead(code, chat, old))
     }
 
-    @Test fun crossModeSwitchesAreIndependentAndKeepSameModeHistory() {
-        val settings = AppSettings(chatSearchCodeChats = false)
-        assertFalse(ChatHistoryPolicy.canRead(chat, code, settings))
-        assertTrue(ChatHistoryPolicy.canRead(code, chat, settings))
-        assertTrue(ChatHistoryPolicy.canRead(chat, chat, settings))
-        val both = settings.copy(codeSearchChatChats = false)
-        assertFalse(ChatHistoryPolicy.canRead(code, chat, both))
-        assertTrue(ChatHistoryPolicy.canRead(code, code, both))
-        assertEquals(both, Json.decodeFromString<AppSettings>(Json.encodeToString(AppSettings.serializer(), both)))
+    @Test fun searchToggleGatesCrossChatRecall() {
+        val off = AppSettings(chatSearchCodeChats = false)
+        assertFalse(ChatHistoryPolicy.canRead(chat, code, off))
+        assertFalse(ChatHistoryPolicy.canRead(code, chat, off))
+        assertFalse(ChatHistoryPolicy.canRead(chat, chat, off))
+        val on = AppSettings(chatSearchCodeChats = true)
+        assertTrue(ChatHistoryPolicy.canRead(chat, code, on))
+        assertTrue(ChatHistoryPolicy.canRead(code, chat, on))
+        assertTrue(ChatHistoryPolicy.canRead(chat, chat, on))
+        assertEquals(on, Json.decodeFromString<AppSettings>(Json.encodeToString(AppSettings.serializer(), on)))
     }
 
     @Test fun personalizationAndPrivateAgentsStillRestrictSearch() {

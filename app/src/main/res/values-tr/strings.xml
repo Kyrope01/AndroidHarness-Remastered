@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="wp_chat_own_title">This chat\'s workspace</string>
+    <string name="wp_chat_own_current_sub">Private folder for this chat; deleted with it</string>
+    <string name="wp_chat_own_reconnect_sub">Return to this chat\'s private workspace</string>
+    <string name="settings_resume_last_conversation">Resume last conversation</string>
+    <string name="settings_resume_last_conversation_desc">Open the chat you were last in when the app launches. Off starts a fresh chat.</string>
+    <string name="search_all_chats">Search across chats</string>
+    <string name="search_all_chats_desc">Let the assistant find and read your other chats when it needs context.</string>
     <string name="settings_group_github">"GitHub entegrasyonu"</string>
     <string name="settings_group_special_providers">"Özel sağlayıcılar"</string>
     <string name="settings_group_your_assistant">"Asistanınız"</string>
@@ -86,8 +93,6 @@
     <string name="settings_search_tool_iterations_desc">"Ajan davranışı · Ajan ajan yinelemelerini sınırlayın"</string>
     <string name="settings_search_project_instructions_title">"Proje talimatları (AGENTS.md)"</string>
     <string name="settings_search_project_instructions_desc">"Ajan davranışı · Her çalıştırmaya eklenen çalışma alanı talimatlarını düzenleyin"</string>
-    <string name="settings_search_start_code_title">"Kodlamaya başlayın"</string>
-    <string name="settings_search_start_code_desc">"Kodlama · Yeni bir Code konuşması başlatın veya en son sohbete devam edin"</string>
     <string name="settings_search_show_live_code_title">"Canlı kodu göster"</string>
     <string name="settings_search_show_live_code_desc">"Chat ve komutlar · Kod oluşturma ve satır değişikliklerini önizleyin"</string>
     <string name="settings_search_repo_map_title">"Çalışma alanı kod dizini (Repo haritası)"</string>
@@ -812,21 +817,6 @@
     <string name="settings_group_chat_options">"Chat"</string>
     <string name="settings_page_chat_options_title">"Chat ayarları"</string>
     <string name="settings_page_chat_options_desc">"Chat talimatları, görüntüleri ve başlatma"</string>
-    <string name="settings_start_screen">"Başlangıç ekranı"</string>
-    <string name="settings_start_code_desc">"Uygulama başladığında Code\'yi açın."</string>
-    <string name="settings_start_chat_desc">"Uygulama başladığında Chat\'yi açın."</string>
-    <string name="settings_start_last_selected">"Son seçilen"</string>
-    <string name="settings_start_last_desc">"En son kullandığınız bölümü açın."</string>
-    <string name="settings_chat_start">"Sohbeti başlat"</string>
-    <string name="settings_chat_start_new">"Yeni sohbet"</string>
-    <string name="settings_chat_start_new_desc">"Chat\'yi her açtığınızda yeni bir konuşma başlatın."</string>
-    <string name="settings_chat_start_last">"Son sohbet"</string>
-    <string name="settings_chat_start_last_desc">"Chat\'yi açtığınızda en son görüşmenize devam edin."</string>
-    <string name="settings_start_code">"Kodlamaya başlayın"</string>
-    <string name="settings_start_code_new">"Yeni Code sohbeti"</string>
-    <string name="settings_start_code_new_desc">"Code\'yi her açtığınızda yeni bir Code konuşması başlatın."</string>
-    <string name="settings_start_code_last">"Son Code sohbeti"</string>
-    <string name="settings_start_code_last_desc">"Code\'yi açtığınızda en son Code görüşmenize devam edin."</string>
     <string name="settings_page_memory_title">"Bellek"</string>
     <string name="settings_page_memory_desc">"Asistanın hatırladıklarını inceleyin ve yönetin"</string>
     <string name="settings_page_coding_title">"Kodlama"</string>
@@ -943,10 +933,6 @@
     <string name="memory_section_label">"Bellek bölümü"</string>
     <string name="memory_chat_enabled">"Chat bellek"</string>
     <string name="memory_chat_enabled_desc">"Anıları Chat\'de kullanın ve kaydedin."</string>
-    <string name="memory_code_enabled">"Code bellek"</string>
-    <string name="memory_code_enabled_desc">"Anıları ve proje notlarını Code\'de kullanın ve kaydedin."</string>
-    <string name="memory_chat_cross">"Chat\'nin Code anılarını aramasına izin verin"</string>
-    <string name="memory_code_cross">"Code\'nin Chat anılarını aramasına izin verin"</string>
     <string name="memory_cross_desc">"Asistan, gerektiğinde diğer bölümden ilgili bilgilere bakabilir."</string>
     <string name="memory_shared_explanation">"Mevcut anılar Paylaşılır. Düzenlerken her birini Chat veya Code konumuna taşıyabilirsiniz."</string>
     <string name="memory_entry_unlimited">"Sınırsız hafıza girişi"</string>
@@ -1031,10 +1017,6 @@
         <item quantity="one">"Hizmet yaklaşık %1$d dakika sonra tekrar denemenizi öneriyor."</item>
         <item quantity="other">"Hizmet yaklaşık %1$d dakika sonra tekrar denemenizi öneriyor."</item>
     </plurals>
-    <string name="chat_search_code_chats">"Chat, Code sohbetlerinde arayabilsin"</string>
-    <string name="chat_search_code_chats_desc">"Bunları sorduğunda projelerindeki eski Code konuşmalarını bulup okur. Bu kapalıyken Chat geçmişi aramaya açık kalır."</string>
-    <string name="code_search_chat_chats">"Code, Chat sohbetlerinde arayabilsin"</string>
-    <string name="code_search_chat_chats_desc">"Bunları sorduğunda eski Chat konuşmalarını bulup okur. Bu kapalıyken Code geçmişi aramaya açık kalır."</string>
     <string name="chat_history_matches">"Geçmiş konuşmalar"</string>
     <string name="chat_history_kind_chat">"Chat"</string>
     <string name="chat_history_kind_code">"Code"</string>
@@ -1354,4 +1336,25 @@
     <string name="goal_set">"Hedef belirlendi. Bir denetim bittiğini söyleyene kadar ajan devam eder, en fazla %1$d tur. Takip etmek için mesaj kutusunun üstündeki hedef çubuğuna dokun."</string>
     <string name="goal_cleared">"Hedef kaldırıldı."</string>
     <string name="goal_none">"Bu sohbette hedef yok. /goal ve bittiğinin nasıl anlaşılacağını yazın, örn. /goal tüm testler geçsin."</string>
+    <!-- Fallback to English until translations land; keeps locale coverage complete. -->
+    <string name="settings_page_chat_sync_title">Chat Sync</string>
+    <string name="settings_page_chat_sync_desc">Keep chats in sync across your devices</string>
+    <string name="chat_sync_note">Chats stay on the phone like always. Sync adds copies in a private group only your devices can read.</string>
+    <string name="chat_sync_unconfigured">This build has no chat sync backend. Add FIREBASE_WEB_API_KEY and FIREBASE_PROJECT_ID to local.properties and rebuild.</string>
+    <string name="chat_sync_on">Sync on</string>
+    <string name="chat_sync_off">Sync off</string>
+    <string name="chat_sync_start">Link this device</string>
+    <string name="chat_sync_now">Sync now</string>
+    <string name="chat_sync_syncing">Syncing…</string>
+    <string name="chat_sync_share_code">Enter this code on the other device, then this phone starts syncing:</string>
+    <string name="chat_sync_code_expires">Code: %1$s (expires in 15 minutes, single use)</string>
+    <string name="chat_sync_code_expired">That link code has expired.</string>
+    <string name="chat_sync_linked_body">This device is linked. Add another device with a code, or sync now.</string>
+    <string name="chat_sync_add_device">Link another device</string>
+    <string name="chat_sync_new_code">Make a new code</string>
+    <string name="chat_sync_code">Link code: %1$s</string>
+    <string name="chat_sync_off_title">Turn chat sync off?</string>
+    <string name="chat_sync_off_body">This phone stops taking part in the group. Chats on it are not deleted, and it stops syncing with the others.</string>
+    <string name="chat_sync_result">%1$d uploaded, %2$d merged from your devices</string>
+    <string name="chat_sync_error">Chat sync: %1$s</string>
 </resources>

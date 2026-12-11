@@ -14,7 +14,7 @@ class ChatHistorySearchTest {
 
     @Test fun restrictedAndRepeatedHitsDoNotHideAnOlderAllowedConversation() = runBlocking {
         val hidden = (0 until 64).map { MessageHit("h$it", "hidden", "Hidden", "topic", 200) }
-        val wanted = MessageHit("exact", "allowed", "Earlier topic", "topic answer", 100, ConversationKind.CHAT)
+        val wanted = MessageHit("exact", "allowed", "Earlier topic", "topic answer", 100)
         val offsets = mutableListOf<Int>()
         val tool = SearchChatsTool { _, _, _, offset ->
             offsets += offset
@@ -26,7 +26,7 @@ class ChatHistorySearchTest {
         val card = result.chatHistory!!.matches.single()
         assertEquals("allowed", card.sessionId)
         assertEquals("exact", card.messageId)
-        assertEquals(ConversationKind.CHAT, card.kind)
+        assertEquals("allowed", card.sessionId)
     }
 
     @Test fun directReadCannotBypassHistoryPermission() = runBlocking {

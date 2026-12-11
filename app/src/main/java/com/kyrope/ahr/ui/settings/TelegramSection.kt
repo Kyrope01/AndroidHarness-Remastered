@@ -66,7 +66,7 @@ import com.kyrope.ahr.ui.common.TextButton
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     val manager = container.telegram
     val setup by manager.setup.state.collectAsStateWithLifecycle()
-    val projects by container.workspace.projects.collectAsStateWithLifecycle(initialValue = emptyList())
+    val projects by container.workspace.userProjects.collectAsStateWithLifecycle(initialValue = emptyList())
     val sessions by container.sessions.sessions.collectAsStateWithLifecycle(initialValue = emptyList())
     val models by remember(setup.sessionId) { container.chatModels.observe(setup.sessionId) }.collectAsStateWithLifecycle(initialValue = null)
     TelegramSettingsContent(manager, projects.map { TelegramChoiceItem(it.id, it.name) },

@@ -109,8 +109,6 @@
     <string name="settings_search_tool_iterations_desc">Agent behavior · Limit agent tool iterations</string>
     <string name="settings_search_project_instructions_title">Project instructions (AGENTS.md)</string>
     <string name="settings_search_project_instructions_desc">Agent behavior · Edit workspace instructions injected into every run</string>
-    <string name="settings_search_start_code_title">Start coding</string>
-    <string name="settings_search_start_code_desc">Coding · Start a new Code conversation or continue the latest one</string>
     <string name="settings_search_show_live_code_title">Show live code</string>
     <string name="settings_search_show_live_code_desc">Chat &amp; commands · Preview code generation and line changes</string>
     <string name="settings_search_repo_map_title">Workspace code index (Repo map)</string>
@@ -179,7 +177,7 @@
     <string name="settings_anchor_max_context">Max context window</string>
     <string name="settings_anchor_tool_iterations">Tool-call iteration limit</string>
     <string name="settings_anchor_project_instructions">Project instructions (AGENTS.md)</string>
-    <string name="settings_anchor_resume_last_chat">Resume last Code chat on launch</string>
+    <string name="settings_anchor_resume_last_chat">Resume last conversation on launch</string>
     <string name="settings_anchor_show_live_code">Show live code</string>
     <string name="settings_anchor_repo_map">Workspace code index (Repo map)</string>
     <string name="settings_anchor_slash_commands">Slash commands</string>
@@ -882,21 +880,8 @@
     <string name="settings_group_chat_options">Chat</string>
     <string name="settings_page_chat_options_title">Chat settings</string>
     <string name="settings_page_chat_options_desc">Chat instructions, images and startup</string>
-    <string name="settings_start_screen">Start screen</string>
-    <string name="settings_start_code_desc">Open Code when the app starts.</string>
-    <string name="settings_start_chat_desc">Open Chat when the app starts.</string>
-    <string name="settings_start_last_selected">Last selected</string>
-    <string name="settings_start_last_desc">Open whichever section you used last.</string>
-    <string name="settings_chat_start">Start chat</string>
-    <string name="settings_chat_start_new">New chat</string>
-    <string name="settings_chat_start_new_desc">Start a new conversation every time you open Chat.</string>
-    <string name="settings_chat_start_last">Last chat</string>
-    <string name="settings_chat_start_last_desc">Continue your most recent conversation when you open Chat.</string>
-    <string name="settings_start_code">Start coding</string>
-    <string name="settings_start_code_new">New Code chat</string>
-    <string name="settings_start_code_new_desc">Start a new Code conversation every time you open Code.</string>
-    <string name="settings_start_code_last">Last Code chat</string>
-    <string name="settings_start_code_last_desc">Continue your most recent Code conversation when you open Code.</string>
+    <string name="settings_resume_last_conversation">Resume last conversation</string>
+    <string name="settings_resume_last_conversation_desc">Open the chat you were last in when the app launches. Off starts a fresh chat.</string>
     <string name="settings_page_memory_title">Memory</string>
     <string name="settings_page_memory_desc">Review and manage what the assistant remembers</string>
     <string name="settings_page_coding_title">Coding</string>
@@ -1108,12 +1093,8 @@
     <string name="memory_shared">Shared</string>
     <string name="memory_all_sections">All</string>
     <string name="memory_section_label">Memory section</string>
-    <string name="memory_chat_enabled">Chat memory</string>
-    <string name="memory_chat_enabled_desc">Use and save memories in Chat.</string>
-    <string name="memory_code_enabled">Code memory</string>
-    <string name="memory_code_enabled_desc">Use and save memories and project notes in Code.</string>
-    <string name="memory_chat_cross">Let Chat look up Code memories</string>
-    <string name="memory_code_cross">Let Code look up Chat memories</string>
+    <string name="memory_chat_enabled">Assistant memory</string>
+    <string name="memory_chat_enabled_desc">Use and save memories in every conversation.</string>
     <string name="memory_cross_desc">The assistant can look up relevant facts from the other section when needed.</string>
     <string name="memory_shared_explanation">Existing memories are Shared. You can move each one to Chat or Code when editing it.</string>
     <string name="memory_entry_unlimited">Unlimited memory entries</string>
@@ -1332,10 +1313,11 @@
     <string name="harness_free_wait_resume">Wait and resume</string>
     <plurals name="harness_free_resuming_in"><item quantity="one">Resuming in %1$d second</item><item quantity="other">Resuming in %1$d seconds</item></plurals>
     <plurals name="harness_free_retry_minutes"><item quantity="one">The service suggests trying again in about %1$d minute.</item><item quantity="other">The service suggests trying again in about %1$d minutes.</item></plurals>
-    <string name="chat_search_code_chats">Let Chat search Code chats</string>
-    <string name="chat_search_code_chats_desc">Find and read past Code conversations across your projects when you ask about them. Chat history stays searchable when this is off.</string>
-    <string name="code_search_chat_chats">Let Code search Chat chats</string>
-    <string name="code_search_chat_chats_desc">Find and read past Chat conversations when you ask about them. Code history stays searchable when this is off.</string>
+    <string name="wp_chat_own_title">This chat\'s workspace</string>
+    <string name="wp_chat_own_current_sub">Private folder for this chat; deleted with it</string>
+    <string name="wp_chat_own_reconnect_sub">Return to this chat\'s private workspace</string>
+    <string name="search_all_chats">Search across chats</string>
+    <string name="search_all_chats_desc">Let the assistant find and read your other chats when it needs context.</string>
     <string name="chat_history_matches">Past conversations</string>
     <plurals name="chat_history_show_more">
         <item quantity="one">Show %1$d more</item>

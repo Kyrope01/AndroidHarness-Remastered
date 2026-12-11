@@ -82,8 +82,7 @@ fun ContextUsageContent(state: ChatUiState) {
     val modelLimit = com.kyrope.ahr.agent.ChatContextPolicy.modelLimit(
         provider?.let { p -> state.catalogs[p.id]?.firstOrNull { it.id == state.effectiveModel }?.contextTokens }, learnedLimit)
     val localLimit = if (local && state.taskControl.provider?.id == provider?.id) state.taskControl.maxContext else com.kyrope.ahr.agent.ChatContextPolicy.LIMIT
-    val max = (if (state.conversation.isChat) com.kyrope.ahr.agent.ChatContextPolicy.limit(localLimit, modelLimit, local)
-        else com.kyrope.ahr.ui.chat.components.codeContextLimit(state)).toLong().coerceAtLeast(1)
+    val max = com.kyrope.ahr.ui.chat.components.codeContextLimit(state).toLong().coerceAtLeast(1)
     val fraction = (used.toFloat() / max.toFloat()).coerceIn(0f, 1f)
     val estimate = state.estimate
     // Fresh prompt tokens = total input minus cache reads/writes (pi semantics).

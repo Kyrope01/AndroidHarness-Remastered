@@ -104,14 +104,11 @@ class MemoryReliabilityUiDeviceTest {
         }
     }
 
-    @Test fun memorySettingsKeepChatCodeAndCrossLookupIndependent() = runBlocking {
+    @Test fun memoryToggleTurnsTheAssistantMemoryOffAndOn(): Unit = runBlocking {
         val before = c.settings.settings.first()
         try {
             c.settings.setMemoryEnabled(true)
             c.settings.setSectionMemoryEnabled(MemorySection.CHAT, true)
-            c.settings.setSectionMemoryEnabled(MemorySection.CODE, true)
-            c.settings.setCrossSectionMemory(MemorySection.CHAT, false)
-            c.settings.setCrossSectionMemory(MemorySection.CODE, false)
             ActivityScenario.launch(ChatListTestActivity::class.java).use { scenario ->
                 scenario.onActivity { activity -> activity.setContent {
                     HarnessTheme(themeMode = ThemeMode.LIGHT, dynamicColor = false) {
@@ -124,22 +121,15 @@ class MemoryReliabilityUiDeviceTest {
                         }
                     }
                 } }
-                click(context.getString(R.string.memory_chat_cross))
-                await { runBlocking { c.settings.settings.first().chatRecallCodeMemory } }
-                assertFalse(c.settings.settings.first().codeRecallChatMemory)
-                click(context.getString(R.string.memory_code_enabled))
-                await { runBlocking { !c.settings.settings.first().codeMemoryEnabled } }
-                assertTrue(c.settings.settings.first().chatMemoryEnabled)
-                screenshot("memory-separate-settings")
                 click(context.getString(R.string.memory_chat_enabled))
                 await { runBlocking { !c.settings.settings.first().chatMemoryEnabled } }
+                click(context.getString(R.string.memory_chat_enabled))
+                await { runBlocking { c.settings.settings.first().chatMemoryEnabled } }
+                screenshot("memory-unified-toggle")
             }
         } finally {
             c.settings.setMemoryEnabled(before.memoryEnabled)
             c.settings.setSectionMemoryEnabled(MemorySection.CHAT, before.chatMemoryEnabled)
-            c.settings.setSectionMemoryEnabled(MemorySection.CODE, before.codeMemoryEnabled)
-            c.settings.setCrossSectionMemory(MemorySection.CHAT, before.chatRecallCodeMemory)
-            c.settings.setCrossSectionMemory(MemorySection.CODE, before.codeRecallChatMemory)
         }
     }
 

@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.DriveFileMove
 import androidx.compose.material.icons.outlined.CreateNewFolder
+import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Layers
@@ -79,9 +80,13 @@ fun WorkspaceSwitcher(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val workspaces by container.workspace.projects.collectAsStateWithLifecycle(initialValue = emptyList())
+    val workspaces by container.workspace.userProjects.collectAsStateWithLifecycle(initialValue = emptyList())
     val projects by container.workspace.workProjects.collectAsStateWithLifecycle(initialValue = emptyList())
     val chatProject by remember(sessionId) { container.workspace.workProjectForChat(sessionId) }.collectAsStateWithLifecycle(initialValue = null)
+    // The private workspace created alongside this chat, if any (null while it loads or for non-chat contexts).
+    val ownedWorkspaceId by androidx.compose.runtime.produceState<String?>(initialValue = null, sessionId) {
+        value = sessionId?.let { runCatching { container.workspace.ownedWorkspaceFor(it)?.id }.getOrNull() }
+    }
     var stage by remember { mutableStateOf(SwitcherStage.LIST) }
     fun fail(e: Exception) = onError(e.message ?: context.getString(R.string.ui_could_not_add_workspace))
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
@@ -95,7 +100,13 @@ fun WorkspaceSwitcher(
     when (stage) {
         SwitcherStage.LIST -> WorkspaceSwitcherSheet(
             workspaces = workspaces, currentWorkspaceId = currentWorkspaceId, chat = sessionId != null,
-            project = chatProject, describe = container.workspace::describe,
+            project = chatProject, ownedWorkspaceId = ownedWorkspaceId,
+            onDisconnectChatWorkspace = {
+                sessionId?.let { sid -> scope.launch {
+                    runCatching { container.runManager.disconnectWorkspace(sid) }
+                } }
+            },
+            describe = container.workspace::describe,
             onSelect = { onSelect(it); onDismiss() },
             onAddFolder = { stage = SwitcherStage.ADD },
             onNewProject = if (chatContext) ({ stage = SwitcherStage.NEW_PROJECT }) else null,
@@ -145,6 +156,8 @@ private fun WorkspaceSwitcherSheet(
     currentWorkspaceId: String?,
     chat: Boolean,
     project: WorkProjectEntity?,
+    ownedWorkspaceId: String?,
+    onDisconnectChatWorkspace: () -> Unit,
     describe: (ProjectEntity) -> com.kyrope.ahr.workspace.WorkspaceDescription,
     onSelect: (String) -> Unit,
     onAddFolder: () -> Unit,
@@ -190,6 +203,17 @@ private fun WorkspaceSwitcherSheet(
                                 onClick = onEditProject, leading = { ExpressiveIconBadge(Icons.Outlined.Edit, container = scheme.primaryContainer, tint = scheme.onPrimaryContainer) })
                         }
                     } else {
+                        if (chat && ownedWorkspaceId != null) {
+                            val ownedCurrent = ownedWorkspaceId == currentWorkspaceId
+                            item(key = "owned-workspace") {
+                                ExpressiveListRow(0, workspaces.size + 1, context.getString(R.string.wp_chat_own_title),
+                                    subtitle = context.getString(if (ownedCurrent) R.string.wp_chat_own_current_sub else R.string.wp_chat_own_reconnect_sub),
+                                    onClick = if (ownedCurrent) null else onDisconnectChatWorkspace,
+                                    modifier = Modifier.animateItem(fadeInSpec = expressiveEffectsSpec(), placementSpec = expressiveSpatialSpec(), fadeOutSpec = expressiveEffectsSpec()),
+                                    leading = { ExpressiveIconBadge(Icons.Outlined.Folder, selected = ownedCurrent) },
+                                    trailing = { if (ownedCurrent) ExpressivePill(context.getString(R.string.wp_current), strong = true) })
+                            }
+                        }
                         itemsIndexed(workspaces, key = { _, it -> it.id }) { index, workspace ->
                             val current = workspace.id == currentWorkspaceId
                             val description = describe(workspace)

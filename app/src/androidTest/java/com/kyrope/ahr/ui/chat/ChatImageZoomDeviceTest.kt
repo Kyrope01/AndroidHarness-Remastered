@@ -59,7 +59,7 @@ class ChatImageZoomDeviceTest {
             instrumentation.runOnMainSync {
                 chat = ChatViewModel(c, sid); store.put("chat", chat)
                 chat.attachImage(uri)
-                code = ChatViewModel(c, null, ConversationKind.CODE); store.put("code", code)
+                code = ChatViewModel(c, null); store.put("code", code)
                 code.attachImage(uri)
             }
             val chatState = withTimeout(10_000) { chat.state.first { it.attachments.isNotEmpty() || it.attachmentImports.any { item -> item.status != AttachmentImportStatus.READING } } }

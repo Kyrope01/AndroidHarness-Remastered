@@ -77,7 +77,6 @@ object SettingsBackupPolicy {
                 !com.kyrope.ahr.chatgpt.ChatGptProtocol.isProvider(id)
         }.copy(
             pinnedSessions = emptySet(), archivedSessions = emptySet(), lastActiveSessionId = null,
-            lastConversationKind = ConversationKind.CODE,
             permissionMode = com.kyrope.ahr.agent.PermissionMode.CONFIRM_RISKY,
             biometricLockEnabled = false, biometricLockTimeoutMinutes = 0, allowScreenshots = false,
             localModelExperimental = false, liveMode = LiveModeSettings(),
@@ -206,16 +205,6 @@ object SettingsBackupValidation {
     }
 }
 
-/** Backups written before codeStart existed carry only the legacy Code resume toggle. */
-internal fun legacyCodeStart(file: SettingsBackupFile, text: String): SettingsBackupFile {
-    val hasCodeStart = runCatching {
-        Json { encodeDefaults = true }.parseToJsonElement(text).jsonObject["settings"]?.jsonObject?.containsKey("codeStart") == true
-    }.getOrDefault(true)
-    if (hasCodeStart) return file
-    val derived = if (file.settings.resumeLastChat) CodeStartMode.LAST_CODE else CodeStartMode.NEW_CODE
-    return file.copy(settings = file.settings.copy(codeStart = derived))
-}
-
 class SettingsBackup(private val c: AppContainer) {
     private val json = Json { encodeDefaults = true; ignoreUnknownKeys = true }
 
@@ -270,7 +259,7 @@ class SettingsBackup(private val c: AppContainer) {
             val text = plain.toString(Charsets.UTF_8)
             try {
                 val decoded = json.decodeFromString(SettingsBackupFile.serializer(), text)
-                legacyCodeStart(decoded, text)
+                decoded
                     .let(SettingsBackupPolicy::withoutLocalModels)
                     .also(SettingsBackupValidation::validate)
             } finally { plain.fill(0) }
@@ -319,7 +308,7 @@ class SettingsBackup(private val c: AppContainer) {
             })))
         // Memories merge instead of replacing. A project that is not on this
         // device is kept as a global memory rather than dropped.
-        val availableProjects = c.workspace.projects.first().map { it.id }.toSet()
+        val availableProjects = c.workspace.userProjects.first().map { it.id }.toSet()
         c.memory.importMissing(file.memories) { id -> id?.takeIf { it in availableProjects } }
     }
 }

@@ -1256,7 +1256,6 @@
         }
       ],
       "related": [
-        "chat-handoff",
         "browser-preview",
         "artifacts"
       ],
@@ -1275,64 +1274,6 @@
       ],
       "keywords": "模擬模擬模組樣機設計圖表圖形圖表互動式小工具HTML SVG計算器",
       "example": "向我展示一個互動式學習計時器模型。讓我更改會話長度。保持其獨立且易於使用。"
-    },
-    {
-      "id": "chat-handoff",
-      "category": "chat",
-      "title": "在代码中继续一个想法",
-      "summary": "在正確的背景下將對話轉化為專案工作。",
-      "location": "聊天 → 在提供代码/移交卡时继续。",
-      "before": [
-        "在聊天中有想法或有用的答案。",
-        "選擇一個用於程式碼工作的工作區。"
-      ],
-      "steps": [
-        {
-          "title": "描述應該要建構什麼",
-          "body": "要求在程式碼中繼續這個想法。當您的請求需要文件更改或命令時，聊天還可以提供切換。"
-        },
-        {
-          "title": "檢查交接情況",
-          "body": "阅读建议的任务/上下文并选择应接收工作的工作区。確認切換流程中顯示的任何選擇。"
-        },
-        {
-          "title": "檢查代碼對話",
-          "body": "打開後，驗證所選的工作區和模型。添加任何缺少的约束，例如要避免的语言、测试或文件。"
-        },
-        {
-          "title": "審查並測試實施情況",
-          "body": "使用代码活动、文件更改和项目检查来检查实际更改的内容。当您想进一步讨论该想法时，请返回原始聊天。"
-        }
-      ],
-      "outcome": "程式碼端具有處理所選項目所需的任務上下文。",
-      "limits": [
-        "交接並不能證明任務已經執行。程式碼運行仍需要完成並進行檢查。",
-        "在提供切换后，聊天本身不会获得工作区编辑或 shell 工具。"
-      ],
-      "fixes": [
-        {
-          "problem": "選擇了錯誤的資料夾",
-          "solution": "在编辑之前停止，选择正确的工作空间，并重申工作所属的位置。"
-        }
-      ],
-      "related": [
-        "first-code",
-        "workspaces",
-        "chat-visuals"
-      ],
-      "actions": [
-        {
-          "kind": "screen",
-          "target": "CODE",
-          "label": "打開代碼"
-        }
-      ],
-      "sources": [
-        "ui/chat/components/ChatCodeHandoff.kt",
-        "core/ChatExperience.kt",
-        "ui/chat/ChatViewModel.kt"
-      ],
-      "keywords": ""
     },
     {
       "id": "messages-and-retries",
@@ -6002,7 +5943,6 @@
       ],
       "related": [
         "chat-attachments",
-        "chat-handoff",
         "chat-research"
       ],
       "actions": [
@@ -6088,6 +6028,68 @@
         "ui/settings/AssistantSetupSection.kt"
       ],
       "keywords": "assistant 助理 數位助理 應用程式 電源 主畫面 角落 滑動 畫面 截圖 overlay 跨應用程式"
+    },
+    {
+      "id": "chat-sync",
+      "category": "chat",
+      "title": "Sync your chats across devices",
+      "summary": "Link your phones and desktops with a one-time code so conversations follow you everywhere.",
+      "location": "Settings → Chat Sync",
+      "before": [
+        "The app installed on every device you want to sync.",
+        "A chat worth syncing."
+      ],
+      "steps": [
+        {
+          "title": "Open Chat Sync",
+          "body": "On the first device, open Settings, then Chat Sync, and choose the option to link this device."
+        },
+        {
+          "title": "Copy the link code",
+          "body": "A short single-use code appears. It expires after 15 minutes, so use it straight away."
+        },
+        {
+          "title": "Enter the code on the other device",
+          "body": "On the second device open Settings, Chat Sync, and choose to link it with a code. Type the same code there."
+        },
+        {
+          "title": "Both devices now stay in sync",
+          "body": "Chats upload after each answer finishes and when the app opens. Chats that exist only on the other device appear here; nothing is deleted, and newer versions replace older ones."
+        }
+      ],
+      "outcome": "The same conversations are available on every linked device, with no account to create.",
+      "limits": [
+        "Sync needs the app's Firebase project to be configured; without it the Chat Sync screen shows as not configured.",
+        "A link code works once and expires after 15 minutes. Generate a new one for each additional device.",
+        "Deleting a chat on one device does not delete it elsewhere; remove it everywhere if you want it gone."
+      ],
+      "fixes": [
+        {
+          "problem": "The code does not work",
+          "solution": "Codes expire after 15 minutes and can be used once. Go back to the first device and create a new code."
+        },
+        {
+          "problem": "A chat is missing on this device",
+          "solution": "Open the app and stay on the Chat Sync screen for a moment; missing chats download automatically when the app opens."
+        }
+      ],
+      "related": [
+        "chat-backup",
+        "settings-backup"
+      ],
+      "actions": [
+        {
+          "kind": "settings",
+          "target": "CHAT_SYNC",
+          "label": "Open Chat Sync"
+        }
+      ],
+      "sources": [
+        "chatsync/ChatSyncManager.kt",
+        "chatsync/FirebaseSyncApi.kt",
+        "ui/settings/ChatSyncSection.kt"
+      ],
+      "keywords": "sync chats devices phone tablet firebase link code multiple devices cross device"
     }
   ]
 }

@@ -32,7 +32,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.kyrope.ahr.R
 import com.kyrope.ahr.core.ChatHistoryMatch
-import com.kyrope.ahr.data.ConversationKind
 import com.kyrope.ahr.ui.settings.SettingsMorphBadge
 import com.kyrope.ahr.ui.settings.SettingsSegment
 import com.kyrope.ahr.ui.settings.SettingsSegmentGap
@@ -146,8 +145,8 @@ internal fun ChatHistoryCards(
 private fun ChatHistoryRow(hit: ChatHistoryMatch, index: Int, count: Int, onOpen: (ChatHistoryMatch) -> Unit, modifier: Modifier = Modifier) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val chat = hit.kind == ConversationKind.CHAT
-    val kind = stringResource(if (chat) R.string.chat_history_kind_chat else R.string.chat_history_kind_code)
+    val chat = true
+    val kind = stringResource(R.string.chat_history_kind_chat)
     val now = remember { System.currentTimeMillis() }
     val ago = remember(hit.updatedAt, now) {
         DateUtils.getRelativeTimeSpanString(hit.updatedAt, now, DateUtils.MINUTE_IN_MILLIS, DateUtils.FORMAT_ABBREV_RELATIVE).toString()

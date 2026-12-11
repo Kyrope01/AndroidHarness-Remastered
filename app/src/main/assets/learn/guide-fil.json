@@ -1256,7 +1256,6 @@
         }
       ],
       "related": [
-        "chat-handoff",
         "browser-preview",
         "artifacts"
       ],
@@ -1275,64 +1274,6 @@
       ],
       "keywords": "mock mocking module mockup design chart graph diagram interactive widget HTML SVG calculator",
       "example": "Ipakita sa akin ang isang interactive na mockup ng timer ng pag-aaral. Hayaan akong baguhin ang haba ng session. Panatilihin itong self-contained at madaling gamitin."
-    },
-    {
-      "id": "chat-handoff",
-      "category": "chat",
-      "title": "Ipagpatuloy ang isang ideya sa Code",
-      "summary": "Gawing proyekto ang isang pag-uusap na may tamang konteksto.",
-      "location": "Makipag-chat → Magpatuloy sa Code / handoff card kapag inaalok.",
-      "before": [
-        "Magkaroon ng ideya o kapaki-pakinabang na sagot sa Chat.",
-        "Pumili ng workspace para sa Code work."
-      ],
-      "steps": [
-        {
-          "title": "Ilarawan kung ano ang dapat itayo",
-          "body": "Hilingin na ipagpatuloy ang ideya sa Code. Ang chat ay maaari ding mag-alok ng handoff kapag ang iyong kahilingan ay nangangailangan ng mga pagbabago sa file o mga utos."
-        },
-        {
-          "title": "Suriin ang handoff",
-          "body": "Basahin ang iminungkahing gawain/konteksto at piliin ang workspace na dapat tumanggap ng gawain. Kumpirmahin ang anumang mga pagpipiliang ipinapakita ng daloy ng handoff."
-        },
-        {
-          "title": "Suriin ang pag-uusap sa Code",
-          "body": "Kapag nagbukas na ito, i-verify ang napiling workspace at modelo. Magdagdag ng anumang mga hadlang na nawawala, gaya ng wika, pagsubok, o mga file na dapat iwasan."
-        },
-        {
-          "title": "Suriin at subukan ang pagpapatupad",
-          "body": "Gamitin ang aktibidad ng Code, mga pagbabago sa file, at mga pagsusuri sa proyekto upang suriin kung ano ang aktwal na nagbago. Bumalik sa orihinal na Chat kapag gusto mong pag-usapan pa ang ideya."
-        }
-      ],
-      "outcome": "Ang panig ng Code ay may konteksto ng gawain na kailangan para magtrabaho sa napiling proyekto.",
-      "limits": [
-        "Ang isang handoff ay hindi nagpapatunay na ang gawain ay ipinatupad. Kailangan pa ring kumpletuhin at suriin ang Code run.",
-        "Ang chat mismo ay hindi nakakakuha ng workspace editing o shell tools pagkatapos mag-alok ng handoff."
-      ],
-      "fixes": [
-        {
-          "problem": "Maling folder ang napili",
-          "solution": "Huminto bago mag-edit, piliin ang tamang workspace, at muling sabihin kung saan nabibilang ang gawa."
-        }
-      ],
-      "related": [
-        "first-code",
-        "workspaces",
-        "chat-visuals"
-      ],
-      "actions": [
-        {
-          "kind": "screen",
-          "target": "CODE",
-          "label": "Buksan ang Code"
-        }
-      ],
-      "sources": [
-        "ui/chat/components/ChatCodeHandoff.kt",
-        "core/ChatExperience.kt",
-        "ui/chat/ChatViewModel.kt"
-      ],
-      "keywords": ""
     },
     {
       "id": "messages-and-retries",
@@ -6002,7 +5943,6 @@
       ],
       "related": [
         "chat-attachments",
-        "chat-handoff",
         "chat-research"
       ],
       "actions": [
@@ -6088,6 +6028,68 @@
         "ui/settings/AssistantSetupSection.kt"
       ],
       "keywords": "assistant digital assistant app power home sulok swipe screen screenshot overlay ibabaw ng ibang apps"
+    },
+    {
+      "id": "chat-sync",
+      "category": "chat",
+      "title": "Sync your chats across devices",
+      "summary": "Link your phones and desktops with a one-time code so conversations follow you everywhere.",
+      "location": "Settings → Chat Sync",
+      "before": [
+        "The app installed on every device you want to sync.",
+        "A chat worth syncing."
+      ],
+      "steps": [
+        {
+          "title": "Open Chat Sync",
+          "body": "On the first device, open Settings, then Chat Sync, and choose the option to link this device."
+        },
+        {
+          "title": "Copy the link code",
+          "body": "A short single-use code appears. It expires after 15 minutes, so use it straight away."
+        },
+        {
+          "title": "Enter the code on the other device",
+          "body": "On the second device open Settings, Chat Sync, and choose to link it with a code. Type the same code there."
+        },
+        {
+          "title": "Both devices now stay in sync",
+          "body": "Chats upload after each answer finishes and when the app opens. Chats that exist only on the other device appear here; nothing is deleted, and newer versions replace older ones."
+        }
+      ],
+      "outcome": "The same conversations are available on every linked device, with no account to create.",
+      "limits": [
+        "Sync needs the app's Firebase project to be configured; without it the Chat Sync screen shows as not configured.",
+        "A link code works once and expires after 15 minutes. Generate a new one for each additional device.",
+        "Deleting a chat on one device does not delete it elsewhere; remove it everywhere if you want it gone."
+      ],
+      "fixes": [
+        {
+          "problem": "The code does not work",
+          "solution": "Codes expire after 15 minutes and can be used once. Go back to the first device and create a new code."
+        },
+        {
+          "problem": "A chat is missing on this device",
+          "solution": "Open the app and stay on the Chat Sync screen for a moment; missing chats download automatically when the app opens."
+        }
+      ],
+      "related": [
+        "chat-backup",
+        "settings-backup"
+      ],
+      "actions": [
+        {
+          "kind": "settings",
+          "target": "CHAT_SYNC",
+          "label": "Open Chat Sync"
+        }
+      ],
+      "sources": [
+        "chatsync/ChatSyncManager.kt",
+        "chatsync/FirebaseSyncApi.kt",
+        "ui/settings/ChatSyncSection.kt"
+      ],
+      "keywords": "sync chats devices phone tablet firebase link code multiple devices cross device"
     }
   ]
 }

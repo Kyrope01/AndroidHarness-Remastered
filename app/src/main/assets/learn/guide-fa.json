@@ -1256,7 +1256,6 @@
         }
       ],
       "related": [
-        "chat-handoff",
         "browser-preview",
         "artifacts"
       ],
@@ -1275,64 +1274,6 @@
       ],
       "keywords": "ماژول تمسخر ساختگی طراحی ماکت نمودار نمودار نمودار ویجت تعاملی HTML SVG ماشین حساب",
       "example": "ماکت تایمر مطالعه تعاملی را به من نشان دهید. اجازه دهید طول جلسه را تغییر دهم. آن را مستقل و آسان برای استفاده نگه دارید."
-    },
-    {
-      "id": "chat-handoff",
-      "category": "chat",
-      "title": "یک ایده را در کد ادامه دهید",
-      "summary": "یک گفتگو را با زمینه مناسب به کار پروژه تبدیل کنید.",
-      "location": "چت ← ادامه در کارت کد / تحویل در صورت ارائه.",
-      "before": [
-        "ایده یا پاسخ مفیدی در چت داشته باشید.",
-        "یک فضای کاری برای کار کد انتخاب کنید."
-      ],
-      "steps": [
-        {
-          "title": "توضیح دهید که چه چیزی باید ساخته شود",
-          "body": "بخواهید ایده را در کد ادامه دهید. هنگامی که درخواست شما نیاز به تغییر فایل یا دستورات داشته باشد، Chat ممکن است یک انتقال ارائه دهد."
-        },
-        {
-          "title": "انتقال را مرور کنید",
-          "body": "کار/زمینه پیشنهادی را بخوانید و فضای کاری را انتخاب کنید که باید کار را دریافت کند. هر انتخابی را که با جریان انتقال نشان داده شده است تأیید کنید."
-        },
-        {
-          "title": "مکالمه کد را بررسی کنید",
-          "body": "پس از باز شدن، فضای کاری و مدل انتخابی را تأیید کنید. هر گونه محدودیتی را که گم شده بود اضافه کنید، مانند زبان، آزمایش یا فایل هایی که باید اجتناب کنید."
-        },
-        {
-          "title": "اجرا را بررسی و آزمایش کنید",
-          "body": "از فعالیت کد، تغییرات فایل و بررسی پروژه برای بررسی آنچه واقعاً تغییر کرده است استفاده کنید. هنگامی که می خواهید درباره ایده بیشتر بحث کنید، به چت اصلی بازگردید."
-        }
-      ],
-      "outcome": "سمت کد دارای زمینه وظایف مورد نیاز برای کار بر روی پروژه انتخابی است.",
-      "limits": [
-        "انتقال ثابت نمی کند که کار اجرا شده است. اجرای کد هنوز باید تکمیل و بررسی شود.",
-        "خود چت پس از ارائه دست‌دف، ابزارهای ویرایش فضای کاری یا پوسته را به دست نمی‌آورد."
-      ],
-      "fixes": [
-        {
-          "problem": "پوشه اشتباه انتخاب شده است",
-          "solution": "قبل از ویرایش متوقف شوید، فضای کاری صحیح را انتخاب کنید و محل کار را مجدداً بیان کنید."
-        }
-      ],
-      "related": [
-        "first-code",
-        "workspaces",
-        "chat-visuals"
-      ],
-      "actions": [
-        {
-          "kind": "screen",
-          "target": "CODE",
-          "label": "کد را باز کنید"
-        }
-      ],
-      "sources": [
-        "ui/chat/components/ChatCodeHandoff.kt",
-        "core/ChatExperience.kt",
-        "ui/chat/ChatViewModel.kt"
-      ],
-      "keywords": ""
     },
     {
       "id": "messages-and-retries",
@@ -6002,7 +5943,6 @@
       ],
       "related": [
         "chat-attachments",
-        "chat-handoff",
         "chat-research"
       ],
       "actions": [
@@ -6088,6 +6028,68 @@
         "ui/settings/AssistantSetupSection.kt"
       ],
       "keywords": "assistant دستیار دیجیتال برنامه پاور خانه گوشه کشیدن صفحه تصویر overlay روی برنامه‌های دیگر"
+    },
+    {
+      "id": "chat-sync",
+      "category": "chat",
+      "title": "Sync your chats across devices",
+      "summary": "Link your phones and desktops with a one-time code so conversations follow you everywhere.",
+      "location": "Settings → Chat Sync",
+      "before": [
+        "The app installed on every device you want to sync.",
+        "A chat worth syncing."
+      ],
+      "steps": [
+        {
+          "title": "Open Chat Sync",
+          "body": "On the first device, open Settings, then Chat Sync, and choose the option to link this device."
+        },
+        {
+          "title": "Copy the link code",
+          "body": "A short single-use code appears. It expires after 15 minutes, so use it straight away."
+        },
+        {
+          "title": "Enter the code on the other device",
+          "body": "On the second device open Settings, Chat Sync, and choose to link it with a code. Type the same code there."
+        },
+        {
+          "title": "Both devices now stay in sync",
+          "body": "Chats upload after each answer finishes and when the app opens. Chats that exist only on the other device appear here; nothing is deleted, and newer versions replace older ones."
+        }
+      ],
+      "outcome": "The same conversations are available on every linked device, with no account to create.",
+      "limits": [
+        "Sync needs the app's Firebase project to be configured; without it the Chat Sync screen shows as not configured.",
+        "A link code works once and expires after 15 minutes. Generate a new one for each additional device.",
+        "Deleting a chat on one device does not delete it elsewhere; remove it everywhere if you want it gone."
+      ],
+      "fixes": [
+        {
+          "problem": "The code does not work",
+          "solution": "Codes expire after 15 minutes and can be used once. Go back to the first device and create a new code."
+        },
+        {
+          "problem": "A chat is missing on this device",
+          "solution": "Open the app and stay on the Chat Sync screen for a moment; missing chats download automatically when the app opens."
+        }
+      ],
+      "related": [
+        "chat-backup",
+        "settings-backup"
+      ],
+      "actions": [
+        {
+          "kind": "settings",
+          "target": "CHAT_SYNC",
+          "label": "Open Chat Sync"
+        }
+      ],
+      "sources": [
+        "chatsync/ChatSyncManager.kt",
+        "chatsync/FirebaseSyncApi.kt",
+        "ui/settings/ChatSyncSection.kt"
+      ],
+      "keywords": "sync chats devices phone tablet firebase link code multiple devices cross device"
     }
   ]
 }

@@ -63,7 +63,7 @@ import com.kyrope.ahr.ui.common.TextButton
 fun ProjectsScreen(container: AppContainer, onBack: () -> Unit, onOpenProject: (String) -> Unit,
     onProjectDeleted: () -> Unit = {}) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val projects by container.workspace.projects.collectAsStateWithLifecycle(initialValue = emptyList())
+    val projects by container.workspace.userProjects.collectAsStateWithLifecycle(initialValue = emptyList())
     val sessions by container.sessions.sessions.collectAsStateWithLifecycle(initialValue = emptyList())
     val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = AppSettings())
     val counts = remember(sessions, settings.archivedSessions) {
@@ -151,7 +151,7 @@ fun ProjectScreen(
     onProjectDeleted: () -> Unit = onBack,
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val projects by container.workspace.projects.collectAsStateWithLifecycle(initialValue = emptyList())
+    val projects by container.workspace.userProjects.collectAsStateWithLifecycle(initialValue = emptyList())
     val sessions by container.sessions.sessions.collectAsStateWithLifecycle(initialValue = emptyList())
     val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = AppSettings())
     val tasks by container.automation.repository.tasks.collectAsStateWithLifecycle()

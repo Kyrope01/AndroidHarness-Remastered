@@ -28,13 +28,12 @@ internal val LocalHarnessCanvasVisible = staticCompositionLocalOf { false }
 @Composable
 internal fun HarnessCanvasBackdrop(
     settings: HarnessCanvasSettings,
-    isChat: Boolean,
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val context = LocalContext.current
     val file = remember(context, settings.imageId) { HarnessCanvasStore.image(context, settings.imageId) }
-    val visible = file != null && settings.enabled && (if (isChat) settings.chat else settings.code)
+    val visible = file != null && settings.enabled && (settings.chat || settings.code)
     SideEffect { HarnessCanvasMemory.settings = settings }
     // A screen opened by navigation finds the decoded image already in memory, so its first
     // frame has the canvas instead of a bare surface that the image then fades over.

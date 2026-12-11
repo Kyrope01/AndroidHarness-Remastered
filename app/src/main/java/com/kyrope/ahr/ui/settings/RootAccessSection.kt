@@ -48,7 +48,7 @@ internal fun RootAccessSection(container: AppContainer) {
     val allowance by access.allowanceLabel.collectAsStateWithLifecycle()
     val last by access.lastExecution.collectAsStateWithLifecycle()
     val shizukuUid by access.shizukuUid.collectAsStateWithLifecycle()
-    val projects by container.workspace.projects.collectAsStateWithLifecycle(initialValue = emptyList())
+    val projects by container.workspace.userProjects.collectAsStateWithLifecycle(initialValue = emptyList())
     val project by container.workspace.currentProject.collectAsStateWithLifecycle(initialValue = null)
     val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = com.kyrope.ahr.data.AppSettings())
     val scope = rememberCoroutineScope()

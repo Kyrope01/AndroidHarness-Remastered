@@ -88,8 +88,8 @@ object ChatAgentPolicy {
     }
 
     fun canReadHistory(from: ConversationConfig, target: ConversationConfig): Boolean {
-        val source = from.agent?.takeIf { from.isChat }
-        val destination = target.agent?.takeIf { target.isChat }
+        val source = from.agent
+        val destination = target.agent
         return if (source == null) destination == null else
             destination?.id == source.id || source.sharedHistory && destination == null
     }

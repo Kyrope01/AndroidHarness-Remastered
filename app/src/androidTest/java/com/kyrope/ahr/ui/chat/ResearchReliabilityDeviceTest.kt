@@ -49,12 +49,15 @@ class ResearchReliabilityDeviceTest {
             await("Thinking")
             click("Thinking")
             // Reads with nothing between them are one row, and it grows with each page that opened.
-            for (count in 3..4) instrumentation.runOnMainSync {
-                val call = ToolCallData("read-$count", if (count == 3) "web_fetch" else "browser_read", """{"url":"https://read.test/$count"}""")
-                rows.value += listOf(ChatMessage(Role.ASSISTANT, toolCalls = listOf(call)),
-                    ChatMessage(Role.TOOL, "Article", toolCallId = call.id, generation = GenerationMetadata(
-                        research = ResearchReceipt(88, 100, count, 8, "https://read.test/$count", true))))
-            }.also { await(if (it == 3) "Read 1 page" else "Read 2 pages") }
+            for (count in 3..4) {
+                instrumentation.runOnMainSync {
+                    val call = ToolCallData("read-$count", if (count == 3) "web_fetch" else "browser_read", """{"url":"https://read.test/$count"}""")
+                    rows.value += listOf(ChatMessage(Role.ASSISTANT, toolCalls = listOf(call)),
+                        ChatMessage(Role.TOOL, "Article", toolCallId = call.id, generation = GenerationMetadata(
+                            research = ResearchReceipt(88, 100, count, 8, "https://read.test/$count", true))))
+                }
+                await(if (count == 3) "Read 1 page" else "Read 2 pages")
+            }
             instrumentation.runOnMainSync {
                 rows.value += listOf(ChatMessage(Role.ASSISTANT, toolCalls = listOf(ToolCallData("failed", "web_fetch", "{}"))),
                     ChatMessage(Role.TOOL, "HTTP 429", toolCallId = "failed", isError = true))

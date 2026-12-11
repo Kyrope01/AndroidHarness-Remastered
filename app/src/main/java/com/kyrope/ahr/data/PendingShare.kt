@@ -5,7 +5,7 @@ import android.net.Uri
 import android.os.Build
 import java.util.UUID
 
-/** Shared content stays a draft and can only be delivered to its chosen regular Chat. */
+/** Shared content stays a draft and can only be delivered to its chosen chat. */
 data class PendingShare(
     val text: String? = null,
     val streams: List<Uri> = emptyList(),
@@ -14,7 +14,7 @@ data class PendingShare(
     val mime: String? = null,
 ) {
     fun isFor(sessionId: String?, conversation: ConversationConfig): Boolean =
-        conversation.isChat && targetSessionId != null && targetSessionId == sessionId
+        targetSessionId != null && targetSessionId == sessionId
 
     companion object {
         fun fromIntent(intent: Intent): PendingShare? {

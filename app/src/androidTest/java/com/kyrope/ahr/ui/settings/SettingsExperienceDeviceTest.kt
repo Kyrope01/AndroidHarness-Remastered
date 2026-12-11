@@ -14,6 +14,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.kyrope.ahr.HarnessApp
+import com.kyrope.ahr.R
 import com.kyrope.ahr.data.*
 import com.kyrope.ahr.ui.chat.ChatListTestActivity
 import com.kyrope.ahr.ui.theme.HarnessTheme
@@ -27,24 +28,21 @@ class SettingsExperienceDeviceTest {
     private val i get() = InstrumentationRegistry.getInstrumentation()
     private val c get() = (i.targetContext.applicationContext as HarnessApp).container
 
-    @Test fun codingGroupsAndStartChoiceRemainUsableAtLargeText() {
-        val settings = mutableStateOf(AppSettings(codeStart = CodeStartMode.NEW_CODE))
+    @Test fun codingGroupsRemainUsableAtLargeText() {
         var opened: SettingsPage? = null
         ActivityScenario.launch(ChatListTestActivity::class.java).use { scenario ->
             scenario.onActivity { host -> host.setContent { HarnessTheme(themeMode = ThemeMode.DARK, dynamicColor = false) {
                 androidx.compose.material3.Surface(Modifier.fillMaxSize()) {
                     CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(androidx.compose.ui.platform.LocalDensity.current.density, 1.5f)) {
                         Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            CodeStartOptionsSection(settings.value) { settings.value = settings.value.copy(codeStart = it) }
+                            CodeOptionsSection(AppSettings()) { }
                             CodingSection { opened = it }
                         }
                     }
                 }
             } } }
             await("Agent & workflow"); screenshot("coding-groups-dark")
-            click(c.appContext.getString(com.kyrope.ahr.R.string.settings_start_code))
-            click(c.appContext.getString(com.kyrope.ahr.R.string.settings_start_code_last))
-            assertEquals(CodeStartMode.LAST_CODE, settings.value.codeStart)
+            click(c.appContext.getString(R.string.search_all_chats))
             click(c.appContext.getString(SettingsPage.AGENT.title)); assertEquals(SettingsPage.AGENT, opened)
             click(c.appContext.getString(SettingsPage.ENVIRONMENT.title)); assertEquals(SettingsPage.ENVIRONMENT, opened)
         }

@@ -25,10 +25,8 @@ class RichResponseFeaturesTest {
     }
     @Test fun bothAgentCatalogsAdvertiseEveryNewComponentWithRealExamples() {
         for (type in types + "chart") {
-            assertTrue(ChatExperience.SYSTEM_PROMPT.contains("\"type\":\"$type\""))
             assertTrue(RichResponse.INSTRUCTIONS.contains("\"type\":\"$type\""))
         }
-        assertTrue(ChatExperience.SYSTEM_PROMPT.contains("Chat does not create or read separate artifacts"))
         assertTrue(RichResponse.INSTRUCTIONS.contains("never claim a test passed"))
     }
     @Test fun partialNewComponentsStayHiddenUntilTheFenceCloses() {

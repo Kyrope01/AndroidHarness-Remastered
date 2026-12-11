@@ -22,12 +22,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.kyrope.ahr.R
 import com.kyrope.ahr.data.AppSettings
-import com.kyrope.ahr.data.ChatStartMode
-import com.kyrope.ahr.data.CodeStartMode
 import com.kyrope.ahr.data.ImageFrequency
 import com.kyrope.ahr.data.ConversationConfig
 import kotlinx.coroutines.launch
-import com.kyrope.ahr.data.StartScreen
 import com.kyrope.ahr.ui.common.imageFrequencyDescription
 import com.kyrope.ahr.ui.common.imageFrequencyLabel
 import com.kyrope.ahr.ui.common.RadioButton
@@ -36,8 +33,7 @@ import com.kyrope.ahr.ui.common.TextButton
 @Composable
 internal fun ChatOptionsSection(
     settings: AppSettings,
-    onStartScreen: (StartScreen) -> Unit,
-    onChatStart: (ChatStartMode) -> Unit,
+    onResumeLast: (Boolean) -> Unit,
     onKeepThinkingCollapsed: (Boolean) -> Unit,
     onImageFrequency: (ImageFrequency) -> Unit,
     onInstructions: suspend (String) -> Unit,
@@ -126,79 +122,23 @@ internal fun ChatOptionsSection(
             description = { imageFrequencyDescription(it) },
         )
     }
-    SettingsAnchor(R.string.settings_start_screen) {
-        ChoicePanel(
-            title = R.string.settings_start_screen,
-            options = StartScreen.entries,
-            selected = settings.startScreen,
-            onSelect = onStartScreen,
-            label = {
-                when (it) {
-                    StartScreen.CODE -> R.string.conversation_code
-                    StartScreen.CHAT -> R.string.conversation_chat
-                    StartScreen.LAST_SELECTED -> R.string.settings_start_last_selected
-                }
-            },
-            description = {
-                when (it) {
-                    StartScreen.CODE -> R.string.settings_start_code_desc
-                    StartScreen.CHAT -> R.string.settings_start_chat_desc
-                    StartScreen.LAST_SELECTED -> R.string.settings_start_last_desc
-                }
-            },
-        )
-    }
-    SettingsAnchor(R.string.settings_chat_start) {
-        ChoicePanel(
-            title = R.string.settings_chat_start,
-            options = ChatStartMode.entries,
-            selected = settings.chatStart,
-            onSelect = onChatStart,
-            label = {
-                when (it) {
-                    ChatStartMode.NEW_CHAT -> R.string.settings_chat_start_new
-                    ChatStartMode.LAST_CHAT -> R.string.settings_chat_start_last
-                }
-            },
-            description = {
-                when (it) {
-                    ChatStartMode.NEW_CHAT -> R.string.settings_chat_start_new_desc
-                    ChatStartMode.LAST_CHAT -> R.string.settings_chat_start_last_desc
-                }
-            },
-        )
+    SettingsAnchor(R.string.settings_resume_last_conversation) {
+        Row(Modifier.fillMaxWidth().settingsAnchor(R.string.settings_resume_last_conversation)
+            .toggleable(value = settings.resumeLastChat, role = Role.Switch, onValueChange = onResumeLast).padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                Text(stringResource(R.string.settings_resume_last_conversation), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.settings_resume_last_conversation_desc), style = MaterialTheme.typography.bodySmall)
+            }
+            Switch(checked = settings.resumeLastChat, onCheckedChange = null)
+        }
     }
 }
 
-@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-internal fun CodeStartOptionsSection(settings: AppSettings, onSearchChatChats: (Boolean) -> Unit = {},
-    onCodeStart: (CodeStartMode) -> Unit) {
-    ChatHistoryAccessOption(chat = false, enabled = settings.codeSearchChatChats, onChange = onSearchChatChats)
-    var choosing by rememberSaveable { mutableStateOf(false) }
-    fun label(mode: CodeStartMode) = if (mode == CodeStartMode.NEW_CODE) R.string.settings_start_code_new else R.string.settings_start_code_last
-    fun description(mode: CodeStartMode) = if (mode == CodeStartMode.NEW_CODE) R.string.settings_start_code_new_desc else R.string.settings_start_code_last_desc
-    SettingsAnchor(R.string.settings_start_code) {
-        SettingsFeatureRow(androidx.compose.material.icons.Icons.Rounded.Code, stringResource(R.string.settings_start_code),
-            stringResource(label(settings.codeStart)), { choosing = true })
-    }
-    if (choosing) androidx.compose.material3.ModalBottomSheet(onDismissRequest = { choosing = false }) {
-        Column(Modifier.fillMaxWidth().padding(20.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(stringResource(R.string.settings_start_code), style = MaterialTheme.typography.titleLarge)
-            CodeStartMode.entries.forEach { mode ->
-                Surface(onClick = { onCodeStart(mode); choosing = false }, shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
-                    color = if (mode == settings.codeStart) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow) {
-                    Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        RadioButton(mode == settings.codeStart, null)
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(stringResource(label(mode)), style = MaterialTheme.typography.titleSmall)
-                            Text(stringResource(description(mode)), style = MaterialTheme.typography.bodySmall)
-                        }
-                    }
-                }
-            }
-        }
-    }
+internal fun CodeOptionsSection(settings: AppSettings,
+    onSearchAllChats: (Boolean) -> Unit) {
+    ChatHistoryAccessOption(chat = true, enabled = settings.chatSearchCodeChats, onChange = onSearchAllChats)
 }
 
 @Composable
@@ -246,23 +186,20 @@ private fun <T> ChoicePanel(
     }
 }
 
-/** Each side controls what its assistant can retrieve from the other mode. */
+/** Lets the assistant search across all of the user's chats, not only the current one. */
 @Composable
 internal fun ChatHistoryAccessOption(chat: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
-    val title = if (chat) R.string.chat_search_code_chats else R.string.code_search_chat_chats
-    val content: @Composable () -> Unit = {
+    SettingsAnchor(R.string.search_all_chats) {
         SettingsPanel(Modifier.fillMaxWidth()) {
             Row(Modifier.fillMaxWidth().toggleable(value = enabled, role = Role.Switch, onValueChange = onChange)
                 .padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f).padding(end = 12.dp)) {
-                    Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
-                    Text(stringResource(if (chat) R.string.chat_search_code_chats_desc else R.string.code_search_chat_chats_desc),
+                    Text(stringResource(R.string.search_all_chats), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.search_all_chats_desc),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Switch(checked = enabled, onCheckedChange = null)
             }
         }
     }
-    if (chat) SettingsAnchor(R.string.chat_search_code_chats, content = content)
-    else SettingsAnchor(R.string.code_search_chat_chats, content = content)
 }

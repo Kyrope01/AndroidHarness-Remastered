@@ -109,7 +109,7 @@ class ChatBackupManager(
         val manifest = BackupManifest(
             exportedAt = System.currentTimeMillis(),
             chats = sessions.map { it.info(counts[it.id] ?: 0) },
-            workspaces = dao.projectsFlow().first().map { BackupWorkspace(it.id, it.name) },
+            workspaces = dao.projectsFlow().first().filter { it.kind != "CHAT" }.map { BackupWorkspace(it.id, it.name) },
             memories = memories.size,
             snippets = snippets.size,
             memoryProjects = memories.filter { it.scope == MemoryScope.PROJECT.name }
@@ -352,10 +352,13 @@ class ChatBackupManager(
             // A chat filed under a project this phone does not have keeps its
             // messages; only the filing is dropped rather than failing the merge.
             val workProjectId = session.workProjectId?.takeIf { dao.workProject(it) != null }
+            // The export never carries chat-owned workspaces; give the restored chat a fresh private one.
+            val ownedProjectId = session.projectId.takeIf { it != null && dao.project(it) != null }
+                ?: runCatching { workspace.ensureForSession(session.id, session.title) }.getOrNull()
             db.withTransaction {
                 if (existing != null) dao.deleteMessages(session.id)
                 val entity = session.toEntity()
-                dao.insertSession(entity.copy(workProjectId = workProjectId))
+                dao.insertSession(entity.copy(workProjectId = workProjectId, projectId = ownedProjectId))
                 session.messages.map { it.toEntity(session.id) }.takeIf { it.isNotEmpty() }
                     ?.chunked(500)?.forEach { dao.insertImportedMessages(it) }
                 val events = session.usage.map { it.toEntity(session.id) }

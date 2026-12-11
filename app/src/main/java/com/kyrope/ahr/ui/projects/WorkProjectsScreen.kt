@@ -127,7 +127,7 @@ fun WorkProjectScreen(
     val context = LocalContext.current
     val scheme = MaterialTheme.colorScheme
     val projects by container.workspace.workProjects.collectAsStateWithLifecycle(initialValue = null)
-    val workspaces by container.workspace.projects.collectAsStateWithLifecycle(initialValue = emptyList())
+    val workspaces by container.workspace.userProjects.collectAsStateWithLifecycle(initialValue = emptyList())
     val sessions by container.sessions.sessions.collectAsStateWithLifecycle(initialValue = emptyList())
     val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = AppSettings())
     val running by container.runManager.runningSessionIds.collectAsStateWithLifecycle()
