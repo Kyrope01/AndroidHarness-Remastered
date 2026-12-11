@@ -112,11 +112,6 @@ fun AppNav(container: AppContainer) {
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
     val sessions by container.sessions.sessions.collectAsStateWithLifecycle(initialValue = emptyList())
-    // Decoding a session's conversation JSON is a full parse; the sidebar, section motion and
-    // filters used to redo it for every session on every recomposition, which made switching lag.
-    val sessionKinds = remember(sessions) {
-        sessions.associate { it.id to com.kyrope.ahr.data.ConversationConfig.decode(it.conversationJson).kind }
-    }
     // Nullable gate: the synthetic AppSettings() default (onboardingDone=false)
     // used to pass for one frame as a real emission and flash the setup screen
     // for fully-onboarded users. Null = DataStore hasn't spoken yet.
@@ -124,6 +119,8 @@ fun AppNav(container: AppContainer) {
         .map { it as AppSettings? }
         .collectAsStateWithLifecycle(initialValue = null)
     val providers by container.providers.providers.collectAsStateWithLifecycle(initialValue = emptyList())
+    val userWorkspaces by container.workspace.userProjects.collectAsStateWithLifecycle(initialValue = emptyList())
+    // Raw list (includes chat-owned workspaces) so dialogs can name the workspace a chat uses.
     val allWorkspaces by container.workspace.projects.collectAsStateWithLifecycle(initialValue = emptyList())
     val workProjects by container.workspace.workProjects.collectAsStateWithLifecycle(initialValue = emptyList())
     val keyboard = LocalSoftwareKeyboardController.current
@@ -141,9 +138,10 @@ fun AppNav(container: AppContainer) {
     // and regular navigation must not recalculate or remount the initial destination.
     val launchSettings = remember(container) { settings }
     val startup by androidx.compose.runtime.produceState<com.kyrope.ahr.data.ConversationStartup?>(initialValue = null, key1 = container) {
-        val previous = launchSettings.lastActiveSessionId?.let { container.sessions.session(it) }
-        val previousKind = previous?.let { com.kyrope.ahr.data.ConversationConfig.decode(it.conversationJson).kind }
-        value = com.kyrope.ahr.data.ConversationStartup.resolve(launchSettings, previousKind)
+        val previous = launchSettings.lastActiveSessionId
+            ?.takeIf { it.isNotBlank() && it !in launchSettings.archivedSessions }
+            ?.takeIf { container.sessions.session(it) != null }
+        value = com.kyrope.ahr.data.ConversationStartup.resolve(launchSettings, previous)
     }
     val launch = startup
     if (launch == null) { Box(Modifier.fillMaxSize()); return }
@@ -151,7 +149,7 @@ fun AppNav(container: AppContainer) {
         when {
             needsSetup -> "setup"
             launch.sessionId != null -> "chat/${launch.sessionId}"
-            else -> "chat?kind=${launch.kind.name}"
+            else -> "chat"
         }
     }
 
@@ -205,28 +203,12 @@ fun AppNav(container: AppContainer) {
     val currentEntry by nav.currentBackStackEntryFlow.collectAsStateWithLifecycle(initialValue = null)
     var draftSessionId by remember { mutableStateOf<String?>(null) }
     var workspaceChatViewModel by remember { mutableStateOf<ChatViewModel?>(null) }
-    var lastConversation by remember { mutableStateOf(com.kyrope.ahr.data.ConversationConfig(kind = launch.kind)) }
     val currentSessionId = when (currentEntry?.destination?.route) {
         "chat/{sessionId}?messageId={messageId}" -> currentEntry?.arguments?.getString("sessionId")
-        "chat?kind={kind}" -> draftSessionId
+        "chat" -> draftSessionId
         else -> null
     }
-    val isConversationRoute = currentEntry?.destination?.route in listOf("chat?kind={kind}", "chat/{sessionId}?messageId={messageId}")
-    val activeChatState = workspaceChatViewModel?.state?.collectAsStateWithLifecycle()?.value
-    val activeConversation = activeChatState?.conversation
-        ?: sessions.firstOrNull { it.id == currentSessionId }?.let { com.kyrope.ahr.data.ConversationConfig.decode(it.conversationJson) }
-        ?: lastConversation
-    androidx.compose.runtime.SideEffect {
-        if (activeChatState?.conversationReady == true) lastConversation = activeConversation
-    }
-    val activeKind = activeConversation.kind
-    androidx.compose.runtime.LaunchedEffect(isConversationRoute, activeChatState?.conversationReady, activeKind) {
-        if (isConversationRoute && activeChatState?.conversationReady == true) {
-            container.settings.setLastConversationKind(activeKind)
-        }
-    }
-    var codeRoute by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
-    var plainRoute by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
+    val isConversationRoute = currentEntry?.destination?.route in listOf("chat", "chat/{sessionId}?messageId={messageId}")
     val workspaceSessionId = currentSessionId
         ?: currentEntry?.arguments?.getString("sessionId")
         ?: currentEntry?.arguments?.getString("session")?.takeIf { it.isNotBlank() }
@@ -297,12 +279,11 @@ fun AppNav(container: AppContainer) {
     var projectName by remember { mutableStateOf("") }
     var detailsSession by remember { mutableStateOf<SessionEntity?>(null) }
     var deletingSession by remember { mutableStateOf<SessionEntity?>(null) }
-    var selectedChatIds by androidx.compose.runtime.saveable.rememberSaveable(activeKind) { mutableStateOf(emptyList<String>()) }
+    var selectedChatIds by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(emptyList<String>()) }
     var batchDetails by remember { mutableStateOf(emptySet<String>()) }
     var batchDelete by remember { mutableStateOf(emptySet<String>()) }
     var batchBusy by remember { mutableStateOf(false) }
     val chatSelectionMutex = remember { kotlinx.coroutines.sync.Mutex() }
-    androidx.compose.runtime.LaunchedEffect(activeKind) { batchDetails = emptySet(); batchDelete = emptySet() }
     androidx.compose.runtime.LaunchedEffect(drawerState.currentValue, desktopNavigation) {
         if (!desktopNavigation && drawerState.currentValue == DrawerValue.Closed) selectedChatIds = emptyList()
     }
@@ -359,12 +340,12 @@ fun AppNav(container: AppContainer) {
         }
     }
 
-    fun openChat(sessionId: String?, messageId: String? = null, kind: com.kyrope.ahr.data.ConversationKind = activeKind) {
+    fun openChat(sessionId: String?, messageId: String? = null) {
         scope.launch { drawerState.close() }
         if (sessionId == null) {
             draftSessionId = null
             scope.launch { container.settings.setLastActiveSessionId(null) }
-            nav.navigateToConversation("chat?kind=${kind.name}")
+            nav.navigateToConversation("chat")
         } else {
             val target = messageId?.let { "?messageId=${encode(it)}" }.orEmpty()
             nav.navigateToConversation("chat/${encode(sessionId)}$target")
@@ -394,7 +375,7 @@ fun AppNav(container: AppContainer) {
     }
     fun selectedChatAction(ids: Set<String>, action: SidebarChatAction) {
         if (batchBusy) return
-        val targets = sessions.filter { it.id in ids && sessionKinds[it.id] == activeKind }
+        val targets = sessions.filter { it.id in ids }
         if (targets.isEmpty()) { selectedChatIds = emptyList(); return }
         val selectedIds = targets.mapTo(mutableSetOf()) { it.id }
         when (action) {
@@ -434,54 +415,18 @@ fun AppNav(container: AppContainer) {
             else -> Unit
         }
     }
-    fun selectSection(kind: com.kyrope.ahr.data.ConversationKind, source: ChatViewModel? = null) {
-        if (batchBusy) return
-        val origin = source?.state?.value
-        if (origin != null) {
-            if (kind == origin.conversation.kind) return
-            val here = origin.sessionId?.let { "chat/$it" } ?: "chat?kind=${origin.conversation.kind.name}"
-            if (origin.conversation.kind == com.kyrope.ahr.data.ConversationKind.CODE) codeRoute = here else plainRoute = here
-        }
-        val previous = if (kind == com.kyrope.ahr.data.ConversationKind.CODE) codeRoute else plainRoute
-        // Chat and Code each start fresh on their first entry in this app session
-        // unless the user asked to continue that section's latest conversation.
-        // Returning to a section already open here still uses its route, so drafts survive.
-        val resume = when (kind) {
-            com.kyrope.ahr.data.ConversationKind.CHAT ->
-                settings.chatStart == com.kyrope.ahr.data.ChatStartMode.LAST_CHAT
-            com.kyrope.ahr.data.ConversationKind.CODE ->
-                settings.codeStart == com.kyrope.ahr.data.CodeStartMode.LAST_CODE
-        }
-        val last = sessions.firstOrNull { sessionKinds[it.id] == kind && it.id !in settings.archivedSessions }
-            ?.takeIf { resume }
-        val availablePrevious = previous?.takeIf { route -> sessions.any { "chat/${it.id}" == route && it.id !in settings.archivedSessions } }
-        val target = availablePrevious ?: last?.let { "chat/${it.id}" } ?: "chat?kind=${kind.name}"
-        nav.navigateToConversation(target)
-    }
-    val sectionRtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
-    fun sectionMotion(from: androidx.navigation.NavBackStackEntry, to: androidx.navigation.NavBackStackEntry): Int {
-        fun kind(entry: androidx.navigation.NavBackStackEntry): com.kyrope.ahr.data.ConversationKind? {
-            if (entry.destination.route?.startsWith("chat") != true) return null
-            return entry.arguments?.getString("kind")?.let {
-                runCatching { com.kyrope.ahr.data.ConversationKind.valueOf(it) }.getOrNull()
-            } ?: entry.arguments?.getString("sessionId")?.let { sessionKinds[it] }
-        }
-        val origin = kind(from) ?: return 0
-        val destination = kind(to) ?: return 0
-        val direction = if (origin == destination) 0 else if (destination == com.kyrope.ahr.data.ConversationKind.CHAT) 1 else -1
-        return direction * if (sectionRtl) -1 else 1
-    }
+    fun sectionMotion(from: androidx.navigation.NavBackStackEntry, to: androidx.navigation.NavBackStackEntry): Int = 0
     @Composable fun Sidebar(opened: Boolean, onCollapse: () -> Unit) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
         val changes by remember(currentSessionId) {
             currentSessionId?.let(container.sessions::fileChangesFor) ?: kotlinx.coroutines.flow.flowOf(emptyList())
         }.collectAsStateWithLifecycle(initialValue = emptyList())
         ProjectNavigationSidebar(
-            projects = if (activeConversation.isChat) emptyList() else allWorkspaces, sessions = remember(sessions, sessionKinds, activeKind) { sessions.filter { sessionKinds[it.id] == activeKind } }, selectedSession = currentSessionId, selectedProject = currentEntry?.arguments?.getString("workProjectId"),
-            workProjects = if (activeConversation.isChat) emptyList() else workProjects,
+            projects = userWorkspaces, sessions = sessions, selectedSession = currentSessionId, selectedProject = currentEntry?.arguments?.getString("workProjectId"),
+            workProjects = workProjects,
             onCreateProject = { selectedChatIds = emptyList(); scope.launch { drawerState.close() }; creatingProject = true },
             pinned = settings.pinnedSessions.toSet(), archived = settings.archivedSessions.toSet(), query = searchQuery,
-            onQueryChange = { searchQuery = it }, messageHits = remember(messageHits, sessionKinds, activeKind) { messageHits.filter { hit -> sessionKinds[hit.sessionId] == activeKind } }, fuzzy = fuzzySearch, onFuzzyChange = { fuzzySearch = !fuzzySearch },
+            onQueryChange = { searchQuery = it }, messageHits = messageHits, fuzzy = fuzzySearch, onFuzzyChange = { fuzzySearch = !fuzzySearch },
             activity = { session ->
                 if (session.id in runningSessionIds) {
                     val live by remember(session.id) { container.runManager.live(session.id) }.collectAsStateWithLifecycle()
@@ -510,7 +455,7 @@ fun AppNav(container: AppContainer) {
             onChatActions = { actionsSession = it }, onAction = ::sidebarAction,
             selectedChats = selectedChatIds.toSet(), onSelectedChatsChange = { selectedChatIds = it.toList() },
             onSelectedChatsAction = ::selectedChatAction, selectionBusy = batchBusy,
-            savedAnswers = if (activeConversation.isChat) savedAnswerRows.filter { row -> sessions.any { it.id == row.sessionId } } else emptyList(),
+            savedAnswers = savedAnswerRows.filter { row -> sessions.any { it.id == row.sessionId } },
             onOpenSavedAnswer = { viewingSavedAnswer = it },
             onBuild = { navigateFromSidebar { nav.navigate("build-test?session=${encode(workspaceSessionId.orEmpty())}&project=${encode(workspaceProjectId.orEmpty())}") } },
             onTerminal = { navigateFromSidebar { nav.navigate("terminal?session=${encode(workspaceSessionId.orEmpty())}&project=${encode(workspaceProjectId.orEmpty())}") } },
@@ -525,16 +470,7 @@ fun AppNav(container: AppContainer) {
             changesSummary = changes.takeIf { it.isNotEmpty() }?.let { uiContext.getString(R.string.ui_files_changed_758, (it.size).toString()) },
             onChanges = { currentSessionId?.let { sid -> navigateFromSidebar { nav.navigate("changes/${encode(sid)}") } } },
             snackbar = sidebarSnackbar,
-            chatOnly = activeConversation.isChat,
-            sectionSwitchEnabled = workspaceChatViewModel?.state?.value?.let { it.conversationReady && !it.conversationSaving } ?: true,
-            onSelectSection = { kind ->
-                searchQuery = ""
-                val source = workspaceChatViewModel
-                if (source != null && isConversationRoute) {
-                    source.requestSectionSwitch(kind)?.let { error -> scope.launch { sidebarSnackbar.showSnackbar(error) } }
-                } else navigateFromSidebar { selectSection(kind) }
-            },
-            projectsView = settings.sidebarProjects && !activeConversation.isChat,
+            projectsView = settings.sidebarProjects,
             onProjectsViewChange = { scope.launch { container.settings.setSidebarProjects(it) } },
             projectPins = settings.pinnedProjects, projectArchives = settings.archivedProjects,
             onProjectAction = { project, action -> when (action) {
@@ -568,9 +504,7 @@ fun AppNav(container: AppContainer) {
     incomingShare?.takeIf { !needsSetup && it.targetSessionId == null }?.let { share ->
         com.kyrope.ahr.ui.chat.components.ShareToChatSheet(
             share = share,
-            chats = sessions.filter {
-                com.kyrope.ahr.data.ConversationConfig.decode(it.conversationJson).isChat && it.id !in settings.archivedSessions
-            },
+            chats = sessions.filter { it.id !in settings.archivedSessions },
             opening = openingShare,
             error = shareError,
             onDismiss = { container.pendingShare.compareAndSet(share, null) },
@@ -583,11 +517,11 @@ fun AppNav(container: AppContainer) {
                             try {
                                 val sid = if (chosenId == null) {
                                     container.sessions.createSession(uiContext.getString(R.string.settings_telegram_new_chat),
-                                        conversation = com.kyrope.ahr.data.ConversationConfig(com.kyrope.ahr.data.ConversationKind.CHAT))
+                                        conversation = com.kyrope.ahr.data.ConversationConfig())
                                         .also { created = it; container.chatModels.initialize(it) }
                                 } else {
                                     val destination = container.sessions.session(chosenId)
-                                    check(destination != null && com.kyrope.ahr.data.ConversationConfig.decode(destination.conversationJson).isChat)
+                                    check(destination != null)
                                     chosenId
                                 }
                                 val text = listOfNotNull(share.text, question).joinToString("\n\n").takeIf(String::isNotBlank)
@@ -696,10 +630,8 @@ fun AppNav(container: AppContainer) {
                     androidx.compose.animation.slideOutHorizontally(com.kyrope.ahr.ui.theme.defaultSpatialSpec()) { -it / 24 * direction }
             },
         ) {
-            composable("chat?kind={kind}", arguments = listOf(navArgument("kind") { defaultValue = "CODE" })) { entry ->
-                val kind = runCatching { com.kyrope.ahr.data.ConversationKind.valueOf(entry.arguments?.getString("kind").orEmpty()) }
-                    .getOrDefault(com.kyrope.ahr.data.ConversationKind.CODE)
-                val vm: ChatViewModel = viewModel(factory = ChatViewModel.factory(container, null, kind))
+            composable("chat") {
+                val vm: ChatViewModel = viewModel(factory = ChatViewModel.factory(container, null))
                 androidx.compose.runtime.DisposableEffect(vm) {
                     workspaceChatViewModel = vm
                     onDispose { if (workspaceChatViewModel === vm) workspaceChatViewModel = null }
@@ -708,7 +640,6 @@ fun AppNav(container: AppContainer) {
                 androidx.compose.runtime.LaunchedEffect(draftState.sessionId) { draftSessionId = draftState.sessionId }
                 ChatWorkspaceScreen(
                     viewModel = vm,
-                    onSelectSection = { kind -> selectSection(kind, vm) },
                     onOpenDrawer = {
                         focusManager.clearFocus(force = true)
                         if (desktopNavigation) sidebarVisible = !sidebarVisible else scope.launch { drawerState.open() }
@@ -719,7 +650,7 @@ fun AppNav(container: AppContainer) {
                     onNewChat = {
                         draftSessionId = null
                         scope.launch { container.settings.setLastActiveSessionId(null) }
-                        openChat(null, kind = vm.state.value.conversation.kind)
+                        openChat(null)
                     },
                     onOpenTerminal = { nav.navigate("terminal?session=${encode(vm.state.value.sessionId.orEmpty())}") },
                     onOpenFiles = { nav.navigate("files?session=${encode(vm.state.value.sessionId.orEmpty())}") },
@@ -746,18 +677,14 @@ fun AppNav(container: AppContainer) {
             ) { entry ->
                 val sessionId = entry.arguments?.getString("sessionId")
                 val searchMessageId = entry.arguments?.getString("messageId")
-                val initialKind = sessions.firstOrNull { it.id == sessionId }?.let {
-                    com.kyrope.ahr.data.ConversationConfig.decode(it.conversationJson).kind
-                } ?: if (sessionId == launch.sessionId) launch.kind else com.kyrope.ahr.data.ConversationKind.CODE
                 val vm: ChatViewModel =
-                    viewModel(factory = ChatViewModel.factory(container, sessionId, initialKind))
+                    viewModel(factory = ChatViewModel.factory(container, sessionId))
                 androidx.compose.runtime.DisposableEffect(vm) {
                     workspaceChatViewModel = vm
                     onDispose { if (workspaceChatViewModel === vm) workspaceChatViewModel = null }
                 }
                 ChatWorkspaceScreen(
                     viewModel = vm,
-                    onSelectSection = { kind -> selectSection(kind, vm) },
                     searchMessageId = searchMessageId,
                     onOpenDrawer = {
                         focusManager.clearFocus(force = true)
@@ -770,7 +697,7 @@ fun AppNav(container: AppContainer) {
                     onNewChat = {
                         draftSessionId = null
                         scope.launch { container.settings.setLastActiveSessionId(null) }
-                        openChat(null, kind = vm.state.value.conversation.kind)
+                        openChat(null)
                     },
                     onOpenTerminal = { nav.navigate("terminal?session=${encode(vm.state.value.sessionId.orEmpty())}") },
                     onOpenFiles = { nav.navigate("files?session=${encode(vm.state.value.sessionId.orEmpty())}") },
@@ -978,7 +905,7 @@ fun AppNav(container: AppContainer) {
                                 val sid = buildSessionId ?: buildProjectId?.let { container.sessions.createProjectSession(it) }
                                 container.pendingAgentPrompt.value = prompt
                                 if (sid != null) nav.navigateToConversation("chat/${encode(sid)}")
-                                else openChat(null, kind = com.kyrope.ahr.data.ConversationKind.CODE)
+                                else openChat(null)
                             } catch (e: kotlinx.coroutines.CancellationException) { throw e }
                             catch (e: Exception) { workspaceError = e.message }
                             finally { creatingProjectChat = false }
@@ -1002,8 +929,8 @@ fun AppNav(container: AppContainer) {
                     onOpenProviders = { nav.navigate("providers") },
                     onOpenLearnDestination = { destination ->
                         when (destination) {
-                            com.kyrope.ahr.ui.learn.LearnDestination.CHAT -> openChat(null, kind = com.kyrope.ahr.data.ConversationKind.CHAT)
-                            com.kyrope.ahr.ui.learn.LearnDestination.CODE -> openChat(null, kind = com.kyrope.ahr.data.ConversationKind.CODE)
+                            com.kyrope.ahr.ui.learn.LearnDestination.CHAT -> openChat(null)
+                            com.kyrope.ahr.ui.learn.LearnDestination.CODE -> openChat(null)
                             com.kyrope.ahr.ui.learn.LearnDestination.PROJECTS -> nav.navigate("projects")
                             com.kyrope.ahr.ui.learn.LearnDestination.FILES -> nav.navigate("files?project=${encode(workspaceProjectId.orEmpty())}")
                             com.kyrope.ahr.ui.learn.LearnDestination.TERMINAL -> nav.navigate("terminal?project=${encode(workspaceProjectId.orEmpty())}")
@@ -1030,7 +957,7 @@ fun AppNav(container: AppContainer) {
                 com.kyrope.ahr.ui.setup.SetupScreen(
                     container = container,
                     onFinish = {
-                        nav.navigate("chat?kind=${launch.kind.name}") { popUpTo("setup") { inclusive = true } }
+                        nav.navigate("chat") { popUpTo("setup") { inclusive = true } }
                     },
                 )
             }
@@ -1172,8 +1099,6 @@ fun AppNav(container: AppContainer) {
                     container.settings.forgetSidebarSessions(ids)
                     }
                     selectedChatIds = emptyList()
-                    if (codeRoute?.takeIf { it.startsWith("chat/") }?.substringAfter("chat/")?.substringBefore('?') in ids) codeRoute = null
-                    if (plainRoute?.takeIf { it.startsWith("chat/") }?.substringAfter("chat/")?.substringBefore('?') in ids) plainRoute = null
                     if (currentSessionId in ids) openChat(null)
                 } catch (e: Exception) {
                     if (e is kotlinx.coroutines.CancellationException) throw e

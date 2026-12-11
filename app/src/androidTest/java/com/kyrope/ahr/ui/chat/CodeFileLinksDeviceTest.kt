@@ -108,8 +108,7 @@ class CodeFileLinksDeviceTest {
         val externalOpens = AtomicInteger()
         try {
             c.settings.setOnboardingDone(true)
-            c.settings.setStartScreen(StartScreen.CODE)
-            c.settings.setCodeStart(CodeStartMode.LAST_CODE)
+            c.settings.setResumeLastChat(true)
             c.settings.setResumeLastChat(true)
             c.settings.setLastActiveSessionId(sid)
             c.settings.setWorkspaceLayout(if (desktop) WorkspaceLayoutMode.DESKTOP else WorkspaceLayoutMode.PHONE)

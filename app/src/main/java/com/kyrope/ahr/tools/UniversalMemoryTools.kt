@@ -100,13 +100,12 @@ class RecallTool(private val memory: MemoryRepository) : Tool {
         "Search the user's saved memories (written with remember) for the current section, including existing shared memories. " +
         "A query also searches this workspace's project notes (.harness/memory.md and .harness/memory/*.md), so one call covers both. " +
         "Pass folder to list or search one folder. " +
-        "Use section=chat or section=code for an explicit other-section lookup when enabled in Settings. Use it when the user refers to " +
-            "something from an earlier conversation or when stored preferences or project facts would help. " +
+        "Use it when the user refers to something from an earlier conversation or when stored preferences or project facts would help. " +
             "With no query, returns the most recently saved memories."
     override val parametersSchema = Schema.obj(
         mapOf("memory_id" to Schema.string("Read the complete memory by ID before updating, especially an organized digest."),
             "query" to Schema.string("Optional words to find in saved memories."),
-            "section" to Schema.string("current (default), chat, or code. Other-section access requires its Settings switch."),
+            "section" to Schema.string("current (default). Kept for compatibility; all memories now live in one pool."),
             "folder" to Schema.string("Optional folder to search, such as preference or a folder the user created.")),
     )
     override val isReadOnly = true

@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="wp_chat_own_title">This chat\'s workspace</string>
+    <string name="wp_chat_own_current_sub">Private folder for this chat; deleted with it</string>
+    <string name="wp_chat_own_reconnect_sub">Return to this chat\'s private workspace</string>
+    <string name="settings_resume_last_conversation">Resume last conversation</string>
+    <string name="settings_resume_last_conversation_desc">Open the chat you were last in when the app launches. Off starts a fresh chat.</string>
+    <string name="search_all_chats">Search across chats</string>
+    <string name="search_all_chats_desc">Let the assistant find and read your other chats when it needs context.</string>
     <string name="settings_group_github">"Integração com GitHub"</string>
     <string name="settings_group_special_providers">"Provedores especiais"</string>
     <string name="settings_group_your_assistant">"Seu assistente"</string>
@@ -96,8 +103,6 @@
     <string name="settings_search_tool_iterations_desc">"Comportamento do agente · Limite as iterações de ferramentas do agente"</string>
     <string name="settings_search_project_instructions_title">"Instruções do projeto (AGENTS.md)"</string>
     <string name="settings_search_project_instructions_desc">"Comportamento do agente · Edite instruções da área de trabalho injetadas em toda execução"</string>
-    <string name="settings_search_start_code_title">"Começar a programar"</string>
-    <string name="settings_search_start_code_desc">"Programação · Inicie uma nova conversa de código ou continue a mais recente"</string>
     <string name="settings_search_show_live_code_title">"Mostrar código ao vivo"</string>
     <string name="settings_search_show_live_code_desc">"Chat e comandos · Visualize a geração de código e alterações de linha"</string>
     <string name="settings_search_repo_map_title">"Índice de código da área de trabalho (Repo map)"</string>
@@ -822,21 +827,6 @@
     <string name="settings_group_chat_options">"Chat"</string>
     <string name="settings_page_chat_options_title">Configurações do chat</string>
     <string name="settings_page_chat_options_desc">Instruções do chat, imagens e inicialização</string>
-    <string name="settings_start_screen">"Tela inicial"</string>
-    <string name="settings_start_code_desc">"Abrir Code quando o app iniciar."</string>
-    <string name="settings_start_chat_desc">"Abrir Chat quando o app iniciar."</string>
-    <string name="settings_start_last_selected">"Último selecionado"</string>
-    <string name="settings_start_last_desc">"Abrir a seção usada por último."</string>
-    <string name="settings_chat_start">"Iniciar chat"</string>
-    <string name="settings_chat_start_new">"Novo chat"</string>
-    <string name="settings_chat_start_new_desc">"Iniciar uma nova conversa sempre que você abrir o Chat."</string>
-    <string name="settings_chat_start_last">"Último chat"</string>
-    <string name="settings_chat_start_last_desc">"Continuar sua conversa mais recente ao abrir o Chat."</string>
-    <string name="settings_start_code">"Iniciar programação"</string>
-    <string name="settings_start_code_new">"Novo chat de Code"</string>
-    <string name="settings_start_code_new_desc">"Iniciar uma nova conversa de Code sempre que você abrir o Code."</string>
-    <string name="settings_start_code_last">"Último chat de Code"</string>
-    <string name="settings_start_code_last_desc">"Continuar sua conversa de Code mais recente ao abrir o Code."</string>
     <string name="settings_page_memory_title">"Memória"</string>
     <string name="settings_page_memory_desc">"Revise e gerencie o que o assistente lembra"</string>
     <string name="settings_page_coding_title">"Programação"</string>
@@ -953,10 +943,6 @@
     <string name="memory_section_label">"Seção de memória"</string>
     <string name="memory_chat_enabled">"Memória do chat"</string>
     <string name="memory_chat_enabled_desc">"Use e salve memórias no Chat."</string>
-    <string name="memory_code_enabled">"Memória do Código"</string>
-    <string name="memory_code_enabled_desc">"Use e salve memórias e notas de projeto no Código."</string>
-    <string name="memory_chat_cross">"Permitir que o Chat consulte memórias do Código"</string>
-    <string name="memory_code_cross">"Permitir que o Código consulte memórias do Chat"</string>
     <string name="memory_cross_desc">"O assistente pode consultar fatos relevantes da outra seção quando necessário."</string>
     <string name="memory_shared_explanation">"As memórias existentes são Compartilhadas. Você pode mover cada uma para Chat ou Código ao editá-la."</string>
     <string name="memory_consolidate">"Consolidar memórias"</string>
@@ -1041,10 +1027,6 @@
         <item quantity="one">O serviço sugere tentar novamente em cerca de %1$d minuto.</item>
         <item quantity="other">O serviço sugere tentar novamente em cerca de %1$d minutos.</item>
     </plurals>
-    <string name="chat_search_code_chats">"Permitir que o Chat busque chats do Code"</string>
-    <string name="chat_search_code_chats_desc">"Encontre e leia conversas anteriores do Code nos seus projetos quando perguntar sobre elas. O histórico do Chat continua pesquisável com isto desativado."</string>
-    <string name="code_search_chat_chats">"Permitir que o Code busque chats"</string>
-    <string name="code_search_chat_chats_desc">"Encontre e leia conversas anteriores do Chat quando perguntar sobre elas. O histórico do Code continua pesquisável com isto desativado."</string>
     <string name="chat_history_matches">"Conversas anteriores"</string>
     <string name="chat_history_kind_chat">"Chat"</string>
     <string name="chat_history_kind_code">"Código"</string>
@@ -1354,4 +1336,25 @@
     <string name="goal_set">"Objetivo definido. O agente continua até uma verificação dizer que terminou, por até %1$d turnos. Toque na barra do objetivo acima da caixa de mensagem para acompanhar."</string>
     <string name="goal_cleared">"Objetivo removido."</string>
     <string name="goal_none">"Não há objetivo neste chat. Digite /goal e como é o resultado final, por exemplo /goal todos os testes passam."</string>
+    <!-- Fallback to English until translations land; keeps locale coverage complete. -->
+    <string name="settings_page_chat_sync_title">Chat Sync</string>
+    <string name="settings_page_chat_sync_desc">Keep chats in sync across your devices</string>
+    <string name="chat_sync_note">Chats stay on the phone like always. Sync adds copies in a private group only your devices can read.</string>
+    <string name="chat_sync_unconfigured">This build has no chat sync backend. Add FIREBASE_WEB_API_KEY and FIREBASE_PROJECT_ID to local.properties and rebuild.</string>
+    <string name="chat_sync_on">Sync on</string>
+    <string name="chat_sync_off">Sync off</string>
+    <string name="chat_sync_start">Link this device</string>
+    <string name="chat_sync_now">Sync now</string>
+    <string name="chat_sync_syncing">Syncing…</string>
+    <string name="chat_sync_share_code">Enter this code on the other device, then this phone starts syncing:</string>
+    <string name="chat_sync_code_expires">Code: %1$s (expires in 15 minutes, single use)</string>
+    <string name="chat_sync_code_expired">That link code has expired.</string>
+    <string name="chat_sync_linked_body">This device is linked. Add another device with a code, or sync now.</string>
+    <string name="chat_sync_add_device">Link another device</string>
+    <string name="chat_sync_new_code">Make a new code</string>
+    <string name="chat_sync_code">Link code: %1$s</string>
+    <string name="chat_sync_off_title">Turn chat sync off?</string>
+    <string name="chat_sync_off_body">This phone stops taking part in the group. Chats on it are not deleted, and it stops syncing with the others.</string>
+    <string name="chat_sync_result">%1$d uploaded, %2$d merged from your devices</string>
+    <string name="chat_sync_error">Chat sync: %1$s</string>
 </resources>

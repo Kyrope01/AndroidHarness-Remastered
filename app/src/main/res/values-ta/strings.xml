@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="wp_chat_own_title">This chat\'s workspace</string>
+    <string name="wp_chat_own_current_sub">Private folder for this chat; deleted with it</string>
+    <string name="wp_chat_own_reconnect_sub">Return to this chat\'s private workspace</string>
+    <string name="settings_resume_last_conversation">Resume last conversation</string>
+    <string name="settings_resume_last_conversation_desc">Open the chat you were last in when the app launches. Off starts a fresh chat.</string>
+    <string name="search_all_chats">Search across chats</string>
+    <string name="search_all_chats_desc">Let the assistant find and read your other chats when it needs context.</string>
     <string name="settings_group_github">"GitHub ஒருங்கிணைப்பு"</string>
     <string name="settings_group_special_providers">"சிறப்பு வழங்குநர்கள்"</string>
     <string name="settings_group_your_assistant">"உங்கள் உதவியாளர்"</string>
@@ -86,8 +93,6 @@
     <string name="settings_search_tool_iterations_desc">"முகவர் நடத்தை · முகவர் கருவி மறு செய்கைகளை வரம்பிடவும்"</string>
     <string name="settings_search_project_instructions_title">"திட்ட வழிமுறைகள் (AGENTS.md)"</string>
     <string name="settings_search_project_instructions_desc">"முகவர் நடத்தை · ஒவ்வொரு ஓட்டத்திலும் செலுத்தப்பட்ட பணியிட வழிமுறைகளைத் திருத்தவும்"</string>
-    <string name="settings_search_start_code_title">"குறியீட்டைத் தொடங்கவும்"</string>
-    <string name="settings_search_start_code_desc">"குறியீட்டு முறை · புதிய Code உரையாடலைத் தொடங்கவும் அல்லது சமீபத்திய ஒன்றைத் தொடரவும்"</string>
     <string name="settings_search_show_live_code_title">"நேரடிக் குறியீட்டைக் காட்டு"</string>
     <string name="settings_search_show_live_code_desc">"Chat &amp; கட்டளைகள் · முன்னோட்ட குறியீடு உருவாக்கம் மற்றும் வரி மாற்றங்கள்"</string>
     <string name="settings_search_repo_map_title">"பணியிட குறியீடு அட்டவணை (ரெப்போ வரைபடம்)"</string>
@@ -812,21 +817,6 @@
     <string name="settings_group_chat_options">"Chat"</string>
     <string name="settings_page_chat_options_title">"Chat அமைப்புகள்"</string>
     <string name="settings_page_chat_options_desc">"Chat வழிமுறைகள், படங்கள் மற்றும் தொடக்கம்"</string>
-    <string name="settings_start_screen">"தொடக்கத் திரை"</string>
-    <string name="settings_start_code_desc">"பயன்பாடு தொடங்கும் போது Code ஐ திறக்கவும்."</string>
-    <string name="settings_start_chat_desc">"பயன்பாடு தொடங்கும் போது Chat ஐ திறக்கவும்."</string>
-    <string name="settings_start_last_selected">"கடைசியாக தேர்ந்தெடுக்கப்பட்டது"</string>
-    <string name="settings_start_last_desc">"நீங்கள் கடைசியாகப் பயன்படுத்திய பகுதியைத் திறக்கவும்."</string>
-    <string name="settings_chat_start">"அரட்டையைத் தொடங்கவும்"</string>
-    <string name="settings_chat_start_new">"புதிய அரட்டை"</string>
-    <string name="settings_chat_start_new_desc">"ஒவ்வொரு முறையும் நீங்கள் Chat ஐத் திறக்கும்போது புதிய உரையாடலைத் தொடங்கவும்."</string>
-    <string name="settings_chat_start_last">"கடைசி அரட்டை"</string>
-    <string name="settings_chat_start_last_desc">"Chat ஐ திறக்கும் போது, உங்களின் சமீபத்திய உரையாடலைத் தொடரவும்."</string>
-    <string name="settings_start_code">"குறியீட்டைத் தொடங்கவும்"</string>
-    <string name="settings_start_code_new">"புதிய Code அரட்டை"</string>
-    <string name="settings_start_code_new_desc">"ஒவ்வொரு முறையும் நீங்கள் Code ஐத் திறக்கும்போது புதிய Code உரையாடலைத் தொடங்கவும்."</string>
-    <string name="settings_start_code_last">"கடைசி Code அரட்டை"</string>
-    <string name="settings_start_code_last_desc">"நீங்கள் Code ஐ திறக்கும் போது, உங்களின் சமீபத்திய Code உரையாடலைத் தொடரவும்."</string>
     <string name="settings_page_memory_title">"நினைவகம்"</string>
     <string name="settings_page_memory_desc">"உதவியாளர் நினைவில் வைத்திருப்பதை மதிப்பாய்வு செய்து நிர்வகிக்கவும்"</string>
     <string name="settings_page_coding_title">"குறியீட்டு முறை"</string>
@@ -943,10 +933,6 @@
     <string name="memory_section_label">"நினைவக பிரிவு"</string>
     <string name="memory_chat_enabled">"Chat நினைவகம்"</string>
     <string name="memory_chat_enabled_desc">"Chat இல் நினைவுகளைப் பயன்படுத்தி சேமிக்கவும்."</string>
-    <string name="memory_code_enabled">"Code நினைவகம்"</string>
-    <string name="memory_code_enabled_desc">"Code இல் நினைவுகள் மற்றும் திட்டக் குறிப்புகளைப் பயன்படுத்தி சேமிக்கவும்."</string>
-    <string name="memory_chat_cross">"Chat Code நினைவுகளைப் பார்க்கட்டும்"</string>
-    <string name="memory_code_cross">"Code Chat நினைவுகளைப் பார்க்கட்டும்"</string>
     <string name="memory_cross_desc">"உதவியாளர் தேவைப்படும் போது மற்ற பிரிவில் இருந்து தொடர்புடைய உண்மைகளைப் பார்க்கலாம்."</string>
     <string name="memory_shared_explanation">"இருக்கும் நினைவுகள் பகிரப்படுகின்றன. திருத்தும் போது ஒவ்வொன்றையும் Chat அல்லது Code க்கு நகர்த்தலாம்."</string>
     <string name="memory_entry_unlimited">"வரம்பற்ற நினைவக உள்ளீடுகள்"</string>
@@ -1031,10 +1017,6 @@
         <item quantity="one">"சேவை சுமார் %1$d நிமிடத்தில் மீண்டும் முயற்சிக்க பரிந்துரைக்கிறது."</item>
         <item quantity="other">"சேவை சுமார் %1$d நிமிடங்களில் மீண்டும் முயற்சிக்க பரிந்துரைக்கிறது."</item>
     </plurals>
-    <string name="chat_search_code_chats">"Chat-ஐ Code அரட்டைகளில் தேட அனுமதி"</string>
-    <string name="chat_search_code_chats_desc">"அவற்றைப் பற்றிக் கேட்கும்போது உங்கள் திட்டங்களில் முந்தைய Code உரையாடல்களைக் கண்டுபிடித்துப் படியுங்கள். இது அணைக்கப்பட்டிருந்தாலும் Chat வரலாறு தேடக்கூடியதாகவே இருக்கும்."</string>
-    <string name="code_search_chat_chats">"Code-ஐ Chat அரட்டைகளில் தேட அனுமதி"</string>
-    <string name="code_search_chat_chats_desc">"அவற்றைப் பற்றிக் கேட்கும்போது முந்தைய Chat உரையாடல்களைக் கண்டுபிடித்துப் படியுங்கள். இது அணைக்கப்பட்டிருந்தாலும் Code வரலாறு தேடக்கூடியதாகவே இருக்கும்."</string>
     <string name="chat_history_matches">"முந்தைய உரையாடல்கள்"</string>
     <string name="chat_history_kind_chat">"Chat"</string>
     <string name="chat_history_kind_code">"Code"</string>
@@ -1354,4 +1336,25 @@
     <string name="goal_set">"இலக்கு அமைக்கப்பட்டது. ஒரு சரிபார்ப்பு முடிந்தது என்று சொல்லும் வரை முகவர் தொடர்ந்து வேலை செய்யும், %1$d சுற்றுகள் வரை. கண்காணிக்க, செய்திப் பெட்டிக்கு மேலே உள்ள இலக்குப் பட்டையைத் தட்டவும்."</string>
     <string name="goal_cleared">"இலக்கு நீக்கப்பட்டது."</string>
     <string name="goal_none">"இந்த அரட்டையில் இலக்கு இல்லை. /goal எனத் தட்டச்சு செய்து முடிந்ததன் அர்த்தத்தைச் சொல்லுங்கள், எ.கா. /goal எல்லா சோதனைகளும் வெற்றி."</string>
+    <!-- Fallback to English until translations land; keeps locale coverage complete. -->
+    <string name="settings_page_chat_sync_title">Chat Sync</string>
+    <string name="settings_page_chat_sync_desc">Keep chats in sync across your devices</string>
+    <string name="chat_sync_note">Chats stay on the phone like always. Sync adds copies in a private group only your devices can read.</string>
+    <string name="chat_sync_unconfigured">This build has no chat sync backend. Add FIREBASE_WEB_API_KEY and FIREBASE_PROJECT_ID to local.properties and rebuild.</string>
+    <string name="chat_sync_on">Sync on</string>
+    <string name="chat_sync_off">Sync off</string>
+    <string name="chat_sync_start">Link this device</string>
+    <string name="chat_sync_now">Sync now</string>
+    <string name="chat_sync_syncing">Syncing…</string>
+    <string name="chat_sync_share_code">Enter this code on the other device, then this phone starts syncing:</string>
+    <string name="chat_sync_code_expires">Code: %1$s (expires in 15 minutes, single use)</string>
+    <string name="chat_sync_code_expired">That link code has expired.</string>
+    <string name="chat_sync_linked_body">This device is linked. Add another device with a code, or sync now.</string>
+    <string name="chat_sync_add_device">Link another device</string>
+    <string name="chat_sync_new_code">Make a new code</string>
+    <string name="chat_sync_code">Link code: %1$s</string>
+    <string name="chat_sync_off_title">Turn chat sync off?</string>
+    <string name="chat_sync_off_body">This phone stops taking part in the group. Chats on it are not deleted, and it stops syncing with the others.</string>
+    <string name="chat_sync_result">%1$d uploaded, %2$d merged from your devices</string>
+    <string name="chat_sync_error">Chat sync: %1$s</string>
 </resources>

@@ -172,11 +172,11 @@ class AppSettingsToolsTest {
     }
 
     @Test fun moreOfTheAppIsReachableAndAnythingThatWidensWhatTheAgentDoesAsks() {
-        val reachable = listOf("auto_compact", "resume_prompt", "chat_recall_code_memory", "code_recall_chat_memory", "canvas_in_chat",
+        val reachable = listOf("auto_compact", "resume_prompt", "chat_memory", "canvas_in_chat",
             "canvas_in_code", "local_model_agent_context", "live_speak_replies", "live_silence", "groq_whisper_model",
             "auto_continue_questions", "show_todo_list", "subagents_enabled")
         reachable.forEach { assertNotNull("$it is in the catalog", AgentSettingsCatalog[it]) }
-        listOf("auto_continue_questions", "resume_prompt", "chat_recall_code_memory", "code_recall_chat_memory", "local_model_agent_context").forEach {
+        listOf("auto_continue_questions", "resume_prompt", "chat_memory", "local_model_agent_context").forEach {
             assertTrue("$it asks first", AgentSettingsCatalog[it]!!.sensitive)
         }
     }
@@ -237,9 +237,9 @@ class AppSettingsToolsTest {
     }
 
     @Test fun moreAreasAreReachableAndPrivacyOrReachChangesAsk() {
-        listOf("chat_search_code_chats", "code_search_chat_chats", "stream_stall_timeout", "stream_file_writes_as_text", "live_mode",
+        listOf("chat_search_code_chats", "stream_stall_timeout", "stream_file_writes_as_text", "live_mode",
             "live_mode_abilities", "local_model_experimental", "storage_cards").forEach { assertNotNull("$it is in the catalog", AgentSettingsCatalog[it]) }
-        listOf("chat_search_code_chats", "code_search_chat_chats", "speech_to_text", "text_to_speech", "live_mode_abilities").forEach {
+        listOf("chat_search_code_chats", "speech_to_text", "text_to_speech", "live_mode_abilities").forEach {
             assertTrue("$it asks first", AgentSettingsCatalog[it]!!.sensitive)
         }
         val experimental = tool().plan(args("""{"changes":[{"key":"local_model_experimental","value":"true"}]}"""), defaults)

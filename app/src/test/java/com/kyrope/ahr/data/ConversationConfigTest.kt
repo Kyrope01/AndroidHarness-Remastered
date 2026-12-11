@@ -15,7 +15,7 @@ class ConversationConfigTest {
         assertEquals("global", custom.copy(useGlobalInstructions = true).effectiveInstructions("global"))
         assertEquals("", chat.copy(personalizationEnabled = false).effectiveInstructions("global"))
         assertEquals("", custom.copy(personalizationEnabled = false).effectiveInstructions("global"))
-        assertEquals("", ConversationConfig().effectiveInstructions("global"))
+        assertEquals("global", ConversationConfig().effectiveInstructions("global"))
         assertEquals(custom, ConversationConfig.decode(ConversationConfig.encode(custom)))
         assertEquals(chat, ConversationConfig.decode(ConversationConfig.encode(chat)))
     }
@@ -28,22 +28,21 @@ class ConversationConfigTest {
         assertEquals(ConversationConfig.MAX_INSTRUCTIONS_CHARS,
             ConversationConfig(ConversationKind.CHAT).effectiveInstructions("x".repeat(5000)).length)
     }
-    @Test fun legacySessionsKeepCodeAndMalformedPreferencesDoNotUnlockCodeTools() {
+    @Test fun malformedPreferencesFallBackToFullAgentAccess() {
         assertEquals(ConversationKind.CODE, ConversationConfig.decode(null).kind)
         assertNull(ConversationConfig.decode(null).allowedTools)
-        assertEquals(com.kyrope.ahr.core.ChatExperience.tools, ConversationConfig.decode("broken").allowedTools)
-        assertEquals(com.kyrope.ahr.core.ChatExperience.tools, ConversationConfig.decode("{}").allowedTools)
-        assertEquals(com.kyrope.ahr.core.ChatExperience.tools, ConversationConfig.decode("{\"kind\":\"FUTURE\"}").allowedTools)
+        assertNull(ConversationConfig.decode("broken").allowedTools)
+        assertNull(ConversationConfig.decode("{}").allowedTools)
+        assertNull(ConversationConfig.decode("{\"kind\":\"FUTURE\"}").allowedTools)
     }
 
-    @Test fun legacyPreferencesStayReadableWhileChatToolsAreAlwaysAvailable() {
+    @Test fun legacyPreferencesStayReadableWithUnifiedToolAccess() {
         val saved = ConversationConfig(ConversationKind.CHAT, toolsEnabled = true,
             selectedTools = setOf(ChatTool.WEB_SEARCH, ChatTool.ARTIFACTS), draftText = "An unsent idea")
         assertEquals(saved, ConversationConfig.decode(ConversationConfig.encode(saved)))
-        assertEquals(com.kyrope.ahr.core.ChatExperience.tools, saved.allowedTools)
-        assertEquals(saved.allowedTools, saved.copy(toolsEnabled = false).allowedTools)
-        assertEquals(saved.allowedTools, saved.copy(selectedTools = emptySet()).allowedTools)
-        assertFalse(saved.allowedTools!!.any { it in setOf("shell", "read_file", "write_file", "task", "http_request", "create_artifact", "read_artifact") })
+        assertNull(saved.allowedTools)
+        assertNull(saved.copy(toolsEnabled = false).allowedTools)
+        assertNull(saved.copy(selectedTools = emptySet()).allowedTools)
     }
 
     @Test fun chatInstructionsAndPersonalizationSurvivePersistence() {

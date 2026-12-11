@@ -1,5 +1,12 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
+    <string name="wp_chat_own_title">This chat\'s workspace</string>
+    <string name="wp_chat_own_current_sub">Private folder for this chat; deleted with it</string>
+    <string name="wp_chat_own_reconnect_sub">Return to this chat\'s private workspace</string>
+    <string name="settings_resume_last_conversation">Resume last conversation</string>
+    <string name="settings_resume_last_conversation_desc">Open the chat you were last in when the app launches. Off starts a fresh chat.</string>
+    <string name="search_all_chats">Search across chats</string>
+    <string name="search_all_chats_desc">Let the assistant find and read your other chats when it needs context.</string>
     <string name="settings_group_github">"Integrasi GitHub"</string>
     <string name="settings_group_special_providers">"Penyedia khusus"</string>
     <string name="settings_group_your_assistant">"Asisten Anda"</string>
@@ -86,8 +93,6 @@
     <string name="settings_search_tool_iterations_desc">"Perilaku agen · Batasi putaran alat agen"</string>
     <string name="settings_search_project_instructions_title">"Instruksi proyek (AGENTS.md)"</string>
     <string name="settings_search_project_instructions_desc">"Perilaku agen · Edit instruksi ruang kerja yang disertakan setiap eksekusi"</string>
-    <string name="settings_search_start_code_title">"Mulai membuat kode"</string>
-    <string name="settings_search_start_code_desc">"Pemrograman · Mulai percakapan Kode baru atau lanjutkan yang terbaru"</string>
     <string name="settings_search_show_live_code_title">"Tampilkan kode langsung"</string>
     <string name="settings_search_show_live_code_desc">"Chat &amp; perintah · Pratinjau pembuatan kode dan perubahan baris"</string>
     <string name="settings_search_repo_map_title">"Indeks kode ruang kerja (peta repositori)"</string>
@@ -800,21 +805,6 @@
     <string name="settings_group_chat_options">"Chat"</string>
     <string name="settings_page_chat_options_title">Pengaturan chat</string>
     <string name="settings_page_chat_options_desc">Instruksi chat, gambar, dan pengaturan awal</string>
-    <string name="settings_start_screen">"Layar awal"</string>
-    <string name="settings_start_code_desc">"Buka Kode saat aplikasi dimulai."</string>
-    <string name="settings_start_chat_desc">"Buka Chat saat aplikasi dimulai."</string>
-    <string name="settings_start_last_selected">"Terakhir dipilih"</string>
-    <string name="settings_start_last_desc">"Buka bagian yang terakhir digunakan."</string>
-    <string name="settings_chat_start">"Mulai chat"</string>
-    <string name="settings_chat_start_new">"Chat baru"</string>
-    <string name="settings_chat_start_new_desc">"Mulai percakapan baru setiap kali Chat dibuka."</string>
-    <string name="settings_chat_start_last">"Chat terakhir"</string>
-    <string name="settings_chat_start_last_desc">"Lanjutkan percakapan terbaru saat Chat dibuka."</string>
-    <string name="settings_start_code">"Mulai membuat kode"</string>
-    <string name="settings_start_code_new">"Chat Kode baru"</string>
-    <string name="settings_start_code_new_desc">"Mulai percakapan Kode baru setiap kali Kode dibuka."</string>
-    <string name="settings_start_code_last">"Chat Kode terakhir"</string>
-    <string name="settings_start_code_last_desc">"Lanjutkan percakapan Kode terbaru saat Kode dibuka."</string>
     <string name="settings_page_memory_title">"Memori"</string>
     <string name="settings_page_memory_desc">"Tinjau dan kelola yang diingat asisten"</string>
     <string name="settings_page_coding_title">"Pemrograman"</string>
@@ -942,10 +932,6 @@
     <string name="memory_section_label">"Bagian memori"</string>
     <string name="memory_chat_enabled">"Memori Chat"</string>
     <string name="memory_chat_enabled_desc">"Gunakan dan simpan memori di Chat."</string>
-    <string name="memory_code_enabled">"Memori Code"</string>
-    <string name="memory_code_enabled_desc">"Gunakan dan simpan memori serta catatan proyek di Code."</string>
-    <string name="memory_chat_cross">"Izinkan Chat mencari memori Code"</string>
-    <string name="memory_code_cross">"Izinkan Code mencari memori Chat"</string>
     <string name="memory_cross_desc">"Asisten dapat mencari fakta relevan di bagian lain saat diperlukan."</string>
     <string name="memory_shared_explanation">"Memori yang ada bersifat Bersama. Anda dapat memindahkan masing-masing ke Chat atau Code saat mengeditnya."</string>
     <string name="memory_consolidate">"Gabungkan memori"</string>
@@ -1028,10 +1014,6 @@
     <plurals name="harness_free_retry_minutes">
         <item quantity="other">Layanan menyarankan mencoba lagi dalam sekitar %1$d menit.</item>
     </plurals>
-    <string name="chat_search_code_chats">"Izinkan Chat mencari chat Code"</string>
-    <string name="chat_search_code_chats_desc">"Temukan dan baca percakapan Code sebelumnya di proyek Anda saat Anda menanyakannya. Riwayat Chat tetap bisa dicari saat ini dimatikan."</string>
-    <string name="code_search_chat_chats">"Izinkan Code mencari chat"</string>
-    <string name="code_search_chat_chats_desc">"Temukan dan baca percakapan Chat sebelumnya saat Anda menanyakannya. Riwayat Code tetap bisa dicari saat ini dimatikan."</string>
     <string name="chat_history_matches">"Percakapan sebelumnya"</string>
     <string name="chat_history_kind_chat">"Chat"</string>
     <string name="chat_history_kind_code">"Kode"</string>
@@ -1341,4 +1323,25 @@
     <string name="goal_set">"Tujuan ditetapkan. Agen terus berjalan sampai pemeriksaan menyatakan selesai, hingga %1$d putaran. Ketuk bilah tujuan di atas kotak pesan untuk mengikutinya."</string>
     <string name="goal_cleared">"Tujuan dihapus."</string>
     <string name="goal_none">"Tidak ada tujuan di obrolan ini. Ketik /goal dan seperti apa selesainya, mis. /goal semua tes lulus."</string>
+    <!-- Fallback to English until translations land; keeps locale coverage complete. -->
+    <string name="settings_page_chat_sync_title">Chat Sync</string>
+    <string name="settings_page_chat_sync_desc">Keep chats in sync across your devices</string>
+    <string name="chat_sync_note">Chats stay on the phone like always. Sync adds copies in a private group only your devices can read.</string>
+    <string name="chat_sync_unconfigured">This build has no chat sync backend. Add FIREBASE_WEB_API_KEY and FIREBASE_PROJECT_ID to local.properties and rebuild.</string>
+    <string name="chat_sync_on">Sync on</string>
+    <string name="chat_sync_off">Sync off</string>
+    <string name="chat_sync_start">Link this device</string>
+    <string name="chat_sync_now">Sync now</string>
+    <string name="chat_sync_syncing">Syncing…</string>
+    <string name="chat_sync_share_code">Enter this code on the other device, then this phone starts syncing:</string>
+    <string name="chat_sync_code_expires">Code: %1$s (expires in 15 minutes, single use)</string>
+    <string name="chat_sync_code_expired">That link code has expired.</string>
+    <string name="chat_sync_linked_body">This device is linked. Add another device with a code, or sync now.</string>
+    <string name="chat_sync_add_device">Link another device</string>
+    <string name="chat_sync_new_code">Make a new code</string>
+    <string name="chat_sync_code">Link code: %1$s</string>
+    <string name="chat_sync_off_title">Turn chat sync off?</string>
+    <string name="chat_sync_off_body">This phone stops taking part in the group. Chats on it are not deleted, and it stops syncing with the others.</string>
+    <string name="chat_sync_result">%1$d uploaded, %2$d merged from your devices</string>
+    <string name="chat_sync_error">Chat sync: %1$s</string>
 </resources>

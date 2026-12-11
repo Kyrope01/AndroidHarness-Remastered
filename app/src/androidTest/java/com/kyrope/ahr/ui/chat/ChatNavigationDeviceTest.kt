@@ -100,20 +100,17 @@ class ChatNavigationDeviceTest {
         val saved = c.settings.settings.first()
         val before = c.sessions.sessions.first().map { it.id }.toSet()
         val project = c.workspace.currentProjectOnce()
-        suspend fun chat(name: String, answer: String, kind: ConversationKind): String {
-            val id = c.sessions.createSession(name, project.id, ConversationConfig(kind))
+        suspend fun chat(name: String, answer: String): String {
+            val id = c.sessions.createSession(name, project.id)
             c.sessions.addMessage(id, ChatMessage(Role.USER, "Question for $name"))
             c.sessions.addMessage(id, ChatMessage(Role.ASSISTANT, answer))
             return id
         }
         try {
-            val alpha = chat("Navigation alpha", "Alpha answer", ConversationKind.CHAT)
-            val beta = chat("Navigation beta", "Beta answer", ConversationKind.CHAT)
-            val code = chat("Navigation code", "Code answer", ConversationKind.CODE)
+            val alpha = chat("Navigation alpha", "Alpha answer")
+            val beta = chat("Navigation beta", "Beta answer")
+            val code = chat("Navigation code", "Code answer")
             c.settings.setOnboardingDone(true)
-            c.settings.setStartScreen(StartScreen.CHAT)
-            c.settings.setChatStart(ChatStartMode.LAST_CHAT)
-            c.settings.setCodeStart(CodeStartMode.LAST_CODE)
             c.settings.setResumeLastChat(true)
             c.settings.setWorkspaceLayout(WorkspaceLayoutMode.PHONE)
             c.settings.setLastActiveSessionId(alpha)
@@ -123,7 +120,6 @@ class ChatNavigationDeviceTest {
             c.settings.restorePortable(saved)
             c.settings.setOnboardingDone(saved.onboardingDone)
             c.settings.setLastActiveSessionId(saved.lastActiveSessionId)
-            c.settings.setLastConversationKind(saved.lastConversationKind)
         }
     }
 

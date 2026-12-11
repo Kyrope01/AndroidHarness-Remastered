@@ -1256,7 +1256,6 @@
         }
       ],
       "related": [
-        "chat-handoff",
         "browser-preview",
         "artifacts"
       ],
@@ -1275,64 +1274,6 @@
       ],
       "keywords": "макет макета модуль макет дизайн диаграмма графическая диаграмма интерактивный виджет HTML SVG калькулятор",
       "example": "Покажите мне макет интерактивного учебного таймера. Позвольте мне изменить продолжительность сеанса. Держите его автономным и простым в использовании."
-    },
-    {
-      "id": "chat-handoff",
-      "category": "chat",
-      "title": "Продолжить идею в коде",
-      "summary": "Превратите разговор в работу над проектом в правильном контексте.",
-      "location": "Чат → Продолжить в коде / карточке передачи, если это предложено.",
-      "before": [
-        "Есть идея или полезный ответ в чате.",
-        "Выберите рабочую область для работы с кодом."
-      ],
-      "steps": [
-        {
-          "title": "Опишите, что нужно построить",
-          "body": "Попросите продолжить идею в Кодексе. Чат также может предложить передачу управления, когда ваш запрос требует изменения файлов или команд."
-        },
-        {
-          "title": "Просмотрите передачу",
-          "body": "Прочтите предлагаемую задачу/контекст и выберите рабочее пространство, в которое должна быть выполнена работа. Подтвердите любой выбор, показанный в процессе передачи обслуживания."
-        },
-        {
-          "title": "Проверьте разговор по Кодексу",
-          "body": "После его открытия проверьте выбранную рабочую область и модель. Добавьте любые отсутствующие ограничения, такие как язык, тестирование или файлы, которых следует избегать."
-        },
-        {
-          "title": "Обзор и тестирование реализации",
-          "body": "Используйте действия по коду, изменения файлов и проверки проекта, чтобы проверить, что на самом деле изменилось. Вернитесь в исходный чат, если захотите обсудить идею дальше."
-        }
-      ],
-      "outcome": "На стороне кода имеется контекст задачи, необходимый для работы над выбранным проектом.",
-      "limits": [
-        "Передача не доказывает, что задача была реализована. Выполнение кода еще необходимо завершить и проверить.",
-        "Сам чат не получает возможности редактирования рабочего пространства или инструментов оболочки после передачи передачи."
-      ],
-      "fixes": [
-        {
-          "problem": "Выбрана неправильная папка",
-          "solution": "Остановитесь перед редактированием, выберите правильное рабочее пространство и еще раз укажите, кому принадлежит работа."
-        }
-      ],
-      "related": [
-        "first-code",
-        "workspaces",
-        "chat-visuals"
-      ],
-      "actions": [
-        {
-          "kind": "screen",
-          "target": "CODE",
-          "label": "Открыть код"
-        }
-      ],
-      "sources": [
-        "ui/chat/components/ChatCodeHandoff.kt",
-        "core/ChatExperience.kt",
-        "ui/chat/ChatViewModel.kt"
-      ],
-      "keywords": ""
     },
     {
       "id": "messages-and-retries",
@@ -6002,7 +5943,6 @@
       ],
       "related": [
         "chat-attachments",
-        "chat-handoff",
         "chat-research"
       ],
       "actions": [
@@ -6088,6 +6028,68 @@
         "ui/settings/AssistantSetupSection.kt"
       ],
       "keywords": "assistant ассистент цифровой ассистент приложение питание домой угол смахнуть экран снимок overlay поверх других приложений"
+    },
+    {
+      "id": "chat-sync",
+      "category": "chat",
+      "title": "Sync your chats across devices",
+      "summary": "Link your phones and desktops with a one-time code so conversations follow you everywhere.",
+      "location": "Settings → Chat Sync",
+      "before": [
+        "The app installed on every device you want to sync.",
+        "A chat worth syncing."
+      ],
+      "steps": [
+        {
+          "title": "Open Chat Sync",
+          "body": "On the first device, open Settings, then Chat Sync, and choose the option to link this device."
+        },
+        {
+          "title": "Copy the link code",
+          "body": "A short single-use code appears. It expires after 15 minutes, so use it straight away."
+        },
+        {
+          "title": "Enter the code on the other device",
+          "body": "On the second device open Settings, Chat Sync, and choose to link it with a code. Type the same code there."
+        },
+        {
+          "title": "Both devices now stay in sync",
+          "body": "Chats upload after each answer finishes and when the app opens. Chats that exist only on the other device appear here; nothing is deleted, and newer versions replace older ones."
+        }
+      ],
+      "outcome": "The same conversations are available on every linked device, with no account to create.",
+      "limits": [
+        "Sync needs the app's Firebase project to be configured; without it the Chat Sync screen shows as not configured.",
+        "A link code works once and expires after 15 minutes. Generate a new one for each additional device.",
+        "Deleting a chat on one device does not delete it elsewhere; remove it everywhere if you want it gone."
+      ],
+      "fixes": [
+        {
+          "problem": "The code does not work",
+          "solution": "Codes expire after 15 minutes and can be used once. Go back to the first device and create a new code."
+        },
+        {
+          "problem": "A chat is missing on this device",
+          "solution": "Open the app and stay on the Chat Sync screen for a moment; missing chats download automatically when the app opens."
+        }
+      ],
+      "related": [
+        "chat-backup",
+        "settings-backup"
+      ],
+      "actions": [
+        {
+          "kind": "settings",
+          "target": "CHAT_SYNC",
+          "label": "Open Chat Sync"
+        }
+      ],
+      "sources": [
+        "chatsync/ChatSyncManager.kt",
+        "chatsync/FirebaseSyncApi.kt",
+        "ui/settings/ChatSyncSection.kt"
+      ],
+      "keywords": "sync chats devices phone tablet firebase link code multiple devices cross device"
     }
   ]
 }

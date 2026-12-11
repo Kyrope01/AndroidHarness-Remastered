@@ -1,6 +1,5 @@
 package com.kyrope.ahr.core
 
-import com.kyrope.ahr.data.ConversationKind
 import kotlinx.serialization.Serializable
 
 /** App-generated navigation targets, stored with the tool result rather than model-written links. */
@@ -10,7 +9,6 @@ data class ChatHistoryMatch(
     val messageId: String? = null,
     val title: String,
     val excerpt: String = "",
-    val kind: ConversationKind = ConversationKind.CODE,
     val updatedAt: Long,
 )
 

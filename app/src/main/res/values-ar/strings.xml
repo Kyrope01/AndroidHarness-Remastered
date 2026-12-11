@@ -1,5 +1,12 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
+    <string name="wp_chat_own_title">This chat\'s workspace</string>
+    <string name="wp_chat_own_current_sub">Private folder for this chat; deleted with it</string>
+    <string name="wp_chat_own_reconnect_sub">Return to this chat\'s private workspace</string>
+    <string name="settings_resume_last_conversation">Resume last conversation</string>
+    <string name="settings_resume_last_conversation_desc">Open the chat you were last in when the app launches. Off starts a fresh chat.</string>
+    <string name="search_all_chats">Search across chats</string>
+    <string name="search_all_chats_desc">Let the assistant find and read your other chats when it needs context.</string>
     <string name="settings_group_github">"تكامل GitHub"</string>
     <string name="settings_group_special_providers">"مزوّدون خاصون"</string>
     <string name="settings_group_your_assistant">"مساعدك"</string>
@@ -86,8 +93,6 @@
     <string name="settings_search_tool_iterations_desc">"سلوك الوكيل · تقييد جولات أدوات الوكيل"</string>
     <string name="settings_search_project_instructions_title">"تعليمات المشروع (AGENTS.md)"</string>
     <string name="settings_search_project_instructions_desc">"سلوك الوكيل · تعديل تعليمات مساحة العمل المضافة إلى كل تشغيل"</string>
-    <string name="settings_search_start_code_title">"بدء البرمجة"</string>
-    <string name="settings_search_start_code_desc">"البرمجة · بدء محادثة كود جديدة أو متابعة الأحدث"</string>
     <string name="settings_search_show_live_code_title">"عرض الكود المباشر"</string>
     <string name="settings_search_show_live_code_desc">"المحادثة والأوامر · معاينة إنشاء الكود وتغييرات السطور"</string>
     <string name="settings_search_repo_map_title">"فهرس كود مساحة العمل (خريطة المستودع)"</string>
@@ -805,21 +810,6 @@
     <string name="settings_group_chat_options">"دردشة"</string>
     <string name="settings_page_chat_options_title">إعدادات الدردشة</string>
     <string name="settings_page_chat_options_desc">تعليمات الدردشة والصور وبدء التشغيل</string>
-    <string name="settings_start_screen">"شاشة البدء"</string>
-    <string name="settings_start_code_desc">"فتح الكود عند بدء التطبيق."</string>
-    <string name="settings_start_chat_desc">"فتح المحادثة عند بدء التطبيق."</string>
-    <string name="settings_start_last_selected">"آخر اختيار"</string>
-    <string name="settings_start_last_desc">"فتح القسم الذي استخدمته أخيراً."</string>
-    <string name="settings_chat_start">"بدء محادثة"</string>
-    <string name="settings_chat_start_new">"محادثة جديدة"</string>
-    <string name="settings_chat_start_new_desc">"بدء محادثة جديدة كلما فتحت قسم المحادثة."</string>
-    <string name="settings_chat_start_last">"آخر محادثة"</string>
-    <string name="settings_chat_start_last_desc">"متابعة أحدث محادثة عند فتح قسم المحادثة."</string>
-    <string name="settings_start_code">"بدء البرمجة"</string>
-    <string name="settings_start_code_new">"محادثة كود جديدة"</string>
-    <string name="settings_start_code_new_desc">"بدء محادثة كود جديدة كلما فتحت قسم الكود."</string>
-    <string name="settings_start_code_last">"آخر محادثة كود"</string>
-    <string name="settings_start_code_last_desc">"متابعة أحدث محادثة كود عند فتح قسم الكود."</string>
     <string name="settings_page_memory_title">"الذاكرة"</string>
     <string name="settings_page_memory_desc">"مراجعة ما يتذكره المساعد وإدارته"</string>
     <string name="settings_page_coding_title">"برمجة"</string>
@@ -947,10 +937,6 @@
     <string name="memory_section_label">"قسم الذاكرة"</string>
     <string name="memory_chat_enabled">"ذاكرة Chat"</string>
     <string name="memory_chat_enabled_desc">"استخدام وحفظ الذكريات في Chat."</string>
-    <string name="memory_code_enabled">"ذاكرة Code"</string>
-    <string name="memory_code_enabled_desc">"استخدام وحفظ الذكريات وملاحظات المشروع في Code."</string>
-    <string name="memory_chat_cross">"السماح لـ Chat بالبحث في ذاكرة Code"</string>
-    <string name="memory_code_cross">"السماح لـ Code بالبحث في ذاكرة Chat"</string>
     <string name="memory_cross_desc">"يمكن للمساعد البحث عن حقائق ذات صلة في القسم الآخر عند الحاجة."</string>
     <string name="memory_shared_explanation">"الذكريات الحالية مشتركة. يمكنك نقل كل واحدة إلى Chat أو Code عند تحريرها."</string>
     <string name="memory_consolidate">"توحيد الذكريات"</string>
@@ -1043,10 +1029,6 @@
         <item quantity="many">تقترح الخدمة إعادة المحاولة بعد %1$d دقيقة.</item>
         <item quantity="other">تقترح الخدمة إعادة المحاولة بعد %1$d دقيقة.</item>
     </plurals>
-    <string name="chat_search_code_chats">"السماح للدردشة بالبحث في محادثات الكود"</string>
-    <string name="chat_search_code_chats_desc">"ابحث واقرأ محادثات الكود السابقة في مشاريعك عندما تسأل عنها. يظل سجل الدردشة قابلاً للبحث عند إيقاف هذا الخيار."</string>
-    <string name="code_search_chat_chats">"السماح للكود بالبحث في محادثات الدردشة"</string>
-    <string name="code_search_chat_chats_desc">"ابحث واقرأ محادثات الدردشة السابقة عندما تسأل عنها. يظل سجل الكود قابلاً للبحث عند إيقاف هذا الخيار."</string>
     <string name="chat_history_matches">"محادثات سابقة"</string>
     <string name="chat_history_kind_chat">"دردشة"</string>
     <string name="chat_history_kind_code">"كود"</string>
@@ -1406,4 +1388,25 @@
     <string name="goal_set">"تم تعيين الهدف. يستمر الوكيل حتى تقول مراجعة إنه انتهى، حتى %1$d جولة. اضغط شريط الهدف فوق مربع الرسالة لمتابعته."</string>
     <string name="goal_cleared">"تم مسح الهدف."</string>
     <string name="goal_none">"لا هدف في هذه الدردشة. اكتب /goal وما يعنيه الانتهاء، مثل /goal نجاح كل الاختبارات."</string>
+    <!-- Fallback to English until translations land; keeps locale coverage complete. -->
+    <string name="settings_page_chat_sync_title">Chat Sync</string>
+    <string name="settings_page_chat_sync_desc">Keep chats in sync across your devices</string>
+    <string name="chat_sync_note">Chats stay on the phone like always. Sync adds copies in a private group only your devices can read.</string>
+    <string name="chat_sync_unconfigured">This build has no chat sync backend. Add FIREBASE_WEB_API_KEY and FIREBASE_PROJECT_ID to local.properties and rebuild.</string>
+    <string name="chat_sync_on">Sync on</string>
+    <string name="chat_sync_off">Sync off</string>
+    <string name="chat_sync_start">Link this device</string>
+    <string name="chat_sync_now">Sync now</string>
+    <string name="chat_sync_syncing">Syncing…</string>
+    <string name="chat_sync_share_code">Enter this code on the other device, then this phone starts syncing:</string>
+    <string name="chat_sync_code_expires">Code: %1$s (expires in 15 minutes, single use)</string>
+    <string name="chat_sync_code_expired">That link code has expired.</string>
+    <string name="chat_sync_linked_body">This device is linked. Add another device with a code, or sync now.</string>
+    <string name="chat_sync_add_device">Link another device</string>
+    <string name="chat_sync_new_code">Make a new code</string>
+    <string name="chat_sync_code">Link code: %1$s</string>
+    <string name="chat_sync_off_title">Turn chat sync off?</string>
+    <string name="chat_sync_off_body">This phone stops taking part in the group. Chats on it are not deleted, and it stops syncing with the others.</string>
+    <string name="chat_sync_result">%1$d uploaded, %2$d merged from your devices</string>
+    <string name="chat_sync_error">Chat sync: %1$s</string>
 </resources>

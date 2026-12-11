@@ -136,14 +136,12 @@ class ShareToChatDeviceTest {
                 await("Share to Chat")
                 tap("Open in Chat")
                 awaitContains("Shared mixed items")
-                await("shared-unsupported.bin")
-                awaitContains("Unsupported in Chat")
+                awaitAttachment("shared-unsupported.bin")
                 awaitAttachment("shared-note.txt")
                 awaitAttachment("shared-document.pdf")
                 awaitContains("1 page")
                 assertNull(find("Workspace files"))
                 val session = c.settings.settings.first { it.lastActiveSessionId != null }.lastActiveSessionId!!
-                assertTrue(ConversationConfig.decode(c.sessions.session(session)!!.conversationJson).isChat)
                 assertTrue(c.sessions.messages(session).isEmpty())
                 assertNull(c.pendingShare.value)
                 screenshot("mixed-attachments-share")
@@ -198,7 +196,7 @@ class ShareToChatDeviceTest {
         c.settings.setOnboardingDone(true)
         c.settings.setBiometricLockEnabled(false)
         c.settings.setWorkspaceLayout(WorkspaceLayoutMode.PHONE)
-        c.settings.setStartScreen(StartScreen.CODE)
+        c.settings.setResumeLastChat(true)
         c.settings.setResumeLastChat(code != null)
         c.settings.setLastActiveSessionId(code)
     }
@@ -206,10 +204,8 @@ class ShareToChatDeviceTest {
         c.settings.setOnboardingDone(saved.onboardingDone)
         c.settings.setBiometricLockEnabled(saved.biometricLockEnabled)
         c.settings.setWorkspaceLayout(saved.workspaceLayout)
-        c.settings.setStartScreen(saved.startScreen)
         c.settings.setResumeLastChat(saved.resumeLastChat)
         c.settings.setLastActiveSessionId(saved.lastActiveSessionId)
-        c.settings.setLastConversationKind(saved.lastConversationKind)
     }
     private fun share(intent: Intent) {
         c.appContext.startActivity(intent.apply {

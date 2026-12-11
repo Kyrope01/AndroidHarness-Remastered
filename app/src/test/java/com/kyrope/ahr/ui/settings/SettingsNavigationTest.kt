@@ -8,8 +8,7 @@ class SettingsNavigationTest {
     @Test fun `chat option follows language and its startup choice is searchable`() {
         assertEquals(SettingsPage.LANGUAGE.ordinal + 1, SettingsPage.CHAT_OPTIONS.ordinal)
         assertTrue(SettingsPage.CHAT_OPTIONS in matchingSettingsPages("last selected", settingsTestStrings()))
-        assertTrue(matchingSettingsEntries("start screen", settingsTestStrings()).any { it.page == SettingsPage.CHAT_OPTIONS && it.anchor == R.string.settings_start_screen })
-        assertTrue(matchingSettingsEntries("start chat", settingsTestStrings()).any { it.page == SettingsPage.CHAT_OPTIONS && it.anchor == R.string.settings_chat_start })
+        assertTrue(matchingSettingsEntries("resume last conversation", settingsTestStrings()).any { it.page == SettingsPage.CHAT_OPTIONS && it.anchor == R.string.settings_resume_last_conversation })
         assertTrue(SettingsPage.MEMORY in matchingSettingsPages("forget saved facts", settingsTestStrings()))
         assertTrue(matchingSettingsEntries("memory", settingsTestStrings()).any { it.page == SettingsPage.MEMORY })
     }
@@ -75,7 +74,7 @@ class SettingsNavigationTest {
             displayGroups.getValue(R.string.settings_group_ai_models).map { it.page })
         assertEquals(listOf(SettingsPage.CHAT_OPTIONS, SettingsPage.CODING, SettingsPage.MEMORY, SettingsPage.VOICE, SettingsPage.LIVE_MODE),
             displayGroups.getValue(R.string.settings_group_your_assistant).map { it.page })
-        assertEquals(listOf(SettingsPage.SEARCH, SettingsPage.MCP, SettingsPage.GITHUB, SettingsPage.TELEGRAM),
+        assertEquals(listOf(SettingsPage.SEARCH, SettingsPage.MCP, SettingsPage.GITHUB, SettingsPage.TELEGRAM, SettingsPage.CHAT_SYNC),
             displayGroups.getValue(R.string.settings_group_integrations).map { it.page })
         assertEquals(listOf(SettingsPage.APPEARANCE, SettingsPage.LANGUAGE, SettingsPage.RUMBLE),
             displayGroups.getValue(R.string.settings_group_look_feel).map { it.page })

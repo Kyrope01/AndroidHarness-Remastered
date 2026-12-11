@@ -50,7 +50,6 @@ fun ChatWorkspaceScreen(
     onOpenSettings: () -> Unit = {},
     onNavigateToSession: (String) -> Unit = {},
     searchMessageId: String? = null,
-    onSelectSection: (com.kyrope.ahr.data.ConversationKind) -> Unit = {},
     onNavigateToMessage: (String, String?) -> Unit = { sid, _ -> onNavigateToSession(sid) },
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
@@ -81,12 +80,6 @@ fun ChatWorkspaceScreen(
     fun selectFile(path: String, atLine: Int?) {
         fileRequest = java.util.UUID.randomUUID().toString()
         file = path; line = atLine ?: 0
-    }
-
-    if (chatState.conversation.isChat) {
-        ChatScreen(viewModel, onOpenDrawer, onOpenFile, onNewChat, onOpenTerminal, onOpenFiles,
-            onOpenSubagent, onOpenSettings, onNavigateToSession, searchMessageId, onSelectSection, onNavigateToMessage)
-        return
     }
 
     githubProject?.let { (id, name) ->
@@ -195,7 +188,7 @@ fun ChatWorkspaceScreen(
                             onOpenFiles = { if (embedded) showTool("Files") else onOpenFiles() },
                             onOpenSubagent = { guard.navigate { onOpenSubagent(it) } },
                             onOpenSettings = { guard.navigate(onOpenSettings) },
-                            onNavigateToSession = { guard.navigate { onNavigateToSession(it) } }, searchMessageId = searchMessageId, onSelectSection = { kind -> guard.navigate { onSelectSection(kind) } },
+                            onNavigateToSession = { guard.navigate { onNavigateToSession(it) } }, searchMessageId = searchMessageId,
                             onNavigateToMessage = { sid, mid -> guard.navigate { onNavigateToMessage(sid, mid) } })
                     }, panel = {
                         if (desktop || toolsUsed) Box(Modifier.fillMaxSize()) {

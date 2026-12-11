@@ -75,7 +75,7 @@ class RawVisualFenceTest {
     }
 
     @Test fun `both Chat and Code prompts teach the raw fences and the guide`() {
-        for (prompt in listOf(RichResponse.INSTRUCTIONS, ChatExperience.SYSTEM_PROMPT)) {
+        for (prompt in listOf(RichResponse.INSTRUCTIONS)) {
             assertTrue(prompt.contains("```harness-html"))
             assertTrue(prompt.contains("```harness-svg"))
             assertTrue(prompt.contains("visual_guide"))

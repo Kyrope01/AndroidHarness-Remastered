@@ -1256,7 +1256,6 @@
         }
       ],
       "related": [
-        "chat-handoff",
         "browser-preview",
         "artifacts"
       ],
@@ -1275,64 +1274,6 @@
       ],
       "keywords": "মক মকিং মডিউল মকআপ ডিজাইন চার্ট গ্রাফ ডায়াগ্রাম ইন্টারেক্টিভ উইজেট HTML SVG ক্যালকুলেটর",
       "example": "আমাকে একটি ইন্টারেক্টিভ স্টাডি টাইমার মকআপ দেখান। আমাকে সেশনের দৈর্ঘ্য পরিবর্তন করতে দিন। এটি স্বয়ংসম্পূর্ণ এবং ব্যবহার করা সহজ রাখুন।"
-    },
-    {
-      "id": "chat-handoff",
-      "category": "chat",
-      "title": "কোডে একটি ধারণা চালিয়ে যান",
-      "summary": "সঠিক প্রসঙ্গের সাথে একটি কথোপকথনকে প্রকল্পের কাজে পরিণত করুন।",
-      "location": "চ্যাট → অফার করা হলে কোড/হ্যান্ডঅফ কার্ডে চালিয়ে যান।",
-      "before": [
-        "চ্যাটে একটি ধারণা বা দরকারী উত্তর আছে.",
-        "কোড কাজের জন্য একটি কর্মক্ষেত্র চয়ন করুন।"
-      ],
-      "steps": [
-        {
-          "title": "কি নির্মাণ করা উচিত বর্ণনা করুন",
-          "body": "কোডে ধারণাটি চালিয়ে যেতে বলুন। আপনার অনুরোধের ফাইল পরিবর্তন বা কমান্ডের প্রয়োজন হলে চ্যাট একটি হ্যান্ডঅফ অফার করতে পারে।"
-        },
-        {
-          "title": "হ্যান্ডঅফ পর্যালোচনা করুন",
-          "body": "প্রস্তাবিত টাস্ক/প্রসঙ্গ পড়ুন এবং কাজটি গ্রহণ করা উচিত এমন কর্মক্ষেত্র বেছে নিন। হ্যান্ডঅফ প্রবাহ দ্বারা দেখানো যেকোনো পছন্দ নিশ্চিত করুন।"
-        },
-        {
-          "title": "কোড কথোপকথন পরীক্ষা করুন",
-          "body": "একবার এটি খোলে, নির্বাচিত ওয়ার্কস্পেস এবং মডেল যাচাই করুন। অনুপস্থিত কোনো সীমাবদ্ধতা যোগ করুন, যেমন ভাষা, পরীক্ষা, বা ফাইল এড়ানোর জন্য।"
-        },
-        {
-          "title": "পর্যালোচনা এবং বাস্তবায়ন পরীক্ষা",
-          "body": "আসলে কী পরিবর্তিত হয়েছে তা পরিদর্শন করতে কোড কার্যকলাপ, ফাইল পরিবর্তন এবং প্রকল্পের পরীক্ষাগুলি ব্যবহার করুন। আপনি যখন ধারণাটি আরও আলোচনা করতে চান তখন মূল চ্যাটে ফিরে যান।"
-        }
-      ],
-      "outcome": "কোড সাইডে নির্বাচিত প্রকল্পে কাজ করার জন্য প্রয়োজনীয় টাস্ক প্রসঙ্গ রয়েছে।",
-      "limits": [
-        "একটি হ্যান্ডঅফ প্রমাণ করে না যে কাজটি বাস্তবায়িত হয়েছে৷ কোড রান এখনও সম্পূর্ণ এবং চেক করা প্রয়োজন.",
-        "হ্যান্ডঅফ অফার করার পরে চ্যাট নিজেই ওয়ার্কস্পেস সম্পাদনা বা শেল সরঞ্জাম লাভ করে না।"
-      ],
-      "fixes": [
-        {
-          "problem": "ভুল ফোল্ডার নির্বাচন করা হয়েছে",
-          "solution": "সম্পাদনা করার আগে থামুন, সঠিক ওয়ার্কস্পেস বেছে নিন এবং কাজটি কোথায় আছে তা পুনরায় উল্লেখ করুন।"
-        }
-      ],
-      "related": [
-        "first-code",
-        "workspaces",
-        "chat-visuals"
-      ],
-      "actions": [
-        {
-          "kind": "screen",
-          "target": "CODE",
-          "label": "কোড খুলুন"
-        }
-      ],
-      "sources": [
-        "ui/chat/components/ChatCodeHandoff.kt",
-        "core/ChatExperience.kt",
-        "ui/chat/ChatViewModel.kt"
-      ],
-      "keywords": ""
     },
     {
       "id": "messages-and-retries",
@@ -6002,7 +5943,6 @@
       ],
       "related": [
         "chat-attachments",
-        "chat-handoff",
         "chat-research"
       ],
       "actions": [
@@ -6088,6 +6028,68 @@
         "ui/settings/AssistantSetupSection.kt"
       ],
       "keywords": "assistant সহায়ক ডিজিটাল সহায়ক অ্যাপ পাওয়ার হোম কোণ সোয়াইপ স্ক্রিন স্ক্রিনশট overlay অন্য অ্যাপের উপরে"
+    },
+    {
+      "id": "chat-sync",
+      "category": "chat",
+      "title": "Sync your chats across devices",
+      "summary": "Link your phones and desktops with a one-time code so conversations follow you everywhere.",
+      "location": "Settings → Chat Sync",
+      "before": [
+        "The app installed on every device you want to sync.",
+        "A chat worth syncing."
+      ],
+      "steps": [
+        {
+          "title": "Open Chat Sync",
+          "body": "On the first device, open Settings, then Chat Sync, and choose the option to link this device."
+        },
+        {
+          "title": "Copy the link code",
+          "body": "A short single-use code appears. It expires after 15 minutes, so use it straight away."
+        },
+        {
+          "title": "Enter the code on the other device",
+          "body": "On the second device open Settings, Chat Sync, and choose to link it with a code. Type the same code there."
+        },
+        {
+          "title": "Both devices now stay in sync",
+          "body": "Chats upload after each answer finishes and when the app opens. Chats that exist only on the other device appear here; nothing is deleted, and newer versions replace older ones."
+        }
+      ],
+      "outcome": "The same conversations are available on every linked device, with no account to create.",
+      "limits": [
+        "Sync needs the app's Firebase project to be configured; without it the Chat Sync screen shows as not configured.",
+        "A link code works once and expires after 15 minutes. Generate a new one for each additional device.",
+        "Deleting a chat on one device does not delete it elsewhere; remove it everywhere if you want it gone."
+      ],
+      "fixes": [
+        {
+          "problem": "The code does not work",
+          "solution": "Codes expire after 15 minutes and can be used once. Go back to the first device and create a new code."
+        },
+        {
+          "problem": "A chat is missing on this device",
+          "solution": "Open the app and stay on the Chat Sync screen for a moment; missing chats download automatically when the app opens."
+        }
+      ],
+      "related": [
+        "chat-backup",
+        "settings-backup"
+      ],
+      "actions": [
+        {
+          "kind": "settings",
+          "target": "CHAT_SYNC",
+          "label": "Open Chat Sync"
+        }
+      ],
+      "sources": [
+        "chatsync/ChatSyncManager.kt",
+        "chatsync/FirebaseSyncApi.kt",
+        "ui/settings/ChatSyncSection.kt"
+      ],
+      "keywords": "sync chats devices phone tablet firebase link code multiple devices cross device"
     }
   ]
 }

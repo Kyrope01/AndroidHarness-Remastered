@@ -1256,7 +1256,6 @@
         }
       ],
       "related": [
-        "chat-handoff",
         "browser-preview",
         "artifacts"
       ],
@@ -1275,64 +1274,6 @@
       ],
       "keywords": "sahte alay modülü maket tasarım şeması grafik diyagramı etkileşimli widget HTML SVG hesap makinesi",
       "example": "Bana etkileşimli bir çalışma zamanlayıcı maketi göster. Seans uzunluğunu değiştireyim. Bağımsız ve kullanımı kolay tutun."
-    },
-    {
-      "id": "chat-handoff",
-      "category": "chat",
-      "title": "Kodda bir fikre devam edin",
-      "summary": "Bir konuşmayı doğru bağlamla proje çalışmasına dönüştürün.",
-      "location": "Sohbet → Teklif edildiğinde Kod / aktarım kartıyla devam edin.",
-      "before": [
-        "Sohbet'te bir fikriniz veya faydalı bir cevabınız olsun.",
-        "Kod çalışması için bir çalışma alanı seçin."
-      ],
-      "steps": [
-        {
-          "title": "Neyin inşa edilmesi gerektiğini açıklayın",
-          "body": "Fikrin Kod'da devam etmesini isteyin. Sohbet, isteğiniz dosya değişiklikleri veya komutlara ihtiyaç duyduğunda da bir aktarım sunabilir."
-        },
-        {
-          "title": "Devir işlemini gözden geçirin",
-          "body": "Önerilen görevi/bağlamı okuyun ve işi alması gereken çalışma alanını seçin. Aktarım akışında gösterilen tüm seçenekleri onaylayın."
-        },
-        {
-          "title": "Kod görüşmesini kontrol edin",
-          "body": "Açıldıktan sonra seçilen çalışma alanını ve modeli doğrulayın. Kaçınılması gereken dil, test veya dosyalar gibi eksik olan kısıtlamaları ekleyin."
-        },
-        {
-          "title": "Uygulamayı gözden geçirin ve test edin",
-          "body": "Gerçekte nelerin değiştiğini incelemek için Kod etkinliğini, dosya değişikliklerini ve proje kontrollerini kullanın. Fikri daha ayrıntılı olarak tartışmak istediğinizde orijinal Sohbete dönün."
-        }
-      ],
-      "outcome": "Kod tarafında seçilen proje üzerinde çalışmak için gereken görev bağlamı bulunur.",
-      "limits": [
-        "Devir teslim, görevin yerine getirildiğini kanıtlamaz. Kod çalıştırmasının yine de tamamlanması ve kontrol edilmesi gerekiyor.",
-        "Sohbetin kendisi, bir aktarım sunduktan sonra çalışma alanı düzenleme veya kabuk araçları kazanmaz."
-      ],
-      "fixes": [
-        {
-          "problem": "Yanlış klasör seçildi",
-          "solution": "Düzenlemelerden önce durun, doğru çalışma alanını seçin ve çalışmanın ait olduğu yeri yeniden belirtin."
-        }
-      ],
-      "related": [
-        "first-code",
-        "workspaces",
-        "chat-visuals"
-      ],
-      "actions": [
-        {
-          "kind": "screen",
-          "target": "CODE",
-          "label": "Kodu Aç"
-        }
-      ],
-      "sources": [
-        "ui/chat/components/ChatCodeHandoff.kt",
-        "core/ChatExperience.kt",
-        "ui/chat/ChatViewModel.kt"
-      ],
-      "keywords": ""
     },
     {
       "id": "messages-and-retries",
@@ -6002,7 +5943,6 @@
       ],
       "related": [
         "chat-attachments",
-        "chat-handoff",
         "chat-research"
       ],
       "actions": [
@@ -6088,6 +6028,68 @@
         "ui/settings/AssistantSetupSection.kt"
       ],
       "keywords": "assistant asistan dijital asistan uygulama güç ana ekran köşe kaydır ekran ekran görüntüsü overlay diğer uygulamaların üzerinde"
+    },
+    {
+      "id": "chat-sync",
+      "category": "chat",
+      "title": "Sync your chats across devices",
+      "summary": "Link your phones and desktops with a one-time code so conversations follow you everywhere.",
+      "location": "Settings → Chat Sync",
+      "before": [
+        "The app installed on every device you want to sync.",
+        "A chat worth syncing."
+      ],
+      "steps": [
+        {
+          "title": "Open Chat Sync",
+          "body": "On the first device, open Settings, then Chat Sync, and choose the option to link this device."
+        },
+        {
+          "title": "Copy the link code",
+          "body": "A short single-use code appears. It expires after 15 minutes, so use it straight away."
+        },
+        {
+          "title": "Enter the code on the other device",
+          "body": "On the second device open Settings, Chat Sync, and choose to link it with a code. Type the same code there."
+        },
+        {
+          "title": "Both devices now stay in sync",
+          "body": "Chats upload after each answer finishes and when the app opens. Chats that exist only on the other device appear here; nothing is deleted, and newer versions replace older ones."
+        }
+      ],
+      "outcome": "The same conversations are available on every linked device, with no account to create.",
+      "limits": [
+        "Sync needs the app's Firebase project to be configured; without it the Chat Sync screen shows as not configured.",
+        "A link code works once and expires after 15 minutes. Generate a new one for each additional device.",
+        "Deleting a chat on one device does not delete it elsewhere; remove it everywhere if you want it gone."
+      ],
+      "fixes": [
+        {
+          "problem": "The code does not work",
+          "solution": "Codes expire after 15 minutes and can be used once. Go back to the first device and create a new code."
+        },
+        {
+          "problem": "A chat is missing on this device",
+          "solution": "Open the app and stay on the Chat Sync screen for a moment; missing chats download automatically when the app opens."
+        }
+      ],
+      "related": [
+        "chat-backup",
+        "settings-backup"
+      ],
+      "actions": [
+        {
+          "kind": "settings",
+          "target": "CHAT_SYNC",
+          "label": "Open Chat Sync"
+        }
+      ],
+      "sources": [
+        "chatsync/ChatSyncManager.kt",
+        "chatsync/FirebaseSyncApi.kt",
+        "ui/settings/ChatSyncSection.kt"
+      ],
+      "keywords": "sync chats devices phone tablet firebase link code multiple devices cross device"
     }
   ]
 }

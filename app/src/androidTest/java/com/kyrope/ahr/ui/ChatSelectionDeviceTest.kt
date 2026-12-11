@@ -39,14 +39,13 @@ class ChatSelectionDeviceTest {
     private val context get() = instrumentation.targetContext
     private val c get() = (context.applicationContext as HarnessApp).container
 
-    @Test fun chatSidebarSelectsDetailsArchivesUndoesAndDeletesOnlySelectedChats() = exercise(ConversationKind.CHAT)
-    @Test fun codeSidebarSelectsDetailsArchivesUndoesAndDeletesOnlySelectedChats() = exercise(ConversationKind.CODE)
+    @Test fun sidebarSelectsDetailsArchivesUndoesAndDeletesOnlySelectedChats() = exercise()
 
-    @Test fun selectionControlsFitNarrowSidebarsWithLargeTextInBothSections() {
+    @Test fun selectionControlsFitNarrowSidebarsWithLargeText() {
         val now = System.currentTimeMillis()
         val chats = listOf("One", "Two", "Three").map { SessionEntity(it, "Large selection $it", now, now) }
         val details = java.util.concurrent.atomic.AtomicReference<Set<String>>()
-        for (chatOnly in listOf(false, true)) {
+        for (ignored in listOf(true)) {
             val compact = mutableStateOf(false)
             ActivityScenario.launch(ChatListTestActivity::class.java).use { scenario ->
                 scenario.onActivity { activity -> activity.setContent {
@@ -59,7 +58,7 @@ class ChatSelectionDeviceTest {
                                     activity = { null }, onNewChat = {}, onChat = {}, onMessage = {}, onProjectChat = {}, onProjects = {},
                                     onChatActions = {}, onAction = { _, _ -> }, onBuild = {}, onTerminal = {}, onAutomation = {}, onProviders = {}, onSettings = {},
                                     workspaceLabel = "Workspaces", workspaceSummary = "", onWorkspaces = {}, onCollapse = {}, currentRoute = null,
-                                    chatOnly = chatOnly, selectedChats = selection, onSelectedChatsChange = { selection = it },
+                                    selectedChats = selection, onSelectedChatsChange = { selection = it },
                                     onSelectedChatsAction = { ids, action -> if (action == SidebarChatAction.DETAILS) details.set(ids) })
                             }
                             }
@@ -69,11 +68,11 @@ class ChatSelectionDeviceTest {
                 await { nodes().any { text(it) == "2 selected" } }
                 click("Details")
                 assertEquals(setOf("One", "Two"), details.get())
-                screenshot("chat-selection-large-${if (chatOnly) "chat" else "code"}")
+                screenshot("chat-selection-large")
                 scenario.onActivity { compact.value = true }
                 await { nodes().any { text(it) == "2 selected" } }
                 await { nodes().none { it.contentDescription?.toString() == "Search chats and messages" } }
-                screenshot("chat-selection-compact-${if (chatOnly) "chat" else "code"}")
+                screenshot("chat-selection-compact")
                 click("Select all")
                 await { nodes().any { text(it) == "3 selected" } }
                 click("Exit selection")
@@ -82,14 +81,14 @@ class ChatSelectionDeviceTest {
         }
     }
 
-    private fun exercise(kind: ConversationKind) = runBlocking {
+    private fun exercise() = runBlocking {
         val saved = c.settings.settings.first()
         val project = c.workspace.currentProjectOnce()
-        val prefix = "Batch-${kind.name}-${System.nanoTime()}"
-        val first = c.sessions.createSession("$prefix One", project.id, ConversationConfig(kind = kind))
-        val second = c.sessions.createSession("$prefix Two", project.id, ConversationConfig(kind = kind))
-        val keep = c.sessions.createSession("$prefix Keep", project.id, ConversationConfig(kind = kind))
-        val other = c.sessions.createSession("$prefix Other section", project.id, ConversationConfig(kind = if (kind == ConversationKind.CHAT) ConversationKind.CODE else ConversationKind.CHAT))
+        val prefix = "Batch-${System.nanoTime()}"
+        val first = c.sessions.createSession("$prefix One", project.id)
+        val second = c.sessions.createSession("$prefix Two", project.id)
+        val keep = c.sessions.createSession("$prefix Keep", project.id)
+        val other = c.sessions.createSession("Unrelated conversation", project.id)
         val created = setOf(first, second, keep, other)
         var activity: MainActivity? = null
         try {
@@ -99,11 +98,8 @@ class ChatSelectionDeviceTest {
             c.settings.setOnboardingDone(true)
             c.settings.setWorkspaceLayout(WorkspaceLayoutMode.PHONE)
             c.settings.setSidebarProjects(false)
-            c.settings.setStartScreen(if (kind == ConversationKind.CHAT) StartScreen.CHAT else StartScreen.CODE)
-            c.settings.setChatStart(ChatStartMode.LAST_CHAT)
-            c.settings.setCodeStart(CodeStartMode.LAST_CODE)
             c.settings.setLastActiveSessionId(first)
-            c.settings.setThemeMode(if (kind == ConversationKind.CODE) ThemeMode.DARK else ThemeMode.LIGHT)
+            c.settings.setThemeMode(ThemeMode.DARK)
             c.settings.setPinned(first, true); c.settings.setPinned(keep, true)
             c.settings.setArchived(keep, true)
             activity = instrumentation.startActivitySync(Intent(c.appContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as MainActivity
@@ -128,13 +124,13 @@ class ChatSelectionDeviceTest {
             await { nodes().any { text(it) == "2 selected" } }
             assertTrue(nodes().filter { it.isCheckable && it.isChecked }.size >= 2)
             assertEquals("Selecting must not navigate", first, c.settings.settings.first().lastActiveSessionId)
-            screenshot("chat-selection-${kind.name.lowercase()}")
+            screenshot("chat-selection-unified")
             click("Details")
             await { nodes().any { text(it) == "Chat details" } }
             assertTrue(nodes().any { text(it) == "$prefix One" })
             assertTrue(nodes().any { text(it) == "$prefix Two" })
             assertTrue(nodes().none { text(it) == "$prefix Keep" })
-            screenshot("chat-selection-details-${kind.name.lowercase()}")
+            screenshot("chat-selection-details")
             click("Close")
             click("Archive")
             await { runBlocking { c.settings.settings.first().archivedSessions.containsAll(setOf(first, second)) } }
@@ -154,7 +150,7 @@ class ChatSelectionDeviceTest {
             assertNotNull(c.sessions.session(first)); assertNotNull(c.sessions.session(second))
             click("Delete")
             await { nodes().any { text(it) == "Delete selected chats?" } }
-            screenshot("chat-selection-delete-${kind.name.lowercase()}")
+            screenshot("chat-selection-delete")
             click("Delete")
             await { runBlocking { c.sessions.session(first) == null && c.sessions.session(second) == null } }
             await { runBlocking { c.settings.settings.first().pinnedSessions.let { first !in it && keep in it } } }

@@ -1256,7 +1256,6 @@
         }
       ],
       "related": [
-        "chat-handoff",
         "browser-preview",
         "artifacts"
       ],
@@ -1275,64 +1274,6 @@
       ],
       "keywords": "módulo de burla simulado diseño de maqueta gráfico diagrama widget interactivo HTML SVG calculadora",
       "example": "Muéstrame una maqueta de un temporizador de estudio interactivo. Déjame cambiar la duración de la sesión. Mantenlo autónomo y fácil de usar."
-    },
-    {
-      "id": "chat-handoff",
-      "category": "chat",
-      "title": "Continuar una idea en Código",
-      "summary": "Convierta una conversación en trabajo de proyecto con el contexto adecuado.",
-      "location": "Chat → Continuar en Código/tarjeta de transferencia cuando se ofrezca.",
-      "before": [
-        "Tener una idea o respuesta útil en el Chat.",
-        "Elija un espacio de trabajo para el trabajo del Código."
-      ],
-      "steps": [
-        {
-          "title": "Describe lo que se debe construir.",
-          "body": "Pida continuar la idea en Código. El chat también puede ofrecer una transferencia cuando su solicitud necesite cambios de archivos o comandos."
-        },
-        {
-          "title": "Revisar el traspaso",
-          "body": "Leer la tarea/contexto propuesto y elegir el espacio de trabajo que debe recibir el trabajo. Confirme las opciones que se muestran en el flujo de transferencia."
-        },
-        {
-          "title": "Consulta la conversación sobre el código",
-          "body": "Una vez que se abra, verifique el espacio de trabajo y el modelo seleccionados. Agregue las restricciones que faltaban, como el idioma, las pruebas o los archivos que se deben evitar."
-        },
-        {
-          "title": "Revisar y probar la implementación.",
-          "body": "Utilice la actividad de Código, los cambios de archivos y las comprobaciones del proyecto para inspeccionar lo que realmente cambió. Regrese al chat original cuando quiera discutir la idea más a fondo."
-        }
-      ],
-      "outcome": "El lado del Código tiene el contexto de tarea necesario para trabajar en el proyecto elegido.",
-      "limits": [
-        "Un traspaso no prueba que la tarea se haya implementado. La ejecución del código aún debe completarse y verificarse.",
-        "El chat en sí no obtiene herramientas de edición del espacio de trabajo ni de shell después de ofrecer una transferencia."
-      ],
-      "fixes": [
-        {
-          "problem": "Se seleccionó la carpeta incorrecta",
-          "solution": "Deténgase antes de editar, elija el espacio de trabajo correcto y vuelva a indicar dónde pertenece el trabajo."
-        }
-      ],
-      "related": [
-        "first-code",
-        "workspaces",
-        "chat-visuals"
-      ],
-      "actions": [
-        {
-          "kind": "screen",
-          "target": "CODE",
-          "label": "Abrir código"
-        }
-      ],
-      "sources": [
-        "ui/chat/components/ChatCodeHandoff.kt",
-        "core/ChatExperience.kt",
-        "ui/chat/ChatViewModel.kt"
-      ],
-      "keywords": ""
     },
     {
       "id": "messages-and-retries",
@@ -6002,7 +5943,6 @@
       ],
       "related": [
         "chat-attachments",
-        "chat-handoff",
         "chat-research"
       ],
       "actions": [
@@ -6088,6 +6028,68 @@
         "ui/settings/AssistantSetupSection.kt"
       ],
       "keywords": "assistant asistente digital app encendido inicio esquina deslizar pantalla captura overlay sobre otras apps"
+    },
+    {
+      "id": "chat-sync",
+      "category": "chat",
+      "title": "Sync your chats across devices",
+      "summary": "Link your phones and desktops with a one-time code so conversations follow you everywhere.",
+      "location": "Settings → Chat Sync",
+      "before": [
+        "The app installed on every device you want to sync.",
+        "A chat worth syncing."
+      ],
+      "steps": [
+        {
+          "title": "Open Chat Sync",
+          "body": "On the first device, open Settings, then Chat Sync, and choose the option to link this device."
+        },
+        {
+          "title": "Copy the link code",
+          "body": "A short single-use code appears. It expires after 15 minutes, so use it straight away."
+        },
+        {
+          "title": "Enter the code on the other device",
+          "body": "On the second device open Settings, Chat Sync, and choose to link it with a code. Type the same code there."
+        },
+        {
+          "title": "Both devices now stay in sync",
+          "body": "Chats upload after each answer finishes and when the app opens. Chats that exist only on the other device appear here; nothing is deleted, and newer versions replace older ones."
+        }
+      ],
+      "outcome": "The same conversations are available on every linked device, with no account to create.",
+      "limits": [
+        "Sync needs the app's Firebase project to be configured; without it the Chat Sync screen shows as not configured.",
+        "A link code works once and expires after 15 minutes. Generate a new one for each additional device.",
+        "Deleting a chat on one device does not delete it elsewhere; remove it everywhere if you want it gone."
+      ],
+      "fixes": [
+        {
+          "problem": "The code does not work",
+          "solution": "Codes expire after 15 minutes and can be used once. Go back to the first device and create a new code."
+        },
+        {
+          "problem": "A chat is missing on this device",
+          "solution": "Open the app and stay on the Chat Sync screen for a moment; missing chats download automatically when the app opens."
+        }
+      ],
+      "related": [
+        "chat-backup",
+        "settings-backup"
+      ],
+      "actions": [
+        {
+          "kind": "settings",
+          "target": "CHAT_SYNC",
+          "label": "Open Chat Sync"
+        }
+      ],
+      "sources": [
+        "chatsync/ChatSyncManager.kt",
+        "chatsync/FirebaseSyncApi.kt",
+        "ui/settings/ChatSyncSection.kt"
+      ],
+      "keywords": "sync chats devices phone tablet firebase link code multiple devices cross device"
     }
   ]
 }

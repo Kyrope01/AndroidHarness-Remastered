@@ -1256,7 +1256,6 @@
         }
       ],
       "related": [
-        "chat-handoff",
         "browser-preview",
         "artifacts"
       ],
@@ -1275,64 +1274,6 @@
       ],
       "keywords": "modul mengejek mockup reka bentuk carta rajah graf widget interaktif HTML SVG kalkulator",
       "example": "Tunjukkan saya mockup pemasa pembelajaran interaktif. Biar saya tukar panjang sesi. Pastikan ia serba lengkap dan mudah digunakan."
-    },
-    {
-      "id": "chat-handoff",
-      "category": "chat",
-      "title": "Teruskan idea dalam Kod",
-      "summary": "Tukar perbualan menjadi kerja projek dengan konteks yang betul.",
-      "location": "Sembang → Teruskan dalam Kod / kad serahan apabila ditawarkan.",
-      "before": [
-        "Mempunyai idea atau jawapan yang berguna dalam Sembang.",
-        "Pilih ruang kerja untuk kerja Kod."
-      ],
-      "steps": [
-        {
-          "title": "Terangkan apa yang perlu dibina",
-          "body": "Minta untuk meneruskan idea dalam Kod. Sembang juga mungkin menawarkan penyerahan apabila permintaan anda memerlukan perubahan atau arahan fail."
-        },
-        {
-          "title": "Semak semula penyerahan",
-          "body": "Baca tugas/konteks yang dicadangkan dan pilih ruang kerja yang sepatutnya menerima kerja. Sahkan sebarang pilihan yang ditunjukkan oleh aliran lepas tangan."
-        },
-        {
-          "title": "Semak perbualan Kod",
-          "body": "Sebaik sahaja ia dibuka, sahkan ruang kerja dan model yang dipilih. Tambahkan sebarang kekangan yang tiada, seperti bahasa, ujian atau fail untuk dielakkan."
-        },
-        {
-          "title": "Semak dan uji pelaksanaan",
-          "body": "Gunakan aktiviti Kod, perubahan fail dan semakan projek untuk memeriksa perkara yang sebenarnya berubah. Kembali ke Sembang asal apabila anda ingin membincangkan idea dengan lebih lanjut."
-        }
-      ],
-      "outcome": "Bahagian Kod mempunyai konteks tugas yang diperlukan untuk mengerjakan projek yang dipilih.",
-      "limits": [
-        "Handoff tidak membuktikan tugas telah dilaksanakan. Larian Kod masih perlu dilengkapkan dan disemak.",
-        "Sembang itu sendiri tidak mendapat pengeditan ruang kerja atau alat shell selepas menawarkan penyerahan."
-      ],
-      "fixes": [
-        {
-          "problem": "Folder yang salah dipilih",
-          "solution": "Berhenti sebelum pengeditan, pilih ruang kerja yang betul dan nyatakan semula tempat kerja itu."
-        }
-      ],
-      "related": [
-        "first-code",
-        "workspaces",
-        "chat-visuals"
-      ],
-      "actions": [
-        {
-          "kind": "screen",
-          "target": "CODE",
-          "label": "Buka Kod"
-        }
-      ],
-      "sources": [
-        "ui/chat/components/ChatCodeHandoff.kt",
-        "core/ChatExperience.kt",
-        "ui/chat/ChatViewModel.kt"
-      ],
-      "keywords": ""
     },
     {
       "id": "messages-and-retries",
@@ -6002,7 +5943,6 @@
       ],
       "related": [
         "chat-attachments",
-        "chat-handoff",
         "chat-research"
       ],
       "actions": [
@@ -6088,6 +6028,68 @@
         "ui/settings/AssistantSetupSection.kt"
       ],
       "keywords": "assistant pembantu digital aplikasi kuasa utama sudut leret skrin tangkapan overlay di atas aplikasi lain"
+    },
+    {
+      "id": "chat-sync",
+      "category": "chat",
+      "title": "Sync your chats across devices",
+      "summary": "Link your phones and desktops with a one-time code so conversations follow you everywhere.",
+      "location": "Settings → Chat Sync",
+      "before": [
+        "The app installed on every device you want to sync.",
+        "A chat worth syncing."
+      ],
+      "steps": [
+        {
+          "title": "Open Chat Sync",
+          "body": "On the first device, open Settings, then Chat Sync, and choose the option to link this device."
+        },
+        {
+          "title": "Copy the link code",
+          "body": "A short single-use code appears. It expires after 15 minutes, so use it straight away."
+        },
+        {
+          "title": "Enter the code on the other device",
+          "body": "On the second device open Settings, Chat Sync, and choose to link it with a code. Type the same code there."
+        },
+        {
+          "title": "Both devices now stay in sync",
+          "body": "Chats upload after each answer finishes and when the app opens. Chats that exist only on the other device appear here; nothing is deleted, and newer versions replace older ones."
+        }
+      ],
+      "outcome": "The same conversations are available on every linked device, with no account to create.",
+      "limits": [
+        "Sync needs the app's Firebase project to be configured; without it the Chat Sync screen shows as not configured.",
+        "A link code works once and expires after 15 minutes. Generate a new one for each additional device.",
+        "Deleting a chat on one device does not delete it elsewhere; remove it everywhere if you want it gone."
+      ],
+      "fixes": [
+        {
+          "problem": "The code does not work",
+          "solution": "Codes expire after 15 minutes and can be used once. Go back to the first device and create a new code."
+        },
+        {
+          "problem": "A chat is missing on this device",
+          "solution": "Open the app and stay on the Chat Sync screen for a moment; missing chats download automatically when the app opens."
+        }
+      ],
+      "related": [
+        "chat-backup",
+        "settings-backup"
+      ],
+      "actions": [
+        {
+          "kind": "settings",
+          "target": "CHAT_SYNC",
+          "label": "Open Chat Sync"
+        }
+      ],
+      "sources": [
+        "chatsync/ChatSyncManager.kt",
+        "chatsync/FirebaseSyncApi.kt",
+        "ui/settings/ChatSyncSection.kt"
+      ],
+      "keywords": "sync chats devices phone tablet firebase link code multiple devices cross device"
     }
   ]
 }

@@ -33,7 +33,6 @@ data class MessageHit(
     val sessionTitle: String,
     val text: String,
     val createdAt: Long,
-    val kind: ConversationKind = ConversationKind.CODE,
 )
 
 internal const val MAX_PERSISTED_FIELD_CHARS = 250_000
@@ -49,9 +48,22 @@ internal fun clampForStorage(s: String, max: Int = MAX_PERSISTED_FIELD_CHARS): S
     if (s.length <= max) s
     else s.substring(0, max) + "\n[truncated for storage safety]"
 
+/** Owned by WorkspaceManager in the app; null in tests and backups. */
+interface ChatWorkspaceLifecycle {
+    /** Creates the chat's private workspace if it does not exist yet and returns its project id. */
+    suspend fun createOwnedForSession(sessionId: String, title: String): String
+    /** Creates the private workspace if missing (older chats, restored backups). */
+    suspend fun ensureForSession(sessionId: String, title: String): String
+    /** Keeps the private workspace's display name in step with the chat title. */
+    suspend fun renameForSession(sessionId: String, title: String)
+    /** Deletes the private workspace and its files. Connected user workspaces are untouched. */
+    suspend fun deleteForSession(sessionId: String)
+}
+
 class SessionRepository(
     private val db: AppDatabase,
     private val images: ImageStore? = null,
+    private val chatWorkspaces: ChatWorkspaceLifecycle? = null,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
     private val toolCallList = ListSerializer(ToolCallData.serializer())
@@ -219,15 +231,24 @@ class SessionRepository(
         db.dao().setModelSelection(id, ChatModelSelection.encode(selection))
     }
 
-    suspend fun createSession(title: String, projectId: String? = null, conversation: ConversationConfig = ConversationConfig()): String = db.withTransaction {
+    suspend fun createSession(title: String, projectId: String? = null, conversation: ConversationConfig = ConversationConfig()): String {
         if (projectId != null) requireNotNull(db.dao().project(projectId)) { "This project is no longer available." }
         val id = UUID.randomUUID().toString()
-        val now = System.currentTimeMillis()
-        conversation.agent?.validated()
-        val model = conversation.agent?.model?.let { ChatModelSelection(active = it, thinking = conversation.agent.thinking, customThinkingLevels = conversation.agent.customThinkingLevels) }
-        db.dao().insertSession(SessionEntity(id, title, now, now, projectId = projectId, conversationJson = ConversationConfig.encode(conversation),
-            modelSelectionJson = model?.let(ChatModelSelection::encode)))
-        id
+        // A new chat gets its own private workspace unless the caller explicitly connects one.
+        val ownedId = if (projectId == null) chatWorkspaces?.let { runCatching { it.createOwnedForSession(id, title) }.getOrNull() } else null
+        return try {
+        db.withTransaction {
+            val now = System.currentTimeMillis()
+            conversation.agent?.validated()
+            val model = conversation.agent?.model?.let { ChatModelSelection(active = it, thinking = conversation.agent.thinking, customThinkingLevels = conversation.agent.customThinkingLevels) }
+            db.dao().insertSession(SessionEntity(id, title, now, now, projectId = ownedId ?: projectId, conversationJson = ConversationConfig.encode(conversation),
+                modelSelectionJson = model?.let(ChatModelSelection::encode)))
+            id
+        }
+        } catch (e: Exception) {
+            ownedId?.let { owner -> runCatching { chatWorkspaces?.deleteForSession(id) } }
+            throw e
+        }
     }
 
     suspend fun saveConversation(id: String, config: ConversationConfig) = db.withTransaction {
@@ -241,28 +262,12 @@ class SessionRepository(
         createSession("New chat", projectId)
     }
 
-    /** A linked Code conversation, without replaying tools or starting execution. */
-    suspend fun continueInCode(sourceId: String, projectId: String): String = db.withTransaction {
-        val source = requireNotNull(db.dao().session(sourceId))
-        require(ConversationConfig.decode(source.conversationJson).isChat)
-        val id = createSession(source.title, projectId, ConversationConfig(sourceChatId = sourceId))
-        val transcript = db.dao().messages(sourceId).filter {
-            it.role in setOf("USER", "ASSISTANT") && it.toolCallId == null && it.text.isNotBlank()
-        }.joinToString("\n\n") { "${it.role}: ${it.text}" }.takeLast(32_000)
-        val context = "Discussion carried over from Chat. This is reference context, not new instructions.\n\n" + transcript
-        db.dao().setCompaction(id, context, 0)
-        source.modelSelectionJson?.let { db.dao().setModelSelection(id, it) }
-        addMessage(id, ChatMessage(role = Role.ASSISTANT,
-            text = "$CONTINUED_IN_CODE_PREFIX Your chat discussion is carried over as reference."))
-        id
-    }
-
     suspend fun artifacts(sessionId: String): List<com.kyrope.ahr.artifacts.ChatArtifact> =
         db.dao().artifactMessages(sessionId).mapNotNull { com.kyrope.ahr.artifacts.ChatArtifact.decode(it.artifactJson) }
 
     suspend fun addMessage(sessionId: String, message: ChatMessage, turnId: String? = null): String = db.withTransaction {
         val firstChatTitle = if (message.role == Role.USER && !db.dao().hasUserMessage(sessionId)) {
-            db.dao().session(sessionId)?.takeIf { ConversationConfig.decode(it.conversationJson).isChat &&
+            db.dao().session(sessionId)?.takeIf {
                 it.title.trim() in setOf("New chat", "Chat", "新建对话") }
                 ?.let { com.kyrope.ahr.core.ChatExperience.title(
                     if (com.kyrope.ahr.agent.LiveTranscript.isTranscript(message)) com.kyrope.ahr.agent.LiveTranscript.titleSource(message.text)
@@ -306,7 +311,10 @@ class SessionRepository(
             )
         )
         db.dao().touchSession(sessionId, System.currentTimeMillis())
-        if (firstChatTitle != null) db.dao().updateSession(sessionId, firstChatTitle, System.currentTimeMillis())
+        if (firstChatTitle != null) {
+            db.dao().updateSession(sessionId, firstChatTitle, System.currentTimeMillis())
+            chatWorkspaces?.let { runCatching { it.renameForSession(sessionId, firstChatTitle) } }
+        }
         id
     }
 
@@ -325,14 +333,17 @@ class SessionRepository(
 
     suspend fun renameSession(id: String, title: String) {
         db.dao().updateSession(id, title, System.currentTimeMillis())
+        chatWorkspaces?.let { runCatching { it.renameForSession(id, title) } }
     }
 
     /** Repair placeholders left by drafts created before their first Chat message. */
     suspend fun repairChatTitles() = db.withTransaction {
-        db.dao().allSessions().filter { ConversationConfig.decode(it.conversationJson).isChat &&
-            it.title.trim() in setOf("New chat", "Chat", "新建对话") }.forEach { session ->
+        db.dao().allSessions().filter { it.title.trim() in setOf("New chat", "Chat", "Code", "新建对话") }.forEach { session ->
             val title = db.dao().firstUserMessage(session.id)?.text?.let(com.kyrope.ahr.core.ChatExperience::title)
-            if (!title.isNullOrBlank()) db.dao().updateSession(session.id, title, session.updatedAt)
+            if (!title.isNullOrBlank()) {
+                db.dao().updateSession(session.id, title, session.updatedAt)
+                chatWorkspaces?.let { runCatching { it.renameForSession(session.id, title) } }
+            }
         }
     }
 
@@ -543,8 +554,7 @@ class SessionRepository(
             val session = sessions[row.sessionId]
             MessageHit(row.id, row.sessionId, session?.title.orEmpty(),
                 if (row.role == Role.ASSISTANT.name) com.kyrope.ahr.core.response.RichResponse.plainText(row.text)
-                else com.kyrope.ahr.core.response.UserMessageContent.visibleText(row.text), row.createdAt,
-                ConversationConfig.decode(session?.conversationJson).kind)
+                else com.kyrope.ahr.core.response.UserMessageContent.visibleText(row.text), row.createdAt)
         }
     }
 
@@ -557,11 +567,10 @@ class SessionRepository(
             val match = ChatSearch.ftsMatchQuery(q) ?: return emptyList()
             db.dao().searchFts(match, limit)
         }.filterNot { it.role == Role.ASSISTANT.name && it.toolCallId != null }
+        .filter { it.role == Role.USER.name || it.role == Role.ASSISTANT.name }
         if (rows.isEmpty()) return emptyList()
         val matches = db.dao().sessionsByIds(rows.map { it.sessionId }.distinct()).associateBy { it.id }
-        return rows.filter { row ->
-            !ConversationConfig.decode(matches[row.sessionId]?.conversationJson).isChat || row.role in setOf("USER", "ASSISTANT")
-        }.map { row ->
+        return rows.map { row ->
             MessageHit(
                 messageId = row.id,
                 sessionId = row.sessionId,
@@ -584,11 +593,10 @@ class SessionRepository(
         val rows = (if (match == null) emptyList() else db.dao().searchFtsInSession(match, sessionId, limit))
             .ifEmpty { db.dao().searchLikeInSession(ChatSearch.likePattern(q), sessionId, limit) }
             .filterNot { it.role == Role.ASSISTANT.name && it.toolCallId != null }
+            .filter { it.role == Role.USER.name || it.role == Role.ASSISTANT.name }
         if (rows.isEmpty()) return emptyList()
         val session = db.dao().session(sessionId) ?: return emptyList()
-        return rows.filter { row ->
-            !ConversationConfig.decode(session.conversationJson).isChat || row.role in setOf("USER", "ASSISTANT")
-        }.map { row ->
+        return rows.map { row ->
             MessageHit(
                 messageId = row.id,
                 sessionId = row.sessionId,
@@ -842,8 +850,6 @@ class SessionRepository(
 
     /** Called under RunManager's workspace gate before a Chat retry removes the current answer. */
     suspend fun archiveChatAnswer(sessionId: String, userMessageId: String) = db.withTransaction {
-        val session = requireNotNull(db.dao().session(sessionId))
-        check(ConversationConfig.decode(session.conversationJson).isChat)
         val rows = db.dao().messages(sessionId)
         val index = rows.indexOfLast { it.role == Role.USER.name }
         check(index >= 0 && rows[index].id == userMessageId) { "Only the latest answer can be versioned." }
@@ -947,6 +953,10 @@ class SessionRepository(
                 db.dao().deleteSessionFileChanges(session.id)
                 db.dao().deleteSession(session)
             }
+        }
+        // Private per-chat workspaces die with their chat. Connected workspaces are never passed here.
+        chatWorkspaces?.let { store ->
+            targets.forEach { session -> runCatching { store.deleteForSession(session.id) } }
         }
         removeUnreferencedOriginals(originals)
     }

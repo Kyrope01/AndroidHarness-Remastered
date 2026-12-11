@@ -1,5 +1,12 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
+    <string name="wp_chat_own_title">This chat\'s workspace</string>
+    <string name="wp_chat_own_current_sub">Private folder for this chat; deleted with it</string>
+    <string name="wp_chat_own_reconnect_sub">Return to this chat\'s private workspace</string>
+    <string name="settings_resume_last_conversation">Resume last conversation</string>
+    <string name="settings_resume_last_conversation_desc">Open the chat you were last in when the app launches. Off starts a fresh chat.</string>
+    <string name="search_all_chats">Search across chats</string>
+    <string name="search_all_chats_desc">Let the assistant find and read your other chats when it needs context.</string>
     <string name="settings_group_github">"GitHub 整合"</string>
     <string name="settings_group_special_providers">"特殊提供商"</string>
     <string name="settings_group_your_assistant">"你的助手"</string>
@@ -86,8 +93,6 @@
     <string name="settings_search_tool_iterations_desc">"代理行為 · 限制代理的工具呼叫輪數"</string>
     <string name="settings_search_project_instructions_title">"專案指令（AGENTS.md）"</string>
     <string name="settings_search_project_instructions_desc">"代理行為 · 編輯每輪都會注入的工作區指令"</string>
-    <string name="settings_search_start_code_title">"程式碼對話啟動方式"</string>
-    <string name="settings_search_start_code_desc">"程式設計 · 開始新的程式碼對話或繼續最近一次"</string>
     <string name="settings_search_show_live_code_title">"顯示實時程式碼"</string>
     <string name="settings_search_show_live_code_desc">"對話與命令 · 預覽程式碼生成與行級改動"</string>
     <string name="settings_search_repo_map_title">"工作區程式碼索引（Repo map）"</string>
@@ -800,21 +805,6 @@
     <string name="settings_group_chat_options">"聊天"</string>
     <string name="settings_page_chat_options_title">"聊天設定"</string>
     <string name="settings_page_chat_options_desc">"聊天指令、圖片和啟動設定"</string>
-    <string name="settings_start_screen">"啟動頁面"</string>
-    <string name="settings_start_code_desc">"啟動應用時開啟程式碼版塊。"</string>
-    <string name="settings_start_chat_desc">"啟動應用時開啟聊天版塊。"</string>
-    <string name="settings_start_last_selected">"上次選擇"</string>
-    <string name="settings_start_last_desc">"開啟上次使用的版塊。"</string>
-    <string name="settings_chat_start">"開啟聊天"</string>
-    <string name="settings_chat_start_new">"新對話"</string>
-    <string name="settings_chat_start_new_desc">"每次開啟聊天都開始新對話。"</string>
-    <string name="settings_chat_start_last">"上次對話"</string>
-    <string name="settings_chat_start_last_desc">"開啟聊天時繼續最近的對話。"</string>
-    <string name="settings_start_code">"開始程式設計"</string>
-    <string name="settings_start_code_new">"新程式碼對話"</string>
-    <string name="settings_start_code_new_desc">"每次開啟程式碼版塊都開始新的程式碼對話。"</string>
-    <string name="settings_start_code_last">"上次程式碼對話"</string>
-    <string name="settings_start_code_last_desc">"開啟程式碼版塊時繼續最近的程式碼對話。"</string>
     <string name="settings_page_memory_title">"記憶"</string>
     <string name="settings_page_memory_desc">"檢視並管理助手記住的內容"</string>
     <string name="settings_page_coding_title">"程式設計"</string>
@@ -942,10 +932,6 @@
     <string name="memory_section_label">"記憶分割槽"</string>
     <string name="memory_chat_enabled">"Chat 記憶"</string>
     <string name="memory_chat_enabled_desc">"在 Chat 中使用並儲存記憶。"</string>
-    <string name="memory_code_enabled">"Code 記憶"</string>
-    <string name="memory_code_enabled_desc">"在 Code 中使用並儲存記憶和專案筆記。"</string>
-    <string name="memory_chat_cross">"允許 Chat 查詢 Code 記憶"</string>
-    <string name="memory_code_cross">"允許 Code 查詢 Chat 記憶"</string>
     <string name="memory_cross_desc">"助手在需要時可以查詢另一分割槽的相關事實。"</string>
     <string name="memory_shared_explanation">"現有記憶屬於共享。編輯時可以將其移動到 Chat 或 Code。"</string>
     <string name="memory_consolidate">"整理記憶"</string>
@@ -1028,10 +1014,6 @@
     <plurals name="harness_free_retry_minutes">
         <item quantity="other">"服務建議約 %1$d 分鐘後重試。"</item>
     </plurals>
-    <string name="chat_search_code_chats">"讓聊天搜尋程式碼對話"</string>
-    <string name="chat_search_code_chats_desc">"當你提到這些內容時，在專案中尋找並閱讀先前的程式碼對話。關閉後，聊天記錄仍可搜尋。"</string>
-    <string name="code_search_chat_chats">"讓程式碼搜尋聊天對話"</string>
-    <string name="code_search_chat_chats_desc">"當你提到這些內容時，尋找並閱讀先前的聊天對話。關閉後，程式碼記錄仍可搜尋。"</string>
     <string name="chat_history_matches">"過去的對話"</string>
     <string name="chat_history_kind_chat">"聊天"</string>
     <string name="chat_history_kind_code">"程式碼"</string>
@@ -1341,4 +1323,25 @@
     <string name="goal_set">"已設定目標。代理會持續工作，直到檢查確認完成，最多 %1$d 輪。點按訊息框上方的目標列即可追蹤。"</string>
     <string name="goal_cleared">"目標已清除。"</string>
     <string name="goal_none">"此聊天沒有目標。輸入 /goal 和完成的樣子，例如 /goal 所有測試通過。"</string>
+    <!-- Fallback to English until translations land; keeps locale coverage complete. -->
+    <string name="settings_page_chat_sync_title">Chat Sync</string>
+    <string name="settings_page_chat_sync_desc">Keep chats in sync across your devices</string>
+    <string name="chat_sync_note">Chats stay on the phone like always. Sync adds copies in a private group only your devices can read.</string>
+    <string name="chat_sync_unconfigured">This build has no chat sync backend. Add FIREBASE_WEB_API_KEY and FIREBASE_PROJECT_ID to local.properties and rebuild.</string>
+    <string name="chat_sync_on">Sync on</string>
+    <string name="chat_sync_off">Sync off</string>
+    <string name="chat_sync_start">Link this device</string>
+    <string name="chat_sync_now">Sync now</string>
+    <string name="chat_sync_syncing">Syncing…</string>
+    <string name="chat_sync_share_code">Enter this code on the other device, then this phone starts syncing:</string>
+    <string name="chat_sync_code_expires">Code: %1$s (expires in 15 minutes, single use)</string>
+    <string name="chat_sync_code_expired">That link code has expired.</string>
+    <string name="chat_sync_linked_body">This device is linked. Add another device with a code, or sync now.</string>
+    <string name="chat_sync_add_device">Link another device</string>
+    <string name="chat_sync_new_code">Make a new code</string>
+    <string name="chat_sync_code">Link code: %1$s</string>
+    <string name="chat_sync_off_title">Turn chat sync off?</string>
+    <string name="chat_sync_off_body">This phone stops taking part in the group. Chats on it are not deleted, and it stops syncing with the others.</string>
+    <string name="chat_sync_result">%1$d uploaded, %2$d merged from your devices</string>
+    <string name="chat_sync_error">Chat sync: %1$s</string>
 </resources>

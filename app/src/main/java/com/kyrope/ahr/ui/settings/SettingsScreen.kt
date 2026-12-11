@@ -214,7 +214,7 @@ private fun SettingsScreenContent(
     val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = AppSettings())
     val providers by container.providers.providers.collectAsStateWithLifecycle(initialValue = emptyList())
     val workspace by container.workspace.current.collectAsStateWithLifecycle(initialValue = null)
-    val projects by container.workspace.projects.collectAsStateWithLifecycle(initialValue = emptyList())
+    val projects by container.workspace.userProjects.collectAsStateWithLifecycle(initialValue = emptyList())
     val currentProject by container.workspace.currentProject.collectAsStateWithLifecycle(initialValue = null)
     val envState by container.linuxEnv.state.collectAsStateWithLifecycle()
     val shizukuState by container.shizuku.state.collectAsStateWithLifecycle(initialValue = ShizukuState.NOT_INSTALLED)
@@ -486,8 +486,7 @@ private fun SettingsScreenContent(
                         )
                         SettingsPage.CHAT_OPTIONS -> ChatOptionsSection(
                             settings,
-                            onStartScreen = { value -> scope.launch { container.settings.setStartScreen(value) } },
-                            onChatStart = { value -> scope.launch { container.settings.setChatStart(value) } },
+                            onResumeLast = { value -> scope.launch { container.settings.setResumeLastChat(value) } },
                             onKeepThinkingCollapsed = { value -> scope.launch { container.settings.setChatKeepThinkingCollapsed(value) } },
                             onImageFrequency = { value -> scope.launch { container.settings.setChatImageFrequency(value) } },
                             onInstructions = { container.settings.setChatInstructions(it) },
@@ -508,10 +507,9 @@ private fun SettingsScreenContent(
                             MemoryManagerSection(container)
                         }
                         SettingsPage.CODING -> {
-                            CodeStartOptionsSection(
+                            CodeOptionsSection(
                                 settings,
-                                onCodeStart = { value -> scope.launch { container.settings.setCodeStart(value) } },
-                                onSearchChatChats = { value -> scope.launch { container.settings.setCodeSearchChatChats(value) } },
+                                onSearchAllChats = { value -> scope.launch { container.settings.setChatSearchCodeChats(value) } },
                             )
                             CodingSection { page -> openPage(page) }
                         }

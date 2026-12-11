@@ -1256,7 +1256,6 @@
         }
       ],
       "related": [
-        "chat-handoff",
         "browser-preview",
         "artifacts"
       ],
@@ -1275,64 +1274,6 @@
       ],
       "keywords": "module moqueur maquette conception graphique graphique diagramme widget interactif HTML SVG calculatrice",
       "example": "Montrez-moi une maquette de minuterie d'étude interactive. Permettez-moi de modifier la durée de la session. Gardez-le autonome et facile à utiliser."
-    },
-    {
-      "id": "chat-handoff",
-      "category": "chat",
-      "title": "Continuer une idée dans Code",
-      "summary": "Transformez une conversation en travail de projet avec le bon contexte.",
-      "location": "Chat → Continuer dans Code / Carte de transfert lorsqu'elle est proposée.",
-      "before": [
-        "Ayez une idée ou une réponse utile dans le chat.",
-        "Choisissez un espace de travail pour le travail de code."
-      ],
-      "steps": [
-        {
-          "title": "Décrire ce qui devrait être construit",
-          "body": "Demandez à poursuivre l’idée dans Code. Le chat peut également proposer un transfert lorsque votre demande nécessite des modifications de fichiers ou des commandes."
-        },
-        {
-          "title": "Revoir le transfert",
-          "body": "Lisez la tâche/le contexte proposé et choisissez l'espace de travail qui doit recevoir le travail. Confirmez tous les choix affichés par le flux de transfert."
-        },
-        {
-          "title": "Vérifiez la conversation Code",
-          "body": "Une fois ouvert, vérifiez l'espace de travail et le modèle sélectionnés. Ajoutez toutes les contraintes manquantes, telles que la langue, les tests ou les fichiers à éviter."
-        },
-        {
-          "title": "Examiner et tester la mise en œuvre",
-          "body": "Utilisez l'activité Code, les modifications de fichiers et les vérifications de projet pour inspecter ce qui a réellement changé. Revenez au chat d'origine lorsque vous souhaitez discuter davantage de l'idée."
-        }
-      ],
-      "outcome": "Le côté Code dispose du contexte de tâche nécessaire pour travailler sur le projet choisi.",
-      "limits": [
-        "Un transfert ne prouve pas que la tâche a été mise en œuvre. L'exécution du code doit encore être terminée et vérifiée.",
-        "Le chat lui-même ne bénéficie pas d'outils d'édition d'espace de travail ni d'outils shell après avoir proposé un transfert."
-      ],
-      "fixes": [
-        {
-          "problem": "Le mauvais dossier est sélectionné",
-          "solution": "Arrêtez-vous avant les modifications, choisissez le bon espace de travail et réaffirmez la place du travail."
-        }
-      ],
-      "related": [
-        "first-code",
-        "workspaces",
-        "chat-visuals"
-      ],
-      "actions": [
-        {
-          "kind": "screen",
-          "target": "CODE",
-          "label": "Ouvrir le code"
-        }
-      ],
-      "sources": [
-        "ui/chat/components/ChatCodeHandoff.kt",
-        "core/ChatExperience.kt",
-        "ui/chat/ChatViewModel.kt"
-      ],
-      "keywords": ""
     },
     {
       "id": "messages-and-retries",
@@ -6002,7 +5943,6 @@
       ],
       "related": [
         "chat-attachments",
-        "chat-handoff",
         "chat-research"
       ],
       "actions": [
@@ -6088,6 +6028,68 @@
         "ui/settings/AssistantSetupSection.kt"
       ],
       "keywords": "assistant numérique app alimentation accueil coin glisser écran capture overlay sur autres apps"
+    },
+    {
+      "id": "chat-sync",
+      "category": "chat",
+      "title": "Sync your chats across devices",
+      "summary": "Link your phones and desktops with a one-time code so conversations follow you everywhere.",
+      "location": "Settings → Chat Sync",
+      "before": [
+        "The app installed on every device you want to sync.",
+        "A chat worth syncing."
+      ],
+      "steps": [
+        {
+          "title": "Open Chat Sync",
+          "body": "On the first device, open Settings, then Chat Sync, and choose the option to link this device."
+        },
+        {
+          "title": "Copy the link code",
+          "body": "A short single-use code appears. It expires after 15 minutes, so use it straight away."
+        },
+        {
+          "title": "Enter the code on the other device",
+          "body": "On the second device open Settings, Chat Sync, and choose to link it with a code. Type the same code there."
+        },
+        {
+          "title": "Both devices now stay in sync",
+          "body": "Chats upload after each answer finishes and when the app opens. Chats that exist only on the other device appear here; nothing is deleted, and newer versions replace older ones."
+        }
+      ],
+      "outcome": "The same conversations are available on every linked device, with no account to create.",
+      "limits": [
+        "Sync needs the app's Firebase project to be configured; without it the Chat Sync screen shows as not configured.",
+        "A link code works once and expires after 15 minutes. Generate a new one for each additional device.",
+        "Deleting a chat on one device does not delete it elsewhere; remove it everywhere if you want it gone."
+      ],
+      "fixes": [
+        {
+          "problem": "The code does not work",
+          "solution": "Codes expire after 15 minutes and can be used once. Go back to the first device and create a new code."
+        },
+        {
+          "problem": "A chat is missing on this device",
+          "solution": "Open the app and stay on the Chat Sync screen for a moment; missing chats download automatically when the app opens."
+        }
+      ],
+      "related": [
+        "chat-backup",
+        "settings-backup"
+      ],
+      "actions": [
+        {
+          "kind": "settings",
+          "target": "CHAT_SYNC",
+          "label": "Open Chat Sync"
+        }
+      ],
+      "sources": [
+        "chatsync/ChatSyncManager.kt",
+        "chatsync/FirebaseSyncApi.kt",
+        "ui/settings/ChatSyncSection.kt"
+      ],
+      "keywords": "sync chats devices phone tablet firebase link code multiple devices cross device"
     }
   ]
 }

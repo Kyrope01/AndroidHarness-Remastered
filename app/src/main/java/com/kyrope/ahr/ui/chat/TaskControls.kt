@@ -226,14 +226,12 @@ fun TaskSettingsSheet(
             onDismiss = { editPrompt = false },
         )
     }
-    val isChat = state.conversation.isChat
-    // Usage first; the other pages exist only for coding tasks.
-    val pages = if (isChat) listOf(0) else listOf(0, 1, 2, 3)
+    val pages = listOf(0, 1, 2, 3)
     var page by rememberSaveable { mutableIntStateOf(0) }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
         Column(Modifier.fillMaxWidth().imePadding().padding(horizontal = 20.dp)) {
-            Text(uiContext.getString(if (isChat) R.string.ui_context_and_usage else R.string.ui_context_limits),
+            Text(uiContext.getString(R.string.ui_context_limits),
                 style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(bottom = 12.dp))
             if (pages.size > 1) ContextSheetTabs(page) { page = it }
             AnimatedContent(page, transitionSpec = {

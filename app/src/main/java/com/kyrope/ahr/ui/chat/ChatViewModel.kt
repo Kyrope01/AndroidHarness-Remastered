@@ -74,7 +74,6 @@ data class UsageStats(
 sealed interface NavEvent {
     data object NewChat : NavEvent
     data class OpenSession(val id: String) : NavEvent
-    data class SelectSection(val kind: com.kyrope.ahr.data.ConversationKind) : NavEvent
 }
 
 enum class ModelSelectionTarget {
@@ -293,13 +292,12 @@ data class ChatUiState(
 class ChatViewModel(
     private val c: AppContainer,
     initialSessionId: String?,
-    initialKind: com.kyrope.ahr.data.ConversationKind = com.kyrope.ahr.data.ConversationKind.CODE,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(
         ChatUiState(
             sessionId = initialSessionId,
-            conversation = com.kyrope.ahr.data.ConversationConfig(kind = initialKind),
+            conversation = com.kyrope.ahr.data.ConversationConfig(),
             conversationReady = initialSessionId == null,
             isLoadingMessages = initialSessionId != null,
         )
@@ -325,9 +323,12 @@ class ChatViewModel(
     }.distinctUntilChanged(), webPreviewRefresh).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
     fun refreshWebPreviewSources() { webPreviewRefresh.update { it + 1 } }
     private val sessionCreation = Mutex()
+    /** Set when the user picked a workspace on the new-chat screen before the chat row exists. */
+    private var pendingStartWorkspaceId: String? = null
 
     private suspend fun ensureSession(title: String = c.appContext.getString(R.string.settings_telegram_new_chat)): String = sessionCreation.withLock {
-        sessionId ?: c.sessions.createSession(title, c.workspace.currentProjectOnce().id, _state.value.conversation).also { sid ->
+        sessionId ?: c.sessions.createSession(title, pendingStartWorkspaceId, _state.value.conversation).also { sid ->
+            pendingStartWorkspaceId = null
             c.chatModels.initialize(sid)
             sessionId = sid
             sessionIdFlow.value = sid
@@ -515,7 +516,7 @@ class ChatViewModel(
                     val store = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                         val base = c.skills.forWorkspace(fs)
                         try {
-                            (if (_state.value.conversation.isChat) base else base.configured(c.configuration.load(fs))).freeze()
+                            base.configured(c.configuration.load(fs)).freeze()
                         } catch (e: kotlinx.coroutines.CancellationException) { throw e }
                         catch (_: Exception) { base.freeze() }
                     }
@@ -862,9 +863,9 @@ class ChatViewModel(
     /** True when the composer can consume the draft, including local commands and queued messages. */
     /** [steering] is the pick from holding send while the agent works; null follows Settings. */
     fun send(typedText: String, steering: SteeringMode? = null): Boolean {
-        // "fix the build /goal" works like "/goal fix the build". Chat mode only knows /btw.
+        // "fix the build /goal" works like "/goal fix the build".
         val moved = SlashCommands.moveTrailingCommand(typedText)
-        val rawText = if (!_state.value.conversation.isChat || SlashCommands.isSideQuestion(moved)) moved else typedText
+        val rawText = moved
         // Answered aside on the live context; never queued, injected or saved.
         if (SlashCommands.isSideQuestion(rawText)) return askAside(rawText.trim().removeRange(0, SlashCommands.SIDE_COMMAND.length))
         if (compactionJob?.isActive == true) {
@@ -876,7 +877,7 @@ class ChatViewModel(
         // File-only sends are legitimate: the attachments carry the message.
         if (trimmed.isEmpty() && _state.value.fileAttachments.isEmpty() && _state.value.attachments.isEmpty()) return false
 
-        val resolved = if (trimmed.startsWith("/") && !_state.value.conversation.isChat) {
+        val resolved = if (trimmed.startsWith("/")) {
             SlashCommands.resolve(
                 input = trimmed,
                 skillNames = chatSkills().slashNames(),
@@ -1161,7 +1162,7 @@ class ChatViewModel(
     private fun dispatchAgentText(agentText: String, steering: SteeringMode? = null): Boolean {
         val sid = sessionId
         if (sid != null && c.runManager.isRunning(sid)) {
-            if (_state.value.conversation.isChat && (_state.value.attachments.isNotEmpty() || _state.value.fileAttachments.isNotEmpty())) {
+            if (_state.value.attachments.isNotEmpty() || _state.value.fileAttachments.isNotEmpty()) {
                 _state.update { it.copy(error = c.appContext.getString(R.string.chat_attachment_wait_for_reply)) }
                 return false
             }
@@ -1583,7 +1584,7 @@ class ChatViewModel(
         val state = _state.value
         val draft = state.editDraft ?: return null
         if (draft.imports.isNotEmpty()) return c.appContext.getString(R.string.chat_attachment_resolve)
-        if (state.conversation.isChat && draft.images.isNotEmpty() && state.imageInputSupport() == false && !state.readImageText)
+        if (draft.images.isNotEmpty() && state.imageInputSupport() == false && !state.readImageText)
             return c.appContext.getString(R.string.chat_attachment_model_unsupported)
         return null
     }
@@ -1620,7 +1621,7 @@ class ChatViewModel(
     fun attachmentBlockReason(): String? {
         val state = _state.value
         if (state.attachmentImports.isNotEmpty()) return c.appContext.getString(R.string.chat_attachment_resolve)
-        if (state.conversation.isChat && state.attachments.isNotEmpty() && state.imageInputSupport() == false && !state.readImageText)
+        if (state.attachments.isNotEmpty() && state.imageInputSupport() == false && !state.readImageText)
             return c.appContext.getString(R.string.chat_attachment_model_unsupported)
         return null
     }
@@ -1644,14 +1645,11 @@ class ChatViewModel(
                 if (imageOnly || mime.startsWith("image/")) {
                     if (size != null && size > FileAttachments.IMAGE_BYTE_LIMIT) throw AttachmentProblem(
                         AttachmentImportStatus.TOO_LARGE, c.appContext.getString(R.string.chat_attachment_too_large))
-                    val keepOriginal = if (snapshot.conversationReady || snapshot.sessionId == null) snapshot.conversation.isChat
-                        else c.sessions.session(snapshot.sessionId)?.let {
-                            com.kyrope.ahr.data.ConversationConfig.decode(it.conversationJson).isChat
-                        } ?: snapshot.conversation.isChat
+                    val keepOriginal = false
                     val stored = c.images.import(uri, keepOriginal = keepOriginal) ?: throw IllegalStateException(c.appContext.getString(R.string.ui_could_not_load_that_image))
                     // Code mode also keeps the untouched original in the workspace, so shell tools
                     // (tesseract, python) can open it without the user saving it by hand.
-                    val workspacePath = if (keepOriginal) null else try {
+                    val workspacePath = try {
                         writeAttachmentToWorkspace(resolver, uri, imageFileName(name, mime), id, target).first
                     } catch (e: kotlinx.coroutines.CancellationException) { throw e }
                     catch (_: Exception) { null }
@@ -1670,7 +1668,7 @@ class ChatViewModel(
                             _state.update { it.copy(attachments = it.attachments + stored.file.name) }
                         }
                     }
-                } else if (VideoFrames.isVideo(name, mime) && _state.value.conversation.isChat) {
+                } else if (VideoFrames.isVideo(name, mime)) {
                     if (!active()) return@launch
                     // Frames are images: a chat whose model cannot take them fails at the
                     // provider, so refuse here with the same reason photos give.
@@ -1685,7 +1683,7 @@ class ChatViewModel(
                     val extracted = if (pdf) pdfExtract?.text?.takeIf { it.isNotBlank() }
                         else if (FileAttachments.isTextLike(name, mime)) {
                             try { readTextLimited(resolver, uri) }
-                            catch (problem: AttachmentProblem) { if (_state.value.conversation.isChat) throw problem else null }
+                            catch (problem: AttachmentProblem) { null }
                         } else null
                     if (!active()) return@launch
                     if (extracted != null) {
@@ -1696,9 +1694,9 @@ class ChatViewModel(
                                 addFileAttachment(FileAttachment(name, mime, sizeLabel, extracted, null), target)
                             }
                         }
-                    } else if (_state.value.conversation.isChat) {
+                    } else if (pdf) {
                         throw AttachmentProblem(AttachmentImportStatus.UNSUPPORTED,
-                            c.appContext.getString(if (pdf) R.string.chat_attachment_pdf_unreadable else R.string.chat_file_requires_code))
+                            c.appContext.getString(R.string.chat_attachment_pdf_unreadable))
                     } else copyAttachmentToWorkspace(resolver, uri, name, mime, size, id, target)
                 }
                 updateImports(target) { list -> list.filterNot { it.id == id } }
@@ -2021,7 +2019,7 @@ class ChatViewModel(
                 // until the user allowed it at its current content, unless the
                 // workspace's trust mode says otherwise. The dialog lists only what is
                 // new or changed.
-                if (workspaceMcpGate && !s0.conversation.isChat) {
+                if (workspaceMcpGate) {
                     val unapproved = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                         val snapshot = c.configuration.load(runWorkspace)
                         pendingConfigFingerprint = c.mcp.approvalFingerprint(runWorkspace, snapshot)
@@ -2065,7 +2063,7 @@ class ChatViewModel(
                     config = effectiveConfig,
                     apiKey = apiKey,
                     permissionMode = s0.permissionMode,
-                    mode = if (s0.conversation.isChat) AgentMode.ACT else s0.mode,
+                    mode = s0.mode,
                     maxOutputTokens = localLimits?.output ?: s0.maxOutputTokens,
                     maxContextTokens = localLimits?.context ?: s0.maxContextTokens,
                     thinking = s0.thinkingLevel,
@@ -2138,16 +2136,6 @@ class ChatViewModel(
         c.runManager.stop(sid)
     }
 
-    fun requestSectionSwitch(kind: com.kyrope.ahr.data.ConversationKind): String? {
-        if (kind == _state.value.conversation.kind) return null
-        // The drawer covers the conversation's snackbar, so report this guard
-        // back to the navigation surface before dispatching the switch.
-        if (pendingAttachments.isNotEmpty() || pendingFileAttachments.isNotEmpty() || _state.value.attachmentImports.isNotEmpty())
-            return c.appContext.getString(R.string.chat_switch_attachments)
-        _navEvents.tryEmit(NavEvent.SelectSection(kind))
-        return null
-    }
-
     fun prepareSectionSwitch(draft: String, onReady: () -> Unit) {
         if (!_state.value.conversationReady || _state.value.conversationSaving || startingRun) return
         if (pendingAttachments.isNotEmpty() || pendingFileAttachments.isNotEmpty() || _state.value.attachmentImports.isNotEmpty()) {
@@ -2162,22 +2150,6 @@ class ChatViewModel(
                 c.sessions.saveConversation(sid, config.copy(draftText = draft))
                 onReady()
             } catch (e: kotlinx.coroutines.CancellationException) { throw e }
-            catch (e: Exception) { _state.update { it.copy(error = e.message) } }
-            finally { _state.update { it.copy(conversationSaving = false) } }
-        }
-    }
-
-    fun continueInCode(projectId: String) {
-        if (_state.value.busy || startingRun || _state.value.conversationSaving) return
-        _state.update { it.copy(conversationSaving = true) }
-        viewModelScope.launch {
-            try {
-                val codeId = c.sessions.continueInCode(ensureSession(), projectId)
-                // The workspace picked for the handoff is the latest choice for new Code chats too.
-                c.workspace.setActiveProject(projectId)
-                _navEvents.emit(NavEvent.OpenSession(codeId))
-            }
-            catch (e: kotlinx.coroutines.CancellationException) { throw e }
             catch (e: Exception) { _state.update { it.copy(error = e.message) } }
             finally { _state.update { it.copy(conversationSaving = false) } }
         }
@@ -2214,7 +2186,7 @@ class ChatViewModel(
         useGlobalInstructions: Boolean = _state.value.conversation.useGlobalInstructions,
         onSaved: () -> Unit = {},
     ) {
-        if (!_state.value.conversationReady || _state.value.conversationSaving || !_state.value.conversation.isChat) return
+        if (!_state.value.conversationReady || _state.value.conversationSaving) return
         val current = _state.value.conversation
         val updated = current.copy(
             instructions = instructions.trim()
@@ -2564,13 +2536,13 @@ class ChatViewModel(
 
     /** Answers the latest question again with Deep search, kept as a new answer version; the saved depth is unchanged. */
     fun digDeeper() {
-        if (_state.value.busy || !_state.value.conversation.isChat) return
+        if (_state.value.busy) return
         val question = _state.value.messages.lastOrNull { it.role == Role.USER } ?: return
         editAndResend(question, question.text, searchDepth = com.kyrope.ahr.data.SearchDepth.DEEP)
     }
 
     fun retryLatestResponse(retryModel: com.kyrope.ahr.data.ModelShortcut? = null) {
-        if (_state.value.busy || !_state.value.conversation.isChat) return
+        if (_state.value.busy) return
         val question = _state.value.messages.lastOrNull { it.role == Role.USER } ?: return
         editAndResend(question, question.text, retryModel)
     }
@@ -2827,7 +2799,7 @@ class ChatViewModel(
     val container: AppContainer get() = c
 
     val workspaces: Flow<List<com.kyrope.ahr.data.db.ProjectEntity>>
-        get() = c.workspace.projects
+        get() = c.workspace.userProjects
 
     fun workspaceDescription(project: com.kyrope.ahr.data.db.ProjectEntity) = c.workspace.describe(project)
 
@@ -2846,7 +2818,7 @@ class ChatViewModel(
         viewModelScope.launch {
             try {
                 val sid = sessionId
-                if (sid != null) c.runManager.assignWorkspace(sid, projectId)
+                if (sid != null) c.runManager.assignWorkspace(sid, projectId) else pendingStartWorkspaceId = projectId
                 c.workspace.setActiveProject(projectId)
             } catch (e: kotlinx.coroutines.CancellationException) { throw e }
             catch (e: Exception) { _state.update { it.copy(error = e.message) } }
@@ -2899,8 +2871,8 @@ class ChatViewModel(
         private const val DEFAULT_RATE_LIMIT_WAIT_SECONDS = 15L
         private const val MAX_RATE_LIMIT_WAIT_SECONDS = 120L
 
-        fun factory(container: AppContainer, sessionId: String?, kind: com.kyrope.ahr.data.ConversationKind = com.kyrope.ahr.data.ConversationKind.CODE) = viewModelFactory {
-            initializer { ChatViewModel(container, sessionId, kind) }
+        fun factory(container: AppContainer, sessionId: String?) = viewModelFactory {
+            initializer { ChatViewModel(container, sessionId) }
         }
     }
 }

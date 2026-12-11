@@ -20,7 +20,7 @@ class ResponseProfileTest {
         assertEquals("https://example.com/portrait.png", RichResponse.images(normalized).single().url)
         val inventory = com.kyrope.ahr.tools.ChatImageInventory.from(listOf(com.kyrope.ahr.core.ChatMessage(com.kyrope.ahr.core.Role.ASSISTANT, normalized)))
         assertEquals("https://example.com/portrait.png", (inventory.single() as com.kyrope.ahr.tools.ChatImageSource.Remote).url)
-        assertTrue(ChatExperience.SYSTEM_PROMPT.contains("native profile card"))
+        assertTrue(ChatExperience.ANSWER_STYLE.contains("native profile card"))
         val example = RichResponse.INSTRUCTIONS.lineSequence().first { it.startsWith("{\"type\":\"profile\"") }.substringBefore(" (")
         assertNotNull(RichResponse.decode(example))
     }

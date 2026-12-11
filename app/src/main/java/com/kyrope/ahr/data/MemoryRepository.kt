@@ -159,10 +159,10 @@ class MemoryRepository(private val db: AppDatabase, private val settings: Settin
     suspend fun backup(): List<BackupMemory> = dao.allMemories().toBackupMemories(dao.memoryFolders())
 
     suspend fun sectionForSession(sessionId: String?): MemorySection =
-        if (sessionId != null && ConversationConfig.decode(dao.session(sessionId)?.conversationJson).isChat) MemorySection.CHAT else MemorySection.CODE
+        MemorySection.CHAT
 
     private suspend fun agentForSession(sessionId: String?): ChatAgentProfile? = sessionId?.let {
-        ConversationConfig.decode(dao.session(it)?.conversationJson).takeIf { config -> config.isChat }?.agent
+        ConversationConfig.decode(dao.session(it)?.conversationJson).agent
     }
 
     private suspend fun agentOwner(sessionId: String?): String? = agentForSession(sessionId)?.takeIf { it.memory == AgentMemory.PRIVATE }?.id

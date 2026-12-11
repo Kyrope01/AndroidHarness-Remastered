@@ -23,7 +23,7 @@ class ChatResponseImagesTest {
         assertEquals(ChatResponseImages.id(ref), ChatResponseImages.id(ref.copy(caption = "A new caption")))
     }
     @Test fun chatImageGuideIsBriefAndZoomIsExplicitlyOptional() {
-        val guide = ChatExperience.SYSTEM_PROMPT.substringAfter("Chat image tools:").substringBefore("\n\n")
+        val guide = ChatExperience.imageToolGuide
         assertTrue(guide.split(Regex("\\s+")).size <= 190)
         for (tool in listOf("web_fetch", "browser_read", "view_chat_image", "zoom_chat_image")) assertTrue(guide.contains(tool))
         assertTrue(guide.contains("Zoom is optional")); assertTrue(guide.contains("Do not routinely zoom every image"))

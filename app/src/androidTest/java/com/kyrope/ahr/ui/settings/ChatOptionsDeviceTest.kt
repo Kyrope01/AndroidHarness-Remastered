@@ -97,11 +97,11 @@ class ChatOptionsDeviceTest {
         } finally { c.settings.restorePortable(saved) }
     }
 
-    @Test fun optionIsBelowLanguageAndRadioChoicePersistsWithLargeText(): Unit = runBlocking {
+    @Test fun resumeTogglePersistsWithLargeText(): Unit = runBlocking {
         val saved = c.settings.settings.first()
         val scale = mutableStateOf(1f)
         try {
-            c.settings.setStartScreen(StartScreen.CODE)
+            c.settings.setResumeLastChat(true)
             fun show(scenario: ActivityScenario<ChatListTestActivity>) = scenario.onActivity { activity -> activity.setContent {
                 HarnessTheme(themeMode = ThemeMode.DARK, dynamicColor = false) {
                     val density = LocalDensity.current
@@ -118,94 +118,81 @@ class ChatOptionsDeviceTest {
                 val option = android.graphics.Rect().also { await("Chat settings").getBoundsInScreen(it) }
                 assertTrue("Chat settings follows Language", option.top > language.bottom)
                 screenshot("chat-option-settings-home")
-                tap("Chat settings"); await("Start screen"); awaitSelected("Code")
-                tap("Chat"); awaitPreference { it.startScreen == StartScreen.CHAT }; awaitSelected("Chat")
+                tap("Chat settings"); await("Resume last conversation")
+                tap("Resume last conversation"); awaitPreference { !it.resumeLastChat }
                 scenario.onActivity { scale.value = 1.5f }
-                await("Last selected"); screenshot("chat-option-large-dark")
-                tap("Last selected"); awaitPreference { it.startScreen == StartScreen.LAST_SELECTED }
+                await("Resume last conversation"); screenshot("chat-option-large-dark")
+                tap("Resume last conversation"); awaitPreference { it.resumeLastChat }
             }
             ActivityScenario.launch(ChatListTestActivity::class.java).use { scenario ->
                 show(scenario)
-                tap("Chat settings"); await("Start screen"); awaitSelected("Last selected")
+                tap("Chat settings"); await("Resume last conversation")
                 screenshot("chat-option-persisted")
             }
-        } finally { c.settings.setStartScreen(saved.startScreen) }
+        } finally { c.settings.setResumeLastChat(saved.resumeLastChat) }
     }
 
-    @Test fun startupChoiceAppliesOnTheNextLaunchAndCanRememberEitherSection(): Unit = runBlocking {
+    @Test fun resumePreferenceAppliesOnTheNextLaunch(): Unit = runBlocking {
         val saved = c.settings.settings.first()
         try {
             prepare()
-            for ((preference, previous, expected) in listOf(
-                Triple(StartScreen.CODE, ConversationKind.CHAT, ConversationKind.CODE),
-                Triple(StartScreen.CHAT, ConversationKind.CODE, ConversationKind.CHAT),
-                Triple(StartScreen.LAST_SELECTED, ConversationKind.CHAT, ConversationKind.CHAT),
-                Triple(StartScreen.LAST_SELECTED, ConversationKind.CODE, ConversationKind.CODE))) {
-                c.settings.setStartScreen(preference); c.settings.setLastConversationKind(previous)
+            val project = c.workspace.currentProjectOnce()
+            val alpha = c.sessions.createSession("Startup alpha marker", project.id)
+            val beta = c.sessions.createSession("Startup beta marker", project.id)
+            try {
+                c.settings.setResumeLastChat(true)
+                c.settings.setLastActiveSessionId(alpha)
                 ActivityScenario.launch(ChatListTestActivity::class.java).use { scenario ->
                     scenario.onActivity { activity -> activity.setContent { HarnessTheme { AppNav(c) } } }
-                    awaitSection(expected)
-                    awaitPreference { it.lastConversationKind == expected }
-                    if (preference == StartScreen.CODE) {
-                        c.settings.setStartScreen(StartScreen.CHAT)
-                        awaitSection(ConversationKind.CODE)
-                    }
+                    await("Startup alpha marker")
                 }
+                c.settings.setResumeLastChat(false)
+                ActivityScenario.launch(ChatListTestActivity::class.java).use { scenario ->
+                    scenario.onActivity { activity -> activity.setContent { HarnessTheme { AppNav(c) } } }
+                    assertNull("A fresh chat opens when resume is off", find("Startup alpha marker"))
+                }
+            } finally {
+                listOf(alpha, beta).forEach { id -> c.sessions.session(id)?.let { c.sessions.deleteSession(it) } }
             }
         } finally { restore(saved) }
     }
 
-    @Test fun lastSelectedRemembersAnEmptyChatAfterClosingAndRelaunching(): Unit = runBlocking {
+    @Test fun freshChatStartsEmptyAfterClosingAndRelaunching(): Unit = runBlocking {
         val saved = c.settings.settings.first()
         try {
             prepare()
-            c.settings.setStartScreen(StartScreen.LAST_SELECTED)
-            c.settings.setLastConversationKind(ConversationKind.CODE)
+            c.settings.setResumeLastChat(false)
             ActivityScenario.launch(ChatListTestActivity::class.java).use { scenario ->
                 scenario.onActivity { activity -> activity.setContent { HarnessTheme { AppNav(c) } } }
-                awaitSection(ConversationKind.CODE)
-                tap("Open navigation"); tap("Chat"); awaitSelected("Chat")
-                tap("New chat"); awaitSection(ConversationKind.CHAT)
-                awaitPreference { it.lastConversationKind == ConversationKind.CHAT && it.lastActiveSessionId == null }
+                tap("New chat")
+                awaitPreference { it.lastActiveSessionId == null }
             }
             ActivityScenario.launch(ChatListTestActivity::class.java).use { scenario ->
                 scenario.onActivity { activity -> activity.setContent { HarnessTheme { AppNav(c) } } }
-                awaitSection(ConversationKind.CHAT)
-                screenshot("start-screen-last-selected-chat")
+                screenshot("start-screen-fresh-chat")
             }
         } finally { restore(saved) }
     }
 
-    @Test fun savedChatResumesOnlyWhenItsStartChoiceAllowsIt(): Unit = runBlocking {
+    @Test fun savedChatResumesOnlyWhenResumeIsEnabled(): Unit = runBlocking {
         val saved = c.settings.settings.first()
         val project = c.workspace.currentProjectOnce()
-        val chat = c.sessions.createSession("Saved startup Chat", project.id, ConversationConfig(ConversationKind.CHAT))
-        val code = c.sessions.createSession("Saved startup Code", project.id)
+        val saved_chat = c.sessions.createSession("Saved startup conversation", project.id)
         try {
-            prepare(); c.settings.setResumeLastChat(true); c.settings.setChatStart(ChatStartMode.LAST_CHAT)
-            for ((preference, session, expected) in listOf(
-                Triple(StartScreen.CHAT, chat, ConversationKind.CHAT),
-                Triple(StartScreen.CODE, chat, ConversationKind.CODE),
-                Triple(StartScreen.CHAT, code, ConversationKind.CHAT),
-                Triple(StartScreen.CODE, code, ConversationKind.CODE))) {
-                c.settings.setStartScreen(preference); c.settings.setLastActiveSessionId(session)
-                ActivityScenario.launch(ChatListTestActivity::class.java).use { scenario ->
-                    scenario.onActivity { activity -> activity.setContent { HarnessTheme { AppNav(c) } } }
-                    awaitSection(expected)
-                    if (session == chat && expected == ConversationKind.CHAT) await("Saved startup Chat")
-                    else if (session == code && expected == ConversationKind.CODE) await("Saved startup Code")
-                    else { assertNull(find("Saved startup Chat")); assertNull(find("Saved startup Code")) }
-                }
-            }
-            c.settings.setChatStart(ChatStartMode.NEW_CHAT)
-            c.settings.setStartScreen(StartScreen.CHAT); c.settings.setLastActiveSessionId(chat)
+            prepare()
+            c.settings.setResumeLastChat(true)
+            c.settings.setLastActiveSessionId(saved_chat)
             ActivityScenario.launch(ChatListTestActivity::class.java).use { scenario ->
                 scenario.onActivity { activity -> activity.setContent { HarnessTheme { AppNav(c) } } }
-                awaitSection(ConversationKind.CHAT)
-                assertNull("New chat is the default", find("Saved startup Chat"))
+                await("Saved startup conversation")
+            }
+            c.settings.setResumeLastChat(false)
+            ActivityScenario.launch(ChatListTestActivity::class.java).use { scenario ->
+                scenario.onActivity { activity -> activity.setContent { HarnessTheme { AppNav(c) } } }
+                assertNull("New chat is the default", find("Saved startup conversation"))
             }
         } finally {
-            for (id in listOf(chat, code)) c.sessions.session(id)?.let { c.sessions.deleteSession(it) }
+            c.sessions.session(saved_chat)?.let { c.sessions.deleteSession(it) }
             restore(saved)
         }
     }
@@ -214,21 +201,13 @@ class ChatOptionsDeviceTest {
         c.settings.setOnboardingDone(true)
         c.settings.setWorkspaceLayout(WorkspaceLayoutMode.PHONE)
         c.settings.setResumeLastChat(false)
-        c.settings.setChatStart(ChatStartMode.NEW_CHAT)
         c.settings.setLastActiveSessionId(null)
     }
     private suspend fun restore(saved: AppSettings) {
         c.settings.setOnboardingDone(saved.onboardingDone)
         c.settings.setWorkspaceLayout(saved.workspaceLayout)
         c.settings.setResumeLastChat(saved.resumeLastChat)
-        c.settings.setChatStart(saved.chatStart)
         c.settings.setLastActiveSessionId(saved.lastActiveSessionId)
-        c.settings.setStartScreen(saved.startScreen)
-        c.settings.setLastConversationKind(saved.lastConversationKind)
-    }
-    private fun awaitSection(kind: ConversationKind) {
-        if (kind == ConversationKind.CODE) await("Workspace files")
-        else { await("Chat"); assertNull(find("Workspace files")) }
     }
     private suspend fun awaitPreference(predicate: (AppSettings) -> Boolean) {
         val deadline = SystemClock.uptimeMillis() + 10_000

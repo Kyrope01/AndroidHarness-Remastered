@@ -1256,7 +1256,6 @@
         }
       ],
       "related": [
-        "chat-handoff",
         "browser-preview",
         "artifacts"
       ],
@@ -1275,64 +1274,6 @@
       ],
       "keywords": "simulação módulo de simulação projeto de maquete gráfico gráfico diagrama widget interativo HTML calculadora SVG",
       "example": "Mostre-me uma maquete interativa de cronômetro de estudo. Deixe-me alterar a duração da sessão. Mantenha-o independente e fácil de usar."
-    },
-    {
-      "id": "chat-handoff",
-      "category": "chat",
-      "title": "Continuar uma ideia no Code",
-      "summary": "Transforme uma conversa em trabalho de projeto com o contexto certo.",
-      "location": "Bate-papo → Continuar no cartão Código/transferência quando oferecido.",
-      "before": [
-        "Tenha uma ideia ou resposta útil no Chat.",
-        "Escolha um espaço de trabalho para o trabalho do Código."
-      ],
-      "steps": [
-        {
-          "title": "Descreva o que deve ser construído",
-          "body": "Peça para continuar a ideia no Código. O bate-papo também pode oferecer uma transferência quando sua solicitação precisar de alterações ou comandos no arquivo."
-        },
-        {
-          "title": "Revise a transferência",
-          "body": "Leia a tarefa/contexto proposto e escolha o espaço de trabalho que deverá receber o trabalho. Confirme todas as escolhas mostradas pelo fluxo de transferência."
-        },
-        {
-          "title": "Verifique a conversa sobre o código",
-          "body": "Depois de aberto, verifique o espaço de trabalho e o modelo selecionados. Adicione quaisquer restrições que estejam faltando, como idioma, testes ou arquivos a serem evitados."
-        },
-        {
-          "title": "Revise e teste a implementação",
-          "body": "Use a atividade Código, alterações de arquivo e verificações de projeto para inspecionar o que realmente mudou. Volte ao bate-papo original quando quiser discutir mais a ideia."
-        }
-      ],
-      "outcome": "O lado do Código contém o contexto da tarefa necessária para trabalhar no projeto escolhido.",
-      "limits": [
-        "Uma transferência não prova que a tarefa foi implementada. A execução do código ainda precisa ser concluída e verificada.",
-        "O bate-papo em si não ganha edição de espaço de trabalho ou ferramentas de shell após oferecer uma transferência."
-      ],
-      "fixes": [
-        {
-          "problem": "A pasta errada foi selecionada",
-          "solution": "Pare antes das edições, escolha o espaço de trabalho correto e reafirme aonde o trabalho pertence."
-        }
-      ],
-      "related": [
-        "first-code",
-        "workspaces",
-        "chat-visuals"
-      ],
-      "actions": [
-        {
-          "kind": "screen",
-          "target": "CODE",
-          "label": "Abrir código"
-        }
-      ],
-      "sources": [
-        "ui/chat/components/ChatCodeHandoff.kt",
-        "core/ChatExperience.kt",
-        "ui/chat/ChatViewModel.kt"
-      ],
-      "keywords": ""
     },
     {
       "id": "messages-and-retries",
@@ -6002,7 +5943,6 @@
       ],
       "related": [
         "chat-attachments",
-        "chat-handoff",
         "chat-research"
       ],
       "actions": [
@@ -6088,6 +6028,68 @@
         "ui/settings/AssistantSetupSection.kt"
       ],
       "keywords": "assistant assistente digital app energia início canto deslizar tela captura overlay sobre outros apps"
+    },
+    {
+      "id": "chat-sync",
+      "category": "chat",
+      "title": "Sync your chats across devices",
+      "summary": "Link your phones and desktops with a one-time code so conversations follow you everywhere.",
+      "location": "Settings → Chat Sync",
+      "before": [
+        "The app installed on every device you want to sync.",
+        "A chat worth syncing."
+      ],
+      "steps": [
+        {
+          "title": "Open Chat Sync",
+          "body": "On the first device, open Settings, then Chat Sync, and choose the option to link this device."
+        },
+        {
+          "title": "Copy the link code",
+          "body": "A short single-use code appears. It expires after 15 minutes, so use it straight away."
+        },
+        {
+          "title": "Enter the code on the other device",
+          "body": "On the second device open Settings, Chat Sync, and choose to link it with a code. Type the same code there."
+        },
+        {
+          "title": "Both devices now stay in sync",
+          "body": "Chats upload after each answer finishes and when the app opens. Chats that exist only on the other device appear here; nothing is deleted, and newer versions replace older ones."
+        }
+      ],
+      "outcome": "The same conversations are available on every linked device, with no account to create.",
+      "limits": [
+        "Sync needs the app's Firebase project to be configured; without it the Chat Sync screen shows as not configured.",
+        "A link code works once and expires after 15 minutes. Generate a new one for each additional device.",
+        "Deleting a chat on one device does not delete it elsewhere; remove it everywhere if you want it gone."
+      ],
+      "fixes": [
+        {
+          "problem": "The code does not work",
+          "solution": "Codes expire after 15 minutes and can be used once. Go back to the first device and create a new code."
+        },
+        {
+          "problem": "A chat is missing on this device",
+          "solution": "Open the app and stay on the Chat Sync screen for a moment; missing chats download automatically when the app opens."
+        }
+      ],
+      "related": [
+        "chat-backup",
+        "settings-backup"
+      ],
+      "actions": [
+        {
+          "kind": "settings",
+          "target": "CHAT_SYNC",
+          "label": "Open Chat Sync"
+        }
+      ],
+      "sources": [
+        "chatsync/ChatSyncManager.kt",
+        "chatsync/FirebaseSyncApi.kt",
+        "ui/settings/ChatSyncSection.kt"
+      ],
+      "keywords": "sync chats devices phone tablet firebase link code multiple devices cross device"
     }
   ]
 }

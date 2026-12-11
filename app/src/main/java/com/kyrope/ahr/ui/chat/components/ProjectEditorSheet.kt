@@ -85,7 +85,7 @@ fun ProjectEditorSheet(
     val context = LocalContext.current
     val scheme = MaterialTheme.colorScheme
     val scope = rememberCoroutineScope()
-    val workspaces by container.workspace.projects.collectAsStateWithLifecycle(initialValue = emptyList())
+    val workspaces by container.workspace.userProjects.collectAsStateWithLifecycle(initialValue = emptyList())
     var name by rememberSaveable(project?.id) { mutableStateOf(project?.name.orEmpty()) }
     var chatNames by rememberSaveable(project?.id) { mutableStateOf(project?.chatNamePattern.orEmpty()) }
     // Kept as raw JSON so an empty draft survives while the user is still choosing.

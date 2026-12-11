@@ -1256,7 +1256,6 @@
         }
       ],
       "related": [
-        "chat-handoff",
         "browser-preview",
         "artifacts"
       ],
@@ -1275,64 +1274,6 @@
       ],
       "keywords": "mock mocking module mockup design chart graph diagram interactive widget HTML SVG calculator",
       "example": "Show me an interactive study timer mockup. Let me change the session length. Keep it self-contained and easy to use."
-    },
-    {
-      "id": "chat-handoff",
-      "category": "chat",
-      "title": "Continue an idea in Code",
-      "summary": "Turn a conversation into project work with the right context.",
-      "location": "Chat → Continue in Code / handoff card when offered.",
-      "before": [
-        "Have an idea or useful answer in Chat.",
-        "Choose a workspace for the Code work."
-      ],
-      "steps": [
-        {
-          "title": "Describe what should be built",
-          "body": "Ask to continue the idea in Code. Chat may also offer a handoff when your request needs file changes or commands."
-        },
-        {
-          "title": "Review the handoff",
-          "body": "Read the proposed task/context and choose the workspace that should receive the work. Confirm any choices shown by the handoff flow."
-        },
-        {
-          "title": "Check the Code conversation",
-          "body": "Once it opens, verify the selected workspace and model. Add any constraints that were missing, such as language, testing, or files to avoid."
-        },
-        {
-          "title": "Review and test the implementation",
-          "body": "Use the Code activity, file changes, and project checks to inspect what actually changed. Return to the original Chat when you want to discuss the idea further."
-        }
-      ],
-      "outcome": "The Code side has the task context needed to work on the chosen project.",
-      "limits": [
-        "A handoff does not prove the task has been implemented. The Code run still needs to complete and be checked.",
-        "Chat itself does not gain workspace editing or shell tools after offering a handoff."
-      ],
-      "fixes": [
-        {
-          "problem": "The wrong folder is selected",
-          "solution": "Stop before edits, choose the correct workspace, and restate where the work belongs."
-        }
-      ],
-      "related": [
-        "first-code",
-        "workspaces",
-        "chat-visuals"
-      ],
-      "actions": [
-        {
-          "kind": "screen",
-          "target": "CODE",
-          "label": "Open Code"
-        }
-      ],
-      "sources": [
-        "ui/chat/components/ChatCodeHandoff.kt",
-        "core/ChatExperience.kt",
-        "ui/chat/ChatViewModel.kt"
-      ],
-      "keywords": ""
     },
     {
       "id": "messages-and-retries",
@@ -6002,7 +5943,6 @@
       ],
       "related": [
         "chat-attachments",
-        "chat-handoff",
         "chat-research"
       ],
       "actions": [
@@ -6088,6 +6028,68 @@
         "ui/settings/AssistantSetupSection.kt"
       ],
       "keywords": "assistant digital assistant app power button home button corner swipe screen screenshot overlay over other apps floating"
+    },
+    {
+      "id": "chat-sync",
+      "category": "chat",
+      "title": "Sync your chats across devices",
+      "summary": "Link your phones and desktops with a one-time code so conversations follow you everywhere.",
+      "location": "Settings → Chat Sync",
+      "before": [
+        "The app installed on every device you want to sync.",
+        "A chat worth syncing."
+      ],
+      "steps": [
+        {
+          "title": "Open Chat Sync",
+          "body": "On the first device, open Settings, then Chat Sync, and choose the option to link this device."
+        },
+        {
+          "title": "Copy the link code",
+          "body": "A short single-use code appears. It expires after 15 minutes, so use it straight away."
+        },
+        {
+          "title": "Enter the code on the other device",
+          "body": "On the second device open Settings, Chat Sync, and choose to link it with a code. Type the same code there."
+        },
+        {
+          "title": "Both devices now stay in sync",
+          "body": "Chats upload after each answer finishes and when the app opens. Chats that exist only on the other device appear here; nothing is deleted, and newer versions replace older ones."
+        }
+      ],
+      "outcome": "The same conversations are available on every linked device, with no account to create.",
+      "limits": [
+        "Sync needs the app's Firebase project to be configured; without it the Chat Sync screen shows as not configured.",
+        "A link code works once and expires after 15 minutes. Generate a new one for each additional device.",
+        "Deleting a chat on one device does not delete it elsewhere; remove it everywhere if you want it gone."
+      ],
+      "fixes": [
+        {
+          "problem": "The code does not work",
+          "solution": "Codes expire after 15 minutes and can be used once. Go back to the first device and create a new code."
+        },
+        {
+          "problem": "A chat is missing on this device",
+          "solution": "Open the app and stay on the Chat Sync screen for a moment; missing chats download automatically when the app opens."
+        }
+      ],
+      "related": [
+        "chat-backup",
+        "settings-backup"
+      ],
+      "actions": [
+        {
+          "kind": "settings",
+          "target": "CHAT_SYNC",
+          "label": "Open Chat Sync"
+        }
+      ],
+      "sources": [
+        "chatsync/ChatSyncManager.kt",
+        "chatsync/FirebaseSyncApi.kt",
+        "ui/settings/ChatSyncSection.kt"
+      ],
+      "keywords": "sync chats devices phone tablet firebase link code multiple devices cross device"
     }
   ]
 }

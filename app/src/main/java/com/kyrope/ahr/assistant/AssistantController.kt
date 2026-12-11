@@ -26,7 +26,6 @@ import com.kyrope.ahr.tools.SharedScreens
 import com.kyrope.ahr.data.ChatModelSelection
 import com.kyrope.ahr.data.ChatModelState
 import com.kyrope.ahr.data.ConversationConfig
-import com.kyrope.ahr.data.ConversationKind
 import com.kyrope.ahr.data.SearchDepth
 import com.kyrope.ahr.llm.HarnessProvider
 import com.kyrope.ahr.llm.ModelEntry
@@ -366,7 +365,7 @@ internal class AssistantController(private val context: Context, private val c: 
 
         val first = session.value == null
         val sid = session.value ?: withContext(Dispatchers.IO) {
-            c.sessions.createSession(text.take(48), c.workspace.currentProjectOnce().id, ConversationConfig(ConversationKind.CHAT))
+            c.sessions.createSession(text.take(48), null, ConversationConfig())
                 .also { c.chatModels.initialize(it) }
                 .also { sid ->
                     // With a model per chat, the chat opened from "Continue in app" keeps the assistant's model.

@@ -47,7 +47,7 @@ class ChatPersonalizationDeviceTest {
         fun display(scenario: ActivityScenario<ChatListTestActivity>, id: String?) {
             scenario.onActivity { host ->
                 store.clear()
-                vm = ChatViewModel(c, id, ConversationKind.CHAT)
+                vm = ChatViewModel(c, id)
                 store.put("chat", vm)
                 host.setContent { HarnessTheme { ChatScreen(viewModel = vm, onOpenDrawer = {}, onOpenFile = { _, _ -> }, onNewChat = {},
                         onOpenTerminal = {}, onOpenSubagent = {}) } }
@@ -172,7 +172,7 @@ class ChatPersonalizationDeviceTest {
             memoryId = c.memory.add(memory, MemoryCategory.FACT, MemoryScope.GLOBAL, null)!!.id
             ActivityScenario.launch(ChatListTestActivity::class.java).use { scenario ->
                 scenario.onActivity { host ->
-                    vm = ChatViewModel(c, null, ConversationKind.CHAT); store.put("chat", vm)
+                    vm = ChatViewModel(c, null); store.put("chat", vm)
                     host.setContent { HarnessTheme { ChatScreen(viewModel = vm, onOpenDrawer = {}, onOpenFile = { _, _ -> },
                         onNewChat = {}, onOpenTerminal = {}, onOpenSubagent = {}) } }
                 }

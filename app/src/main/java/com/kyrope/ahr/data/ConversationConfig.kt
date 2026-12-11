@@ -34,15 +34,12 @@ data class ConversationConfig(
     val useGlobalInstructions: Boolean = instructions.isBlank(),
     val agent: ChatAgentProfile? = null,
 ) {
-    val isChat: Boolean get() = kind == ConversationKind.CHAT
-
     fun effectiveInstructions(global: String): String =
-        if (!isChat || !personalizationEnabled) "" else
+        if (!personalizationEnabled) "" else
             (if (useGlobalInstructions) global else instructions).trim().take(MAX_INSTRUCTIONS_CHARS)
 
-    /** Legacy toggle fields remain readable in backups; Chat now has a fixed conversation-only tool set. */
-    val allowedTools: Set<String>? get() = if (!isChat) null else agent?.let(ChatAgentPolicy::tools)
-        ?: com.kyrope.ahr.core.ChatExperience.tools
+    /** Agent profiles may narrow tools; otherwise conversations are unrestricted (full agent). */
+    val allowedTools: Set<String>? get() = agent?.let(ChatAgentPolicy::tools)
 
     companion object {
         const val MAX_INSTRUCTIONS_CHARS = 4_000

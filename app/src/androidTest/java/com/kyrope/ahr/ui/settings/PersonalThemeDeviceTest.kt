@@ -138,11 +138,11 @@ class PersonalThemeDeviceTest {
             repository.updateHarnessCanvas { it.copy(adaptColors = true, dim = 0f, chat = true, code = true) }
             assertFalse(repository.settings.first().dynamicColor)
             assertEquals("canvas-fixture", repository.settings.first().activeCustomPaletteId)
-            for (kind in listOf(ConversationKind.CODE, ConversationKind.CHAT)) {
+            listOf("canvas").forEach { tag ->
                 ActivityScenario.launch(ChatListTestActivity::class.java).use { scenario ->
                     scenario.onActivity { activity ->
-                        val vm = ChatViewModel(c, null, kind)
-                        models.put(kind.name, vm)
+                        val vm = ChatViewModel(c, null)
+                        models.put(tag, vm)
                         activity.setContent {
                             val current by repository.settings.collectAsState(initial = saved)
                             HarnessTheme(ThemeMode.DARK, dynamicColor = false,
@@ -152,13 +152,15 @@ class PersonalThemeDeviceTest {
                         }
                     }
                     await { greenPixels() > 100 }
-                    screenshot("canvas-${kind.name.lowercase()}-visible")
+                    screenshot("canvas-visible")
                     repository.updateHarnessCanvas { it.copy(dim = 1f) }
                     await { greenPixels() < 10 }
-                    screenshot("canvas-${kind.name.lowercase()}-dimmed")
-                    repository.updateHarnessCanvas { it.copy(dim = 0f, chat = kind != ConversationKind.CHAT, code = kind != ConversationKind.CODE) }
+                    screenshot("canvas-dimmed")
+                    repository.updateHarnessCanvas { it.copy(dim = 0f, chat = false, code = false) }
                     await { greenPixels() < 10 }
-                    repository.updateHarnessCanvas { it.copy(chat = true, code = true) }
+                    repository.updateHarnessCanvas { it.copy(chat = true) }
+                    await { greenPixels() > 100 }
+                    repository.updateHarnessCanvas { it.copy(chat = false, code = true) }
                     await { greenPixels() > 100 }
                 }
             }

@@ -167,11 +167,9 @@ data class AppSettings(
     val assistantModel: String? = null,
     /** Experimental hands-free voice planning. Device-local, never restored from a backup. */
     val liveMode: LiveModeSettings = LiveModeSettings(),
-    /** Legacy Code resume toggle kept for old backups; codeStart is authoritative. */
+    /** Resume the last conversation on launch; a fresh chat otherwise. */
     val resumeLastChat: Boolean = true,
-    val startScreen: StartScreen = StartScreen.LAST_SELECTED,
     /** Chat opens a fresh conversation unless the user asks to continue the latest one. */
-    val chatStart: ChatStartMode = ChatStartMode.NEW_CHAT,
     val chatKeepThinkingCollapsed: Boolean = true,
     /** Lets Chat set reminders that show as notifications. */
     val chatRemindersEnabled: Boolean = true,
@@ -202,7 +200,6 @@ data class AppSettings(
     val chatInstructions: String = "",
     val chatAgents: List<ChatAgentProfile> = emptyList(),
     /** Code opens a fresh conversation unless the user asks to continue the latest one. */
-    val codeStart: CodeStartMode = CodeStartMode.LAST_CODE,
     /** Web research effort for Chat turns. */
     val searchDepth: SearchDepth = SearchDepth.AUTO,
     /** What sending a message does while the agent works. */
@@ -222,7 +219,6 @@ data class AppSettings(
     val chatRecallCodeMemory: Boolean = false,
     val codeRecallChatMemory: Boolean = false,
     /** Device-local section selection, including an empty Chat or Code draft. */
-    val lastConversationKind: ConversationKind = ConversationKind.CODE,
     val showLiveCode: Boolean = true,
     /**
      * A Code question nobody answers continues with its recommended option after five minutes.
@@ -443,7 +439,6 @@ class SettingsRepository(private val context: Context) {
         val VOICE_AUTO_SEND_TIMEOUT_MS = intPreferencesKey("voice_auto_send_timeout_ms")
         val LIVE_MODE = stringPreferencesKey("live_mode")
         val RESUME_LAST_CHAT = booleanPreferencesKey("resume_last_chat")
-        val START_SCREEN = stringPreferencesKey("start_screen")
         val CHAT_KEEP_THINKING_COLLAPSED = booleanPreferencesKey("chat_keep_thinking_collapsed")
         val CHAT_REMINDERS_ENABLED = booleanPreferencesKey("chat_reminders_enabled")
         val READ_IMAGE_TEXT = booleanPreferencesKey("read_image_text")
@@ -463,8 +458,6 @@ class SettingsRepository(private val context: Context) {
         val CHAT_AGENTS = stringPreferencesKey("chat_agents")
         val CHAT_SEARCH_CODE_CHATS = booleanPreferencesKey("chat_search_code_chats")
         val CODE_SEARCH_CHAT_CHATS = booleanPreferencesKey("code_search_chat_chats")
-        val CHAT_START = stringPreferencesKey("chat_start")
-        val CODE_START = stringPreferencesKey("code_start")
         val SEARCH_DEPTH = stringPreferencesKey("search_depth")
         val STEERING_MODE = stringPreferencesKey("steering_mode")
         val RUN_TIPS_ENABLED = booleanPreferencesKey("run_tips_enabled")
@@ -477,7 +470,6 @@ class SettingsRepository(private val context: Context) {
         val MEMORY_ENABLED = booleanPreferencesKey("memory_enabled")
         val MEMORY_ENTRY_UNLIMITED = booleanPreferencesKey("memory_entry_unlimited")
         val MEMORY_ENTRY_MAX_CHARS = intPreferencesKey("memory_entry_max_chars")
-        val LAST_CONVERSATION_KIND = stringPreferencesKey("last_conversation_kind")
         val SHOW_LIVE_CODE = booleanPreferencesKey("show_live_code")
         val AUTO_CONTINUE_QUESTIONS = booleanPreferencesKey("auto_continue_questions")
         val SHOW_TODO_LIST = booleanPreferencesKey("show_todo_list")
@@ -612,8 +604,6 @@ class SettingsRepository(private val context: Context) {
             voiceAutoSendTimeoutMs = (prefs[Keys.VOICE_AUTO_SEND_TIMEOUT_MS] ?: prefs[Keys.VOICE_AUTO_SEND_TIMEOUT_SECONDS]?.let { it * 1000 } ?: 2000).coerceIn(1000, 5000),
             liveMode = liveModeFrom(prefs[Keys.LIVE_MODE]),
             resumeLastChat = prefs[Keys.RESUME_LAST_CHAT] ?: true,
-            startScreen = StartScreen.fromStored(prefs[Keys.START_SCREEN]),
-            chatStart = ChatStartMode.fromStored(prefs[Keys.CHAT_START]),
             chatSearchCodeChats = prefs[Keys.CHAT_SEARCH_CODE_CHATS] ?: true,
             codeSearchChatChats = prefs[Keys.CODE_SEARCH_CHAT_CHATS] ?: true,
             chatKeepThinkingCollapsed = prefs[Keys.CHAT_KEEP_THINKING_COLLAPSED] ?: true,
@@ -635,8 +625,6 @@ class SettingsRepository(private val context: Context) {
             chatImageFrequency = prefs[Keys.CHAT_IMAGE_FREQUENCY]?.let {
                 runCatching { ImageFrequency.valueOf(it) }.getOrNull()
             } ?: ImageFrequency.DEFAULT,
-            codeStart = prefs[Keys.CODE_START]?.let { CodeStartMode.fromStored(it) }
-                ?: if (prefs[Keys.RESUME_LAST_CHAT] ?: true) CodeStartMode.LAST_CODE else CodeStartMode.NEW_CODE,
             searchDepth = SearchDepth.fromStored(prefs[Keys.SEARCH_DEPTH]),
             steeringMode = SteeringMode.fromStored(prefs[Keys.STEERING_MODE]),
             runTipsEnabled = prefs[Keys.RUN_TIPS_ENABLED] ?: true,
@@ -649,7 +637,6 @@ class SettingsRepository(private val context: Context) {
             memoryEnabled = prefs[Keys.MEMORY_ENABLED] ?: true,
             memoryEntryUnlimited = prefs[Keys.MEMORY_ENTRY_UNLIMITED] ?: false,
             memoryEntryMaxChars = prefs[Keys.MEMORY_ENTRY_MAX_CHARS]?.takeIf { it > 0 } ?: MemoryText.DEFAULT_MAX_ENTRY_CHARS,
-            lastConversationKind = ConversationKind.entries.firstOrNull { it.name == prefs[Keys.LAST_CONVERSATION_KIND] } ?: ConversationKind.CODE,
             showLiveCode = prefs[Keys.SHOW_LIVE_CODE] ?: true,
             autoContinueQuestions = prefs[Keys.AUTO_CONTINUE_QUESTIONS] ?: true,
             showTodoList = prefs[Keys.SHOW_TODO_LIST] ?: true,
@@ -742,8 +729,6 @@ class SettingsRepository(private val context: Context) {
             p[Keys.VOICE_AUTO_SEND_TIMEOUT_MS] = s.voiceAutoSendTimeoutMs.coerceIn(1000, 5000)
             p[Keys.VOICE_AUTO_SEND_TIMEOUT_SECONDS] = s.voiceAutoSendTimeoutMs.coerceIn(1000, 5000) / 1000
             p[Keys.RESUME_LAST_CHAT] = s.resumeLastChat
-            p[Keys.START_SCREEN] = s.startScreen.name
-            p[Keys.CHAT_START] = s.chatStart.name
             p[Keys.CHAT_SEARCH_CODE_CHATS] = s.chatSearchCodeChats
             p[Keys.CODE_SEARCH_CHAT_CHATS] = s.codeSearchChatChats
             p[Keys.CHAT_KEEP_THINKING_COLLAPSED] = s.chatKeepThinkingCollapsed
@@ -763,7 +748,6 @@ class SettingsRepository(private val context: Context) {
             p[Keys.CHAT_IMAGE_FREQUENCY] = s.chatImageFrequency.name
             p[Keys.CHAT_INSTRUCTIONS] = s.chatInstructions.take(ConversationConfig.MAX_INSTRUCTIONS_CHARS)
             p[Keys.CHAT_AGENTS] = ChatAgentProfile.encodeList(s.chatAgents)
-            p[Keys.CODE_START] = s.codeStart.name
             p[Keys.SEARCH_DEPTH] = s.searchDepth.name
             p[Keys.STEERING_MODE] = s.steeringMode.name
             p[Keys.RUN_TIPS_ENABLED] = s.runTipsEnabled
@@ -1453,10 +1437,6 @@ class SettingsRepository(private val context: Context) {
         }
     }
 
-    suspend fun setStartScreen(value: StartScreen) {
-        context.settingsStore.edit { it[Keys.START_SCREEN] = value.name }
-    }
-
     suspend fun setChatKeepThinkingCollapsed(value: Boolean) {
         context.settingsStore.edit { it[Keys.CHAT_KEEP_THINKING_COLLAPSED] = value }
     }
@@ -1574,17 +1554,6 @@ class SettingsRepository(private val context: Context) {
         context.settingsStore.edit { it[Keys.CODE_SEARCH_CHAT_CHATS] = enabled }
     }
 
-    suspend fun setChatStart(value: ChatStartMode) {
-        context.settingsStore.edit { it[Keys.CHAT_START] = value.name }
-    }
-
-    suspend fun setCodeStart(value: CodeStartMode) {
-        context.settingsStore.edit {
-            it[Keys.CODE_START] = value.name
-            it[Keys.RESUME_LAST_CHAT] = value == CodeStartMode.LAST_CODE
-        }
-    }
-
     suspend fun setSectionMemoryEnabled(section: MemorySection, enabled: Boolean) {
         context.settingsStore.edit { it[if (section == MemorySection.CHAT) Keys.CHAT_MEMORY_ENABLED else Keys.CODE_MEMORY_ENABLED] = enabled }
     }
@@ -1626,15 +1595,8 @@ class SettingsRepository(private val context: Context) {
         context.settingsStore.edit { it[Keys.RUN_TIP_CURSOR] = cursor }
     }
 
-    suspend fun setLastConversationKind(value: ConversationKind) {
-        context.settingsStore.edit { it[Keys.LAST_CONVERSATION_KIND] = value.name }
-    }
-
     suspend fun setResumeLastChat(enabled: Boolean) {
-        context.settingsStore.edit {
-            it[Keys.RESUME_LAST_CHAT] = enabled
-            it[Keys.CODE_START] = (if (enabled) CodeStartMode.LAST_CODE else CodeStartMode.NEW_CODE).name
-        }
+        context.settingsStore.edit { it[Keys.RESUME_LAST_CHAT] = enabled }
     }
 
     suspend fun setLastActiveSessionId(sessionId: String?) {

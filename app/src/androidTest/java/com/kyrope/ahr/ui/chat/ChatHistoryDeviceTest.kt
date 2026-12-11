@@ -53,7 +53,7 @@ class ChatHistoryDeviceTest {
                 assertTrue(c.sessions.searchRecallMessages("Archive $unique", false, 64, 0).any { it.sessionId == target })
                 val hits = c.sessions.searchRecallMessages("Exact older message $unique", false, 64, 0)
                 assertEquals(anchor, hits.single().messageId)
-                assertEquals(targetKind, hits.single().kind)
+                assertEquals(target, hits.single().sessionId)
                 assertFalse(c.sessions.searchRecallMessages(unique, true, 200, 0).any { it.messageId == hidden })
                 val source = c.sessions.createSession("Find a conversation", conversation = ConversationConfig(sourceKind)).also(ids::add)
                 val tool = SearchChatsTool(c.sessions::searchRecallMessages)

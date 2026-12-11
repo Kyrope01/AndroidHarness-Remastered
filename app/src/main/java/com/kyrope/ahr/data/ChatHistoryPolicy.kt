@@ -1,8 +1,7 @@
 package com.kyrope.ahr.data
 
-/** Directional cross-mode permission; existing personalization and private-agent boundaries still apply. */
+/** Conversations are one unified mode now; one toggle gates cross-chat recall. */
 object ChatHistoryPolicy {
     fun canRead(from: ConversationConfig, target: ConversationConfig, settings: AppSettings): Boolean =
-        from.personalizationEnabled && ChatAgentPolicy.canReadHistory(from, target) &&
-            (from.kind == target.kind || if (from.isChat) settings.chatSearchCodeChats else settings.codeSearchChatChats)
+        from.personalizationEnabled && ChatAgentPolicy.canReadHistory(from, target) && settings.chatSearchCodeChats
 }

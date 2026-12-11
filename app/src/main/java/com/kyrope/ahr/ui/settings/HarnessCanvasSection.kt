@@ -52,7 +52,7 @@ internal fun HarnessCanvasSection(settings: HarnessCanvasSettings, repository: S
             }
             if (hasImage) {
                 Surface(shape = RoundedCornerShape(24.dp)) {
-                    HarnessCanvasBackdrop(settings.copy(enabled = true, chat = true, dim = dim), true, Modifier.fillMaxWidth().height(220.dp)) {
+                    HarnessCanvasBackdrop(settings.copy(enabled = true, chat = true, dim = dim), Modifier.fillMaxWidth().height(220.dp)) {
                         Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.Bottom)) {
                             Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
                                 Text(stringResource(R.string.theme_canvas_preview_message), Modifier.padding(12.dp), style = MaterialTheme.typography.bodyMedium)

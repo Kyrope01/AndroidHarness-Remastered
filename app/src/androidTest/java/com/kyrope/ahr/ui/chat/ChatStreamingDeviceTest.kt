@@ -35,7 +35,7 @@ class ChatStreamingDeviceTest {
             c.settings.setChatKeepThinkingCollapsed(true)
             instrumentation.runOnMainSync { vm = ChatViewModel(c, sid) }
             val model = requireNotNull(vm)
-            withTimeout(10000) { model.state.first { !it.isLoadingMessages && it.conversation.isChat } }
+            withTimeout(10000) { model.state.first { !it.isLoadingMessages && it.conversationReady } }
             instrumentation.runOnMainSync { model.viewModelScope.cancel() }
             @Suppress("UNCHECKED_CAST")
             val state = model.state as MutableStateFlow<ChatUiState>

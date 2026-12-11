@@ -99,12 +99,12 @@ internal object RunTips {
      * The next tip after [cursor] that fits this conversation and the current
      * settings, with the cursor to save so the rotation continues from there.
      */
-    fun next(settings: AppSettings, isChat: Boolean, cursor: Int = settings.runTipCursor): Pair<RunTip, Int>? {
+    fun next(settings: AppSettings, cursor: Int = settings.runTipCursor): Pair<RunTip, Int>? {
         if (!settings.runTipsEnabled) return null
         for (step in 0 until all.size) {
             val index = Math.floorMod(cursor + step, all.size)
             val tip = all[index]
-            val inScope = tip.scope == TipScope.BOTH || (tip.scope == TipScope.CHAT) == isChat
+            val inScope = true
             if (inScope && tip.relevant(settings)) return tip to (index + 1) % all.size
         }
         return null

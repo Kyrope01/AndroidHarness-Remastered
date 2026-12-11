@@ -23,7 +23,7 @@ import com.kyrope.ahr.ui.common.TextButton
 internal fun ChatRestoreDialog(container: AppContainer, missingWorkspaces: List<BackupWorkspace>, chatCount: Int,
     onDismiss: () -> Unit, onConfirm: (Map<String, String>) -> Unit) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val projects by container.workspace.projects.collectAsStateWithLifecycle(initialValue = emptyList())
+    val projects by container.workspace.userProjects.collectAsStateWithLifecycle(initialValue = emptyList())
     var mapping by remember(missingWorkspaces) { mutableStateOf(emptyMap<String, String>()) }
     var error by remember { mutableStateOf<String?>(null) }
     var adding by remember { mutableStateOf(false) }

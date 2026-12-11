@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="wp_chat_own_title">This chat\'s workspace</string>
+    <string name="wp_chat_own_current_sub">Private folder for this chat; deleted with it</string>
+    <string name="wp_chat_own_reconnect_sub">Return to this chat\'s private workspace</string>
+    <string name="settings_resume_last_conversation">Resume last conversation</string>
+    <string name="settings_resume_last_conversation_desc">Open the chat you were last in when the app launches. Off starts a fresh chat.</string>
+    <string name="search_all_chats">Search across chats</string>
+    <string name="search_all_chats_desc">Let the assistant find and read your other chats when it needs context.</string>
     <string name="settings_group_github">"Tích hợp GitHub"</string>
     <string name="settings_group_special_providers">"Nhà cung cấp đặc biệt"</string>
     <string name="settings_group_your_assistant">"Trợ lý của bạn"</string>
@@ -86,8 +93,6 @@
     <string name="settings_search_tool_iterations_desc">"Hành vi của trợ lý · Giới hạn số lần lặp lại công cụ trợ lý"</string>
     <string name="settings_search_project_instructions_title">"Hướng dẫn dự án (AGENTS.md)"</string>
     <string name="settings_search_project_instructions_desc">"Hành vi trợ lý · Chỉnh sửa hướng dẫn không gian làm việc được đưa vào mỗi lần chạy"</string>
-    <string name="settings_search_start_code_title">"Bắt đầu lập trình"</string>
-    <string name="settings_search_start_code_desc">"Lập trình · Bắt đầu cuộc trò chuyện Code mới hoặc tiếp tục cuộc trò chuyện mới nhất"</string>
     <string name="settings_search_show_live_code_title">"Hiển thị trực tiếp code"</string>
     <string name="settings_search_show_live_code_desc">"Chat &amp; các lệnh · Xem trước các thay đổi về dòng và thế hệ code"</string>
     <string name="settings_search_repo_map_title">"Chỉ số không gian làm việc code (Bản đồ Repo)"</string>
@@ -811,21 +816,6 @@
     <string name="settings_group_chat_options">"Chat"</string>
     <string name="settings_page_chat_options_title">"Cài đặt Chat"</string>
     <string name="settings_page_chat_options_desc">"Hướng dẫn, hình ảnh và khởi động Chat"</string>
-    <string name="settings_start_screen">"Màn hình bắt đầu"</string>
-    <string name="settings_start_code_desc">"Mở Code khi ứng dụng khởi động."</string>
-    <string name="settings_start_chat_desc">"Mở Chat khi ứng dụng khởi động."</string>
-    <string name="settings_start_last_selected">"Đã chọn lần cuối"</string>
-    <string name="settings_start_last_desc">"Mở bất kỳ phần nào bạn sử dụng lần cuối."</string>
-    <string name="settings_chat_start">"Bắt đầu chat"</string>
-    <string name="settings_chat_start_new">"Chat mới"</string>
-    <string name="settings_chat_start_new_desc">"Bắt đầu cuộc trò chuyện mới mỗi khi bạn mở Chat."</string>
-    <string name="settings_chat_start_last">"Chat cuối cùng"</string>
-    <string name="settings_chat_start_last_desc">"Tiếp tục cuộc trò chuyện gần đây nhất của bạn khi bạn mở Chat."</string>
-    <string name="settings_start_code">"Bắt đầu lập trình"</string>
-    <string name="settings_start_code_new">"Code chat mới"</string>
-    <string name="settings_start_code_new_desc">"Bắt đầu cuộc trò chuyện Code mới mỗi khi bạn mở Code."</string>
-    <string name="settings_start_code_last">"Code chat cuối cùng"</string>
-    <string name="settings_start_code_last_desc">"Tiếp tục cuộc trò chuyện Code gần đây nhất của bạn khi bạn mở Code."</string>
     <string name="settings_page_memory_title">"Bộ nhớ"</string>
     <string name="settings_page_memory_desc">"Xem lại và quản lý những gì trợ lý ghi nhớ"</string>
     <string name="settings_page_coding_title">"Lập trình"</string>
@@ -942,10 +932,6 @@
     <string name="memory_section_label">"Phần bộ nhớ"</string>
     <string name="memory_chat_enabled">"Bộ nhớ Chat"</string>
     <string name="memory_chat_enabled_desc">"Sử dụng và lưu giữ kỷ niệm trong Chat."</string>
-    <string name="memory_code_enabled">"Bộ nhớ Code"</string>
-    <string name="memory_code_enabled_desc">"Sử dụng và lưu lại kỷ niệm cũng như ghi chú dự án trong Code."</string>
-    <string name="memory_chat_cross">"Hãy để Chat tra cứu ký ức Code"</string>
-    <string name="memory_code_cross">"Hãy để Code tra cứu ký ức Chat"</string>
     <string name="memory_cross_desc">"Trợ lý có thể tra cứu thông tin liên quan từ phần khác khi cần."</string>
     <string name="memory_shared_explanation">"Những kỷ niệm hiện có được chia sẻ. Bạn có thể di chuyển từng cái sang Chat hoặc Code khi chỉnh sửa nó."</string>
     <string name="memory_entry_unlimited">"Mục bộ nhớ không giới hạn"</string>
@@ -1028,10 +1014,6 @@
     <plurals name="harness_free_retry_minutes">
         <item quantity="other">"Dịch vụ đề nghị thử lại sau khoảng %1$d phút."</item>
     </plurals>
-    <string name="chat_search_code_chats">"Cho phép Chat tìm kiếm hội thoại Code"</string>
-    <string name="chat_search_code_chats_desc">"Tìm và đọc các hội thoại Code trước đây trong dự án của bạn khi bạn hỏi về chúng. Lịch sử Chat vẫn tìm kiếm được khi tắt mục này."</string>
-    <string name="code_search_chat_chats">"Cho phép Code tìm kiếm hội thoại Chat"</string>
-    <string name="code_search_chat_chats_desc">"Tìm và đọc các hội thoại Chat trước đây khi bạn hỏi về chúng. Lịch sử Code vẫn tìm kiếm được khi tắt mục này."</string>
     <string name="chat_history_matches">"Hội thoại trước đây"</string>
     <string name="chat_history_kind_chat">"Chat"</string>
     <string name="chat_history_kind_code">"Code"</string>
@@ -1341,4 +1323,25 @@
     <string name="goal_set">"Đã đặt mục tiêu. Tác nhân tiếp tục cho đến khi một bước kiểm tra nói xong, tối đa %1$d lượt. Chạm vào thanh mục tiêu phía trên ô tin nhắn để theo dõi."</string>
     <string name="goal_cleared">"Đã xóa mục tiêu."</string>
     <string name="goal_none">"Không có mục tiêu trong cuộc trò chuyện này. Nhập /goal và thế nào là xong, ví dụ /goal tất cả bài kiểm tra đều qua."</string>
+    <!-- Fallback to English until translations land; keeps locale coverage complete. -->
+    <string name="settings_page_chat_sync_title">Chat Sync</string>
+    <string name="settings_page_chat_sync_desc">Keep chats in sync across your devices</string>
+    <string name="chat_sync_note">Chats stay on the phone like always. Sync adds copies in a private group only your devices can read.</string>
+    <string name="chat_sync_unconfigured">This build has no chat sync backend. Add FIREBASE_WEB_API_KEY and FIREBASE_PROJECT_ID to local.properties and rebuild.</string>
+    <string name="chat_sync_on">Sync on</string>
+    <string name="chat_sync_off">Sync off</string>
+    <string name="chat_sync_start">Link this device</string>
+    <string name="chat_sync_now">Sync now</string>
+    <string name="chat_sync_syncing">Syncing…</string>
+    <string name="chat_sync_share_code">Enter this code on the other device, then this phone starts syncing:</string>
+    <string name="chat_sync_code_expires">Code: %1$s (expires in 15 minutes, single use)</string>
+    <string name="chat_sync_code_expired">That link code has expired.</string>
+    <string name="chat_sync_linked_body">This device is linked. Add another device with a code, or sync now.</string>
+    <string name="chat_sync_add_device">Link another device</string>
+    <string name="chat_sync_new_code">Make a new code</string>
+    <string name="chat_sync_code">Link code: %1$s</string>
+    <string name="chat_sync_off_title">Turn chat sync off?</string>
+    <string name="chat_sync_off_body">This phone stops taking part in the group. Chats on it are not deleted, and it stops syncing with the others.</string>
+    <string name="chat_sync_result">%1$d uploaded, %2$d merged from your devices</string>
+    <string name="chat_sync_error">Chat sync: %1$s</string>
 </resources>

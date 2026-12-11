@@ -15,6 +15,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.material3.Text
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
@@ -107,6 +108,7 @@ class HarnessGlassDeviceTest {
             com.kyrope.ahr.llm.ProviderType.OPENAI_COMPAT, "https://example.com", "alpha")
         val second = first.copy(id = "glass-two", name = "Glass Provider Two", model = "beta")
         val open = mutableStateOf(true)
+        var selected by mutableStateOf("")
         ActivityScenario.launch(ChatListTestActivity::class.java).use { scenario ->
             scenario.onActivity { host ->
                 host.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -152,7 +154,7 @@ class HarnessGlassDeviceTest {
                     host.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                     host.setContent {
                         HarnessTheme(themeMode = ThemeMode.DARK, dynamicColor = false, glassEnabled = true, liquidGlass = true) {
-                            com.kyrope.ahr.ui.theme.HarnessCanvasBackdrop(com.kyrope.ahr.data.HarnessCanvasSettings(enabled = false), true, Modifier.fillMaxSize()) {
+                            com.kyrope.ahr.ui.theme.HarnessCanvasBackdrop(com.kyrope.ahr.data.HarnessCanvasSettings(enabled = false), Modifier.fillMaxSize()) {
                             val rasterScene = requireNotNull(com.kyrope.ahr.ui.theme.rememberHarnessGlassScene())
                             val rasterBackdrop = rememberCombinedBackdrop(requireNotNull(LocalHarnessGlassBackdrop.current), rasterScene)
                             Box(Modifier.fillMaxSize().safeDrawingPadding().recordHarnessGlassScene(LocalHarnessGlassScene.current)) {

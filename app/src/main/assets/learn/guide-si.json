@@ -1256,7 +1256,6 @@
         }
       ],
       "related": [
-        "chat-handoff",
         "browser-preview",
         "artifacts"
       ],
@@ -1275,64 +1274,6 @@
       ],
       "keywords": "mock mocking module mockup design chart graph diagram Interactive widget HTML SVG කැල්කියුලේටරය",
       "example": "මට අන්තර්ක්‍රියාකාරී අධ්‍යයන ටයිමර් මොක්අප් එකක් පෙන්වන්න. මට සැසියේ දිග වෙනස් කිරීමට ඉඩ දෙන්න. එය ස්වයං අන්තර්ගත සහ භාවිතයට පහසු ලෙස තබා ගන්න."
-    },
-    {
-      "id": "chat-handoff",
-      "category": "chat",
-      "title": "කේතය තුළ අදහසක් දිගටම කරගෙන යන්න",
-      "summary": "නිවැරදි සන්දර්භය සමඟ සංවාදයක් ව්‍යාපෘති කාර්යයක් බවට පත් කරන්න.",
-      "location": "කතාබස් → පිරිනමන විට කේතය / භාර දීමේ කාඩ්පත දිගටම කරගෙන යන්න.",
-      "before": [
-        "Chat හි අදහසක් හෝ ප්‍රයෝජනවත් පිළිතුරක් ලබා ගන්න.",
-        "කේතය වැඩ සඳහා වැඩ ඉඩක් තෝරන්න."
-      ],
-      "steps": [
-        {
-          "title": "ඉදි කළ යුතු දේ විස්තර කරන්න",
-          "body": "කේතය තුළ අදහස දිගටම කරගෙන යාමට අසන්න. ඔබගේ ඉල්ලීමට ගොනු වෙනස් කිරීම් හෝ විධාන අවශ්‍ය වූ විට Chat විසින් භාර දීමක් ද ලබා දිය හැක."
-        },
-        {
-          "title": "භාරදීම සමාලෝචනය කරන්න",
-          "body": "යෝජිත කාර්යය/සන්දර්භය කියවා කාර්යය ලැබිය යුතු වැඩබිම තෝරන්න. භාර දීමේ ප්‍රවාහය මගින් පෙන්වන ඕනෑම තේරීමක් තහවුරු කරන්න."
-        },
-        {
-          "title": "කේත සංවාදය පරීක්ෂා කරන්න",
-          "body": "එය විවෘත වූ පසු, තෝරාගත් වැඩබිම සහ ආකෘතිය තහවුරු කරන්න. මඟහැරීමට භාෂාව, පරීක්‍ෂා කිරීම හෝ ගොනු වැනි අස්ථානගත වූ යම් සීමාවන් එක් කරන්න."
-        },
-        {
-          "title": "ක්රියාත්මක කිරීම සමාලෝචනය කර පරීක්ෂා කරන්න",
-          "body": "ඇත්ත වශයෙන්ම වෙනස් වූ දේ පරීක්ෂා කිරීමට කේත ක්‍රියාකාරකම්, ගොනු වෙනස් කිරීම් සහ ව්‍යාපෘති චෙක්පත් භාවිතා කරන්න. ඔබට අදහස තවදුරටත් සාකච්ඡා කිරීමට අවශ්‍ය වූ විට මුල් කතාබස් වෙත ආපසු යන්න."
-        }
-      ],
-      "outcome": "තෝරාගත් ව්‍යාපෘතියේ වැඩ කිරීමට අවශ්‍ය කාර්ය සන්දර්භය කේතය පැත්තේ ඇත.",
-      "limits": [
-        "භාරදීමකින් කාර්යය ක්‍රියාත්මක කර ඇති බව ඔප්පු නොවේ. කේතය ධාවනය තවමත් සම්පූර්ණ කිරීමට සහ පරීක්ෂා කිරීමට අවශ්‍යයි.",
-        "භාරදීමක් පිරිනැමීමෙන් පසු Chat විසින්ම වැඩබිම් සංස්කරණය හෝ ෂෙල් මෙවලම් ලබා නොගනී."
-      ],
-      "fixes": [
-        {
-          "problem": "වැරදි ෆෝල්ඩරය තෝරා ඇත",
-          "solution": "සංස්කරණයන්ට පෙර නවත්වන්න, නිවැරදි වැඩබිම තෝරා, කාර්යය අයත් තැන නැවත සඳහන් කරන්න."
-        }
-      ],
-      "related": [
-        "first-code",
-        "workspaces",
-        "chat-visuals"
-      ],
-      "actions": [
-        {
-          "kind": "screen",
-          "target": "CODE",
-          "label": "කේතය විවෘත කරන්න"
-        }
-      ],
-      "sources": [
-        "ui/chat/components/ChatCodeHandoff.kt",
-        "core/ChatExperience.kt",
-        "ui/chat/ChatViewModel.kt"
-      ],
-      "keywords": ""
     },
     {
       "id": "messages-and-retries",
@@ -6002,7 +5943,6 @@
       ],
       "related": [
         "chat-attachments",
-        "chat-handoff",
         "chat-research"
       ],
       "actions": [
@@ -6088,6 +6028,68 @@
         "ui/settings/AssistantSetupSection.kt"
       ],
       "keywords": "assistant සහායක ඩිජිටල් සහායක යෙදුම බලය මුල් පිටුව කෙළවර ස්වයිප් තිරය තිර රුව overlay වෙනත් යෙදුම් මත"
+    },
+    {
+      "id": "chat-sync",
+      "category": "chat",
+      "title": "Sync your chats across devices",
+      "summary": "Link your phones and desktops with a one-time code so conversations follow you everywhere.",
+      "location": "Settings → Chat Sync",
+      "before": [
+        "The app installed on every device you want to sync.",
+        "A chat worth syncing."
+      ],
+      "steps": [
+        {
+          "title": "Open Chat Sync",
+          "body": "On the first device, open Settings, then Chat Sync, and choose the option to link this device."
+        },
+        {
+          "title": "Copy the link code",
+          "body": "A short single-use code appears. It expires after 15 minutes, so use it straight away."
+        },
+        {
+          "title": "Enter the code on the other device",
+          "body": "On the second device open Settings, Chat Sync, and choose to link it with a code. Type the same code there."
+        },
+        {
+          "title": "Both devices now stay in sync",
+          "body": "Chats upload after each answer finishes and when the app opens. Chats that exist only on the other device appear here; nothing is deleted, and newer versions replace older ones."
+        }
+      ],
+      "outcome": "The same conversations are available on every linked device, with no account to create.",
+      "limits": [
+        "Sync needs the app's Firebase project to be configured; without it the Chat Sync screen shows as not configured.",
+        "A link code works once and expires after 15 minutes. Generate a new one for each additional device.",
+        "Deleting a chat on one device does not delete it elsewhere; remove it everywhere if you want it gone."
+      ],
+      "fixes": [
+        {
+          "problem": "The code does not work",
+          "solution": "Codes expire after 15 minutes and can be used once. Go back to the first device and create a new code."
+        },
+        {
+          "problem": "A chat is missing on this device",
+          "solution": "Open the app and stay on the Chat Sync screen for a moment; missing chats download automatically when the app opens."
+        }
+      ],
+      "related": [
+        "chat-backup",
+        "settings-backup"
+      ],
+      "actions": [
+        {
+          "kind": "settings",
+          "target": "CHAT_SYNC",
+          "label": "Open Chat Sync"
+        }
+      ],
+      "sources": [
+        "chatsync/ChatSyncManager.kt",
+        "chatsync/FirebaseSyncApi.kt",
+        "ui/settings/ChatSyncSection.kt"
+      ],
+      "keywords": "sync chats devices phone tablet firebase link code multiple devices cross device"
     }
   ]
 }

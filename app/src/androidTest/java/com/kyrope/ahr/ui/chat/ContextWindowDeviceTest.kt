@@ -67,7 +67,7 @@ class ContextWindowDeviceTest {
                             Column(Modifier.widthIn(max = 320.dp).fillMaxHeight(), verticalArrangement = Arrangement.Bottom) {
                                 MessageComposer(state.value.busy, draft.value, null, { draft.value = it }, {},
                                     onSend = { error("Compact must not send the draft") }, onStop = {},
-                                    onAttachImage = {}, onAttachFile = {}, chatOnly = state.value.conversation.isChat,
+                                    onAttachImage = {}, onAttachFile = {}, chatOnly = false,
                                     contextRing = rememberContextRing(state.value, { limits.incrementAndGet() }, {
                                         compacts.incrementAndGet()
                                         state.value = state.value.copy(estimate = estimate(50_000),

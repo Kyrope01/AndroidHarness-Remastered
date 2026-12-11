@@ -69,7 +69,7 @@ fun AddWorkspaceDialog(
         return
     }
     val scope = rememberCoroutineScope()
-    val projects = container.workspace.projects.collectAsStateWithLifecycle(initialValue = emptyList())
+    val projects = container.workspace.userProjects.collectAsStateWithLifecycle(initialValue = emptyList())
     val appProject = projects.value.firstOrNull { it.kind == "APP" }
     var error by remember { mutableStateOf<String?>(null) }
 

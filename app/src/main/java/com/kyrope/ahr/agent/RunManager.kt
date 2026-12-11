@@ -165,6 +165,18 @@ class RunManager(
         workspace.assignSession(sessionId, projectId)
     }
 
+    /** Clears a connected workspace and points the chat back at its own private one. */
+    suspend fun disconnectWorkspace(sessionId: String) = workspaceGuard.withLock {
+        val ownedId = workspace.ownedWorkspaceFor(sessionId)?.id
+        if (ownedId != null && sessions.session(sessionId)?.projectId == ownedId) return@withLock
+        check(!isRunning(sessionId) && !hasActiveSubagents(sessionId)) { "Wait for this chat's task to finish before changing its workspace." }
+        check(!controls.flow(sessionId).value.resumable) { "Resume or stop this chat's saved task before changing its workspace." }
+        check(checkpoints.turnsWithCheckpoints(sessionId).isEmpty() && sessions.fileChangesFor(sessionId).first().isEmpty()) {
+            "This chat has saved file changes. Start a new chat to work in another workspace."
+        }
+        workspace.disconnectChatWorkspace(sessionId)
+    }
+
     private fun workspaceBusy(fs: com.kyrope.ahr.workspace.WorkspaceFs, except: String? = null): Boolean =
         (mainRunningSessionIds.value + runningSessionIds.value).any { sid -> sid != except && controls.flow(sid).value.let {
             workspacePathsOverlap(fs.workspacePaths(), it.workspacePaths.ifEmpty { listOf(it.workspacePath) })
@@ -520,17 +532,14 @@ class RunManager(
         val catalogContext = providers.catalogs.first()[runConfig.id]?.firstOrNull { it.id == runConfig.model }?.contextTokens
         // A gateway can serve a model with less than its own window; its rejection told us how much.
         val learnedContext = reasoningPrefs.learnedContextLimits[TextFileWrites.modelKey(runConfig.id, runConfig.model)]
-        val contextLimit = if (conversation.isChat) ChatContextPolicy.limit(maxContextTokens,
-            serverContext ?: ChatContextPolicy.modelLimit(catalogContext, learnedContext),
-            com.kyrope.ahr.local.LocalModelCatalog.isLocal(runConfig.id))
-            else ChatContextPolicy.codeLimit(maxContextTokens, serverContext, catalogContext, learnedContext)
+        val contextLimit = ChatContextPolicy.codeLimit(maxContextTokens, serverContext, catalogContext, learnedContext)
         val assignedWorkspace = workspace.forSession(sid)
         require(workspaceOverride == null || workspaceOverride.displayPath == assignedWorkspace.displayPath) {
             "This chat's workspace changed while preparing the request. Send the message again."
         }
         val runWorkspace = workspaceOverride ?: assignedWorkspace
         // Advisory only: a failed history scan must never stop the message from sending.
-        try { checkpoints.history?.takeUnless { conversation.isChat }?.missingFiles(sid, runWorkspace) }
+        try { checkpoints.history?.missingFiles(sid, runWorkspace) }
         catch (e: kotlinx.coroutines.CancellationException) { throw e }
         catch (e: Exception) { null }
             ?.takeIf { it.isNotEmpty() }?.let { missing ->
@@ -544,7 +553,7 @@ class RunManager(
             check(!rewindRestoresFiles(sid, replacementMessageId) || !workspaceBusy(runWorkspace, except = sid)) {
                 "Another task is working in this chat's workspace. Pause it before editing or retrying this message, since that undoes file changes."
             }
-            if (conversation.isChat) {
+            run {
                 val rows = sessions.messages(sid)
                 val question = rows.lastOrNull { it.role == Role.USER }
                 // Only an unchanged question keeps its old answer as a version; new photos make it a different question.
@@ -589,7 +598,7 @@ class RunManager(
         val live = stateOf(sid)
         // A fresh user prompt starts a fresh task list; the store is
         // session-owned so nothing leaks across chats.
-        if (!resume && !subagentContinuation && !goalContinuation && !conversation.isChat) todoStore.beginRun(sid)
+        if (!resume && !subagentContinuation && !goalContinuation) todoStore.beginRun(sid)
         val recoveryMessages = if (resume) sessions.messages(sid).filter { it.turnId == turnId } else emptyList()
         RunRecovery.missingResults(sessions.messages(sid)).forEach { sessions.addMessage(sid, it, turnId) }
         val initialId = record.initialPromptId.ifEmpty { "$turnId-user" }
@@ -606,7 +615,7 @@ class RunManager(
         dropDeliveredSteering(sid)
         if (resume) sessions.addMessage(sid, ChatMessage(role = Role.USER,
             text = RunRecovery.resolvePrompt(record.resumePrompt, settings.settings.first().resumePrompt),
-            id = if (conversation.isChat) RunRecovery.CHAT_CONTINUATION_ID_PREFIX + UUID.randomUUID() else null), turnId)
+            id = null), turnId)
         // A new run replaces any plan approval still pending on this session.
         runCatching { sessions.setPendingPlan(sid, null) }
         live.update {
@@ -683,12 +692,12 @@ class RunManager(
                     }
                 }
                 val repoMapOn = runCatching { settings.settings.first().repoMapEnabled }.getOrDefault(true)
-                val loadedConfiguration = if (conversation.isChat) com.kyrope.ahr.config.HarnessConfig() else
+                val loadedConfiguration =
                     kotlinx.coroutines.withContext(Dispatchers.IO) { mcp?.configuration(runWorkspace) ?: engine.configuration(runWorkspace) }
                 // Only the plugins and plugin tools this workspace trusts reach the run; activeTools checks servers itself.
-                val projectConfiguration = if (conversation.isChat || mcp == null) loadedConfiguration else
+                val projectConfiguration = if (mcp == null) loadedConfiguration else
                     kotlinx.coroutines.withContext(Dispatchers.IO) { mcp.approvedConfiguration(runWorkspace, loadedConfiguration) }
-                val projectToolsApproved = conversation.isChat || mcp != null
+                val projectToolsApproved = mcp != null
                 engine.run(
                     sessionId = sid,
                     turnId = turnId,
@@ -709,7 +718,7 @@ class RunManager(
                     maxContextTokens = contextLimit,
                     autoCompactTokens = { controls.flow(sid).value.autoCompactTokens
                         ?: settings.settings.first().autoCompactTokens },
-                    mode = if (conversation.isChat) AgentMode.ACT else mode,
+                    mode = mode,
                     conversation = conversation,
                     searchDepth = searchDepthOverride ?: reasoningPrefs.searchDepth,
                     chatImageFrequency = reasoningPrefs.chatImageFrequency,
@@ -717,7 +726,7 @@ class RunManager(
                     maxIterations = maxIterations,
                     // Connected MCP servers ride into this run; a failing
                     // server must never block the run itself.
-                    extraTools = if (conversation.isChat || runWorkspace is ChatWorkspaceFs) emptyList() else mcp?.activeTools(runWorkspace, loadedConfiguration, settings.settings.first().permissionMode, "$sid:$turnId").orEmpty(),
+                    extraTools = if (runWorkspace is ChatWorkspaceFs) emptyList() else mcp?.activeTools(runWorkspace, loadedConfiguration, settings.settings.first().permissionMode, "$sid:$turnId").orEmpty(),
                     projectConfiguration = projectConfiguration,
                     pluginsApproved = projectToolsApproved,
                     resolveSubagentModel = modelResolver::resolve,
@@ -987,8 +996,7 @@ class RunManager(
             is AgentEvent.QuestionNeeded -> {
                 live.update { it.copy(pendingQuestion = event.request, questionAutoAt = null) }
                 // Only Code questions continue on their own, and only when there is something to recommend.
-                if (QuestionAutoContinue.answer(event.request) != null &&
-                    !com.kyrope.ahr.data.ConversationConfig.decode(sessions.session(sessionId)?.conversationJson).isChat)
+                if (QuestionAutoContinue.answer(event.request) != null)
                     watchQuestion(sessionId, event.request)
             }
             is AgentEvent.EnvironmentNeeded -> live.update { it.copy(pendingEnvironment = event.request) }

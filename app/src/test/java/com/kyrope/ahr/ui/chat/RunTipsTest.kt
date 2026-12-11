@@ -20,32 +20,28 @@ class RunTipsTest {
     }
 
     @Test fun turningTipsOffShowsNothing() {
-        assertNull(RunTips.next(settings.copy(runTipsEnabled = false), isChat = true))
+        assertNull(RunTips.next(settings.copy(runTipsEnabled = false)))
     }
 
     @Test fun rotationVisitsEveryFittingTipBeforeRepeating() {
-        for (isChat in listOf(true, false)) {
-            val seen = mutableListOf<String>()
-            var cursor = 0
-            repeat(RunTips.all.size) {
-                val (tip, next) = RunTips.next(settings, isChat, cursor)!!
-                seen += tip.id
-                cursor = next
-            }
-            val fitting = RunTips.all.filter {
-                (it.scope == TipScope.BOTH || (it.scope == TipScope.CHAT) == isChat) && it.relevant(settings)
-            }.map { it.id }
-            assertEquals(fitting.toSet(), seen.toSet())
-            assertEquals(fitting, seen.take(fitting.size))
+        val seen = mutableListOf<String>()
+        var cursor = 0
+        repeat(RunTips.all.size) {
+            val (tip, next) = RunTips.next(settings, cursor)!!
+            seen += tip.id
+            cursor = next
         }
+        val fitting = RunTips.all.filter { it.relevant(settings) }.map { it.id }
+        assertEquals(fitting.toSet(), seen.toSet())
+        assertEquals(fitting, seen.take(fitting.size))
     }
 
-    @Test fun chatAndCodeOnlyTipsStayInTheirSection() {
-        val chatTips = generateSequence(0 to "") { (cursor, _) ->
-            RunTips.next(settings, isChat = true, cursor)?.let { (tip, next) -> next to tip.id }
-        }.drop(1).take(RunTips.all.size).map { it.second }.toSet()
-        assertTrue("permissions" !in chatTips && "plan" !in chatTips)
-        assertTrue("chat_agents" in chatTips)
+    @Test fun everyTipIsEligibleInTheUnifiedMode() {
+        val seen = generateSequence(0) { cursor ->
+            RunTips.next(settings, cursor)?.second
+        }.take(RunTips.all.size).map { RunTips.next(settings, it)?.first }.mapNotNull { it?.id }.toSet()
+        assertTrue("permissions" in seen && "plan" in seen)
+        assertTrue("chat_agents" in seen)
     }
 
     @Test fun tipsForThingsAlreadyOnAreSkipped() {
@@ -56,9 +52,9 @@ class RunTipsTest {
     }
 
     @Test fun cursorWrapsAround() {
-        val (_, next) = RunTips.next(settings, isChat = false, RunTips.all.size - 1)!!
+        val (_, next) = RunTips.next(settings, RunTips.all.size - 1)!!
         assertTrue(next in 0 until RunTips.all.size)
-        assertNotEquals(null, RunTips.next(settings, isChat = false, -7))
+        assertNotEquals(null, RunTips.next(settings, -7))
     }
 
     @Test fun settingsLinksOpenThePageAndControl() {

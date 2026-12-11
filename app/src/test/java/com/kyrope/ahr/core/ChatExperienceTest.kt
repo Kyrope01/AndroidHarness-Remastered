@@ -4,55 +4,6 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ChatExperienceTest {
-    @Test fun ordinaryChatAndCodeQuestionsDoNotOfferHandoff() {
-        for (text in listOf("Help me brainstorm an idea", "Explain this Kotlin function", "What does Continue in Code mean?", "Don't continue in Code")) {
-            assertFalse(text, ChatExperience.offersCode(listOf(ChatMessage(Role.USER, text))))
-        }
-    }
-
-    @Test fun explicitRequestsAndSuccessfulAssistantOffersAreConditionalOnLatestTurn() {
-        assertTrue(ChatExperience.offersCode(listOf(ChatMessage(Role.USER, "Please continue in Code"))))
-        assertTrue(ChatExperience.offersCode(listOf(ChatMessage(Role.USER, "Can we switch to Code?"))))
-        val turn = listOf(ChatMessage(Role.USER, "Apply this to my project"),
-            ChatMessage(Role.ASSISTANT, toolCalls = listOf(ToolCallData("offer", "offer_code_handoff", "{}"))),
-            ChatMessage(Role.TOOL, "Offered", toolCallId = "offer", toolName = "offer_code_handoff"))
-        assertTrue(ChatExperience.offersCode(turn))
-        assertFalse(ChatExperience.offersCode(turn.dropLast(1)))
-        assertFalse(ChatExperience.offersCode(turn.dropLast(1) + turn.last().copy(isError = true)))
-        assertFalse(ChatExperience.offersCode(turn + ChatMessage(Role.USER, "Just explain the idea for now")))
-    }
-
-    @Test fun cardCopyComesOnlyFromASuccessfulOfferInTheCurrentTurn() {
-        val turn = listOf(ChatMessage(Role.USER, "Build this in my project"),
-            ChatMessage(Role.ASSISTANT, toolCalls = listOf(ToolCallData("card", "offer_code_handoff",
-                """{"title":"Build your reading tracker","reason":"Create the screens and connect local storage."}"""))),
-            ChatMessage(Role.TOOL, "Offered", toolCallId = "card", toolName = "offer_code_handoff"))
-        assertEquals(ChatExperience.CodeHandoffOffer("Build your reading tracker", "Create the screens and connect local storage."), ChatExperience.codeHandoffOffer(turn))
-        assertNull(ChatExperience.codeHandoffOffer(turn.dropLast(1)))
-        assertNull(ChatExperience.codeHandoffOffer(turn.dropLast(1) + turn.last().copy(isError = true)))
-        assertNull(ChatExperience.codeHandoffOffer(turn + ChatMessage(Role.USER, "Just explain it")))
-        assertEquals(ChatExperience.CodeHandoffOffer(), ChatExperience.codeHandoffOffer(turn + ChatMessage(Role.USER, "Switch to Code")))
-    }
-
-    @Test fun oldAndMalformedOffersUseFallbackCopyWithoutLeakingArguments() {
-        fun offer(args: String) = ChatExperience.codeHandoffOffer(listOf(ChatMessage(Role.USER, "Apply this"),
-            ChatMessage(Role.ASSISTANT, toolCalls = listOf(ToolCallData("card", "offer_code_handoff", args))),
-            ChatMessage(Role.TOOL, "Offered", toolCallId = "card")))
-        assertEquals(ChatExperience.CodeHandoffOffer(), offer("{}"))
-        assertEquals(ChatExperience.CodeHandoffOffer(), offer("not json"))
-        assertEquals(ChatExperience.CodeHandoffOffer(), offer("""{"title":false,"reason":4}"""))
-        assertEquals(ChatExperience.CodeHandoffOffer("A useful title", "A short reason"), offer("""{"title":"  A   useful title  ","reason":"A  short reason"}"""))
-        assertEquals(80, offer("""{"title":"${"x".repeat(200)}"}""")?.title?.length)
-    }
-
-    @Test fun chatPromptUsesTheLocalCalendarDateAcrossTimezoneBoundaries() {
-        val instant = java.time.Instant.parse("2026-10-21T20:00:00Z")
-        val india = ChatExperience.systemPrompt(instant.atZone(java.time.ZoneId.of("Asia/Kolkata")))
-        val utc = ChatExperience.systemPrompt(instant.atZone(java.time.ZoneId.of("UTC")))
-        assertTrue(india.contains("Current local date: 2026-10-22 (Asia/Kolkata)"))
-        assertTrue(utc.contains("Current local date: 2026-10-21 (UTC)"))
-    }
-
     @Test fun titlesUseTheUsersWordsWithoutAttachmentBodies() {
         assertEquals("Help me brainstorm an idea", ChatExperience.title("  Help me\nbrainstorm an idea  "))
         assertEquals("Review this", ChatExperience.title("Review this\n\n[Attached file: notes.txt (text/plain, 12 B)]\n```\nprivate text\n```"))
@@ -80,7 +31,7 @@ class ChatExperienceTest {
         val always = ChatExperience.imageFrequencyPrompt(com.kyrope.ahr.data.ImageFrequency.ALWAYS)
         assertTrue(always.contains("first answer in a chat must have one"))
         assertTrue(always.contains("images=true"))
-        assertFalse(ChatExperience.SYSTEM_PROMPT.contains("skip decorative pictures"))
+        assertFalse(ChatExperience.imageToolGuide.contains("skip decorative pictures"))
     }
 
     @Test fun imageFrequencyPromptStatesTheChatSetting() {

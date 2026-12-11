@@ -117,9 +117,11 @@ data class MessageFtsEntity(
 data class ProjectEntity(
     @PrimaryKey val id: String,
     val name: String,
-    val kind: String, // "APP", "SAF", "SHELL" or "SSH"
+    val kind: String, // "APP", "SAF", "SHELL", "SSH" or "CHAT" (per-chat private workspace)
     val uri: String?,
     val lastUsedAt: Long,
+    /** Session that owns this workspace; set only for kind == "CHAT". Deleted with the chat. */
+    val ownerSessionId: String? = null,
 )
 
 /**
@@ -672,6 +674,12 @@ interface HarnessDao {
     @Query("SELECT * FROM projects ORDER BY lastUsedAt DESC")
     fun projectsFlow(): Flow<List<ProjectEntity>>
 
+    @Query("SELECT * FROM projects WHERE ownerSessionId = :sessionId")
+    suspend fun projectsOwnedBy(sessionId: String): List<ProjectEntity>
+
+    @Query("DELETE FROM projects WHERE id IN (:ids)")
+    suspend fun deleteProjectsById(ids: List<String>)
+
     @Query("SELECT * FROM projects WHERE id = :id")
     suspend fun project(id: String): ProjectEntity?
 
@@ -977,13 +985,25 @@ interface HarnessDao {
         ChatAnswerVersionEntity::class,
         SavedAnswerEntity::class,
     ],
-    version = 29,
+    version = 31,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun dao(): HarnessDao
 
     companion object {
+        val MIGRATION_30_31 = object : androidx.room.migration.Migration(30, 31) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                // Conversations are one unified mode now; fold the Code memory shelf into the Chat one.
+                db.execSQL("UPDATE memories SET section = 'CHAT' WHERE section = 'CODE'")
+            }
+        }
+        val MIGRATION_29_30 = object : androidx.room.migration.Migration(29, 30) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE projects ADD COLUMN ownerSessionId TEXT")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_projects_ownerSessionId ON projects(ownerSessionId)")
+            }
+        }
         val MIGRATION_28_29 = object : androidx.room.migration.Migration(28, 29) {
             override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE memories ADD COLUMN triggerOnly INTEGER NOT NULL DEFAULT 0")

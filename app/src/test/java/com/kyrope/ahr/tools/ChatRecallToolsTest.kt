@@ -3,7 +3,6 @@ package com.kyrope.ahr.tools
 import com.kyrope.ahr.core.ChatMessage
 import com.kyrope.ahr.core.Role
 import com.kyrope.ahr.data.ConversationConfig
-import com.kyrope.ahr.data.ConversationKind
 import com.kyrope.ahr.data.MessageHit
 import com.kyrope.ahr.data.db.SessionEntity
 import com.kyrope.ahr.workspace.FileFs
@@ -52,14 +51,14 @@ class ChatRecallToolsTest {
             title = "Elden Ring graphics",
             createdAt = 1,
             updatedAt = 2,
-            conversationJson = ConversationConfig.encode(ConversationConfig(kind = ConversationKind.CHAT)),
+            conversationJson = ConversationConfig.encode(ConversationConfig()),
         )
         val current = SessionEntity(
             id = "current",
             title = "Current chat",
             createdAt = 1,
             updatedAt = 3,
-            conversationJson = ConversationConfig.encode(ConversationConfig(kind = ConversationKind.CHAT)),
+            conversationJson = ConversationConfig.encode(ConversationConfig()),
         )
         val tool = RecentChatsTool(flowOf(listOf(current, chat)))
         val result = tool.execute(buildJsonObject { }, context())

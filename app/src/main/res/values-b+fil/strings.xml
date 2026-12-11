@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="wp_chat_own_title">This chat\'s workspace</string>
+    <string name="wp_chat_own_current_sub">Private folder for this chat; deleted with it</string>
+    <string name="wp_chat_own_reconnect_sub">Return to this chat\'s private workspace</string>
+    <string name="settings_resume_last_conversation">Resume last conversation</string>
+    <string name="settings_resume_last_conversation_desc">Open the chat you were last in when the app launches. Off starts a fresh chat.</string>
+    <string name="search_all_chats">Search across chats</string>
+    <string name="search_all_chats_desc">Let the assistant find and read your other chats when it needs context.</string>
     <string name="settings_group_github">"Pagsasama ng GitHub"</string>
     <string name="settings_group_special_providers">"Mga espesyal na provider"</string>
     <string name="settings_group_your_assistant">"Ang iyong katulong"</string>
@@ -86,8 +93,6 @@
     <string name="settings_search_tool_iterations_desc">"Pag-uugali ng ahente · Limitahan ang mga pag-ulit ng tool ng ahente"</string>
     <string name="settings_search_project_instructions_title">"Mga tagubilin sa proyekto (AGENTS.md)"</string>
     <string name="settings_search_project_instructions_desc">"Pag-uugali ng ahente · I-edit ang mga tagubilin sa workspace na ini-inject sa bawat pagtakbo"</string>
-    <string name="settings_search_start_code_title">"Simulan ang coding"</string>
-    <string name="settings_search_start_code_desc">"Coding · Magsimula ng bagong Code na pag-uusap o ipagpatuloy ang pinakabago"</string>
     <string name="settings_search_show_live_code_title">"Ipakita ang live na code"</string>
     <string name="settings_search_show_live_code_desc">"Chat at mga command · I-preview ang pagbuo ng code at mga pagbabago sa linya"</string>
     <string name="settings_search_repo_map_title">"Index ng code ng workspace (Repo map)"</string>
@@ -812,21 +817,6 @@
     <string name="settings_group_chat_options">"Chat"</string>
     <string name="settings_page_chat_options_title">"Mga setting ng Chat"</string>
     <string name="settings_page_chat_options_desc">"Chat mga tagubilin, mga larawan at startup"</string>
-    <string name="settings_start_screen">"Start screen"</string>
-    <string name="settings_start_code_desc">"Buksan ang Code kapag nagsimula ang app."</string>
-    <string name="settings_start_chat_desc">"Buksan ang Chat kapag nagsimula ang app."</string>
-    <string name="settings_start_last_selected">"Huling napili"</string>
-    <string name="settings_start_last_desc">"Buksan ang alinmang seksyon na huli mong ginamit."</string>
-    <string name="settings_chat_start">"Simulan ang chat"</string>
-    <string name="settings_chat_start_new">"Bagong chat"</string>
-    <string name="settings_chat_start_new_desc">"Magsimula ng bagong pag-uusap sa tuwing bubuksan mo ang Chat."</string>
-    <string name="settings_chat_start_last">"Huling chat"</string>
-    <string name="settings_chat_start_last_desc">"Ipagpatuloy ang iyong pinakabagong pag-uusap kapag binuksan mo ang Chat."</string>
-    <string name="settings_start_code">"Simulan ang coding"</string>
-    <string name="settings_start_code_new">"Bagong Code chat"</string>
-    <string name="settings_start_code_new_desc">"Magsimula ng bagong Code na pag-uusap sa tuwing bubuksan mo ang Code."</string>
-    <string name="settings_start_code_last">"Huling Code chat"</string>
-    <string name="settings_start_code_last_desc">"Ipagpatuloy ang iyong pinakabagong Code na pag-uusap kapag binuksan mo ang Code."</string>
     <string name="settings_page_memory_title">"Alaala"</string>
     <string name="settings_page_memory_desc">"Suriin at pamahalaan kung ano ang naaalala ng katulong"</string>
     <string name="settings_page_coding_title">"Pag-coding"</string>
@@ -943,10 +933,6 @@
     <string name="memory_section_label">"Seksyon ng memorya"</string>
     <string name="memory_chat_enabled">"Chat memory"</string>
     <string name="memory_chat_enabled_desc">"Gamitin at i-save ang mga alaala sa Chat."</string>
-    <string name="memory_code_enabled">"Code memory"</string>
-    <string name="memory_code_enabled_desc">"Gamitin at i-save ang mga alaala at tala ng proyekto sa Code."</string>
-    <string name="memory_chat_cross">"Hayaang maghanap ang Chat ng mga alaala ng Code"</string>
-    <string name="memory_code_cross">"Hayaang maghanap ang Code ng mga alaala ng Chat"</string>
     <string name="memory_cross_desc">"Maaaring maghanap ang katulong ng mga nauugnay na katotohanan mula sa kabilang seksyon kung kinakailangan."</string>
     <string name="memory_shared_explanation">"Ang mga kasalukuyang alaala ay Ibinahagi. Maaari mong ilipat ang bawat isa sa Chat o Code kapag ine-edit ito."</string>
     <string name="memory_entry_unlimited">"Walang limitasyong memory entry"</string>
@@ -1031,10 +1017,6 @@
         <item quantity="one">"Iminumungkahi ng serbisyo na subukan muli sa loob ng humigit-kumulang %1$d minuto."</item>
         <item quantity="other">"Iminumungkahi ng serbisyo na subukan muli sa loob ng humigit-kumulang %1$d minuto."</item>
     </plurals>
-    <string name="chat_search_code_chats">"Payagan ang Chat na maghanap sa mga Code chat"</string>
-    <string name="chat_search_code_chats_desc">"Hanapin at basahin ang mga dating Code na usapan sa iyong mga proyekto kapag nagtanong ka tungkol sa mga ito. Nananatiling mahahanap ang kasaysayan ng Chat kapag patay ito."</string>
-    <string name="code_search_chat_chats">"Payagan ang Code na maghanap sa mga Chat na usapan"</string>
-    <string name="code_search_chat_chats_desc">"Hanapin at basahin ang mga dating Chat na usapan kapag nagtanong ka tungkol sa mga ito. Nananatiling mahahanap ang kasaysayan ng Code kapag patay ito."</string>
     <string name="chat_history_matches">"Mga dating usapan"</string>
     <string name="chat_history_kind_chat">"Chat"</string>
     <string name="chat_history_kind_code">"Code"</string>
@@ -1354,4 +1336,25 @@
     <string name="goal_set">"Naitakda ang layunin. Magpapatuloy ang agent hanggang may pagsusuring magsabing tapos na, hanggang %1$d turno. I-tap ang bar ng layunin sa itaas ng kahon ng mensahe para sundan ito."</string>
     <string name="goal_cleared">"Naalis ang layunin."</string>
     <string name="goal_none">"Walang layunin sa chat na ito. I-type ang /goal at kung ano ang tapos, hal. /goal pumasa lahat ng test."</string>
+    <!-- Fallback to English until translations land; keeps locale coverage complete. -->
+    <string name="settings_page_chat_sync_title">Chat Sync</string>
+    <string name="settings_page_chat_sync_desc">Keep chats in sync across your devices</string>
+    <string name="chat_sync_note">Chats stay on the phone like always. Sync adds copies in a private group only your devices can read.</string>
+    <string name="chat_sync_unconfigured">This build has no chat sync backend. Add FIREBASE_WEB_API_KEY and FIREBASE_PROJECT_ID to local.properties and rebuild.</string>
+    <string name="chat_sync_on">Sync on</string>
+    <string name="chat_sync_off">Sync off</string>
+    <string name="chat_sync_start">Link this device</string>
+    <string name="chat_sync_now">Sync now</string>
+    <string name="chat_sync_syncing">Syncing…</string>
+    <string name="chat_sync_share_code">Enter this code on the other device, then this phone starts syncing:</string>
+    <string name="chat_sync_code_expires">Code: %1$s (expires in 15 minutes, single use)</string>
+    <string name="chat_sync_code_expired">That link code has expired.</string>
+    <string name="chat_sync_linked_body">This device is linked. Add another device with a code, or sync now.</string>
+    <string name="chat_sync_add_device">Link another device</string>
+    <string name="chat_sync_new_code">Make a new code</string>
+    <string name="chat_sync_code">Link code: %1$s</string>
+    <string name="chat_sync_off_title">Turn chat sync off?</string>
+    <string name="chat_sync_off_body">This phone stops taking part in the group. Chats on it are not deleted, and it stops syncing with the others.</string>
+    <string name="chat_sync_result">%1$d uploaded, %2$d merged from your devices</string>
+    <string name="chat_sync_error">Chat sync: %1$s</string>
 </resources>
