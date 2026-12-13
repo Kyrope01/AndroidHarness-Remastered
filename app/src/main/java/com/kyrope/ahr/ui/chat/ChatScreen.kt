@@ -23,7 +23,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import com.kyrope.ahr.data.AppSettings
 import com.kyrope.ahr.data.SteeringMode
-import com.kyrope.ahr.ui.chat.components.RunTipHost
 import com.kyrope.ahr.ui.settings.settingsTarget
 import com.kyrope.ahr.data.audio.TtsError
 import com.kyrope.ahr.data.audio.TtsPhase
@@ -83,6 +82,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.ForkRight
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.StopCircle
@@ -92,6 +92,7 @@ import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -162,10 +163,8 @@ import com.kyrope.ahr.ui.chat.components.SkillUsedBadge
 import com.kyrope.ahr.ui.chat.components.SlashSuggestions
 import com.kyrope.ahr.ui.chat.components.SubagentCard
 import com.kyrope.ahr.ui.chat.components.SubagentPagerCard
-import com.kyrope.ahr.ui.chat.components.ThinkingBlock
 import com.kyrope.ahr.ui.chat.components.ToolCallCard
 import com.kyrope.ahr.ui.chat.components.ToolGroupCard
-import com.kyrope.ahr.ui.chat.components.TurnActivityCard
 import com.kyrope.ahr.ui.chat.components.UserBubble
 import com.kyrope.ahr.ui.chat.components.WebPreviewSheet
 import com.kyrope.ahr.browser.BrowserToolActivity
@@ -210,16 +209,10 @@ fun ChatScreen(
     onNavigateToMessage: (String, String?) -> Unit = { sid, _ -> onNavigateToSession(sid) },
 ) {
     ChatAppearance {
-        // Start from the canvas the previous screen was showing; the bare default would paint
-        // one frame without it while the settings flow catches up.
-        val appearance by viewModel.container.settings.settings.collectAsStateWithLifecycle(initialValue = remember {
-            AppSettings(harnessCanvas = com.kyrope.ahr.ui.theme.HarnessCanvasMemory.settings ?: com.kyrope.ahr.data.HarnessCanvasSettings())
-        })
-        val conversation by viewModel.state.collectAsStateWithLifecycle()
-        com.kyrope.ahr.ui.theme.HarnessCanvasBackdrop(appearance.harnessCanvas, Modifier.fillMaxSize()) {
+        // Conduit uses an opaque monochrome page. The former wallpaper canvas stays
+        // persisted for compatibility, but it no longer alters the remastered UI.
         ChatScreenContent(viewModel, onOpenDrawer, onOpenFile, onNewChat, onOpenTerminal,
             onOpenFiles, onOpenSubagent, onOpenSettings, onNavigateToSession, searchMessageId, onNavigateToMessage)
-        }
     }
 }
 
@@ -246,12 +239,6 @@ private fun ChatScreenContent(
             .map { list -> list.associate { it.id to (it.status to it.output) } }.distinctUntilChanged() }
             ?: kotlinx.coroutines.flow.flowOf(emptyMap())
     }.collectAsStateWithLifecycle(initialValue = emptyMap())
-    // A turn's subagents settle into one card once every one of them has stopped; the floating popup covers them until then.
-    val finishedSubagentsByTurn by remember(state.sessionId) {
-        state.sessionId?.let { sid -> viewModel.container.runManager.subagents.forSession(sid)
-            .map { list -> list.groupBy { it.turnId }.filterValues { runs -> runs.none { it.status.active } } }.distinctUntilChanged() }
-            ?: kotlinx.coroutines.flow.flowOf(emptyMap())
-    }.collectAsStateWithLifecycle(initialValue = emptyMap())
     val globalSettings by viewModel.container.settings.settings.collectAsStateWithLifecycle(initialValue = AppSettings())
     val savedAnswerIds by remember(state.sessionId) {
         state.sessionId?.let { viewModel.container.sessions.savedAnswerIds(it) } ?: kotlinx.coroutines.flow.flowOf(emptySet())
@@ -276,12 +263,10 @@ private fun ChatScreenContent(
     }
     // The new-chat screen offers the user's workspaces; picking one connects this chat to it.
     val startWorkspaces by remember { viewModel.workspaces }.collectAsStateWithLifecycle(initialValue = emptyList())
-    val startProject by remember(state.sessionId) { viewModel.container.workspace.workProjectForChat(state.sessionId) }
-        .collectAsStateWithLifecycle(initialValue = null)
     val startSelection by remember(state.sessionId) { viewModel.container.workspace.selectionForChat(state.sessionId) }
         .collectAsStateWithLifecycle(initialValue = null)
     val showCodeWorkspacePicker = conversationStart && startWorkspaces.isNotEmpty() &&
-        startProject == null && (startSelection?.grants?.size ?: 1) <= 1
+        (startSelection?.grants?.size ?: 1) <= 1
     val effectiveImageFrequency = com.kyrope.ahr.core.ChatExperience
         .effectiveImageFrequency(state.conversation.imageFrequency, globalSettings.chatImageFrequency)
     val ttsState by viewModel.container.tts.state.collectAsStateWithLifecycle()
@@ -406,7 +391,7 @@ private fun ChatScreenContent(
                 if (saved.targetSessionId == null) createdScheduleIds = createdScheduleIds + saved.id
             })
     }
-    if (showScheduledList) androidx.compose.material3.ModalBottomSheet(
+    if (showScheduledList) androidx.compose.material3.ModalBottomSheet(shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null,
         onDismissRequest = { showScheduledList = false },
         sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Text(uiContext.getString(R.string.ui_scheduled_messages), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
@@ -547,6 +532,8 @@ private fun ChatScreenContent(
     // Set while the retry choice (same model or another) is open; runs the chosen retry.
     var retryRequest by remember { mutableStateOf<((com.kyrope.ahr.data.ModelShortcut?) -> Unit)?>(null) }
     var confirmingEdit by remember { mutableStateOf<Pair<ChatMessage, String>?>(null) }
+    var deletingMessage by remember { mutableStateOf<ChatMessage?>(null) }
+    var revertDeletedFiles by remember { mutableStateOf(false) }
     var showUndoDialog by remember { mutableStateOf(false) }
     // Chosen checkpoint awaiting confirmation with a per-file preview.
     var confirmRewindTurn by remember { mutableStateOf<String?>(null) }
@@ -617,25 +604,8 @@ private fun ChatScreenContent(
     var findPosition by remember(state.sessionId) { mutableStateOf(0) }
     var findTargetId by remember(state.sessionId) { mutableStateOf<String?>(null) }
     val activeFindId = if (findOpen) findTargetId else searchMessageId
-    // An answer the model pulls back to do more research stays on screen,
-    // dimmed, until the new answer starts streaming over it. Without this the
-    // reply vanished mid-read and the turn looked cut off.
-    var withdrawnDraft by remember(state.sessionId, state.currentTurnId) { mutableStateOf<String?>(null) }
-    val lastLiveText = remember(state.sessionId, state.currentTurnId) { arrayOf("") }
-    val liveChatText = if (state.busy) state.streamingText.orEmpty() else ""
-    val turnHasFinalAnswer = state.currentTurnId != null && state.messages.any {
-        it.turnId == state.currentTurnId && it.role == Role.ASSISTANT && it.toolCalls.isEmpty() && it.text.isNotBlank()
-    }
-    SideEffect {
-        if (liveChatText.isNotBlank()) {
-            lastLiveText[0] = liveChatText
-            if (withdrawnDraft != null) withdrawnDraft = null
-        } else if (lastLiveText[0].isNotBlank()) {
-            if (state.busy && !turnHasFinalAnswer && lastLiveText[0].length >= KEEP_DRAFT_MIN_CHARS) withdrawnDraft = lastLiveText[0]
-            lastLiveText[0] = ""
-        }
-        if (withdrawnDraft != null && (!state.busy || turnHasFinalAnswer)) withdrawnDraft = null
-    }
+    // The model pulling an answer back to research further no longer parks a
+    // dimmed copy of it in the transcript: the words stay where they were written.
     // A real drag pauses following until the reader returns to the bottom.
     var pinnedToBottom by remember(state.sessionId) { mutableStateOf(false) }
     var returnToQuestion by remember(state.sessionId) { mutableStateOf(true) }
@@ -1016,6 +986,41 @@ private fun ChatScreenContent(
                         confirmRewindTurn = msg.turnId
                     }) { Text(uiContext.getString(R.string.ui_undo_file_changes_165)) }
                     TextButton(onClick = { actionsMessage = null }) { Text(uiContext.getString(R.string.settings_action_close)) }
+                }
+            },
+        )
+    }
+
+    deletingMessage?.let { msg ->
+        val hasFileChanges = msg.turnId != null && msg.turnId in state.turnsWithCheckpoints
+        AlertDialog(
+            onDismissRequest = { deletingMessage = null; revertDeletedFiles = false },
+            title = { Text(uiContext.getString(R.string.ui_delete_message_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(uiContext.getString(R.string.ui_delete_message_confirm))
+                    if (hasFileChanges) {
+                        Row(
+                            Modifier.fillMaxWidth().clickable { revertDeletedFiles = !revertDeletedFiles },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Checkbox(checked = revertDeletedFiles, onCheckedChange = { revertDeletedFiles = it })
+                            Text(uiContext.getString(R.string.ui_delete_message_revert_files))
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val revert = revertDeletedFiles
+                    deletingMessage = null
+                    revertDeletedFiles = false
+                    viewModel.deleteMessageAndResponse(msg, revert)
+                }) { Text(uiContext.getString(R.string.settings_action_delete)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { deletingMessage = null; revertDeletedFiles = false }) {
+                    Text(uiContext.getString(R.string.settings_action_cancel))
                 }
             },
         )
@@ -1582,7 +1587,9 @@ private fun ChatScreenContent(
                 },
                 modelScopeLabel = if (state.sameModelAcrossChats) null else uiContext.getString(R.string.ui_this_chat),
                 searchDepth = state.searchDepth,
+                customSearchCount = state.customSearchCount,
                 onSetSearchDepth = viewModel::setSearchDepth,
+                onSetCustomSearchCount = viewModel::setCustomSearchCount,
                 mode = state.mode,
                 dualPlanning = state.dualPlanning,
                 thinkingLevel = thinking?.level ?: state.thinkingLevel,
@@ -1613,7 +1620,6 @@ private fun ChatScreenContent(
                 chatArchived = state.sessionId in globalSettings.archivedSessions,
                 onToggleChatPin = state.sessionId?.let { sid -> {
                     scope.launch { viewModel.container.settings.setPinned(sid, sid !in globalSettings.pinnedSessions) }
-                    Unit
                 } },
                 onToggleChatArchive = state.sessionId?.let { sid -> {
                     scope.launch {
@@ -1625,7 +1631,6 @@ private fun ChatScreenContent(
                         )
                         if (result == SnackbarResult.ActionPerformed) viewModel.container.settings.setArchived(sid, wasArchived)
                     }
-                    Unit
                 } },
                 onOpenUndo = { showUndoDialog = true },
                 onOpenFiles = onOpenFiles,
@@ -1685,23 +1690,6 @@ private fun ChatScreenContent(
                     .fillMaxSize()
                     .imePadding(),
             ) {
-                val toolResults = remember(state.messages, subagentResults) {
-                    val map = HashMap<String, ChatMessage>(state.messages.size)
-                    for (m in state.messages) {
-                        if (m.role == Role.TOOL && !m.toolCallId.isNullOrEmpty()) {
-                            map[m.toolCallId] = m
-                        }
-                    }
-                    subagentResults.forEach { (id, outcome) ->
-                        if (outcome.first.active) map.remove(id)
-                        else map[id] = ChatMessage(role = Role.TOOL, toolCallId = id, toolName = "task",
-                            text = outcome.second, isError = outcome.first != com.kyrope.ahr.agent.SubagentStatus.COMPLETED)
-                    }
-                    map
-                }
-                val runningIds = remember(state.runningCalls, subagentResults) {
-                    state.runningCalls.map { it.id }.toSet() + subagentResults.filterValues { it.first.active }.keys
-                }
                 val committedCallIds = remember(state.messages, state.currentTurnId) {
                     state.messages.filter { it.turnId == state.currentTurnId }.flatMap { it.toolCalls }.map { it.id }.toSet()
                 }
@@ -1716,37 +1704,6 @@ private fun ChatScreenContent(
                     }
                     map
                 }
-                val turnFirstUserTimes = remember(state.messages) {
-                    val map = HashMap<String, Long>()
-                    for (m in state.messages) {
-                        if (m.role == Role.USER && m.turnId != null && !map.containsKey(m.turnId)) {
-                            map[m.turnId] = m.createdAt
-                        }
-                    }
-                    map
-                }
-                // Every model that answered in a turn, in order, so a fallback mid-turn shows both.
-                val turnModels by remember { derivedStateOf {
-                    state.messages.filter { it.turnId != null && it.role == Role.ASSISTANT }
-                        .groupBy { it.turnId!! }
-                        .mapValues { (_, messages) -> messages.mapNotNull { m ->
-                            m.generation.model?.let { com.kyrope.ahr.core.ChatExperience.modelLabel(it) ?: it }
-                        }.distinct() }
-                } }
-                val turnSpeeds by remember { derivedStateOf {
-                    state.messages.filter { it.turnId != null }
-                        .groupBy { it.turnId!! }
-                        .mapValues { (_, messages) -> turnTokensPerSecond(messages) }
-                } }
-                // derivedStateOf, not remember: the streaming tick republishes the
-                // whole state ~60x/s while messages is unchanged, and remember's key
-                // is only consulted on recomposition. Reading lazily means this fold
-                // over every message runs when a row actually asks for it.
-                val turnActivities by remember { derivedStateOf { completedTurnActivities(state.messages) } }
-                // Code feed: runs of read-only steps fold into one explore card while a turn works.
-                val codePlan by remember { derivedStateOf {
-                    com.kyrope.ahr.agent.CodeActivityGroups.Plan.EMPTY
-                } }
                 val chatTurns by remember { derivedStateOf {
                     state.messages.groupBy { it.turnId }
                 } }
@@ -1760,10 +1717,6 @@ private fun ChatScreenContent(
                             com.kyrope.ahr.core.ChatHistoryPresentation.fallback(messages, answer)
                         }
                         .filterValues { it.isNotEmpty() }
-                } }
-                val turnVerification by remember { derivedStateOf {
-                    state.messages.filter { it.turnId != null }.groupBy { it.turnId }
-                        .mapValues { (_, messages) -> com.kyrope.ahr.agent.VerificationEvidence.collect(messages) }
                 } }
                 val skillUsedByMessage by remember { derivedStateOf {
                     val map = HashMap<String, List<String>>()
@@ -1856,9 +1809,8 @@ private fun ChatScreenContent(
                                 .recordHarnessGlassScene(glassScene,
                                     fadeTop = if (floatingGlass) with(density) { padding.calculateTopPadding().toPx() } else 0f,
                                     fadeBottom = if (floatingGlass) glassComposerHeight.toFloat() else 0f)
-                                // After the viewport growth so the blur layer covers the rows under
-                                // a floating composer, and inside the glass recording so the glass
-                                // shows the same smear as the list.
+                                // After the viewport growth so the effect layer covers the rows under
+                                // a floating composer and records the same smear as the list.
                                 .motionBlur(listState)
                                 .nestedScroll(userScrollObserver),
                             contentPadding = PaddingValues(
@@ -1900,9 +1852,12 @@ private fun ChatScreenContent(
                             }
                             // One composition path keeps the disclosure and its inner scroll
                             // position intact when live activity becomes a saved message.
-                            fun chatActivityItem(activityKey: String?, messages: List<ChatMessage>, running: Boolean, committed: Boolean) {
-                                indexedItem(key = "chat-turn-$activityKey-activity", contentType = ChatListContentType.Thinking) {
+                            fun chatActivityItem(activityKey: String?, messages: List<ChatMessage>, running: Boolean, committed: Boolean,
+                                entries: List<com.kyrope.ahr.core.ChatActivityPresentation.Entry>? = null,
+                                blockKey: String = "activity") {
+                                indexedItem(key = "chat-turn-$activityKey-$blockKey", contentType = ChatListContentType.Thinking) {
                                     com.kyrope.ahr.ui.chat.components.ChatActivity(messages, live = running,
+                                        entries = entries,
                                         showThinkingMetrics = true,
                                         thinkingTiming = state.thinkingTiming.takeIf { running && !committed },
                                         reasoningTokens = state.reasoningTokens.takeIf { running && !committed },
@@ -1911,8 +1866,19 @@ private fun ChatScreenContent(
                                         onStep = rumble,
                                         runningCalls = if (running) state.runningCalls else emptyList(),
                                         streamingThinking = if (running && !committed) state.streamingThinking.orEmpty() else "",
+                                        streamingSegments = if (running && !committed) state.streamingSegments else emptyList(),
                                         writing = running && !state.streamingText.isNullOrBlank(),
                                         streamId = state.streamingMessageId ?: "live",
+                                        onOpenUrl = { url -> webPreviewUrl = url; showWebPreview = true })
+                                }
+                            }
+                            // The prose the model wrote for the user, drawn as an ordinary reply.
+                            fun chatProseItem(itemKey: String, text: String, streaming: Boolean = false) {
+                                indexedItem(key = "chat-$itemKey-prose", contentType = ChatListContentType.AssistantText) {
+                                    val shown = rememberPacedText(text, live = streaming)
+                                    com.kyrope.ahr.ui.chat.components.AssistantText(
+                                        text = com.kyrope.ahr.core.response.ChatRichResponse.normalize(shown),
+                                        streaming = streaming,
                                         onOpenUrl = { url -> webPreviewUrl = url; showWebPreview = true })
                                 }
                             }
@@ -1952,7 +1918,7 @@ private fun ChatScreenContent(
                                         onCreateAgent = { newAgentId = java.util.UUID.randomUUID().toString() },
                                         onManageAgents = { showChatAgents = true },
                                         workspaces = startWorkspaces,
-                                        selectedWorkspaceId = startProject?.id ?: startSelection?.primaryId,
+                                        selectedWorkspaceId = startSelection?.primaryId,
                                         describeWorkspace = viewModel::workspaceDescription,
                                         onSelectWorkspace = viewModel::chooseStartWorkspace,
                                         onAddWorkspace = { addingStartWorkspace = true },
@@ -2035,7 +2001,7 @@ private fun ChatScreenContent(
                                     val justSent = message.turnId == latestUserTurnId &&
                                         (message.createdAt == 0L || System.currentTimeMillis() - message.createdAt < 2_000)
                                     val rise = remember(messageKey) { androidx.compose.animation.core.Animatable(if (justSent) 0f else 1f) }
-                                    LaunchedEffect(messageKey) { rise.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.78f, stiffness = 360f)) }
+                                    LaunchedEffect(messageKey) { rise.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 1f, stiffness = 360f)) }
                                     Box(Modifier.animateItem(fadeInSpec = fastEffectsSpec(), placementSpec = null, fadeOutSpec = null).graphicsLayer {
                                         val p = rise.value
                                         translationY = (1f - p) * 72.dp.toPx()
@@ -2055,8 +2021,8 @@ private fun ChatScreenContent(
                                             slashInvokedSkillName(UserMessageContent.visibleText(message.text))?.let { skillName ->
                                                 SkillUsedBadge(skillName)
                                             }
-                                            ArtifactAttachment.fromPrompt(message.text)?.let { SkillUsedBadge(uiContext.getString(R.string.ui_concept, (it.title).toString())) }
-                                            ResponseAttachment.fromPrompt(message.text)?.let { SkillUsedBadge(uiContext.getString(R.string.ui_response, (it.title).toString())) }
+                                            ArtifactAttachment.fromPrompt(message.text)?.let { SkillUsedBadge(uiContext.getString(R.string.ui_concept, it.title)) }
+                                            ResponseAttachment.fromPrompt(message.text)?.let { SkillUsedBadge(uiContext.getString(R.string.ui_response, it.title)) }
                                             UserBubble(
                                                 visibleText,
                                                 message.images,
@@ -2065,16 +2031,35 @@ private fun ChatScreenContent(
                                                 onOpenImage = { index -> imagePreview = message.images to index },
                                                 onLongPress = { actionsMessage = message },
                                             )
-                                            // The latest question gets a visible edit button; long-press still opens every action.
+                                            // The latest question gets edit, retry, and delete actions; long-press still opens every action.
                                             AnimatedVisibility(message.turnId == latestUserTurnId && !state.busy,
                                                 enter = fadeIn(fastEffectsSpec()) + scaleIn(initialScale = 0.8f, animationSpec = fastEffectsSpec()),
                                                 exit = fadeOut(fastEffectsSpec())) {
-                                                com.kyrope.ahr.ui.common.FilledTonalIconButton(onClick = { viewModel.beginEdit(message) },
-                                                    modifier = Modifier.padding(top = 4.dp).size(34.dp),
-                                                    colors = androidx.compose.material3.IconButtonDefaults.filledTonalIconButtonColors(
+                                                Row(
+                                                    Modifier.padding(top = 4.dp),
+                                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                ) {
+                                                    val actionColors = androidx.compose.material3.IconButtonDefaults.filledTonalIconButtonColors(
                                                         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant)) {
-                                                    Icon(Icons.Outlined.Edit, uiContext.getString(R.string.settings_action_edit), Modifier.size(16.dp))
+                                                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    )
+                                                    com.kyrope.ahr.ui.common.FilledTonalIconButton(onClick = { viewModel.beginEdit(message) },
+                                                        modifier = Modifier.size(34.dp), colors = actionColors) {
+                                                        Icon(Icons.Outlined.Edit, uiContext.getString(R.string.settings_action_edit), Modifier.size(16.dp))
+                                                    }
+                                                    com.kyrope.ahr.ui.common.FilledTonalIconButton(
+                                                        onClick = { retryRequest = { model -> viewModel.retryLatestResponse(model) } },
+                                                        modifier = Modifier.size(34.dp), colors = actionColors,
+                                                    ) {
+                                                        Icon(Icons.Outlined.Refresh, uiContext.getString(R.string.ui_retry), Modifier.size(16.dp))
+                                                    }
+                                                    com.kyrope.ahr.ui.common.FilledTonalIconButton(onClick = {
+                                                        revertDeletedFiles = false
+                                                        deletingMessage = message
+                                                    }, modifier = Modifier.size(34.dp), colors = actionColors) {
+                                                        Icon(Icons.Outlined.Delete, uiContext.getString(R.string.settings_action_delete), Modifier.size(16.dp))
+                                                    }
                                                 }
                                             }
                                         }
@@ -2088,386 +2073,124 @@ private fun ChatScreenContent(
                                 val isTurnFinal = message.id == turnFinalAssistantIds[message.turnId]
                                 val isTurnRunning = state.busy && (message.turnId == state.currentTurnId ||
                                     (state.currentTurnId == null && message.turnId == state.messages.lastOrNull { it.turnId != null }?.turnId))
-                                if (true) {
-                                    val conversationTurn = message.turnId?.let { chatTurns[it] }.orEmpty().ifEmpty { listOf(message) }
-                                    val activityKey = message.turnId ?: messageKey
-                                    if (renderedChatActivities.add(activityKey)) {
-                                        chatActivityItem(activityKey, conversationTurn, isTurnRunning, chatStreamCommitted)
-                                    }
-                                    // Progress prose stays in the chronological disclosure; only the answer renders here.
-                                    val answerItemIndex = nextItemIndex
-                                    if (message.text.isNotBlank() && message.toolCalls.isEmpty() && (isTurnFinal || message.turnId == null)) indexedItem(key = "chat-$messageKey-answer", contentType = ChatListContentType.AssistantText) {
-                                        val headingAnchors = remember(message.text) { com.kyrope.ahr.ui.chat.components.HeadingAnchors() }
-                                        Column(Modifier.onGloballyPositioned { headingAnchors.root = it }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                            val replyText = remember(message.text) { com.kyrope.ahr.core.response.ChatRichResponse.normalize(message.text) }
-                                            if (!isTurnRunning) com.kyrope.ahr.ui.chat.components.AnswerOutlineButton(headingAnchors) { y ->
-                                                pinnedToBottom = false
-                                                scope.launch { listState.animateScrollToItem(answerItemIndex, (y - 12 * density.density).toInt().coerceAtLeast(0)) }
-                                            }
-                                            com.kyrope.ahr.ui.chat.components.QuoteReplySelection(onQuote = { selected ->
-                                                attachedConceptJson = null
-                                                attachedResponseJson = ResponseAttachment(uiContext.getString(R.string.chat_quoted_text), selected.take(1500)).encode()
-                                                if (selected.length > 1500) scope.launch { snackbar.showSnackbar(uiContext.getString(R.string.chat_quote_shortened)) }
-                                                quoteComposerFocus?.requestFocus()
-                                                scheduleKeyboard?.show()
-                                                pinnedToBottom = false
-                                            }) {
-                                                CompositionLocalProvider(
-                                                    com.kyrope.ahr.ui.chat.components.LocalChatImageSources provides imageSources,
-                                                    com.kyrope.ahr.ui.chat.components.LocalChatImageOpen provides { url -> viewerImageUrl = url },
-                                                    LocalChatImagesEnabled provides (effectiveImageFrequency != com.kyrope.ahr.data.ImageFrequency.NONE),
-                                                    com.kyrope.ahr.ui.chat.components.LocalHeadingAnchors provides headingAnchors,
-                                                ) {
-                                                    AssistantText(replyText, showPreviewChip = false, chatImages = responseImages,
-                                                        onFollowUp = { action ->
-                                                            attachedConceptJson = null
-                                                            attachedResponseJson = ResponseAttachment(action.title, action.context).encode()
-                                                            setComposerText(listOf(composerText.trim(), action.prompt).filter(String::isNotBlank).joinToString("\n\n"))
-                                                        }, onOpenUrl = { url -> webPreviewUrl = url; showWebPreview = true })
-                                                }
-                                            }
-                                            if (isTurnFinal && message.toolCalls.isEmpty() && !isTurnRunning) {
-                                                if (message.turnId == latestUserTurnId) {
-                                                    val followUps = message.generation.followUps
-                                                    val searched = conversationTurn.any { turnMessage -> turnMessage.toolCalls.any { it.name == "web_search" } }
-                                                    val digDeeper: (() -> Unit)? = if (searched && !state.busy) ({ viewModel.digDeeper() }) else null
-                                                    if (followUps.isNotEmpty() || digDeeper != null) {
-                                                        com.kyrope.ahr.ui.chat.components.FollowUpChips(followUps, digDeeper) { suggestion ->
-                                                            attachedConceptJson = null
-                                                            attachedResponseJson = null
-                                                            setComposerText(suggestion)
-                                                            quoteComposerFocus?.requestFocus()
-                                                            scheduleKeyboard?.show()
-                                                        }
-                                                    }
-                                                }
-                                                com.kyrope.ahr.ui.chat.components.ChatSources(conversationTurn) { url -> webPreviewUrl = url; showWebPreview = true }
-                                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                                    CopyIconButton(replyText)
-                                                    message.id?.let { id ->
-                                                        com.kyrope.ahr.ui.chat.components.SaveAnswerIconButton(
-                                                            saved = id in savedAnswerIds, onToggle = { toggleSavedAnswer(message) })
-                                                    }
-                                                    message.id?.let { id -> SpeakIconButton(
-                                                        active = ttsState.messageId == id,
-                                                        preparing = ttsState.messageId == id && ttsState.phase == TtsPhase.PREPARING,
-                                                        onClick = { viewModel.container.tts.toggle(id, replyText) }) }
-                                                    if (message.turnId != null && message.turnId == latestUserTurnId) {
-                                                        IconButton(
-                                                            onClick = { retryRequest = { model -> viewModel.regenerate(message, model) } },
-                                                            enabled = !state.busy && !state.conversationSaving,
-                                                        ) {
-                                                            Icon(Icons.Outlined.Refresh, uiContext.getString(R.string.ui_regenerate),
-                                                                Modifier.size(17.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                                                        }
-                                                    }
-                                                    ResponseActions(
-                                                        onFork = { viewModel.requestFork(message) { onNavigateToSession(it) } },
-                                                        onUndo = null,
-                                                        details = {
-                                                            message.generation.model?.let { model ->
-                                                                Text(
-                                                                    uiContext.getString(
-                                                                        R.string.chat_answered_by,
-                                                                        com.kyrope.ahr.core.ChatExperience.modelLabel(model) ?: model,
-                                                                    ),
-                                                                    style = MaterialTheme.typography.labelSmall,
-                                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                                                                )
-                                                            }
-                                                        },
-                                                    )
-                                                }
-                                                state.sessionId?.let { sid ->
-                                                    com.kyrope.ahr.ui.chat.components.ChatAnswerVersions(
-                                                        sid, state.messages, viewModel.container.sessions,
-                                                        turnId = message.turnId, readOnly = message.turnId != latestUserTurnId,
-                                                        onOpenUrl = { url -> webPreviewUrl = url; showWebPreview = true },
-                                                        enabled = message.turnId != latestUserTurnId || (!state.busy && !state.conversationSaving),
-                                                        onSelect = viewModel::selectAnswerVersion)
-                                                }
-                                                if (com.kyrope.ahr.core.ChatActivityPresentation.savedMemory(conversationTurn)) {
-                                                    com.kyrope.ahr.ui.chat.components.ChatMemoryReceipt(conversationTurn, viewModel.container, state.busy)
-                                                }
-                                                message.turnId?.let { turnHistory[it] }?.let { matches ->
-                                                    com.kyrope.ahr.ui.chat.components.ChatHistoryCards(matches, ::openHistoryMatch)
-                                                }
-                                            }
-                                        }
-                                    }
-                                    continue
-                                }
-                                val activity = turnActivities[message.turnId].orEmpty()
-                                val isSearchTurn = activeFindId != null && message.turnId == searchTurnId
-                                val hasFinishedActivity = !isTurnRunning && !isSearchTurn && activity.isNotEmpty()
-                                if (hasFinishedActivity && !isTurnFinal) continue
-                                if (!hasFinishedActivity && message.id !in codePlan.foldedThinking && (message.thinking.isNotBlank() || (message.generation.reasoningTokens ?: 0) > 0)) {
-                                    indexedItem(key = "message-$messageKey-thinking", contentType = ChatListContentType.Thinking) {
-                                        Box(Modifier.animateItem(fadeInSpec = fastEffectsSpec(), placementSpec = null, fadeOutSpec = null)) {
-                                            ThinkingBlock(message.thinking, thinkingMs = message.thinkingMs, reasoningTokens = message.generation.reasoningTokens)
+                                val conversationTurn = message.turnId?.let { chatTurns[it] }.orEmpty().ifEmpty { listOf(message) }
+                                val activityKey = message.turnId ?: messageKey
+                                // The turn reads like a conversation: the model's own words,
+                                // then the work behind them, then its words again.
+                                val roundKey = message.id ?: messageKey
+                                if (renderedChatActivities.add("$activityKey-$roundKey")) {
+                                    val roundEntries = com.kyrope.ahr.core.ChatActivityPresentation
+                                        .roundEntries(conversationTurn, state.runningCalls)[roundKey].orEmpty()
+                                    com.kyrope.ahr.core.ChatActivityPresentation.roundBlocks(roundEntries).forEachIndexed { index, block ->
+                                        when (block) {
+                                            is com.kyrope.ahr.core.ChatActivityPresentation.Block.Prose ->
+                                                chatProseItem("$roundKey-$index", block.text)
+                                            is com.kyrope.ahr.core.ChatActivityPresentation.Block.Activity ->
+                                                // A saved round is history; the work still in flight
+                                                // belongs to the live block below.
+                                                chatActivityItem(activityKey, conversationTurn, false, chatStreamCommitted,
+                                                    entries = block.entries, blockKey = "$roundKey-$index")
                                         }
                                     }
                                 }
-                                if (message.text.isNotBlank() || hasFinishedActivity) {
-                                    indexedItem(key = "message-$messageKey-text", contentType = ChatListContentType.AssistantText) {
-                                        Box(Modifier.animateItem(fadeInSpec = fastEffectsSpec(), placementSpec = null, fadeOutSpec = null)) {
-                                            Column {
-                                                val used = skillUsedByMessage[message.id].orEmpty()
-                                                if (used.isNotEmpty()) {
-                                                    Row(
-                                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                                        modifier = Modifier.padding(bottom = 4.dp),
-                                                    ) {
-                                                        used.forEach { SkillUsedBadge(it) }
-                                                    }
-                                                }
-                                                if (message.text.isNotBlank()) {
-                                                    Text("ANDROIDHARNESS", style = MaterialTheme.typography.labelSmall,
-                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                        modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
-                                                }
-                                                AssistantText(
-                                                    message.text,
-                                                    showPreviewChip = isTurnFinal && !isTurnRunning,
+                                // Progress prose stays in the chronological disclosure; only the answer renders here.
+                                val answerItemIndex = nextItemIndex
+                                if (message.text.isNotBlank() && message.toolCalls.isEmpty() && (isTurnFinal || message.turnId == null)) indexedItem(key = "chat-$messageKey-answer", contentType = ChatListContentType.AssistantText) {
+                                    val headingAnchors = remember(message.text) { com.kyrope.ahr.ui.chat.components.HeadingAnchors() }
+                                    Column(Modifier.onGloballyPositioned { headingAnchors.root = it }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        val replyText = remember(message.text) { com.kyrope.ahr.core.response.ChatRichResponse.normalize(message.text) }
+                                        if (!isTurnRunning) com.kyrope.ahr.ui.chat.components.AnswerOutlineButton(headingAnchors) { y ->
+                                            pinnedToBottom = false
+                                            scope.launch { listState.animateScrollToItem(answerItemIndex, (y - 12 * density.density).toInt().coerceAtLeast(0)) }
+                                        }
+                                        com.kyrope.ahr.ui.chat.components.QuoteReplySelection(onQuote = { selected ->
+                                            attachedConceptJson = null
+                                            attachedResponseJson = ResponseAttachment(uiContext.getString(R.string.chat_quoted_text), selected.take(1500)).encode()
+                                            if (selected.length > 1500) scope.launch { snackbar.showSnackbar(uiContext.getString(R.string.chat_quote_shortened)) }
+                                            quoteComposerFocus?.requestFocus()
+                                            scheduleKeyboard?.show()
+                                            pinnedToBottom = false
+                                        }) {
+                                            CompositionLocalProvider(
+                                                com.kyrope.ahr.ui.chat.components.LocalChatImageSources provides imageSources,
+                                                com.kyrope.ahr.ui.chat.components.LocalChatImageOpen provides { url -> viewerImageUrl = url },
+                                                LocalChatImagesEnabled provides (effectiveImageFrequency != com.kyrope.ahr.data.ImageFrequency.NONE),
+                                                com.kyrope.ahr.ui.chat.components.LocalHeadingAnchors provides headingAnchors,
+                                            ) {
+                                                AssistantText(replyText, showPreviewChip = false, chatImages = responseImages,
                                                     onFollowUp = { action ->
                                                         attachedConceptJson = null
                                                         attachedResponseJson = ResponseAttachment(action.title, action.context).encode()
-                                                        setComposerText(listOf(composerText.trim(), action.prompt).filter { it.isNotBlank() }.joinToString("\n\n"))
+                                                        setComposerText(listOf(composerText.trim(), action.prompt).filter(String::isNotBlank).joinToString("\n\n"))
+                                                    }, onOpenUrl = { url -> webPreviewUrl = url; showWebPreview = true })
+                                            }
+                                        }
+                                        if (isTurnFinal && message.toolCalls.isEmpty() && !isTurnRunning) {
+                                            if (message.turnId == latestUserTurnId) {
+                                                val followUps = message.generation.followUps
+                                                val searched = conversationTurn.any { turnMessage -> turnMessage.toolCalls.any { it.name == "web_search" } }
+                                                val digDeeper: (() -> Unit)? = if (searched && !state.busy) ({ viewModel.digDeeper() }) else null
+                                                if (followUps.isNotEmpty() || digDeeper != null) {
+                                                    com.kyrope.ahr.ui.chat.components.FollowUpChips(followUps, digDeeper) { suggestion ->
+                                                        attachedConceptJson = null
+                                                        attachedResponseJson = null
+                                                        setComposerText(suggestion)
+                                                        quoteComposerFocus?.requestFocus()
+                                                        scheduleKeyboard?.show()
+                                                    }
+                                                }
+                                            }
+                                            com.kyrope.ahr.ui.chat.components.ChatSources(conversationTurn) { url -> webPreviewUrl = url; showWebPreview = true }
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                CopyIconButton(replyText)
+                                                message.id?.let { id ->
+                                                    com.kyrope.ahr.ui.chat.components.SaveAnswerIconButton(
+                                                        saved = id in savedAnswerIds, onToggle = { toggleSavedAnswer(message) })
+                                                }
+                                                message.id?.let { id -> SpeakIconButton(
+                                                    active = ttsState.messageId == id,
+                                                    preparing = ttsState.messageId == id && ttsState.phase == TtsPhase.PREPARING,
+                                                    onClick = { viewModel.container.tts.toggle(id, replyText) }) }
+                                                if (message.turnId != null && message.turnId == latestUserTurnId) {
+                                                    IconButton(
+                                                        onClick = { retryRequest = { model -> viewModel.regenerate(message, model) } },
+                                                        enabled = !state.busy && !state.conversationSaving,
+                                                    ) {
+                                                        Icon(Icons.Outlined.Refresh, uiContext.getString(R.string.ui_regenerate),
+                                                            Modifier.size(17.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                                    }
+                                                }
+                                                ResponseActions(
+                                                    onFork = { viewModel.requestFork(message) { onNavigateToSession(it) } },
+                                                    onUndo = null,
+                                                    details = {
+                                                        message.generation.model?.let { model ->
+                                                            Text(
+                                                                uiContext.getString(
+                                                                    R.string.chat_answered_by,
+                                                                    com.kyrope.ahr.core.ChatExperience.modelLabel(model) ?: model,
+                                                                ),
+                                                                style = MaterialTheme.typography.labelSmall,
+                                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                                                            )
+                                                        }
                                                     },
-                                                    onOpenUrl = { url ->
-                                                        webPreviewUrl = url
-                                                        showWebPreview = true
-                                                    },
-                                                )
-                                                if (state.conversation.sourceChatId != null &&
-                                                    com.kyrope.ahr.data.isCodeHandoffGreeting(message.text)) {
-                                                    com.kyrope.ahr.ui.chat.components.ChatFromChatBadge(
-                                                        onClick = { state.conversation.sourceChatId?.let(onNavigateToSession) },
-                                                        modifier = Modifier.padding(top = 8.dp),
-                                                    )
-                                                }
-                                                val edits = state.fileEditsByTurn[message.turnId].orEmpty()
-                                                if (isTurnFinal && !isTurnRunning && edits.isNotEmpty()) {
-                                                    FileEditsCard(
-                                                        edits = edits,
-                                                        onOpenFile = onOpenFile,
-                                                        onReviewFile = { path -> message.turnId?.let { diffFile = it to path } },
-                                                        modifier = Modifier.padding(top = 8.dp),
-                                                    )
-                                                }
-                                                if (hasFinishedActivity) {
-                                                    val userAt = turnFirstUserTimes[message.turnId]
-                                                    Box(Modifier.padding(top = 18.dp)) {
-                                                        TurnActivityCard(
-                                                            calls = activity.flatMap { it.toolCalls }, results = toolResults,
-                                                            fileEdits = edits,
-                                                            workedLabel = userAt?.let { formatDuration((message.createdAt - it).coerceAtLeast(0)) }.orEmpty(),
-                                                            activity = activity, onOpenFile = onOpenFile, showLiveCode = state.showLiveCode,
-                                                            onWatchBrowser = ::watchBrowser, browserTargets = browserTargets,
-                                                        )
-                                                    }
-                                                }
-                                                if (isTurnFinal && !isTurnRunning &&
-                                                    (edits.isNotEmpty() || turnVerification[message.turnId].orEmpty().isNotEmpty())) {
-                                                    com.kyrope.ahr.ui.chat.components.VerificationCard(turnVerification[message.turnId].orEmpty())
-                                                }
-                                                Row(
-                                                    modifier = Modifier.fillMaxWidth(),
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                ) {
-                                                    CopyIconButton(message.text)
-                                                    message.id?.let { messageId ->
-                                                        val isThisMessage = ttsState.messageId == messageId
-                                                        SpeakIconButton(
-                                                            active = isThisMessage,
-                                                            preparing = isThisMessage && ttsState.phase == TtsPhase.PREPARING,
-                                                            onClick = {
-                                                                viewModel.container.tts.toggle(messageId, message.text)
-                                                            },
-                                                        )
-                                                    }
-                                                    ResponseActions(
-                                                        onFork = { viewModel.requestFork(message) { onNavigateToSession(it) } },
-                                                        onUndo = if (canRewind) ({ message.turnId?.let { confirmRewindTurn = it } }) else null,
-                                                        details = {
-                                                            Column {
-                                                                message.generation.model?.let { model ->
-                                                                    Text(
-                                                                        uiContext.getString(
-                                                                            R.string.chat_answered_by,
-                                                                            com.kyrope.ahr.core.ChatExperience.modelLabel(model) ?: model,
-                                                                        ),
-                                                                        style = MaterialTheme.typography.labelSmall,
-                                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                                                                    )
-                                                                }
-                                                                val duration = turnFirstUserTimes[message.turnId]?.let { message.createdAt - it }
-                                                                Text(turnPerformanceLabel(duration, turnSpeeds[message.turnId]),
-                                                                    style = MaterialTheme.typography.labelSmall,
-                                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-                                                            }
-                                                        },
-                                                    )
-                                                    if (isTurnFinal && !isTurnRunning) {
-                                                        val duration = turnFirstUserTimes[message.turnId]?.let {
-                                                            message.createdAt - it
-                                                        }
-                                                        val timestamp = message.createdAt.takeIf { it > 0 }?.let {
-                                                            android.text.format.DateFormat.getTimeFormat(toastContext)
-                                                                .format(java.util.Date(it))
-                                                        }
-                                                        val models = turnModels[message.turnId].orEmpty()
-                                                        val label = listOfNotNull(
-                                                            duration?.let { formatDuration(it.coerceAtLeast(0)) },
-                                                            timestamp,
-                                                        ).joinToString(" · ")
-                                                        if (label.isNotBlank() || models.isNotEmpty()) {
-                                                            Spacer(Modifier.weight(1f))
-                                                            // The model sits on its own quieter line, so a long id never squeezes the time.
-                                                            Column(Modifier.weight(1f, fill = false), horizontalAlignment = Alignment.End) {
-                                                                if (label.isNotBlank()) Text(
-                                                                    label,
-                                                                    style = MaterialTheme.typography.labelSmall,
-                                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                                    maxLines = 1,
-                                                                    overflow = TextOverflow.Ellipsis,
-                                                                )
-                                                                if (models.isNotEmpty()) Text(
-                                                                    models.joinToString(", "),
-                                                                    style = MaterialTheme.typography.labelSmall,
-                                                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                                                                    maxLines = 1,
-                                                                    overflow = TextOverflow.MiddleEllipsis,
-                                                                )
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                                if (isTurnFinal && !isTurnRunning) {
-                                                    CacheUsageFooter(state.turnCacheUsage[message.turnId].orEmpty(),
-                                                        speed = turnSpeeds[message.turnId])
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                                if (isTurnFinal && !isTurnRunning) message.turnId?.let { turnHistory[it] }?.let { matches ->
-                                    indexedItem(key = "message-$messageKey-history", contentType = ChatListContentType.History) {
-                                        com.kyrope.ahr.ui.chat.components.ChatHistoryCards(matches, ::openHistoryMatch)
-                                    }
-                                }
-                                if (isTurnFinal && !isTurnRunning) message.turnId?.let { finishedSubagentsByTurn[it] }?.let { runs ->
-                                    indexedItem(key = "message-$messageKey-subagent-tree", contentType = ChatListContentType.Subagents) {
-                                        Box(Modifier.animateItem(fadeInSpec = fastEffectsSpec(), placementSpec = null, fadeOutSpec = null)) {
-                                            com.kyrope.ahr.ui.chat.components.SubagentTreeCard(runs, onOpenSubagent)
-                                        }
-                                    }
-                                }
-                                if (isTurnRunning || isSearchTurn) {
-                                    val taskCalls = message.toolCalls.filter { it.name == "task" && (isSearchTurn || it.id !in subagentResults) }
-                                    val otherCalls = message.toolCalls.filter { it.name != "task" }
-                                    if (taskCalls.size >= 2) {
-                                        indexedItem(key = "message-$messageKey-subagents", contentType = ChatListContentType.Subagents) {
-                                            Box(Modifier.animateItem(fadeInSpec = fastEffectsSpec(), placementSpec = null, fadeOutSpec = null)) {
-                                                SubagentPagerCard(
-                                                    calls = taskCalls,
-                                                    results = toolResults,
-                                                    runningIds = runningIds,
-                                                    subagentSteps = state.subagentSteps,
-                                                    onOpen = onOpenSubagent,
                                                 )
                                             }
-                                        }
-                                    } else if (taskCalls.size == 1) {
-                                        val call = taskCalls[0]
-                                        indexedItem(key = "message-$messageKey-subagent-${call.id}", contentType = ChatListContentType.Subagent) {
-                                            Box(Modifier.animateItem(fadeInSpec = fastEffectsSpec(), placementSpec = null, fadeOutSpec = null)) {
-                                                SubagentCard(
-                                                    call = call,
-                                                    steps = state.subagentSteps[call.id].orEmpty(),
-                                                    result = toolResults[call.id],
-                                                    running = call.id in runningIds,
-                                                    onOpenFile = onOpenFile,
-                                                    onOpenFull = { onOpenSubagent(call.id) },
-                                                )
+                                            state.sessionId?.let { sid ->
+                                                com.kyrope.ahr.ui.chat.components.ChatAnswerVersions(
+                                                    sid, state.messages, viewModel.container.sessions,
+                                                    turnId = message.turnId, readOnly = message.turnId != latestUserTurnId,
+                                                    onOpenUrl = { url -> webPreviewUrl = url; showWebPreview = true },
+                                                    enabled = message.turnId != latestUserTurnId || (!state.busy && !state.conversationSaving),
+                                                    onSelect = viewModel::selectAnswerVersion)
                                             }
-                                        }
-                                    }
-                                    val slots = message.id?.let { codePlan.slots[it] }
-                                    if (slots != null) {
-                                        for (slot in slots) when (slot) {
-                                            is com.kyrope.ahr.agent.CodeActivityGroups.Slot.Explore ->
-                                                indexedItem(key = "message-${slot.group.key}", contentType = ChatListContentType.Tools) {
-                                                    Box(Modifier.animateItem(fadeInSpec = fastEffectsSpec(), placementSpec = null, fadeOutSpec = null)) {
-                                                        com.kyrope.ahr.ui.chat.components.ExploreGroupCard(
-                                                            group = slot.group,
-                                                            results = toolResults,
-                                                            runningIds = runningIds,
-                                                            live = isTurnRunning,
-                                                            onOpenFile = onOpenFile,
-                                                            awaitingApprovalId = state.pendingApproval?.call?.id.takeIf { isTurnRunning },
-                                                            onWatchBrowser = ::watchBrowser,
-                                                            browserTargets = browserTargets,
-                                                        )
-                                                    }
-                                                }
-                                            is com.kyrope.ahr.agent.CodeActivityGroups.Slot.Single -> {
-                                                val call = slot.call
-                                                indexedItem(key = "message-$messageKey-tool-${call.id}", contentType = ChatListContentType.Tool) {
-                                                    Box(Modifier.animateItem(fadeInSpec = fastEffectsSpec(), placementSpec = null, fadeOutSpec = null)) {
-                                                        ToolCallCard(
-                                                            call = call,
-                                                            result = toolResults[call.id],
-                                                            running = call.id in runningIds,
-                                                            onOpenFile = onOpenFile,
-                                                            showLiveCode = state.showLiveCode,
-                                                            codeDraft = if (isTurnRunning) state.codeDrafts[call.id] else null,
-                                                            awaitingApproval = isTurnRunning && state.pendingApproval?.call?.id == call.id,
-                                                            onWatchBrowser = ::watchBrowser,
-                                                            browserTarget = browserTargets[call.id],
-                                                            packageProgress = state.packageProgress[call.id],
-                                                        )
-                                                    }
-                                                }
+                                            if (com.kyrope.ahr.core.ChatActivityPresentation.savedMemory(conversationTurn)) {
+                                                com.kyrope.ahr.ui.chat.components.ChatMemoryReceipt(conversationTurn, viewModel.container, state.busy)
                                             }
-                                        }
-                                    } else if (otherCalls.size >= 3 && otherCalls.none { BrowserToolActivity.isBrowserTool(it.name) || it.name == "pkg_install" || it.name == "android_sdk_install" || it.name == "github_create_pull_request" } && !(state.showLiveCode && otherCalls.any {
-                                            it.name in com.kyrope.ahr.agent.LiveCodePreview.tools })) {
-                                        indexedItem(key = "message-$messageKey-tools", contentType = ChatListContentType.Tools) {
-                                            Box(Modifier.animateItem(fadeInSpec = fastEffectsSpec(), placementSpec = null, fadeOutSpec = null)) {
-                                                ToolGroupCard(
-                                                    calls = otherCalls,
-                                                    results = toolResults,
-                                                    runningIds = runningIds,
-                                                    onOpenFile = onOpenFile,
-                                                    subagentSteps = state.subagentSteps,
-                                                    showLiveCode = state.showLiveCode,
-                                                    onWatchBrowser = ::watchBrowser,
-                                                    browserTargets = browserTargets,
-                                                    packageProgress = state.packageProgress,
-                                                )
-                                            }
-                                        }
-                                    } else {
-                                        for ((callIndex, call) in otherCalls.withIndex()) {
-                                            indexedItem(key = "message-$messageKey-tool-$callIndex-${call.id}", contentType = ChatListContentType.Tool) {
-                                                Box(Modifier.animateItem(fadeInSpec = fastEffectsSpec(), placementSpec = null, fadeOutSpec = null)) {
-                                                    ToolCallCard(
-                                                        call = call,
-                                                        result = toolResults[call.id],
-                                                        running = call.id in runningIds,
-                                                        onOpenFile = onOpenFile,
-                                                        showLiveCode = state.showLiveCode,
-                                                        codeDraft = if (isTurnRunning) state.codeDrafts[call.id] else null,
-                                                        awaitingApproval = isTurnRunning && state.pendingApproval?.call?.id == call.id,
-                                                        onWatchBrowser = ::watchBrowser,
-                                                        browserTarget = browserTargets[call.id],
-                                                        packageProgress = state.packageProgress[call.id],
-                                                    )
-                                                }
+                                            message.turnId?.let { turnHistory[it] }?.let { matches ->
+                                                com.kyrope.ahr.ui.chat.components.ChatHistoryCards(matches, ::openHistoryMatch)
                                             }
                                         }
                                     }
@@ -2540,8 +2263,23 @@ private fun ChatScreenContent(
                     val streamAlreadyCommitted = state.streamingMessageId != null &&
                         state.messages.any { it.id == state.streamingMessageId }
                     val liveTurn = state.currentTurnId?.let { chatTurns[it] }.orEmpty()
-                    if (state.busy && state.currentTurnId !in renderedChatActivities) {
-                        chatActivityItem(state.currentTurnId, liveTurn, running = true, committed = streamAlreadyCommitted)
+                    if (state.busy) {
+                        // The round that is still running. The rounds already committed are
+                        // drawn with their own messages above.
+                        val liveEntries = com.kyrope.ahr.core.ChatActivityPresentation.timeline(
+                            emptyList(), state.runningCalls, state.streamingThinking.orEmpty(),
+                            state.streamingMessageId ?: "live", "", state.streamingSegments)
+                        val liveBlocks = com.kyrope.ahr.core.ChatActivityPresentation.roundBlocks(liveEntries)
+                        liveBlocks.forEachIndexed { index, block ->
+                            when (block) {
+                                is com.kyrope.ahr.core.ChatActivityPresentation.Block.Prose ->
+                                    // One key per round, so the streamed words grow in place.
+                                    chatProseItem("live-$index", block.text, streaming = true)
+                                is com.kyrope.ahr.core.ChatActivityPresentation.Block.Activity ->
+                                    chatActivityItem(state.currentTurnId, liveTurn, running = true, committed = streamAlreadyCommitted,
+                                        entries = block.entries, blockKey = "live-$index")
+                            }
+                        }
                     }
 
                     if (!streamAlreadyCommitted) {
@@ -2574,15 +2312,6 @@ private fun ChatScreenContent(
                                     }
                                     }
                                 }
-                            }
-                        }
-                    }
-
-                    withdrawnDraft?.takeIf { state.streamingText.isNullOrBlank() }?.let { draft ->
-                        indexedItem(key = "chat-${state.currentTurnId}-draft", contentType = ChatListContentType.AssistantText) {
-                            Box(Modifier.animateItem(fadeInSpec = fastEffectsSpec(), placementSpec = null, fadeOutSpec = fastEffectsSpec())) {
-                                com.kyrope.ahr.ui.chat.components.WithdrawnDraft(
-                                    remember(draft) { com.kyrope.ahr.core.response.ChatRichResponse.normalize(draft) })
                             }
                         }
                     }
@@ -2664,7 +2393,7 @@ private fun ChatScreenContent(
                 // workspace file list; picking rewrites the token in place.
                 val mention = remember(composerText) { MentionToken.parse(composerText) }
                 if (mention != null && attachedSkill == null) {
-                    LaunchedEffect(mention != null) { viewModel.loadMentionFiles() }
+                    LaunchedEffect(mention.first) { viewModel.loadMentionFiles() }
                     MentionSuggestions(
                         files = state.mentionFiles,
                         query = mention.second,
@@ -2772,16 +2501,6 @@ private fun ChatScreenContent(
                         CacheUsageFooter(state.turnCacheUsage[state.currentTurnId].orEmpty(), running = true)
                     }
                 }
-                if (!suggestionsOpen) RunTipHost(
-                    busy = state.busy,
-                    settings = globalSettings,
-                    onShown = { cursor -> scope.launch { viewModel.container.settings.setRunTipCursor(cursor) } },
-                    onOpen = { tip ->
-                        tip.page?.let { viewModel.container.pendingSettingsScroll.value = settingsTarget(it, tip.anchor) }
-                        onOpenSettings()
-                    },
-                    onTurnOff = { scope.launch { viewModel.container.settings.setRunTipsEnabled(false) } },
-                )
                 state.taskControl.goal?.takeIf { !suggestionsOpen }?.let { goal ->
                     com.kyrope.ahr.ui.chat.components.GoalProgressPill(goal, running = state.busy,
                         onClick = { viewModel.openGoalSheet() }, stalled = goalStalled, onResume = { viewModel.resumeGoal() })
@@ -3273,7 +2992,6 @@ private suspend fun LazyListState.snapToEndIfDrifted(tail: Int = 0) {
 private const val FOLLOW_MIN_INTERVAL_MS = 16L
 
 /** Shorter pulled-back text is a "let me check" note that already lives in the working log. */
-private const val KEEP_DRAFT_MIN_CHARS = 200
 
 /** Floating jump-to-latest button; pulses when content landed while away. */
 @Composable
@@ -3390,14 +3108,14 @@ private fun CostDialog(
         title = { Text(uiContext.getString(R.string.ui_session_cost)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(uiContext.getString(R.string.ui_input, (formatTokenCount(state.usage.totalInput)).toString()))
-                Text(uiContext.getString(R.string.ui_output, (formatTokenCount(state.usage.totalOutput)).toString()))
+                Text(uiContext.getString(R.string.ui_input, formatTokenCount(state.usage.totalInput)))
+                Text(uiContext.getString(R.string.ui_output, formatTokenCount(state.usage.totalOutput)))
                 val hitRateStr = when {
                     state.usage.requests == 0L && state.busy -> uiContext.getString(R.string.ui_calculating)
                     state.usage.totalInput > 0 -> "${"%.1f".format(state.usage.avgCacheHitRate * 100)}%"
                     else -> "0.0%"
                 }
-                Text(uiContext.getString(R.string.ui_overall_cache_hit_rate_640, (hitRateStr).toString()))
+                Text(uiContext.getString(R.string.ui_overall_cache_hit_rate_640, hitRateStr))
                 Text(
                     uiContext.getString(R.string.ui_hit_rate_updates_after_each_completed_turn),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -3405,13 +3123,13 @@ private fun CostDialog(
                 )
                 if (state.usage.totalCacheWrite > 0) {
                     Text(
-                        uiContext.getString(R.string.ui_cache_writes, (formatTokenCount(state.usage.totalCacheWrite)).toString()),
+                        uiContext.getString(R.string.ui_cache_writes, formatTokenCount(state.usage.totalCacheWrite)),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
                 if (cost != null) {
-                    Text(uiContext.getString(R.string.ui_estimated_cost_extra72, ("%.4f".format(cost)).toString()))
+                    Text(uiContext.getString(R.string.ui_estimated_cost_extra72, String.format(java.util.Locale.US, "%.4f", cost)))
                 } else {
                     Text(uiContext.getString(R.string.ui_cost_estimate_unknown_for_this_model), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -3456,7 +3174,7 @@ private fun ChatLoadingSkeleton(modifier: Modifier = Modifier) {
             contentAlignment = Alignment.Center,
         ) {
             Surface(
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
                 color = scheme.surfaceContainerHigh,
                 border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.4f)),
             ) {

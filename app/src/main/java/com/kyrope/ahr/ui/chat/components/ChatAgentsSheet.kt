@@ -48,8 +48,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kyrope.ahr.AppContainer
 import com.kyrope.ahr.R
 import com.kyrope.ahr.data.*
-import com.kyrope.ahr.ui.chat.FileAttachments
-import com.kyrope.ahr.ui.chat.PdfTextExtractor
 import com.kyrope.ahr.ui.common.AppHeader
 import com.kyrope.ahr.ui.theme.expressiveEffectsSpec
 import com.kyrope.ahr.ui.theme.expressiveSpatialSpec
@@ -57,8 +55,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.nio.ByteBuffer
-import java.nio.charset.CodingErrorAction
 import com.kyrope.ahr.ui.common.Button
 import com.kyrope.ahr.ui.common.Checkbox
 import com.kyrope.ahr.ui.common.FilledTonalButton
@@ -89,7 +85,7 @@ internal fun agentIconLabel(key: String): String = stringResource(when (key) {
 
 @Composable
 internal fun AgentAvatar(key: String, modifier: Modifier = Modifier) {
-    Surface(modifier.size(48.dp), shape = RoundedCornerShape(18.dp),
+    Surface(modifier.size(48.dp), shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer) {
         Box(contentAlignment = Alignment.Center) {
             Crossfade(targetState = key, animationSpec = expressiveEffectsSpec(), label = "agent avatar") { iconKey ->
@@ -117,7 +113,7 @@ internal fun ChatAgentsSheet(
     var pendingDelete by remember { mutableStateOf<ChatAgentProfile?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var deleting by remember { mutableStateOf(false) }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    ModalBottomSheet(shape = com.kyrope.ahr.ui.theme.HarnessBottomSheetShape, dragHandle = null, onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().heightIn(max = 760.dp).fillMaxHeight(.92f)) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -132,7 +128,7 @@ internal fun ChatAgentsSheet(
             error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 24.dp)) }
             LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (onRegularChat != null) item(key = "regular") {
-                    Surface(onClick = onRegularChat, shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                    Surface(onClick = onRegularChat, shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
                         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             Icon(Icons.AutoMirrored.Outlined.Chat, null, Modifier.size(28.dp))
                             Column(Modifier.weight(1f)) {
@@ -158,7 +154,7 @@ internal fun ChatAgentsSheet(
                 }
                 items(settings.chatAgents.sortedByDescending { it.updatedAt }, key = { it.id }) { agent ->
                     var menu by remember { mutableStateOf(false) }
-                    Surface(shape = RoundedCornerShape(26.dp), color = MaterialTheme.colorScheme.surfaceContainer,
+                    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer,
                         modifier = Modifier.fillMaxWidth().animateItem()) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -249,46 +245,26 @@ internal fun ChatAgentEditor(container: AppContainer, initial: ChatAgentProfile,
     }
     var thinkingMenu by remember { mutableStateOf(false) }
     fun close() { if (saving || importing) return; if (profile != initial || starters != initial.starters.joinToString("\n")) discard = true else onDismiss() }
-    val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) {
+    val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isNotEmpty()) {
             importing = true; error = null
             scope.launch {
+                val imported = mutableListOf<AgentKnowledge>()
                 try {
-                    val file = withContext(Dispatchers.IO) {
-                        val resolver = context.contentResolver
-                        val name = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
-                            if (cursor.moveToFirst()) cursor.getString(0) else null
-                        }?.take(180) ?: "knowledge.txt"
-                        val mime = resolver.getType(uri)
-                        require(FileAttachments.isPdf(name, mime) || FileAttachments.isTextLike(name, mime)) { context.getString(R.string.chat_agents_file_type) }
-                        val bytes = resolver.openInputStream(uri)?.use { stream ->
-                            val out = java.io.ByteArrayOutputStream()
-                            val buffer = ByteArray(8_192)
-                            while (out.size() <= 4 * 1024 * 1024) {
-                                val count = stream.read(buffer, 0, minOf(buffer.size, 4 * 1024 * 1024 + 1 - out.size()))
-                                if (count < 0) break
-                                out.write(buffer, 0, count)
+                    uris.forEach { uri ->
+                        try {
+                            imported += withContext(Dispatchers.IO) {
+                                val resolver = context.contentResolver
+                                val name = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+                                    if (cursor.moveToFirst()) cursor.getString(0) else null
+                                }?.take(255) ?: "knowledge-file"
+                                container.agentKnowledge.import(context, uri, name, resolver.getType(uri))
                             }
-                            out.toByteArray()
-                        }
-                            ?: error(context.getString(R.string.chat_agents_file_error))
-                        require(bytes.size <= 4 * 1024 * 1024) { context.getString(R.string.chat_agents_file_large) }
-                        val text = if (FileAttachments.isPdf(name, mime)) {
-                            val result = PdfTextExtractor.extract(bytes) ?: error(context.getString(R.string.chat_agents_file_empty))
-                            require(result.pageCount <= PdfTextExtractor.MAX_PAGES && result.text.length < PdfTextExtractor.MAX_CHARS) { context.getString(R.string.chat_agents_file_large) }
-                            result.text
-                        } else Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(bytes)).toString().removePrefix("\uFEFF")
-                        require(text.isNotBlank()) { context.getString(R.string.chat_agents_file_empty) }
-                        require(text.length <= ChatAgentProfile.MAX_FILE_CHARS) { context.getString(R.string.chat_agents_file_large) }
-                        AgentKnowledge(name = name, text = text)
+                        } catch (e: CancellationException) { throw e }
+                        catch (e: Exception) { error = e.message ?: context.getString(R.string.chat_agents_file_error) }
                     }
-                    require(profile.knowledge.size < ChatAgentProfile.MAX_FILES && profile.knowledge.sumOf { it.text.length } + file.text.length <= ChatAgentProfile.MAX_KNOWLEDGE_CHARS) {
-                        context.getString(R.string.chat_agents_file_large)
-                    }
-                    profile = profile.copy(knowledge = profile.knowledge + file)
-                } catch (e: CancellationException) { throw e }
-                catch (e: Exception) { error = e.message ?: context.getString(R.string.chat_agents_file_error) }
-                finally { importing = false }
+                    if (imported.isNotEmpty()) profile = profile.copy(knowledge = profile.knowledge + imported)
+                } finally { importing = false }
             }
         }
     }
@@ -319,7 +295,17 @@ internal fun ChatAgentEditor(container: AppContainer, initial: ChatAgentProfile,
                                         val next = profile.copy(name = profile.name.trim(), thinking = thinkingLevel,
                                             customThinkingLevels = chosenLevels,
                                             starters = starters.lines().map(String::trim).filter(String::isNotBlank))
-                                        container.settings.saveChatAgent(next); onSaved()
+                                        container.settings.saveChatAgent(next)
+                                        val removedIds = initial.knowledge.map { it.id }.toSet() - next.knowledge.map { it.id }.toSet()
+                                        if (removedIds.isNotEmpty()) {
+                                            val stillReferenced = appSettings.chatAgents.asSequence()
+                                                .filter { it.id != initial.id }
+                                                .flatMap { it.knowledge.asSequence() }
+                                                .map { it.id }.toSet()
+                                            initial.knowledge.filter { it.id in removedIds && it.id !in stillReferenced }
+                                                .forEach(container.agentKnowledge::delete)
+                                        }
+                                        onSaved()
                                     } catch (e: CancellationException) { throw e }
                                     catch (e: Exception) { error = e.message }
                                     finally { saving = false }
@@ -331,7 +317,7 @@ internal fun ChatAgentEditor(container: AppContainer, initial: ChatAgentProfile,
                 Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
                     Column(Modifier.widthIn(max = 840.dp).fillMaxWidth().verticalScroll(rememberScrollState()).imePadding().padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Surface(shape = RoundedCornerShape(32.dp), color = MaterialTheme.colorScheme.primaryContainer,
+                        Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.primaryContainer,
                             modifier = Modifier.fillMaxWidth().animateContentSize(expressiveSpatialSpec())) {
                             Row(Modifier.padding(24.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                                 AgentAvatar(profile.avatar)
@@ -393,25 +379,26 @@ internal fun ChatAgentEditor(container: AppContainer, initial: ChatAgentProfile,
                         }
                         AgentEditorGroup(stringResource(R.string.chat_agents_knowledge), Icons.Outlined.MenuBook) {
                             Text(stringResource(R.string.chat_agents_knowledge_desc), style = MaterialTheme.typography.bodyMedium)
-                            Text(stringResource(R.string.chat_agents_knowledge_limit), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(stringResource(R.string.chat_agents_knowledge_unlimited), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             profile.knowledge.forEach { file ->
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                     Icon(Icons.Outlined.Description, null, Modifier.padding(end = 12.dp))
                                     Column(Modifier.weight(1f)) {
                                         Text(file.name, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleSmall)
-                                        Text(stringResource(R.string.chat_agents_file_size, file.text.length), style = MaterialTheme.typography.bodySmall)
+                                        Text(stringResource(R.string.chat_agents_file_size_bytes,
+                                            android.text.format.Formatter.formatFileSize(context, file.sizeBytes)), style = MaterialTheme.typography.bodySmall)
                                     }
                                     IconButton(onClick = { profile = profile.copy(knowledge = profile.knowledge.filterNot { it.id == file.id }) }, enabled = !saving && !importing) {
                                         Icon(Icons.Outlined.Close, stringResource(R.string.chat_agents_remove_file, file.name))
                                     }
                                 }
                             }
-                            OutlinedButton(onClick = { filePicker.launch(arrayOf("text/*", "application/pdf", "application/json")) },
-                                enabled = !saving && !importing && profile.knowledge.size < ChatAgentProfile.MAX_FILES) {
+                            OutlinedButton(onClick = { filePicker.launch(arrayOf("*/*")) }, enabled = !saving && !importing) {
                                 Icon(Icons.Outlined.Add, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
                                 Text(stringResource(if (importing) R.string.chat_agents_file_reading else R.string.chat_agents_add_file))
                             }
-                            Text(stringResource(R.string.chat_agents_knowledge_usage, profile.knowledge.size, profile.knowledge.sumOf { it.text.length }), style = MaterialTheme.typography.labelSmall)
+                            Text(stringResource(R.string.chat_agents_knowledge_usage_unlimited, profile.knowledge.size,
+                                android.text.format.Formatter.formatFileSize(context, profile.knowledge.sumOf { it.sizeBytes })), style = MaterialTheme.typography.labelSmall)
                         }
                         AgentEditorGroup(stringResource(R.string.chat_agents_tools), Icons.Outlined.Extension) {
                             Text(stringResource(R.string.chat_agents_tools_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -525,7 +512,7 @@ internal fun ChatAgentEditor(container: AppContainer, initial: ChatAgentProfile,
 @Composable
 private fun AgentEditorGroup(title: String, icon: ImageVector, initiallyOpen: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     var expanded by rememberSaveable { mutableStateOf(initiallyOpen) }
-    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
+    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = Modifier.fillMaxWidth().animateContentSize(expressiveSpatialSpec())) {
         Column {
             Row(Modifier.fillMaxWidth().clickable { expanded = !expanded }.heightIn(min = 64.dp).padding(16.dp), verticalAlignment = Alignment.CenterVertically,

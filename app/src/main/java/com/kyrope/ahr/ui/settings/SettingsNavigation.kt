@@ -25,10 +25,6 @@ internal enum class SettingsPage(
     /** False for pages that live inside a hub page (Coding) instead of the settings home. */
     val onHome: Boolean = true,
 ) {
-    LEARN(
-        R.string.learn_title, R.string.learn_description, R.string.learn_group,
-        "learn tutorial guide help study getting started how to android harness features instructions",
-    ),
     ASSISTANT(
         R.string.assistant_settings_title,
         R.string.assistant_settings_page_desc,
@@ -172,7 +168,7 @@ internal enum class SettingsPage(
         R.string.settings_page_appearance_title,
         R.string.settings_page_appearance_desc,
         R.string.settings_group_look_feel,
-        "dark light amoled system wallpaper dynamic color landscape desktop tablet layout split panes progress flat squiggly wavy animation",
+        "dark light amoled system landscape desktop tablet layout split panes progress flat squiggly wavy animation custom colors accent background surface panels text",
     ),
     PRIVACY(
         R.string.settings_page_privacy_title,
@@ -308,7 +304,6 @@ internal data class SettingsSearchEntry(
  * data and help pages, which most people open rarely.
  */
 internal val settingsHomePages = listOf(
-    SettingsPage.LEARN,
     SettingsPage.ASSISTANT,
     SettingsPage.MODELS, SettingsPage.CONNECTED_ACCOUNTS, SettingsPage.LOCAL_MODELS, SettingsPage.NINE_ROUTER,
     SettingsPage.CHAT_OPTIONS, SettingsPage.CODING, SettingsPage.MEMORY, SettingsPage.VOICE, SettingsPage.LIVE_MODE,
@@ -433,7 +428,6 @@ internal fun matchingSettingsPages(query: String, text: (Int) -> String): List<S
     matchingSettingsEntries(query, text).map { it.page }.distinct()
 
 internal fun settingsDeepLink(target: String): SettingsPage? = when (target) {
-    "learn" -> SettingsPage.LEARN
     "assistant" -> SettingsPage.ASSISTANT
     "chat-agents" -> SettingsPage.CHAT_OPTIONS
     "sync" -> SettingsPage.SYNC

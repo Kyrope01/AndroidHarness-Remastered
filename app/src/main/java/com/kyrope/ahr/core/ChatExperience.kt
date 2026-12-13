@@ -7,7 +7,7 @@ import kotlinx.serialization.json.JsonPrimitive
 /** Conversation-only capabilities and presentation decisions. Code never uses this prompt. */
 object ChatExperience {
     val tools = setOf(
-        "web_search", "web_fetch", "browser_read", "view_chat_image", "zoom_chat_image", "read_tool_output", "read_chat_text", "read_screen",
+        "web_search", "web_fetch", "browser_read", "view_chat_image", "zoom_chat_image", "read_tool_output", "read_chat_text", "read_chat_file", "read_screen",
         "search_chats", "recent_chats", "read_chat_snippet",
         "github_api", "github_search", "github_file",
         "remember", "recall",
@@ -17,14 +17,20 @@ object ChatExperience {
     )
 
 
-    fun title(text: String): String = com.kyrope.ahr.core.response.UserMessageContent.visibleText(text)
+    fun title(text: String): String = com.kyrope.ahr.core.response.ColorSpans.strip(
+        com.kyrope.ahr.core.response.UserMessageContent.visibleText(text))
         .substringBefore("[Attached file:").replace(Regex("\\s+"), " ").trim().take(72)
 
     /** Header label: Chat shows the model name without the catalog's provider prefix. */
     fun modelLabel(model: String?): String? = model?.substringAfterLast('/')?.takeIf { it.isNotBlank() }
 
     /** Chat prompt guidance for the header's research depth control. */
-    fun researchDepthPrompt(depth: com.kyrope.ahr.data.SearchDepth): String {
+    fun researchDepthPrompt(
+        depth: com.kyrope.ahr.data.SearchDepth,
+        customSearchCount: Int = com.kyrope.ahr.data.SearchDepth.CUSTOM_SEARCH_DEFAULT,
+    ): String {
+        val safeCustomCount = com.kyrope.ahr.data.SearchDepth.clampCustomCount(customSearchCount)
+        val requiredSearches = com.kyrope.ahr.data.SearchDepth.requiredCustomSearches(safeCustomCount)
         val base = when (depth) {
             com.kyrope.ahr.data.SearchDepth.OFF -> return "Web search is Off. The web_search tool is disabled. Do not search the web or use page-reading tools to run searches. You may still read links and use the other available tools. Answer from the conversation, your knowledge, and any pages you read; be clear when current information cannot be verified."
             com.kyrope.ahr.data.SearchDepth.INSTANT ->
@@ -37,6 +43,8 @@ object ChatExperience {
                 "The user chose Deep research: plan queries across different angles, keep searching until the 50-source budget is used or further searches return no new sources, and read the strongest pages with web_fetch before answering. Do not stop early just because the first results look sufficient, and do not answer from snippets alone."
             com.kyrope.ahr.data.SearchDepth.MAX_RESEARCH ->
                 "The user chose Max research: research exhaustively across queries and angles, keep searching until the 100-source budget is used or further searches return no new sources, and read the strongest pages with web_fetch before answering. Do not stop early just because the first results look sufficient, and do not answer from snippets alone."
+            com.kyrope.ahr.data.SearchDepth.CUSTOM ->
+                "The user chose Custom web research: you must perform $requiredSearches searches this turn. That is the exact required number, not a percentage. Plan distinct queries across relevant angles, perform all $requiredSearches web_search calls before answering, and use the strongest results you find."
         }
         val reading = " web_search reads the top result pages at the same time and returns their passages that best match the query; " +
             "those pages count as read. Answer from the passages when they cover the question, and do not fetch a page it already read. " +
@@ -54,7 +62,9 @@ object ChatExperience {
                 "disagreements they revealed, and batch those follow-up searches together too. " +
                 "When web_search reports that most results were already returned earlier this turn, that angle is covered: " +
                 "try a genuinely different one or answer."
-        return if (depth.maxSources == null) base + reading + planning
+        return if (depth == com.kyrope.ahr.data.SearchDepth.CUSTOM)
+            base + reading + planning + " This turn allows at most $safeCustomCount web_search calls; perform the required $requiredSearches calls before answering."
+        else if (depth.maxSources == null) base + reading + planning
         else base + reading + planning + " web_search enforces this turn's source budget and reports how many sources remain; when it is used up, answer from the sources already collected instead of searching more."
     }
 

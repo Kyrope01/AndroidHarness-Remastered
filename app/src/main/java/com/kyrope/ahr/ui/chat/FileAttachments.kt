@@ -2,10 +2,11 @@ package com.kyrope.ahr.ui.chat
 
 /**
  * Composer file attachments. Text-like files ride inline in the message as
- * fenced blocks the model reads directly; everything else is copied into the
- * workspace (under .harness/attachments/) so the agent's shell tools can
- * inspect it. The same object folds those blocks back into compact chips for
- * display, so a user bubble never renders a wall of raw file content.
+ * fenced blocks the model reads directly; every file is also copied into this
+ * chat's own uploads folder, where it stays for the whole conversation and
+ * disappears with the chat. The same object folds those blocks back into
+ * compact chips for display, so a user bubble never renders a wall of raw file
+ * content.
  */
 object FileAttachments {
 
@@ -32,18 +33,38 @@ object FileAttachments {
             append("```")
         }
 
-    /** One-line note for a binary attachment copied into the workspace. */
+    /** One-line note for a binary attachment copied into the chat's uploads folder. */
     fun workspaceNote(name: String, mime: String, sizeLabel: String, path: String): String =
-        "${header(name, mime, sizeLabel)} saved into the workspace at $path; " +
-            "inspect it with shell tools (file, unzip, python) as needed."
+        "${header(name, mime, sizeLabel)} saved in this chat's uploads folder at $path; " +
+            "read it with the read_chat_file tool whenever you need the file."
+
+    /**
+     * The note for a file whose text already rides in the message. It carries no
+     * attachment header, so the bubble shows one chip for the file, not two.
+     */
+    fun uploadNote(path: String): String =
+        "[The full file is also saved in this chat's uploads folder at $path; read it with the read_chat_file tool.]"
+
+    /** The note that names a file's copy in the uploads folder. */
+    private val uploadNoteRegex = Regex("^\\[The full file is also saved in this chat's uploads folder at .+; read it with the read_chat_file tool\\.]$")
 
     /** Appends every attachment as model-readable blocks after the user's text. */
     fun buildMessageSuffix(files: List<FileAttachment>): String = files.joinToString("\n\n", transform = ::block)
 
-    /** The model-readable block for one attachment. */
-    fun block(file: FileAttachment): String =
-        file.inlineText?.let { inlineBlock(file.name, file.mime, file.sizeLabel, it, langFor(file.name)) }
-            ?: workspaceNote(file.name, file.mime, file.sizeLabel, file.workspacePath.orEmpty())
+    /**
+     * The model-readable block for one attachment.
+     *
+     * A text-like file rides inline in the message, and its original is kept in
+     * the chat's uploads folder too, so the model can read the whole file later
+     * with the read_chat_file tool.
+     */
+    fun block(file: FileAttachment): String = when {
+        file.inlineText != null && !file.workspacePath.isNullOrBlank() ->
+            inlineBlock(file.name, file.mime, file.sizeLabel, file.inlineText, langFor(file.name)) +
+                "\n\n" + uploadNote(file.workspacePath)
+        file.inlineText != null -> inlineBlock(file.name, file.mime, file.sizeLabel, file.inlineText, langFor(file.name))
+        else -> workspaceNote(file.name, file.mime, file.sizeLabel, file.workspacePath.orEmpty())
+    }
 
     /**
      * Splits a user message into the visible text plus one chip per attached
@@ -80,6 +101,12 @@ object FileAttachments {
             } else {
                 i++
             }
+            // The note that names the file's copy in the uploads folder belongs to
+            // the file, so it folds into the same chip instead of showing as prose.
+            // It sits after a blank line, which the block takes with it.
+            var note = i
+            if (note < lines.size && lines[note].isBlank()) note++
+            if (note < lines.size && uploadNoteRegex.matches(lines[note].trim())) i = note + 1
             files += SentFile(Block(name, mime, size), lines.subList(start, i).joinToString("\n"))
         }
         return cleaned.toString().trimEnd() to files

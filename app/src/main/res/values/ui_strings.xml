@@ -91,9 +91,6 @@
     <string name="ui_connect_a_provider">"Connect a provider"</string>
     <string name="ui_start_with_an_idea_or_create_a">"Start with an idea or create a new project."</string>
     <string name="ui_add_an_api_key_for_openai_anthropic">"Add an API key for OpenAI, Anthropic or Gemini to get started."</string>
-    <string name="ui_open_buy_me_a_coffee">"Open Buy Me a Coffee"</string>
-    <string name="ui_no_browser_available_visit_buymeacoffee_com_sanuj7">"No browser available. Visit buymeacoffee.com/sanuj7 to donate."</string>
-    <string name="ui_donate">"Donate"</string>
     <string name="ui_help_us_keep_building">"Help us keep building"</string>
     <string name="ui_open_navigation">"Open navigation"</string>
     <string name="ui_forked_session">"Forked session"</string>
@@ -101,24 +98,9 @@
     <string name="ui_more_options">"More options"</string>
     <string name="ui_search_depth">"Search depth"</string>
     <string name="ui_search_depth_current">"Search depth: %1$s"</string>
-    <string name="ui_search_depth_off_short">"Off"</string>
-    <string name="ui_search_depth_off">"Off"</string>
-    <string name="ui_search_depth_off_hint">"Search disabled · links can still be read"</string>
     <string name="ui_search_depth_auto_short">"Auto"</string>
-    <string name="ui_search_depth_instant_short">"Instant"</string>
     <string name="ui_search_depth_deep_short">"Deep"</string>
-    <string name="ui_search_depth_research_short">"Research"</string>
-    <string name="ui_search_depth_max_short">"Max"</string>
     <string name="ui_search_depth_auto">"Auto"</string>
-    <string name="ui_search_depth_auto_hint">"Agent decides"</string>
-    <string name="ui_search_depth_instant">"Instant"</string>
-    <string name="ui_search_depth_instant_hint">"Up to 5 sources"</string>
-    <string name="ui_search_depth_deep">"Deep search"</string>
-    <string name="ui_search_depth_deep_hint">"Up to 20 sources"</string>
-    <string name="ui_search_depth_research">"Deep research"</string>
-    <string name="ui_search_depth_research_hint">"Up to 50 sources"</string>
-    <string name="ui_search_depth_max">"Max research"</string>
-    <string name="ui_search_depth_max_hint">"Up to 100 sources"</string>
     <string name="ui_act_mode">"Act mode"</string>
     <string name="ui_plan_mode">"Plan mode"</string>
     <string name="ui_dual_planning">"Dual planning"</string>
@@ -477,7 +459,6 @@
     <string name="ui_some_preview_content_couldn_t_load">"Some preview content couldn’t load."</string>
     <string name="ui_reload_response_preview">"Reload response preview"</string>
     <string name="ui_ask_about_this">"Ask about this"</string>
-    <string name="ui_preview_expanded">"Preview expanded"</string>
     <string name="ui_context_and_usage">"Context and Usage"</string>
     <string name="ui_context_window">"Context Window"</string>
     <string name="ui_messages">"Messages"</string>
@@ -638,7 +619,7 @@
     <string name="ui_shizuku_is_disabled">"Shizuku is disabled"</string>
     <string name="ui_shizuku_is_no_longer_available_its_server">"Shizuku is no longer available. Its server may have stopped or been killed "</string>
     <string name="ui_in_the_background_or_this_app_s">"in the background, or this app\'s access may have been revoked. "</string>
-    <string name="ui_start_shizuku_and_allow_androidharness_access_to">"Start Shizuku and allow AndroidHarness access to use it again."</string>
+    <string name="ui_start_shizuku_and_allow_androidharness_access_to">"Start Shizuku and allow AHR access to use it again."</string>
     <string name="ui_never_show_this_message_again">"Never show this message again"</string>
     <string name="ui_limits_resets">"Limits &amp; resets"</string>
     <string name="ui_view_live_limits_in_chatgpt">"View live limits in ChatGPT"</string>
@@ -1111,7 +1092,7 @@
     <string name="ui_the_app_needs_node_python_from_the">"the app. Needs node/python from the Linux environment."</string>
     <string name="ui_not_installed_optional">"Not installed: optional."</string>
     <string name="ui_installed_not_running">"Installed, not running."</string>
-    <string name="ui_running_grant_androidharness_access">"Running: grant AndroidHarness access."</string>
+    <string name="ui_running_grant_androidharness_access">"Running: grant AHR access."</string>
     <string name="ui_connected_shell_privileges_ready">"Connected: shell privileges ready."</string>
     <string name="ui_connected_in_compatibility_mode_shell_privileges_ready">"Connected in compatibility mode: shell privileges ready."</string>
     <string name="ui_access_granted_connecting_to_the_shell_runner">"Access granted. Connecting to the shell runner…"</string>
@@ -1158,10 +1139,10 @@
     <string name="ui_open_source">"Open source"</string>
     <string name="ui_use_it_change_it_ship_it_even">"Use it, change it, ship it, even inside a commercial app. The one condition is that the "</string>
     <string name="ui_copyright_notice_and_the_license_text_travel">"copyright notice and the license text travel with the code. It comes with no warranty."</string>
-    <string name="ui_androidharness_is_built_on_open_source_work">"AndroidHarness is built on open source work and borrows ideas from the agents that came before it."</string>
+    <string name="ui_androidharness_is_built_on_open_source_work">"AHR is built on open source work and borrows ideas from the agents that came before it."</string>
     <string name="ui_built_with">"Built with"</string>
     <string name="ui_inspired_by">"Inspired by"</string>
-    <string name="ui_every_project_keeps_its_own_license_androidharness">"Every project keeps its own license. AndroidHarness is not affiliated with them."</string>
+    <string name="ui_every_project_keeps_its_own_license_androidharness">"Every project keeps its own license. AHR is not affiliated with them."</string>
     <string name="ui_exported_chats_messages">"Exported %1$s chats (%2$s messages, %3$s memories)."</string>
     <string name="ui_export_failed">"Export failed."</string>
     <string name="ui_export_failed_1230">"Export failed: %1$s"</string>
@@ -1250,7 +1231,7 @@
     <string name="ui_status">"Status"</string>
     <string name="ui_retry_resume">"Retry / resume"</string>
     <string name="ui_pause_telegram">"Pause Telegram"</string>
-    <string name="ui_welcome_to_androidharness">"Welcome to AndroidHarness"</string>
+    <string name="ui_welcome_to_androidharness">"Welcome to AHR"</string>
     <string name="ui_grant_storage_access_to_start_coding_notifications">"Grant storage access to start coding. Notifications and other tools are optional."</string>
     <string name="ui_device_storage_access_granted">"Device storage access granted"</string>
     <string name="ui_required_allow_access_to_device_files_and">"Required: allow access to device files and folders"</string>
@@ -1508,7 +1489,6 @@
     <string name="ui_renamed_from">"Renamed from %1$s"</string>
     <string name="ui_of_files_selected">"%1$s of %2$s files selected"</string>
     <string name="ui_commit_selected_files_push">"Commit selected files &amp; push"</string>
-    <string name="ui_actions_for_project">"Actions for project %1$s"</string>
     <string name="ui_delete_project">"Delete project"</string>
     <string name="ui_add_project">"Add project"</string>
     <string name="ui_refresh_project">"Refresh project"</string>
@@ -1532,7 +1512,6 @@
     <string name="ui_manage_automations">"Manage automations"</string>
     <string name="ui_project_memory">"Project memory"</string>
     <string name="ui_project_details">"Project details"</string>
-    <string name="ui_project_name">"Project name"</string>
     <string name="ui_the_app_workspace_cannot_be_deleted">"The app workspace cannot be deleted."</string>
     <string name="ui_could_not_read_memory_retry_when_the">"Could not read memory. Retry when the workspace is available."</string>
     <string name="ui_memory">"Memory"</string>
@@ -1554,9 +1533,6 @@
     <string name="ui_resize_workspace_panes">"Resize workspace panes"</string>
     <string name="ui_chat_restored">"Chat restored"</string>
     <string name="ui_chat_archived">"Chat archived"</string>
-    <string name="ui_could_not_create_chat">"Could not create chat."</string>
-    <string name="ui_project_restored">"Project restored"</string>
-    <string name="ui_project_archived">"Project archived"</string>
     <string name="ui_choose_a_workspace_before_asking_about_code">"Choose a workspace before asking about code."</string>
     <string name="ui_terminal_environment_updated">"Terminal &amp; environment updated"</string>
     <string name="ui_the_linux_toolchain_gained_new_packages">"The Linux toolchain gained new packages: %1$s. "</string>
@@ -1576,7 +1552,6 @@
     <string name="ui_model_1708">"Model: %1$s"</string>
     <string name="ui_tokens_used">"Tokens used: %1$s"</string>
     <string name="ui_updated_1710">"Updated: %1$s"</string>
-    <string name="ui_rename_project">"Rename project"</string>
     <string name="ui_rename_chat">"Rename chat"</string>
     <string name="ui_changes">"Changes"</string>
     <string name="ui_browse_this_workspace">"Browse this workspace"</string>
@@ -1588,7 +1563,7 @@
     <string name="ui_access_mode">"Access mode: %1$s"</string>
     <string name="ui_scheduled_tasks">"Scheduled tasks"</string>
     <string name="ui_project_and_chat_sidebar">"Project and chat sidebar"</string>
-    <string name="ui_androidharness_icon">"AndroidHarness icon"</string>
+    <string name="ui_androidharness_icon">"AHR icon"</string>
     <string name="ui_collapse_sidebar">"Collapse sidebar"</string>
     <string name="ui_search_chats_and_messages">"Search chats and messages"</string>
     <string name="ui_search_chats">"Search chats"</string>
@@ -1597,23 +1572,13 @@
     <string name="ui_contains_text">"Contains text"</string>
     <string name="ui_match_words">"Match words"</string>
     <string name="ui_no_chats_found_try_another_title_or">"No chats found. Try another title or message."</string>
-    <string name="ui_archived_projects">"Archived projects"</string>
-    <string name="ui_your_projects">"Your projects"</string>
-    <string name="ui_manage_projects">"Manage projects"</string>
     <string name="ui_pinned">"Pinned"</string>
-    <string name="ui_all_projects">"All projects"</string>
     <string name="ui_no_chats_yet">"No chats yet"</string>
-    <string name="ui_no_archived_projects">"No archived projects"</string>
     <string name="ui_add_a_project_to_organize_its_chats">"Add a project to organize its chats and workspace."</string>
     <string name="ui_archived_chats">"Archived chats"</string>
     <string name="ui_no_archived_chats">"No archived chats"</string>
     <string name="ui_recent_chats">"Recent chats"</string>
     <string name="ui_your_conversations_will_appear_here">"Your conversations will appear here."</string>
-    <string name="ui_open_project">"Open project"</string>
-    <string name="ui_unpin_project">"Unpin project"</string>
-    <string name="ui_pin_project">"Pin project"</string>
-    <string name="ui_restore_project">"Restore project"</string>
-    <string name="ui_archive_project">"Archive project"</string>
     <string name="ui_chat_actions">"Chat actions"</string>
     <string name="ui_working_1753">"Working"</string>
     <string name="ui_needs_you">"Needs you"</string>
@@ -1634,8 +1599,6 @@
     <plurals name="answer_table_columns"><item quantity="one">%1$d column</item><item quantity="other">%1$d columns</item></plurals>
     <plurals name="answer_table_rows"><item quantity="one">%1$d row</item><item quantity="other">%1$d rows</item></plurals>
     <string name="voice_transcribing">Transcribing…</string>
-    <string name="donate_funding_message">We’re short on funds to keep AndroidHarness development going. Your support helps us keep building.</string>
-    <string name="donate_dismiss_message">Dismiss donation message</string>
     <string name="discord_join_title">Join our Discord community</string>
     <string name="discord_join_subtitle">Get help, share feedback, and meet other users</string>
     <string name="discord_open_invite">Open Discord invite</string>
@@ -1648,7 +1611,7 @@
     <string name="background_notifications_description">Allow app alerts. Android manages service notices.</string>
     <string name="background_android_title">Android notification settings</string>
     <string name="background_android_description">Manage all Android notification settings.</string>
-    <string name="background_run_blocked">Background running is off. Open AndroidHarness to start or continue a task.</string>
+    <string name="background_run_blocked">Background running is off. Open AHR to start or continue a task.</string>
     <string name="background_service_notice">Background service is running</string>
     <string name="local_gpu_download_title">GPU support</string>
     <string name="local_gpu_runtime_repository">Source: Sanuu7/AH-GPU-Runtime</string>
@@ -1848,4 +1811,10 @@
     <string name="lms_field_prompt_threads">Reading speed</string>
     <string name="lms_field_prompt_threads_help">CPU cores used while reading your message.</string>
     <string name="lms_unit_cores">cores</string>
+    <string name="ui_files_in_chat">"Files in Chat"</string>
+    <string name="ui_delete_message_title">"Delete message?"</string>
+    <string name="ui_delete_message_confirm">"Are you sure you want to delete your message and the model\'s response from this chat?"</string>
+    <string name="ui_delete_message_revert_files">"Also revert file changes and remove files created in this response"</string>
+    <string name="ui_search_depth_searches_label">"Searches"</string>
+    <string name="ui_search_depth_requirement">"Prompt requirement: %1$d searches"</string>
 </resources>

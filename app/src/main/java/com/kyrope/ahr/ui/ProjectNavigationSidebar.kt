@@ -53,7 +53,6 @@ import androidx.compose.ui.unit.dp
 import com.kyrope.ahr.agent.RunManager
 import com.kyrope.ahr.data.MessageHit
 import com.kyrope.ahr.data.db.ProjectEntity
-import com.kyrope.ahr.data.db.WorkProjectEntity
 import com.kyrope.ahr.data.db.SessionEntity
 import com.kyrope.ahr.ui.common.SwipeDismissibleSnackbarHost
 import com.kyrope.ahr.ui.theme.LocalStatusColors
@@ -67,7 +66,6 @@ import com.kyrope.ahr.ui.common.TextButton
 import com.kyrope.ahr.ui.theme.HarnessControlShape
 import com.kyrope.ahr.ui.theme.HarnessRoundedShape
 
-internal enum class SidebarProjectAction { OPEN, RENAME, PIN, ARCHIVE, DELETE }
 internal enum class SidebarChatAction { SELECT, RENAME, PIN, ARCHIVE, DETAILS, DELETE }
 internal enum class SidebarActivity { WORKING, NEEDS_YOU }
 
@@ -78,18 +76,20 @@ internal fun sidebarActivity(running: Boolean, pendingPlan: String?, live: RunMa
     else -> null
 }
 
-/** Pinned and archived rows appear once; legacy chats keep a reachable home. */
+/** Pinned, recent, and archived chats are one flat conversation list. */
 internal data class SidebarChats(
-    val pinned: List<SessionEntity>, val projects: Map<String, List<SessionEntity>>,
-    val other: List<SessionEntity>, val archived: List<SessionEntity>,
+    val pinned: List<SessionEntity>,
+    val other: List<SessionEntity>,
+    val archived: List<SessionEntity>,
 ) {
     companion object {
-        fun of(projects: List<ProjectEntity>, sessions: List<SessionEntity>, pinned: Set<String>, archived: Set<String>): SidebarChats {
-            val known = projects.mapTo(mutableSetOf()) { it.id }
+        fun of(sessions: List<SessionEntity>, pinned: Set<String>, archived: Set<String>): SidebarChats {
             val active = sessions.filterNot { it.id in archived }
-            val rest = active.filterNot { it.id in pinned }
-            return SidebarChats(active.filter { it.id in pinned }, rest.filter { it.projectId in known }.groupBy { it.projectId!! },
-                rest.filter { it.projectId !in known }, sessions.filter { it.id in archived })
+            return SidebarChats(
+                pinned = active.filter { it.id in pinned },
+                other = active.filterNot { it.id in pinned },
+                archived = sessions.filter { it.id in archived },
+            )
         }
     }
 }
@@ -98,22 +98,17 @@ internal data class SidebarChats(
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun ProjectNavigationSidebar(
-    projects: List<ProjectEntity>, sessions: List<SessionEntity>, selectedSession: String?, selectedProject: String?,
+    projects: List<ProjectEntity>, sessions: List<SessionEntity>, selectedSession: String?,
     pinned: Set<String>, archived: Set<String>, query: String, onQueryChange: (String) -> Unit,
     messageHits: List<MessageHit>, fuzzy: Boolean, onFuzzyChange: () -> Unit,
     activity: @Composable (SessionEntity) -> SidebarActivity?,
     onNewChat: () -> Unit, onChat: (String) -> Unit, onMessage: (MessageHit) -> Unit,
-    onProjectChat: (WorkProjectEntity) -> Unit, onProjects: () -> Unit,
     onChatActions: (SessionEntity) -> Unit, onAction: (SessionEntity, SidebarChatAction) -> Unit,
     onBuild: () -> Unit, onTerminal: () -> Unit, onAutomation: () -> Unit, onProviders: () -> Unit, onSettings: () -> Unit,
     workspaceLabel: String, workspaceSummary: String, onWorkspaces: () -> Unit,
-    onCollapse: () -> Unit, currentRoute: String?, projectCreationEnabled: Boolean = true,
+    onCollapse: () -> Unit, currentRoute: String?,
     changesSummary: String? = null, onChanges: () -> Unit = {},
     snackbar: SnackbarHostState = remember { SnackbarHostState() },
-    projectsView: Boolean = false, onProjectsViewChange: (Boolean) -> Unit = {},
-    projectPins: Set<String> = emptySet(), projectArchives: Set<String> = emptySet(),
-    onProjectAction: (WorkProjectEntity, SidebarProjectAction) -> Unit = { _, _ -> },
-    workProjects: List<WorkProjectEntity> = emptyList(), onCreateProject: () -> Unit = {},
     selectedChats: Set<String> = emptySet(),
     onSelectedChatsChange: (Set<String>) -> Unit = {},
     onSelectedChatsAction: (Set<String>, SidebarChatAction) -> Unit = { _, _ -> },
@@ -125,19 +120,14 @@ internal fun ProjectNavigationSidebar(
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     val scheme = MaterialTheme.colorScheme
     val glass = LocalHarnessGlass.current.mode != HarnessGlassMode.OFF
-    var expandedProjects by rememberSaveable { mutableStateOf(emptyList<String>()) }
-    // Workspace groups start open; only the ones the user folds are remembered.
     var showArchived by rememberSaveable { mutableStateOf(false) }
     var showSaved by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(projectsView) { showArchived = false; showSaved = false }
     // The Saved button only exists while something is saved, so leave its list rather than strand an empty one.
     LaunchedEffect(savedAnswers.isEmpty()) { if (savedAnswers.isEmpty()) showSaved = false }
     var toolsOpen by rememberSaveable { mutableStateOf(false) }
     val density = LocalDensity.current
     var footerHeight by remember { mutableStateOf(0.dp) }
-    val currentProject = sessions.firstOrNull { it.id == selectedSession }?.workProjectId ?: selectedProject
-    val expanded = expandedProjects
-    val grouped = remember(projects, sessions, pinned, archived) { SidebarChats.of(projects, sessions, pinned, archived) }
+    val grouped = remember(sessions, pinned, archived) { SidebarChats.of(sessions, pinned, archived) }
     val matching = remember(sessions, projects, query) {
         val names = projects.associate { it.id to it.name }
         sessions.filter { it.title.contains(query.trim(), true) || names[it.projectId]?.contains(query.trim(), true) == true }
@@ -148,7 +138,6 @@ internal fun ProjectNavigationSidebar(
     val selectableIds = when {
         query.isNotBlank() -> (matching.map { it.id } + messageHits.map { it.sessionId }).toSet() intersect sessions.mapTo(mutableSetOf()) { it.id }
         showSaved -> emptySet()
-        projectsView -> sessions.filter { it.id !in archived && it.workProjectId in expandedProjects && workProjects.any { p -> p.id == it.workProjectId && (p.id in projectArchives) == showArchived } }.mapTo(mutableSetOf()) { it.id }
         showArchived -> grouped.archived.mapTo(mutableSetOf()) { it.id }
         else -> sessions.filter { it.id !in archived }.mapTo(mutableSetOf()) { it.id }
     }
@@ -171,14 +160,14 @@ internal fun ProjectNavigationSidebar(
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             run {
                 val turn by androidx.compose.animation.core.animateFloatAsState(if (toolsOpen) 180f else 0f,
-                    androidx.compose.animation.core.spring(0.6f, 500f), label = "tools chevron")
-                val panelShape = RoundedCornerShape(if (toolsOpen) 26.dp else 22.dp)
+                    androidx.compose.animation.core.spring(1f, 500f), label = "tools chevron")
+                val panelShape = RoundedCornerShape(16.dp)
                 Column(Modifier.fillMaxWidth().clip(panelShape).harnessGlass(scheme.surfaceContainer, panelShape)) {
                     Row(Modifier.fillMaxWidth().clickable { toolsOpen = !toolsOpen }
                         .semantics { stateDescription = if (toolsOpen) uiContext.getString(R.string.ui_expanded) else uiContext.getString(R.string.ui_collapsed) }
                         .heightIn(min = 52.dp).padding(start = 10.dp, end = 14.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Box(Modifier.size(32.dp).background(scheme.primaryContainer, MaterialShapes.Cookie9Sided.toShape()),
+                        Box(Modifier.size(32.dp).background(scheme.primaryContainer, RoundedCornerShape(8.dp)),
                             contentAlignment = Alignment.Center) {
                             Icon(Icons.Outlined.Widgets, null, Modifier.size(17.dp), tint = scheme.onPrimaryContainer)
                         }
@@ -191,9 +180,9 @@ internal fun ProjectNavigationSidebar(
                             tint = scheme.onSurfaceVariant)
                     }
                     androidx.compose.animation.AnimatedVisibility(toolsOpen,
-                        enter = androidx.compose.animation.expandVertically(androidx.compose.animation.core.spring(0.75f, 420f)) +
+                        enter = androidx.compose.animation.expandVertically(androidx.compose.animation.core.spring(1f, 420f)) +
                             androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(180)),
-                        exit = androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.spring(0.9f, 700f)) +
+                        exit = androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.spring(1f, 700f)) +
                             androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120))) {
                         Column(Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -217,9 +206,8 @@ internal fun ProjectNavigationSidebar(
                 SidebarFooterPill(uiContext.getString(R.string.settings_page_title), Icons.Outlined.Settings,
                     currentRoute == "settings", Modifier.weight(1f), onClick = onSettings)
             }
-            // The funding note and its Donate/Discord chips live here now that the welcome
-            // screen is just the mark.
-            com.kyrope.ahr.ui.chat.components.DonationFundingNotice()
+            // Community support sits directly below Providers and Settings.
+            com.kyrope.ahr.ui.chat.components.CommunitySupportNotice()
         }
     }
     // The drawer's opening focus request should land here, not in chat search.
@@ -227,7 +215,7 @@ internal fun ProjectNavigationSidebar(
     Surface(color = scheme.surface,
         contentColor = scheme.onSurface,
         centerOpacityFloor = if (glass) .48f else 0f, exportedBackdrop = panelBackdrop,
-        shape = if (glass) RoundedCornerShape(32.dp) else androidx.compose.ui.graphics.RectangleShape,
+        shape = if (glass) RoundedCornerShape(16.dp) else androidx.compose.ui.graphics.RectangleShape,
         modifier = Modifier.fillMaxSize()
             .focusable().semantics { contentDescription = uiContext.getString(R.string.ui_project_and_chat_sidebar) }) {
         CompositionLocalProvider(LocalHarnessGlassBackdrop provides (panelBackdrop ?: LocalHarnessGlassBackdrop.current)) {
@@ -252,7 +240,7 @@ internal fun ProjectNavigationSidebar(
                             onClickLabel = uiContext.getString(R.string.ui_replay_intro)) { brandReplay++ },
                             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             com.kyrope.ahr.ui.common.SidebarBrandLogo(opened, 30.dp, description = uiContext.getString(R.string.ui_androidharness_icon), replay = brandReplay)
-                            com.kyrope.ahr.ui.common.SidebarBrandName("AndroidHarness", opened, MaterialTheme.typography.titleMedium, Modifier.weight(1f), replay = brandReplay)
+                            com.kyrope.ahr.ui.common.SidebarBrandName("AHR", opened, MaterialTheme.typography.titleMedium, Modifier.weight(1f), replay = brandReplay)
                         }
                         ExpressiveIconButton(onClick = onCollapse) { Icon(Icons.AutoMirrored.Outlined.MenuOpen, uiContext.getString(R.string.ui_collapse_sidebar), Modifier.size(19.dp)) }
                     }
@@ -276,7 +264,8 @@ internal fun ProjectNavigationSidebar(
                         Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null,
                             Modifier.size(18.dp), tint = scheme.onSurfaceVariant)
                     }
-                    Button(onClick = onNewChat, enabled = projectCreationEnabled,
+                    // A fresh conversation, in the place the drawer has always offered it.
+                    Button(onClick = onNewChat,
                         colors = if (glass) ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color.Transparent,
                             contentColor = scheme.onPrimaryContainer) else ButtonDefaults.buttonColors(containerColor = scheme.primaryContainer,
                             contentColor = scheme.onPrimaryContainer), shape = HarnessRoundedShape,
@@ -315,17 +304,10 @@ internal fun ProjectNavigationSidebar(
                     )
                     Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 8.dp, top = 2.dp, bottom = 4.dp),
                         verticalAlignment = Alignment.CenterVertically) {
-                        SlidingSegmentedControl(
-                            options = listOf(SegmentOption(uiContext.getString(R.string.ui_chats), Icons.Outlined.ChatBubbleOutline),
-                                SegmentOption(uiContext.getString(R.string.ui_projects), Icons.Outlined.Layers)),
-                            selectedIndex = if (projectsView) 1 else 0,
-                            onSelect = { onProjectsViewChange(it == 1) },
-                            height = 46.dp,
-                            modifier = Modifier.weight(1f),
-                        )
+                        Spacer(Modifier.weight(1f))
                         ExpressiveIconButton(onClick = { onQueryChange(""); showArchived = !showArchived }) {
                             Icon(if (showArchived) Icons.AutoMirrored.Outlined.ArrowBack else Icons.Outlined.Archive,
-                                if (showArchived) uiContext.getString(R.string.ui_back_to_active, (if (projectsView) "projects" else "chats").toString()) else uiContext.getString(R.string.ui_show_archived, (if (projectsView) "projects" else "chats").toString()),
+                                if (showArchived) uiContext.getString(R.string.ui_back_to_active, "chats") else uiContext.getString(R.string.ui_show_archived, "chats"),
                                 Modifier.size(19.dp), tint = if (showArchived) scheme.primary else scheme.onSurfaceVariant)
                         }
                     }
@@ -339,9 +321,7 @@ internal fun ProjectNavigationSidebar(
             }
             Column(Modifier.fillMaxSize()) {
                 if (!short || selecting) Header()
-                val listDirection = if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) -1 else 1
-                LazyColumn(Modifier.weight(1f).fillMaxWidth()
-                    .swapEntrance(projectsView, (if (!projectsView) 1 else -1) * listDirection),
+                LazyColumn(Modifier.weight(1f).fillMaxWidth(),
                     contentPadding = PaddingValues(top = 4.dp, bottom = 10.dp)) {
                     if (short && !selecting) item(key = "sidebar-header") { Header() }
                     if (query.isNotBlank()) {
@@ -360,51 +340,6 @@ internal fun ProjectNavigationSidebar(
                         if (matching.isEmpty() && messageHits.isEmpty()) item {
                             Text(uiContext.getString(R.string.ui_no_chats_found_try_another_title_or), Modifier.padding(20.dp),
                                 style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
-                        }
-                    } else if (projectsView) {
-                        item {
-                            Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text(if (showArchived) uiContext.getString(R.string.ui_archived_projects) else uiContext.getString(R.string.ui_your_projects), Modifier.weight(1f),
-                                    style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
-                                TextButton(onClick = onProjects) { Text(uiContext.getString(R.string.ui_manage_projects), style = MaterialTheme.typography.labelSmall) }
-                                ExpressiveIconButton(onClick = onCreateProject, colors = IconButtonDefaults.filledTonalIconButtonColors()) {
-                                    Icon(Icons.Outlined.Add, uiContext.getString(R.string.wp_create_project), Modifier.size(20.dp))
-                                }
-                            }
-                        }
-                        val visibleProjects = workProjects.filter { (it.id in projectArchives) == showArchived }
-                            .sortedBy { if (it.id in projectPins) 0 else 1 }
-                        visibleProjects.forEachIndexed { index, project ->
-                            val chats = sessions.filter { it.workProjectId == project.id && it.id !in archived }
-                                .sortedBy { if (it.id in pinned) 0 else 1 }
-                            if (!showArchived && project.id in projectPins && index == 0) item { SidebarSectionHeader(uiContext.getString(R.string.ui_pinned), true, null) }
-                            if (!showArchived && project.id !in projectPins && index > 0 && visibleProjects[index - 1].id in projectPins)
-                                item { SidebarSectionHeader(uiContext.getString(R.string.ui_all_projects), true, null) }
-                            item(key = "project:${project.id}") {
-                                SidebarProjectRow(project, project.id in expanded, project.id in projectPins, project.id in projectArchives,
-                                    project.id == currentProject, chats.size,
-                                    onExpand = { expandedProjects = if (project.id in expanded) expanded - project.id else expanded + project.id },
-                                    onNewChat = { onProjectChat(project) }, creationEnabled = projectCreationEnabled,
-                                    onAction = { onProjectAction(project, it) },
-                                    modifier = Modifier.animateItem(fadeInSpec = expressiveEffectsSpec(), placementSpec = expressiveSpatialSpec(), fadeOutSpec = expressiveEffectsSpec()))
-                            }
-                            if (project.id in expanded) {
-                                items(chats, key = { "project-chat:${it.id}" }) { Chat(it, indented = true) }
-                                if (chats.isEmpty()) item(key = "empty:${project.id}") {
-                                    Text(uiContext.getString(R.string.ui_no_chats_yet), Modifier.padding(start = 54.dp, top = 4.dp, bottom = 12.dp),
-                                        style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
-                                }
-                            }
-                        }
-                        if (visibleProjects.isEmpty()) item {
-                            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                Text(if (showArchived) uiContext.getString(R.string.ui_no_archived_projects) else uiContext.getString(R.string.wp_projects_empty),
-                                    style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
-                                if (!showArchived) com.kyrope.ahr.ui.common.FilledTonalButton(onClick = onCreateProject) {
-                                    Icon(Icons.Outlined.Add, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
-                                    Text(uiContext.getString(R.string.wp_create_project))
-                                }
-                            }
                         }
                     } else if (showSaved) {
                         item { SidebarSectionHeader(uiContext.getString(R.string.sidebar_saved_answers), true, null) }
@@ -442,64 +377,6 @@ internal fun ProjectNavigationSidebar(
             }
             SwipeDismissibleSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = if (short) 8.dp else footerHeight + 8.dp))
         }
-        }
-    }
-}
-
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun SidebarProjectRow(project: WorkProjectEntity, expanded: Boolean, pinned: Boolean, archived: Boolean,
-    selected: Boolean, count: Int, onExpand: () -> Unit, onNewChat: () -> Unit, creationEnabled: Boolean,
-    onAction: (SidebarProjectAction) -> Unit, modifier: Modifier = Modifier) {
-    val uiContext = androidx.compose.ui.platform.LocalContext.current
-    val scheme = MaterialTheme.colorScheme
-    var menu by remember { mutableStateOf(false) }
-    val press = remember { MutableInteractionSource() }
-    // The row rounds off and tints while its chats are open, and the chevron turns with a spring.
-    // One radius for every row (HarnessControlShape), swapped instantly on selection:
-    // animating Dp here reallocated a RoundedCornerShape and re-drew the row every
-    // frame while a long chat list was on screen.
-    val fill = if (selected) scheme.secondaryContainer else if (expanded) scheme.surfaceContainerHigh else scheme.surface
-    val turn by androidx.compose.animation.core.animateFloatAsState(if (expanded) 90f else 0f, expressiveSpatialSpec(), label = "project chevron")
-    val shape = HarnessControlShape
-    Row(modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 2.dp).background(fill, shape),
-        verticalAlignment = Alignment.CenterVertically) {
-        Row(Modifier.weight(1f).expressivePressFeedback(press).clip(shape).secondaryClick { menu = true }
-            .combinedClickable(interactionSource = press, indication = ripple(color = scheme.primary),
-                onClick = onExpand, onLongClick = { menu = true })
-            .semantics { contentDescription = "${if (expanded) uiContext.getString(R.string.ui_collapse) else uiContext.getString(R.string.ui_expand)} ${project.name}"; stateDescription = if (expanded) uiContext.getString(R.string.ui_expanded) else uiContext.getString(R.string.ui_collapsed) }
-            .heightIn(min = 52.dp).padding(start = 8.dp, end = 4.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null,
-                Modifier.size(16.dp).graphicsLayer { rotationZ = turn }, tint = scheme.onSurfaceVariant)
-            com.kyrope.ahr.ui.common.ExpressiveIconBadge(Icons.Outlined.Layers, size = 30.dp, selected = selected)
-            Column(Modifier.weight(1f)) {
-                Text(project.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium,
-                    maxLines = if (LocalDensity.current.fontScale > 1.3f) 2 else 1, overflow = TextOverflow.Ellipsis)
-                Text(com.kyrope.ahr.ui.chat.components.projectWorkspaceCount(uiContext, project),
-                    style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant, maxLines = 1)
-            }
-            if (pinned) Icon(Icons.Outlined.PushPin, null, Modifier.size(12.dp), tint = scheme.onSurfaceVariant)
-            Text(count.toString(), Modifier.background(scheme.surfaceContainerHighest, HarnessControlShape).padding(horizontal = 8.dp, vertical = 2.dp),
-                style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
-        }
-        Box {
-            ExpressiveIconButton(onClick = { menu = true }) { Icon(Icons.Outlined.MoreHoriz, uiContext.getString(R.string.ui_actions_for_project, (project.name).toString()), Modifier.size(18.dp), tint = scheme.onSurfaceVariant) }
-            DropdownMenu(menu, { menu = false }) {
-                if (!archived) DropdownMenuItem(text = { Text(uiContext.getString(R.string.settings_telegram_new_chat)) }, leadingIcon = { Icon(Icons.Outlined.Add, null) },
-                    enabled = creationEnabled, modifier = Modifier.semantics { contentDescription = uiContext.getString(R.string.ui_new_chat_in, (project.name).toString()) },
-                    onClick = { menu = false; onNewChat() })
-                listOf(Triple(SidebarProjectAction.OPEN, uiContext.getString(R.string.ui_open_project), Icons.Outlined.FolderOpen),
-                    Triple(SidebarProjectAction.RENAME, uiContext.getString(R.string.ui_rename_project), Icons.Outlined.Edit),
-                    Triple(SidebarProjectAction.PIN, if (pinned) uiContext.getString(R.string.ui_unpin_project) else uiContext.getString(R.string.ui_pin_project), Icons.Outlined.PushPin),
-                    Triple(SidebarProjectAction.ARCHIVE, if (archived) uiContext.getString(R.string.ui_restore_project) else uiContext.getString(R.string.ui_archive_project), Icons.Outlined.Archive)).forEach { (action, label, icon) ->
-                    DropdownMenuItem(text = { Text(label) }, leadingIcon = { Icon(icon, null) }, onClick = { menu = false; onAction(action) })
-                }
-                HorizontalDivider()
-                DropdownMenuItem(text = { Text(uiContext.getString(R.string.ui_delete_project), color = scheme.error) },
-                    leadingIcon = { Icon(Icons.Outlined.DeleteOutline, null, tint = scheme.error) },
-                    onClick = { menu = false; onAction(SidebarProjectAction.DELETE) })
-            }
         }
     }
 }
@@ -574,7 +451,7 @@ private fun SidebarChatRow(chat: SessionEntity, selected: Boolean, pinned: Boole
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         val color = when (activity) { SidebarActivity.WORKING -> statusColors.success; SidebarActivity.NEEDS_YOU -> statusColors.warning; null -> scheme.onSurfaceVariant }
-                        if (activity == SidebarActivity.WORKING) SpinningCookie(color, size = 11.dp)
+                        if (activity == SidebarActivity.WORKING) RunningStatusMark(color, size = 11.dp)
                         if (activity == SidebarActivity.NEEDS_YOU) Icon(Icons.AutoMirrored.Outlined.HelpOutline, null, Modifier.size(13.dp), tint = color)
                         Text(listOfNotNull(when (activity) { SidebarActivity.WORKING -> uiContext.getString(R.string.ui_working_1753); SidebarActivity.NEEDS_YOU -> uiContext.getString(R.string.ui_needs_you); null -> projectName },
                             if (archived) uiContext.getString(R.string.ui_archived) else null,

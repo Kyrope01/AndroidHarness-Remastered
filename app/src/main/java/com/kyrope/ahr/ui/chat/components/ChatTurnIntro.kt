@@ -47,7 +47,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import com.kyrope.ahr.ui.theme.HarnessRoundedShape
 
-private const val WORDMARK = "Android Harness"
+private const val WORDMARK = "AHR"
 
 /** Material's emphasized decelerate curve: quick start, long soft landing. */
 private val Emphasized = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
@@ -55,7 +55,7 @@ private val Emphasized = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
 /**
  * Plays at the start of a Chat turn, in the exact spot and size of the
  * activity row it hands over to: the small AH glyph pops into the row's
- * circle and "Android Harness" unrolls beside it. The wordmark stays out,
+ * circle and the app name unrolls beside it. The wordmark stays out,
  * shimmering, for as long as the model has not answered, so the row never
  * claims to be thinking before it is. Once [started] turns true it rolls
  * back into the glyph, the AH holds on its own for a moment, then morphs
@@ -70,7 +70,7 @@ internal fun ChatTurnIntro(started: Boolean, onFinished: () -> Unit, modifier: M
     val finished by rememberUpdatedState(onFinished)
     val modelStarted by rememberUpdatedState(started)
     LaunchedEffect(Unit) {
-        launch { pop.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 380f)) }
+        launch { pop.animateTo(1f, spring(dampingRatio = 1f, stiffness = 380f)) }
         delay(120)
         reveal.animateTo(1f, tween(420, easing = Emphasized))
         delay(650)

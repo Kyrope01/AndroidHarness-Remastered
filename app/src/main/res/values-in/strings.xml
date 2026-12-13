@@ -144,9 +144,9 @@
     <string name="settings_search_license_title">"Lisensi"</string>
     <string name="settings_search_license_desc">"Tentang · Lisensi MIT dan artinya untuk versi turunan"</string>
     <string name="settings_search_credits_title">"Kredit"</string>
-    <string name="settings_search_credits_desc">"Tentang · Proyek sumber terbuka di balik AndroidHarness"</string>
+    <string name="settings_search_credits_desc">"Tentang · Proyek sumber terbuka di balik AHR"</string>
     <string name="settings_search_author_title">"Pembuat"</string>
-    <string name="settings_search_author_desc">"Tentang · Pengembang AndroidHarness dan tempat menemukannya"</string>
+    <string name="settings_search_author_desc">"Tentang · Pengembang AHR dan tempat menemukannya"</string>
     <string name="settings_anchor_progress_bar_style">"Gaya bilah progres"</string>
     <string name="settings_anchor_fallbacks">"Model cadangan"</string>
     <string name="settings_anchor_continue_chatgpt">"Lanjutkan dengan ChatGPT"</string>
@@ -292,10 +292,10 @@
     <string name="settings_restore_reconnect_title">"Hubungkan ulang chat yang dipulihkan"</string>
     <string name="settings_restore_reconnect_note">"Akses hanya baca tetap hanya baca. Chat yang menggunakan beberapa ruang kerja memerlukan folder terpisah untuk masing-masing."</string>
     <string name="settings_accounts_using_plan">"Anda menggunakan paket ChatGPT"</string>
-    <string name="settings_accounts_using_plan_desc">"Permintaan yang memenuhi syarat di AndroidHarness menggunakan paket atau kredit ChatGPT. Tinjau penggunaan dan kelola akses aplikasi di setelan ChatGPT."</string>
+    <string name="settings_accounts_using_plan_desc">"Permintaan yang memenuhi syarat di AHR menggunakan paket atau kredit ChatGPT. Tinjau penggunaan dan kelola akses aplikasi di setelan ChatGPT."</string>
     <string name="settings_action_got_it">"Mengerti"</string>
     <string name="settings_accounts_signout_title">"Logout dari akun ini?"</string>
-    <string name="settings_accounts_signout_message">"Ini memutuskan akun dari AndroidHarness dan menghapusnya dari peralihan otomatis. Anda dapat login lagi nanti."</string>
+    <string name="settings_accounts_signout_message">"Ini memutuskan akun dari AHR dan menghapusnya dari peralihan otomatis. Anda dapat login lagi nanti."</string>
     <string name="settings_action_continue">"Lanjutkan"</string>
     <string name="settings_progress_bar_subtitle">"Pilih tampilan bilah progres. Langsung diterapkan."</string>
     <string name="settings_provider_select">"Pilih"</string>
@@ -890,7 +890,7 @@
     <string name="chat_handoff_picker_note">"Pilih tempat untuk membuatnya. Rencana Chat ikut dibawa."</string>
     <string name="chat_handoff_close">"Tutup pemilih ruang kerja"</string>
     <string name="chat_handoff_no_workspace">"Tambahkan ruang kerja di Kode untuk melanjutkan."</string>
-    <string name="chat_share_target">"AndroidHarness Chat"</string>
+    <string name="chat_share_target">"AHR Chat"</string>
     <string name="chat_share_title">"Bagikan ke Chat"</string>
     <string name="chat_share_review">"Tinjau item yang dibagikan, pilih Chat, dan tambahkan pertanyaan. Tidak ada yang dikirim hingga Anda mengetuk Kirim di Chat."</string>
     <string name="chat_share_new">"Chat Baru"</string>
@@ -966,7 +966,7 @@
     <string name="glass_unsupported">Efek kaca memerlukan Android 12 atau lebih baru.</string>
     <string name="glass_liquid_unsupported">Liquid Glass memerlukan Android 13 atau lebih baru. Kaca buram tersedia di perangkat ini.</string>
     <string name="glass_preview_label">Pratinjau kaca</string>
-    <string name="glass_preview_title">AndroidHarness</string>
+    <string name="glass_preview_title">AHR</string>
     <string name="glass_preview_text">Teks jelas. Latar yang lebih lembut.</string>
     <string name="glass_transparency">Transparansi</string>
     <string name="glass_transparency_percent">%1$d%%</string>
@@ -1001,7 +1001,6 @@
     <string name="auto_compact_status">Obrolan ini memadatkan otomatis sekitar %1$s token konteks. Gunakan /autocompact 350K untuk mengubahnya, atau /autocompact default untuk mengikuti setelan.</string>
     <string name="auto_compact_saved">Obrolan ini akan memadatkan otomatis sekitar %1$s token konteks lalu melanjutkan. Ruang untuk balasan disisakan.</string>
     <string name="auto_compact_reset">Mengikuti bawaan: padatkan otomatis sekitar %1$s token konteks.</string>
-    <string name="tip_auto_compact">Gunakan /autocompact 350K untuk meringkas konteks otomatis pada 350.000 token dan melanjutkan obrolan ini. Menerima 258K atau 1M juga. /autocompact default mengikuti Setelan → Pemrograman → Perilaku agen.</string>
     <string name="harness_free_quota_title">Kuota gratis Harness sudah habis</string>
     <string name="harness_free_quota_body">Jatah gratis dibagi oleh jaringanmu dan diperbarui dalam jendela per jam. Tunggu hingga direset, atau ganti penyedia untuk melanjutkan.</string>
     <string name="harness_free_rate_title">Model gratis Harness sementara dibatasi</string>
@@ -1072,7 +1071,6 @@
     <string name="chat_answer_outline">"Lompat ke bagian"</string>
     <string name="chat_claim_check">"Periksa klaim ini"</string>
     <string name="chat_claim_sources">"Sumber berbeda pendapat atau hanya satu yang mendukung"</string>
-    <string name="chat_draft_checking">"Draf. Memeriksa beberapa sumber lagi"</string>
     <string name="chat_attachment_image_unconfirmed_hint">"Dukungan gambar belum dikonfirmasi untuk model ini."</string>
     <string name="ui_attachment">"Lampiran"</string>
     <string name="ui_image_counter">"%1$d dari %2$d"</string>
@@ -1089,7 +1087,7 @@
     <string name="reminders_on_time">"Pengingat tepat waktu"</string>
     <string name="reminders_on_time_on">"Aktif. Pengingat muncul pada menit yang tepat."</string>
     <string name="reminders_on_time_off">"Nonaktif. Android mungkin menampilkan pengingat beberapa menit terlambat. Ketuk untuk mengizinkan."</string>
-    <string name="reminders_notifications_blocked">"Notifikasi AndroidHarness diblokir, jadi pengingat tidak akan muncul. Ketuk untuk mengizinkan."</string>
+    <string name="reminders_notifications_blocked">"Notifikasi AHR diblokir, jadi pengingat tidak akan muncul. Ketuk untuk mengizinkan."</string>
     <string name="reminders_upcoming">"Mendatang"</string>
     <string name="reminders_cancel">"Batalkan pengingat"</string>
     <string name="reminders_channel">"Pengingat"</string>
@@ -1344,4 +1342,5 @@
     <string name="chat_sync_off_body">This phone stops taking part in the group. Chats on it are not deleted, and it stops syncing with the others.</string>
     <string name="chat_sync_result">%1$d uploaded, %2$d merged from your devices</string>
     <string name="chat_sync_error">Chat sync: %1$s</string>
+    <string name="chat_activity_more_tools">"%1$s and %2$d other tool calls"</string>
 </resources>

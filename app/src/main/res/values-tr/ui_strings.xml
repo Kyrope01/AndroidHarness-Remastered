@@ -91,9 +91,6 @@
     <string name="ui_connect_a_provider">"Bir sağlayıcı bağlayın"</string>
     <string name="ui_start_with_an_idea_or_create_a">"Bir fikirle başlayın veya yeni bir proje yaratın."</string>
     <string name="ui_add_an_api_key_for_openai_anthropic">"Başlamak için OpenAI, Anthropic veya Gemini için bir API anahtarı ekleyin."</string>
-    <string name="ui_open_buy_me_a_coffee">"Bana Bir Kahve Al\'ı aç"</string>
-    <string name="ui_no_browser_available_visit_buymeacoffee_com_sanuj7">"Tarayıcı yok. Bağış yapmak için buymeacoffee.com/sanuj7 adresini ziyaret edin."</string>
-    <string name="ui_donate">"Bağış yap"</string>
     <string name="ui_help_us_keep_building">"İnşa etmeye devam etmemize yardımcı olun"</string>
     <string name="ui_open_navigation">"Gezinmeyi aç"</string>
     <string name="ui_forked_session">"Çatallı oturum"</string>
@@ -101,24 +98,9 @@
     <string name="ui_more_options">"Daha fazla seçenek"</string>
     <string name="ui_search_depth">"Arama derinliği"</string>
     <string name="ui_search_depth_current">"Arama derinliği: %1$s"</string>
-    <string name="ui_search_depth_off_short">"Kapalı"</string>
-    <string name="ui_search_depth_off">"Kapalı"</string>
-    <string name="ui_search_depth_off_hint">"Arama devre dışı bırakıldı · bağlantılar hâlâ okunabiliyor"</string>
     <string name="ui_search_depth_auto_short">"Otomatik"</string>
-    <string name="ui_search_depth_instant_short">"Anında"</string>
     <string name="ui_search_depth_deep_short">"Derin"</string>
-    <string name="ui_search_depth_research_short">"Araştırma"</string>
-    <string name="ui_search_depth_max_short">"Maksimum"</string>
     <string name="ui_search_depth_auto">"Otomatik"</string>
-    <string name="ui_search_depth_auto_hint">"Ajan karar verir"</string>
-    <string name="ui_search_depth_instant">"Anında"</string>
-    <string name="ui_search_depth_instant_hint">"5 kaynağa kadar"</string>
-    <string name="ui_search_depth_deep">"Derin arama"</string>
-    <string name="ui_search_depth_deep_hint">"20\'ye kadar kaynak"</string>
-    <string name="ui_search_depth_research">"Derin araştırma"</string>
-    <string name="ui_search_depth_research_hint">"50\'ye kadar kaynak"</string>
-    <string name="ui_search_depth_max">"Maksimum araştırma"</string>
-    <string name="ui_search_depth_max_hint">"100\'e kadar kaynak"</string>
     <string name="ui_act_mode">"Act modu"</string>
     <string name="ui_plan_mode">"Plan modu"</string>
     <string name="ui_dual_planning">"İkili planlama"</string>
@@ -477,7 +459,6 @@
     <string name="ui_some_preview_content_couldn_t_load">"Bazı önizleme içeriği yüklenemedi."</string>
     <string name="ui_reload_response_preview">"Yanıt önizlemesini yeniden yükle"</string>
     <string name="ui_ask_about_this">"Bunu sor"</string>
-    <string name="ui_preview_expanded">"Önizleme genişletildi"</string>
     <string name="ui_context_and_usage">"Bağlam ve Kullanım"</string>
     <string name="ui_context_window">"Bağlam Penceresi"</string>
     <string name="ui_messages">"Mesajlar"</string>
@@ -638,7 +619,7 @@
     <string name="ui_shizuku_is_disabled">"Shizuku devre dışı"</string>
     <string name="ui_shizuku_is_no_longer_available_its_server">"Shizuku artık mevcut değil. Sunucusu durmuş veya öldürülmüş olabilir "</string>
     <string name="ui_in_the_background_or_this_app_s">"arka planda veya bu uygulamanın erişimi iptal edilmiş olabilir. "</string>
-    <string name="ui_start_shizuku_and_allow_androidharness_access_to">"Shizuku\'yi başlatın ve onu tekrar kullanmak için AndroidHarness erişimine izin verin."</string>
+    <string name="ui_start_shizuku_and_allow_androidharness_access_to">"Shizuku\'yi başlatın ve onu tekrar kullanmak için AHR erişimine izin verin."</string>
     <string name="ui_never_show_this_message_again">"Bu mesajı bir daha asla gösterme"</string>
     <string name="ui_limits_resets">"Sınırlamalar ve sıfırlamalar"</string>
     <string name="ui_view_live_limits_in_chatgpt">"Canlı limitleri ChatGPT\'de görüntüleyin"</string>
@@ -1111,7 +1092,7 @@
     <string name="ui_the_app_needs_node_python_from_the">"Uygulama. Linux ortamından node/python gerekir."</string>
     <string name="ui_not_installed_optional">"Kurulu değil: isteğe bağlı."</string>
     <string name="ui_installed_not_running">"Yüklü, çalışmıyor."</string>
-    <string name="ui_running_grant_androidharness_access">"Çalıştırılıyor: AndroidHarness erişimine izin verin."</string>
+    <string name="ui_running_grant_androidharness_access">"Çalıştırılıyor: AHR erişimine izin verin."</string>
     <string name="ui_connected_shell_privileges_ready">"Bağlı: Kabuk ayrıcalıkları hazır."</string>
     <string name="ui_connected_in_compatibility_mode_shell_privileges_ready">"Uyumluluk modunda bağlanıldı: kabuk ayrıcalıkları hazır."</string>
     <string name="ui_access_granted_connecting_to_the_shell_runner">"Erişim verildi. Kabuk koşucusuna bağlanılıyor…"</string>
@@ -1158,10 +1139,10 @@
     <string name="ui_open_source">"Açık kaynak"</string>
     <string name="ui_use_it_change_it_ship_it_even">"Ticari bir uygulamanın içinde bile kullanın, değiştirin, gönderin. Tek şart şu ki "</string>
     <string name="ui_copyright_notice_and_the_license_text_travel">"telif hakkı bildirimi ve lisans metni kodla birlikte seyahat eder. Hiçbir garanti olmadan geliyor."</string>
-    <string name="ui_androidharness_is_built_on_open_source_work">"AndroidHarness açık kaynak çalışması üzerine inşa edilmiştir ve kendisinden önceki ajanların fikirlerini ödünç almıştır."</string>
+    <string name="ui_androidharness_is_built_on_open_source_work">"AHR açık kaynak çalışması üzerine inşa edilmiştir ve kendisinden önceki ajanların fikirlerini ödünç almıştır."</string>
     <string name="ui_built_with">"İle oluşturuldu"</string>
     <string name="ui_inspired_by">"İlham veren"</string>
-    <string name="ui_every_project_keeps_its_own_license_androidharness">"Her proje kendi lisansını korur. AndroidHarness onlarla bağlantılı değildir."</string>
+    <string name="ui_every_project_keeps_its_own_license_androidharness">"Her proje kendi lisansını korur. AHR onlarla bağlantılı değildir."</string>
     <string name="ui_exported_chats_messages">"Dışa aktarılan %1$s sohbetleri (%2$s mesajları, %3$s anıları)."</string>
     <string name="ui_export_failed">"Dışa aktarma başarısız oldu."</string>
     <string name="ui_export_failed_1230">"Dışa aktarma başarısız oldu: %1$s"</string>
@@ -1250,7 +1231,7 @@
     <string name="ui_status">"Durum"</string>
     <string name="ui_retry_resume">"Yeniden dene / devam ettir"</string>
     <string name="ui_pause_telegram">"Telegram\'yi duraklat"</string>
-    <string name="ui_welcome_to_androidharness">"AndroidHarness\'ye hoş geldiniz"</string>
+    <string name="ui_welcome_to_androidharness">"AHR\'ye hoş geldiniz"</string>
     <string name="ui_grant_storage_access_to_start_coding_notifications">"Kodlamaya başlamak için depolama erişimi verin. Bildirimler ve diğer araçlar isteğe bağlıdır."</string>
     <string name="ui_device_storage_access_granted">"Cihaz depolama alanına erişim izni verildi"</string>
     <string name="ui_required_allow_access_to_device_files_and">"Gerekli: cihaz dosyalarına ve klasörlerine erişime izin verin"</string>
@@ -1508,7 +1489,6 @@
     <string name="ui_renamed_from">"%1$s olarak yeniden adlandırıldı"</string>
     <string name="ui_of_files_selected">"%2$s dosyalarından %1$s seçildi"</string>
     <string name="ui_commit_selected_files_push">"Seçili dosyaları kaydet ve aktar"</string>
-    <string name="ui_actions_for_project">"%1$s projesi için eylemler"</string>
     <string name="ui_delete_project">"Projeyi sil"</string>
     <string name="ui_add_project">"Proje ekle"</string>
     <string name="ui_refresh_project">"Projeyi yenile"</string>
@@ -1532,7 +1512,6 @@
     <string name="ui_manage_automations">"Otomasyonları yönet"</string>
     <string name="ui_project_memory">"Proje belleği"</string>
     <string name="ui_project_details">"Proje ayrıntıları"</string>
-    <string name="ui_project_name">"Proje adı"</string>
     <string name="ui_the_app_workspace_cannot_be_deleted">"Uygulama çalışma alanı silinemez."</string>
     <string name="ui_could_not_read_memory_retry_when_the">"Bellek okunamadı. Çalışma alanı müsait olduğunda yeniden deneyin."</string>
     <string name="ui_memory">"Bellek"</string>
@@ -1554,9 +1533,6 @@
     <string name="ui_resize_workspace_panes">"Çalışma alanı bölmelerini yeniden boyutlandır"</string>
     <string name="ui_chat_restored">"Chat geri yüklendi"</string>
     <string name="ui_chat_archived">"Chat arşivlendi"</string>
-    <string name="ui_could_not_create_chat">"Sohbet oluşturulamadı."</string>
-    <string name="ui_project_restored">"Proje geri yüklendi"</string>
-    <string name="ui_project_archived">"Proje arşivlendi"</string>
     <string name="ui_choose_a_workspace_before_asking_about_code">"Kodu sormadan önce bir çalışma alanı seçin."</string>
     <string name="ui_terminal_environment_updated">"Terminal ve ortam güncellendi"</string>
     <string name="ui_the_linux_toolchain_gained_new_packages">"Linux araç zinciri yeni paketler kazandı: %1$s. "</string>
@@ -1576,7 +1552,6 @@
     <string name="ui_model_1708">"Modeli: %1$s"</string>
     <string name="ui_tokens_used">"Kullanılan jetonlar: %1$s"</string>
     <string name="ui_updated_1710">"Güncellendi: %1$s"</string>
-    <string name="ui_rename_project">"Projeyi yeniden adlandır"</string>
     <string name="ui_rename_chat">"Sohbeti yeniden adlandır"</string>
     <string name="ui_changes">"Değişiklikler"</string>
     <string name="ui_browse_this_workspace">"Bu çalışma alanına göz atın"</string>
@@ -1588,7 +1563,7 @@
     <string name="ui_access_mode">"Erişim modu: %1$s"</string>
     <string name="ui_scheduled_tasks">"Zamanlanmış görevler"</string>
     <string name="ui_project_and_chat_sidebar">"Proje ve sohbet kenar çubuğu"</string>
-    <string name="ui_androidharness_icon">"AndroidHarness simgesi"</string>
+    <string name="ui_androidharness_icon">"AHR simgesi"</string>
     <string name="ui_collapse_sidebar">"Kenar çubuğunu daralt"</string>
     <string name="ui_search_chats_and_messages">"Sohbetlerde ve mesajlarda arama yapın"</string>
     <string name="ui_search_chats">"Sohbetlerde ara"</string>
@@ -1597,23 +1572,13 @@
     <string name="ui_contains_text">"Metin içerir"</string>
     <string name="ui_match_words">"Kelimeleri eşleştir"</string>
     <string name="ui_no_chats_found_try_another_title_or">"Hiç sohbet bulunamadı. Başka bir başlık veya mesaj deneyin."</string>
-    <string name="ui_archived_projects">"Arşivlenen projeler"</string>
-    <string name="ui_your_projects">"Projeleriniz"</string>
-    <string name="ui_manage_projects">"Projeleri yönet"</string>
     <string name="ui_pinned">"Sabitlendi"</string>
-    <string name="ui_all_projects">"Tüm projeler"</string>
     <string name="ui_no_chats_yet">"Henüz sohbet yok"</string>
-    <string name="ui_no_archived_projects">"Arşivlenmiş proje yok"</string>
     <string name="ui_add_a_project_to_organize_its_chats">"Sohbetlerini ve çalışma alanını düzenlemek için bir proje ekleyin."</string>
     <string name="ui_archived_chats">"Arşivlenmiş sohbetler"</string>
     <string name="ui_no_archived_chats">"Arşivlenmiş sohbet yok"</string>
     <string name="ui_recent_chats">"Son sohbetler"</string>
     <string name="ui_your_conversations_will_appear_here">"Konuşmalarınız burada görünecek."</string>
-    <string name="ui_open_project">"Projeyi aç"</string>
-    <string name="ui_unpin_project">"Projenin sabitlemesini kaldır"</string>
-    <string name="ui_pin_project">"Projeyi sabitle"</string>
-    <string name="ui_restore_project">"Projeyi geri yükle"</string>
-    <string name="ui_archive_project">"Arşiv projesi"</string>
     <string name="ui_chat_actions">"Chat eylemleri"</string>
     <string name="ui_working_1753">"Çalışma"</string>
     <string name="ui_needs_you">"Sana ihtiyacı var"</string>
@@ -1640,8 +1605,6 @@
         <item quantity="other">"%1$d satırlar"</item>
     </plurals>
     <string name="voice_transcribing">"Metne dönüştürülüyor…"</string>
-    <string name="donate_funding_message">"AndroidHarness\'nin geliştirilmesini sürdürmek için yeterli fonumuz yok. Desteğiniz gelişmeye devam etmemize yardımcı oluyor."</string>
-    <string name="donate_dismiss_message">"Bağış mesajını reddet"</string>
     <string name="background_settings_title">"Arka plan ve bildirimler"</string>
     <string name="background_settings_description">"Arka planda çalışmayı ve bildirimleri yönetin."</string>
     <string name="background_run_title">"Arka planda çalıştır"</string>
@@ -1650,7 +1613,7 @@
     <string name="background_notifications_description">"Uygulama uyarılarına izin ver. Android servis bildirimlerini yönetir."</string>
     <string name="background_android_title">"Android bildirim ayarları"</string>
     <string name="background_android_description">"Tüm Android bildirim ayarlarını yönetin."</string>
-    <string name="background_run_blocked">"Arka planda çalışma kapalı. Bir görevi başlatmak veya devam ettirmek için AndroidHarness\'yi açın."</string>
+    <string name="background_run_blocked">"Arka planda çalışma kapalı. Bir görevi başlatmak veya devam ettirmek için AHR\'yi açın."</string>
     <string name="background_service_notice">"Arka plan hizmeti çalışıyor"</string>
     <string name="local_gpu_download_title">"GPU desteği"</string>
     <string name="local_gpu_runtime_repository">"Kaynak: Sanuu7/AH-GPU-Çalışma Zamanı"</string>
@@ -1854,4 +1817,10 @@
     <string name="lms_field_prompt_threads">"Okuma hızı"</string>
     <string name="lms_field_prompt_threads_help">"Mesajını okurken kullanılan CPU çekirdekleri."</string>
     <string name="lms_unit_cores">"çekirdek"</string>
+    <string name="ui_files_in_chat">"Files in Chat"</string>
+    <string name="ui_delete_message_title">"Delete message?"</string>
+    <string name="ui_delete_message_confirm">"Are you sure you want to delete your message and the model\'s response from this chat?"</string>
+    <string name="ui_delete_message_revert_files">"Also revert file changes and remove files created in this response"</string>
+    <string name="ui_search_depth_searches_label">"Searches"</string>
+    <string name="ui_search_depth_requirement">"Prompt requirement: %1$d searches"</string>
 </resources>

@@ -91,9 +91,6 @@
     <string name="ui_connect_a_provider">"සැපයුම්කරු සම්බන්ධ කරන්න"</string>
     <string name="ui_start_with_an_idea_or_create_a">"අදහසක් ආරම්භ කරන්න හෝ නව ව්‍යාපෘතියක් නිර්මාණය කරන්න."</string>
     <string name="ui_add_an_api_key_for_openai_anthropic">"එකතු කරන්න API Key for OpenAIAnthropic හෝ Gemini ආරම්භ කිරීම සඳහා"</string>
-    <string name="ui_open_buy_me_a_coffee">"Open Me Coffee එකක් ගන්න"</string>
-    <string name="ui_no_browser_available_visit_buymeacoffee_com_sanuj7">"බ්රවුසරය ලබා ගත නොහැක. Visit buymeacoffee.com/sanuj7 තෑග්ගක් කරන්න"</string>
-    <string name="ui_donate">"තෑග්ග"</string>
     <string name="ui_help_us_keep_building">"අපි ගොඩනැගීමට උදව් කරන්න"</string>
     <string name="ui_open_navigation">"සංචාලනය විවෘත කරන්න"</string>
     <string name="ui_forked_session">"රැස්වීම් සමුළුව"</string>
@@ -101,24 +98,9 @@
     <string name="ui_more_options">"තවත් විකල්ප"</string>
     <string name="ui_search_depth">"සොයන ගැඹුර"</string>
     <string name="ui_search_depth_current">"සෙවීමේ ගැඹුර: %1$s"</string>
-    <string name="ui_search_depth_off_short">"අක්‍රියයි"</string>
-    <string name="ui_search_depth_off">"අක්‍රියයි"</string>
-    <string name="ui_search_depth_off_hint">"Search disabled · Link තවමත් කියවන්න පුළුවන්"</string>
     <string name="ui_search_depth_auto_short">"ස්වයංක්‍රීය"</string>
-    <string name="ui_search_depth_instant_short">"වහාම"</string>
     <string name="ui_search_depth_deep_short">"ගැඹුරු"</string>
-    <string name="ui_search_depth_research_short">"පර්යේෂණ"</string>
-    <string name="ui_search_depth_max_short">"උපරිම"</string>
     <string name="ui_search_depth_auto">"ස්වයංක්‍රීය"</string>
-    <string name="ui_search_depth_auto_hint">"නියෝජිතයා තීරණය"</string>
-    <string name="ui_search_depth_instant">"වහාම"</string>
-    <string name="ui_search_depth_instant_hint">"Up to 5 මූලාශ් ර"</string>
-    <string name="ui_search_depth_deep">"ගැඹුරු සෙවීම"</string>
-    <string name="ui_search_depth_deep_hint">"Up to 20 මූලාශ් ර"</string>
-    <string name="ui_search_depth_research">"ගැඹුරු පර්යේෂණ"</string>
-    <string name="ui_search_depth_research_hint">"Up to 50 මූලාශ් ර"</string>
-    <string name="ui_search_depth_max">"මැක්ස් පර්යේෂණ"</string>
-    <string name="ui_search_depth_max_hint">"Up to 100 මූලාශ් ර"</string>
     <string name="ui_act_mode">"ක්‍රියාවලිය"</string>
     <string name="ui_plan_mode">"සැලැස්ම"</string>
     <string name="ui_dual_planning">"ද්විත්ව සැලසුම් කිරීම"</string>
@@ -477,7 +459,6 @@
     <string name="ui_some_preview_content_couldn_t_load">"සමහර ප්රතිවිචන අන්තර්ගතයක් ලෝඩ් කරන්න බැරි වුණා."</string>
     <string name="ui_reload_response_preview">"ප්රතිචාර ප්රතිචාර ප්රතිචාරය"</string>
     <string name="ui_ask_about_this">"මේ ගැන අහන්න"</string>
-    <string name="ui_preview_expanded">"පෙර දැක්ම පුළුල්"</string>
     <string name="ui_context_and_usage">"පරිසරය සහ භාවිතය"</string>
     <string name="ui_context_window">"පරිසරය වින්ඩෝස්"</string>
     <string name="ui_messages">"තැපැල්"</string>
@@ -638,7 +619,7 @@
     <string name="ui_shizuku_is_disabled">"Shizuku අසාර්ථකයි"</string>
     <string name="ui_shizuku_is_no_longer_available_its_server">"Shizuku තවදුරටත් ලබා ගත නොහැක. එහි සේවාදායකය නතර වී ඇති හෝ මරා දැම්මා "</string>
     <string name="ui_in_the_background_or_this_app_s">"පසුබිම තුළ, හෝ මෙම යෙදුම ප්‍රවේශය අවලංගු විය හැකිය. "</string>
-    <string name="ui_start_shizuku_and_allow_androidharness_access_to">"ආරම්භ කරන්න Shizuku අවසරය AndroidHarness නැවතත් එය භාවිතා කිරීම සඳහා පිවිසෙන්න."</string>
+    <string name="ui_start_shizuku_and_allow_androidharness_access_to">"ආරම්භ කරන්න Shizuku අවසරය AHR නැවතත් එය භාවිතා කිරීම සඳහා පිවිසෙන්න."</string>
     <string name="ui_never_show_this_message_again">"නැවතත් මෙම පණිවිඩය පෙන්වන්න එපා"</string>
     <string name="ui_limits_resets">"සීමාවන් සහ Resets"</string>
     <string name="ui_view_live_limits_in_chatgpt">"Live limits in බලන්න ChatGPT"</string>
@@ -1111,7 +1092,7 @@
     <string name="ui_the_app_needs_node_python_from_the">"පරිගණක: අවශ් ය node/python සිට The Linux පරිසරය"</string>
     <string name="ui_not_installed_optional">"ස්ථාපනය නොකළේ: Optional"</string>
     <string name="ui_installed_not_running">"වැඩ කරන්න, වැඩ කරන්න එපා."</string>
-    <string name="ui_running_grant_androidharness_access">"ප් රවේශය : Grant AndroidHarness access එක"</string>
+    <string name="ui_running_grant_androidharness_access">"ප් රවේශය : Grant AHR access එක"</string>
     <string name="ui_connected_shell_privileges_ready">"Link: ෂෙල් ප් රමුඛතා සූදානම්"</string>
     <string name="ui_connected_in_compatibility_mode_shell_privileges_ready">"අනුකූලතාව තත්වයේ සම්බන්ධ වී ඇත: ෂෙල් ප් රමුඛතා සූදානම්."</string>
     <string name="ui_access_granted_connecting_to_the_shell_runner">"ප්‍රවේශය ලබා දෙන ලදී. shell runner වෙත සම්බන්ධ වීම..."</string>
@@ -1158,10 +1139,10 @@
     <string name="ui_open_source">"විවෘත මූලාශ්රය"</string>
     <string name="ui_use_it_change_it_ship_it_even">"එය භාවිතා කරන්න, එය වෙනස් කරන්න, එය නැව්ගත කරන්න, ව්යාපාරික යෙදුමක් ඇතුළත පවා. එක් තත්වයක් වන්නේ "</string>
     <string name="ui_copyright_notice_and_the_license_text_travel">"ප්රකාශන හිමිකම් ප්රකාශනය සහ බලපත්ර පෙළ කේතය සමඟ ගමන්. එය කිසිදු වගකීමක් සමඟ පැමිණේ."</string>
-    <string name="ui_androidharness_is_built_on_open_source_work">"AndroidHarness එය විවෘත මූලාශ් ර වැඩ මත ගොඩනැගීම සහ එය පෙර පැමිණ ඇති නියෝජිතයින්ගෙන් අදහස් ණය කරයි."</string>
+    <string name="ui_androidharness_is_built_on_open_source_work">"AHR එය විවෘත මූලාශ් ර වැඩ මත ගොඩනැගීම සහ එය පෙර පැමිණ ඇති නියෝජිතයින්ගෙන් අදහස් ණය කරයි."</string>
     <string name="ui_built_with">"ගොඩනැගීම සමග"</string>
     <string name="ui_inspired_by">"ආකර්ෂණීය"</string>
-    <string name="ui_every_project_keeps_its_own_license_androidharness">"සෑම ව්‍යාපෘතියකටම තමන්ගේම බලපත් රයක් තියෙනවා. AndroidHarness ඔවුන්ට සම්බන්ධ වී නැත."</string>
+    <string name="ui_every_project_keeps_its_own_license_androidharness">"සෑම ව්‍යාපෘතියකටම තමන්ගේම බලපත් රයක් තියෙනවා. AHR ඔවුන්ට සම්බන්ධ වී නැත."</string>
     <string name="ui_exported_chats_messages">"අපනයන %1$s චැට් (%2$s පණිවිඩය , %3$s මතකයන් )"</string>
     <string name="ui_export_failed">"අපනයන අසාර්ථකයි"</string>
     <string name="ui_export_failed_1230">"අපනයන අසාර්ථක : %1$s"</string>
@@ -1250,7 +1231,7 @@
     <string name="ui_status">"තත්ත්වය"</string>
     <string name="ui_retry_resume">"නැවත උත්සාහ කරන්න / ඉදිරියට ගෙනයන්න"</string>
     <string name="ui_pause_telegram">"විවේකය Telegram"</string>
-    <string name="ui_welcome_to_androidharness">"සාදරයෙන් පිළිගනිමු AndroidHarness"</string>
+    <string name="ui_welcome_to_androidharness">"සාදරයෙන් පිළිගනිමු AHR"</string>
     <string name="ui_grant_storage_access_to_start_coding_notifications">"කේතය ආරම්භ කිරීම සඳහා ගබඩා ප්‍රවේශය ලබා දීම. දැනුම් දීමනා සහ අනෙකුත් මෙවලම් විකල්ප වේ."</string>
     <string name="ui_device_storage_access_granted">"උපාංග ගබඩා කිරීමේ ප්‍රවේශය ලබා දෙයි"</string>
     <string name="ui_required_allow_access_to_device_files_and">"අවශ් යතාවය: උපකරණ ගොනු හා ෆෝල්ඩර් වෙත ප්‍රවේශය ලබා දෙයි"</string>
@@ -1508,7 +1489,6 @@
     <string name="ui_renamed_from">"%1$s යන නම වෙනස් කරන ලදී"</string>
     <string name="ui_of_files_selected">"%1$s කතන්දර %2$s File තෝරා ගැනීම"</string>
     <string name="ui_commit_selected_files_push">"තෝරාගත් ලිපිගොනු සහ push"</string>
-    <string name="ui_actions_for_project">"ව්‍යාපෘතිය සඳහා ක්‍රියාකාරකම් %1$s"</string>
     <string name="ui_delete_project">"ව්‍යාපෘතිය ඉවත් කරන්න"</string>
     <string name="ui_add_project">"වැඩසටහන Add"</string>
     <string name="ui_refresh_project">"නවතම ව්‍යාපෘතිය"</string>
@@ -1532,7 +1512,6 @@
     <string name="ui_manage_automations">"ස්වයංක්‍රීය පරිපාලනය"</string>
     <string name="ui_project_memory">"ව්‍යාපෘතිය මතකය"</string>
     <string name="ui_project_details">"ව්‍යාපෘතිය විස්තර"</string>
-    <string name="ui_project_name">"ව්‍යාපෘතිය නම"</string>
     <string name="ui_the_app_workspace_cannot_be_deleted">"මෙම app වැඩපිළිවෙළ ඉවත් කළ නොහැක."</string>
     <string name="ui_could_not_read_memory_retry_when_the">"මතකයක් කියවන්න බැරිවුණා. වැඩ පරිසරය ලබා ගත හැකි විට ආපසු ලබා ගන්න."</string>
     <string name="ui_memory">"මතකය"</string>
@@ -1554,9 +1533,6 @@
     <string name="ui_resize_workspace_panes">"වැඩපිළිවෙළ Panees"</string>
     <string name="ui_chat_restored">"චැට් නැවත"</string>
     <string name="ui_chat_archived">"චැට් Archive"</string>
-    <string name="ui_could_not_create_chat">"Chat එකක් හදන්න බෑ."</string>
-    <string name="ui_project_restored">"ව්‍යාපෘතිය ආපසු"</string>
-    <string name="ui_project_archived">"ව්‍යාපෘතිය Archive"</string>
     <string name="ui_choose_a_workspace_before_asking_about_code">"කේතය ගැන ඉල්ලා සිටීමට පෙර වැඩපිළිවෙළ තෝරා ගන්න."</string>
     <string name="ui_terminal_environment_updated">"පරිසරය සහ පරිසරය යාවත්කාලීන කිරීම"</string>
     <string name="ui_the_linux_toolchain_gained_new_packages">"The Linux toolchain නව පැකේජ ලබා ගත්තේ: %1$s. "</string>
@@ -1576,7 +1552,6 @@
     <string name="ui_model_1708">"ආකෘතිය : %1$s"</string>
     <string name="ui_tokens_used">"භාවිතා කරන ලද ටෝකන්: %1$s"</string>
     <string name="ui_updated_1710">"යාවත්කාලීන කළේ: %1$s"</string>
-    <string name="ui_rename_project">"නමින් ව්‍යාපෘතිය"</string>
     <string name="ui_rename_chat">"නමින් චැට්"</string>
     <string name="ui_changes">"වෙනස්කම්"</string>
     <string name="ui_browse_this_workspace">"මෙම වැඩබිම පිරික්සන්න"</string>
@@ -1588,7 +1563,7 @@
     <string name="ui_access_mode">"Access Mode එක: %1$s"</string>
     <string name="ui_scheduled_tasks">"වැඩසටහන"</string>
     <string name="ui_project_and_chat_sidebar">"ව්‍යාපෘතිය සහ චැට් සයිඩ්බාර්"</string>
-    <string name="ui_androidharness_icon">"AndroidHarness අයිකන්"</string>
+    <string name="ui_androidharness_icon">"AHR අයිකන්"</string>
     <string name="ui_collapse_sidebar">"පිටුපස පිටුපසය"</string>
     <string name="ui_search_chats_and_messages">"චැට් සහ පණිවිඩ සෙවීම"</string>
     <string name="ui_search_chats">"සෙවීම චැට්"</string>
@@ -1597,23 +1572,13 @@
     <string name="ui_contains_text">"Text ඇතුළත් වේ"</string>
     <string name="ui_match_words">"ගැටුම් වචන"</string>
     <string name="ui_no_chats_found_try_another_title_or">"කිසිදු චැට් සොයාගෙන නැත. වෙනත් මාතෘකාව හෝ පණිවිඩයක් උත්සාහ කරන්න."</string>
-    <string name="ui_archived_projects">"Archived ව්‍යාපෘති"</string>
-    <string name="ui_your_projects">"ඔබේ ව්‍යාපෘති"</string>
-    <string name="ui_manage_projects">"ව්‍යාපෘති කළමනාකරණය"</string>
     <string name="ui_pinned">"අමුණා ඇති"</string>
-    <string name="ui_all_projects">"සියලු ව්‍යාපෘති"</string>
     <string name="ui_no_chats_yet">"තවමත් චැට් නැත"</string>
-    <string name="ui_no_archived_projects">"කිසිදු Archives"</string>
     <string name="ui_add_a_project_to_organize_its_chats">"එහි චැට් සහ වැඩපිළිවෙළ සංවිධානය කිරීම සඳහා ව්‍යාපෘතියක් එකතු කරන්න."</string>
     <string name="ui_archived_chats">"ලිපිගොනු චැට්"</string>
     <string name="ui_no_archived_chats">"කිසිදු archive චැට්"</string>
     <string name="ui_recent_chats">"මෑත චැට්"</string>
     <string name="ui_your_conversations_will_appear_here">"ඔබේ කතාබහ මෙහි පෙනෙනු ඇත."</string>
-    <string name="ui_open_project">"විවෘත ව්‍යාපෘතිය"</string>
-    <string name="ui_unpin_project">"Unpin ව්‍යාපෘතිය"</string>
-    <string name="ui_pin_project">"Pin ව්‍යාපෘතිය"</string>
-    <string name="ui_restore_project">"ව්‍යාපෘතිය නැවත ලබා ගන්න"</string>
-    <string name="ui_archive_project">"ව්‍යාපෘතිය සංරක්ෂණය කරන්න"</string>
     <string name="ui_chat_actions">"චැට් ක්‍රියා"</string>
     <string name="ui_working_1753">"වැඩ කිරීම"</string>
     <string name="ui_needs_you">"ඔබට අවශ් ය"</string>
@@ -1637,8 +1602,6 @@
         <item quantity="other">"%1$d රේඛාව"</item>
     </plurals>
     <string name="voice_transcribing">"පරිවර්තනය කිරීම..."</string>
-    <string name="donate_funding_message">"අපි පවත්වාගෙන යාමට මුදල් අඩුයි. AndroidHarness සංවර්ධනය යනවා.ඔබගේ සහාය අපට ගොඩනැගීමට උදව් කරයි."</string>
-    <string name="donate_dismiss_message">"Dismiss තෑග්ග පණිවිඩය"</string>
     <string name="background_settings_title">"පසුබිම &amp; දැනුම් දීමනා"</string>
     <string name="background_settings_description">"පසුබිම වැඩ සහ දැනුම් දීම කළමනාකරණය කරන්න."</string>
     <string name="background_run_title">"පසුබිම තුළ Run"</string>
@@ -1647,7 +1610,7 @@
     <string name="background_notifications_description">"යෙදුම් අනතුරු ඇඟවීම් ඉඩ දෙන්න.අන්ඩ්රොයිඩ් සේවා අනතුරු ඇඟවීම් කළමනාකරණය."</string>
     <string name="background_android_title">"Android දැනුම්දීමේ සැකසුම්"</string>
     <string name="background_android_description">"සියලු Android දැනුම් දත්ත සැකසුම් කළමනාකරණය කරන්න."</string>
-    <string name="background_run_blocked">"පසුබිම ක්‍රියාත්මක වන අතර, විවෘත AndroidHarness වැඩ ආරම්භ කිරීම හෝ දිගටම කිරීම."</string>
+    <string name="background_run_blocked">"පසුබිම ක්‍රියාත්මක වන අතර, විවෘත AHR වැඩ ආරම්භ කිරීම හෝ දිගටම කිරීම."</string>
     <string name="background_service_notice">"Background සේවා ක්‍රියාත්මක වේ"</string>
     <string name="local_gpu_download_title">GPU සහාය</string>
     <string name="local_gpu_runtime_repository">මූලාශ්‍ර: Sanuu7/AH-GPU-Runtime</string>
@@ -1854,4 +1817,10 @@
     <string name="lms_field_prompt_threads">"කියවීමේ වේගය"</string>
     <string name="lms_field_prompt_threads_help">"ඔබේ පණිවිඩය කියවන විට CPU කෝර."</string>
     <string name="lms_unit_cores">"කෝර"</string>
+    <string name="ui_files_in_chat">"Files in Chat"</string>
+    <string name="ui_delete_message_title">"Delete message?"</string>
+    <string name="ui_delete_message_confirm">"Are you sure you want to delete your message and the model\'s response from this chat?"</string>
+    <string name="ui_delete_message_revert_files">"Also revert file changes and remove files created in this response"</string>
+    <string name="ui_search_depth_searches_label">"Searches"</string>
+    <string name="ui_search_depth_requirement">"Prompt requirement: %1$d searches"</string>
 </resources>

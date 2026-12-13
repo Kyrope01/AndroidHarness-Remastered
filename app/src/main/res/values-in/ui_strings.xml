@@ -91,9 +91,6 @@
     <string name="ui_connect_a_provider">"Hubungkan penyedia"</string>
     <string name="ui_start_with_an_idea_or_create_a">"Mulai dengan ide atau buat proyek baru."</string>
     <string name="ui_add_an_api_key_for_openai_anthropic">"Tambahkan kunci API OpenAI, Anthropic, atau Gemini untuk memulai."</string>
-    <string name="ui_open_buy_me_a_coffee">"Buka Buy Me a Coffee"</string>
-    <string name="ui_no_browser_available_visit_buymeacoffee_com_sanuj7">"Tidak ada peramban. Kunjungi buymeacoffee.com/sanuj7 untuk berdonasi."</string>
-    <string name="ui_donate">"Donasi"</string>
     <string name="ui_help_us_keep_building">"Bantu kami terus mengembangkan"</string>
     <string name="ui_open_navigation">"Buka navigasi"</string>
     <string name="ui_forked_session">"Sesi hasil percabangan"</string>
@@ -101,24 +98,9 @@
     <string name="ui_more_options">"Opsi lainnya"</string>
     <string name="ui_search_depth">"Kedalaman pencarian"</string>
     <string name="ui_search_depth_current">"Kedalaman pencarian: %1$s"</string>
-    <string name="ui_search_depth_off_short">"Nonaktif"</string>
-    <string name="ui_search_depth_off">"Nonaktif"</string>
-    <string name="ui_search_depth_off_hint">"Pencarian dinonaktifkan · tautan tetap dapat dibaca"</string>
     <string name="ui_search_depth_auto_short">"Otomatis"</string>
-    <string name="ui_search_depth_instant_short">"Instan"</string>
     <string name="ui_search_depth_deep_short">"Mendalam"</string>
-    <string name="ui_search_depth_research_short">"Riset"</string>
-    <string name="ui_search_depth_max_short">"Maksimal"</string>
     <string name="ui_search_depth_auto">"Otomatis"</string>
-    <string name="ui_search_depth_auto_hint">"Agen memutuskan"</string>
-    <string name="ui_search_depth_instant">"Instan"</string>
-    <string name="ui_search_depth_instant_hint">"Hingga 5 sumber"</string>
-    <string name="ui_search_depth_deep">"Pencarian mendalam"</string>
-    <string name="ui_search_depth_deep_hint">"Hingga 20 sumber"</string>
-    <string name="ui_search_depth_research">"Riset mendalam"</string>
-    <string name="ui_search_depth_research_hint">"Hingga 50 sumber"</string>
-    <string name="ui_search_depth_max">"Riset maksimal"</string>
-    <string name="ui_search_depth_max_hint">"Hingga 100 sumber"</string>
     <string name="ui_act_mode">"Mode eksekusi"</string>
     <string name="ui_plan_mode">"Mode perencanaan"</string>
     <string name="ui_dual_planning">"Perencanaan ganda"</string>
@@ -475,7 +457,6 @@
     <string name="ui_some_preview_content_couldn_t_load">"Sebagian konten pratinjau tidak dapat dimuat."</string>
     <string name="ui_reload_response_preview">"Muat ulang pratinjau respons"</string>
     <string name="ui_ask_about_this">"Tanyakan tentang ini"</string>
-    <string name="ui_preview_expanded">"Pratinjau diperluas"</string>
     <string name="ui_context_and_usage">"Konteks dan Penggunaan"</string>
     <string name="ui_context_window">"Jendela Konteks"</string>
     <string name="ui_messages">"Pesan"</string>
@@ -636,7 +617,7 @@
     <string name="ui_shizuku_is_disabled">"Shizuku dinonaktifkan"</string>
     <string name="ui_shizuku_is_no_longer_available_its_server">"Shizuku tidak lagi tersedia. Servernya mungkin berhenti atau dihentikan "</string>
     <string name="ui_in_the_background_or_this_app_s">"di latar belakang, atau akses aplikasi ini telah dicabut. "</string>
-    <string name="ui_start_shizuku_and_allow_androidharness_access_to">"Jalankan Shizuku dan izinkan akses AndroidHarness untuk menggunakannya lagi."</string>
+    <string name="ui_start_shizuku_and_allow_androidharness_access_to">"Jalankan Shizuku dan izinkan akses AHR untuk menggunakannya lagi."</string>
     <string name="ui_never_show_this_message_again">"Jangan tampilkan pesan ini lagi"</string>
     <string name="ui_limits_resets">"Batas &amp; pengaturan ulang"</string>
     <string name="ui_view_live_limits_in_chatgpt">"Lihat batas terkini di ChatGPT"</string>
@@ -1109,7 +1090,7 @@
     <string name="ui_the_app_needs_node_python_from_the">"aplikasi. Memerlukan node/python dari lingkungan Linux."</string>
     <string name="ui_not_installed_optional">"Belum terinstal: opsional."</string>
     <string name="ui_installed_not_running">"Terinstal, tidak berjalan."</string>
-    <string name="ui_running_grant_androidharness_access">"Berjalan: berikan akses AndroidHarness."</string>
+    <string name="ui_running_grant_androidharness_access">"Berjalan: berikan akses AHR."</string>
     <string name="ui_connected_shell_privileges_ready">"Terhubung: hak akses shell siap."</string>
     <string name="ui_connected_in_compatibility_mode_shell_privileges_ready">"Terhubung dalam mode kompatibilitas: hak akses shell siap."</string>
     <string name="ui_access_granted_connecting_to_the_shell_runner">"Akses diberikan. Menghubungkan ke pelaksana shell…"</string>
@@ -1156,10 +1137,10 @@
     <string name="ui_open_source">"Sumber terbuka"</string>
     <string name="ui_use_it_change_it_ship_it_even">"Gunakan, ubah, dan distribusikan, bahkan dalam aplikasi komersial. Satu-satunya syarat adalah "</string>
     <string name="ui_copyright_notice_and_the_license_text_travel">"pemberitahuan hak cipta dan teks lisensi disertakan bersama kode. Tanpa jaminan."</string>
-    <string name="ui_androidharness_is_built_on_open_source_work">"AndroidHarness dibangun di atas karya sumber terbuka dan mengambil inspirasi dari agen sebelumnya."</string>
+    <string name="ui_androidharness_is_built_on_open_source_work">"AHR dibangun di atas karya sumber terbuka dan mengambil inspirasi dari agen sebelumnya."</string>
     <string name="ui_built_with">"Dibangun dengan"</string>
     <string name="ui_inspired_by">"Terinspirasi oleh"</string>
-    <string name="ui_every_project_keeps_its_own_license_androidharness">"Setiap proyek mempertahankan lisensinya sendiri. AndroidHarness tidak berafiliasi dengan mereka."</string>
+    <string name="ui_every_project_keeps_its_own_license_androidharness">"Setiap proyek mempertahankan lisensinya sendiri. AHR tidak berafiliasi dengan mereka."</string>
     <string name="ui_exported_chats_messages">"Mengekspor %1$s chat (%2$s pesan, %3$s memori)."</string>
     <string name="ui_export_failed">"Ekspor gagal."</string>
     <string name="ui_export_failed_1230">"Ekspor gagal: %1$s"</string>
@@ -1248,7 +1229,7 @@
     <string name="ui_status">"Status"</string>
     <string name="ui_retry_resume">"Coba lagi / lanjutkan"</string>
     <string name="ui_pause_telegram">"Jeda Telegram"</string>
-    <string name="ui_welcome_to_androidharness">"Selamat datang di AndroidHarness"</string>
+    <string name="ui_welcome_to_androidharness">"Selamat datang di AHR"</string>
     <string name="ui_grant_storage_access_to_start_coding_notifications">"Berikan akses penyimpanan untuk mulai membuat kode. Notifikasi dan alat lain bersifat opsional."</string>
     <string name="ui_device_storage_access_granted">"Akses penyimpanan perangkat diberikan"</string>
     <string name="ui_required_allow_access_to_device_files_and">"Wajib: izinkan akses berkas dan folder perangkat"</string>
@@ -1506,7 +1487,6 @@
     <string name="ui_renamed_from">"Nama diubah dari %1$s"</string>
     <string name="ui_of_files_selected">"%1$s dari %2$s berkas dipilih"</string>
     <string name="ui_commit_selected_files_push">"Commit berkas terpilih &amp; push"</string>
-    <string name="ui_actions_for_project">"Tindakan untuk proyek %1$s"</string>
     <string name="ui_delete_project">"Hapus proyek"</string>
     <string name="ui_add_project">"Tambah proyek"</string>
     <string name="ui_refresh_project">"Muat ulang proyek"</string>
@@ -1530,7 +1510,6 @@
     <string name="ui_manage_automations">"Kelola otomatisasi"</string>
     <string name="ui_project_memory">"Memori proyek"</string>
     <string name="ui_project_details">"Detail proyek"</string>
-    <string name="ui_project_name">"Nama proyek"</string>
     <string name="ui_the_app_workspace_cannot_be_deleted">"Ruang kerja aplikasi tidak dapat dihapus."</string>
     <string name="ui_could_not_read_memory_retry_when_the">"Tidak dapat membaca memori. Coba lagi saat ruang kerja tersedia."</string>
     <string name="ui_memory">"Memori"</string>
@@ -1552,9 +1531,6 @@
     <string name="ui_resize_workspace_panes">"Ubah ukuran panel ruang kerja"</string>
     <string name="ui_chat_restored">"Chat dipulihkan"</string>
     <string name="ui_chat_archived">"Chat diarsipkan"</string>
-    <string name="ui_could_not_create_chat">"Tidak dapat membuat chat."</string>
-    <string name="ui_project_restored">"Proyek dipulihkan"</string>
-    <string name="ui_project_archived">"Proyek diarsipkan"</string>
     <string name="ui_choose_a_workspace_before_asking_about_code">"Pilih ruang kerja sebelum bertanya tentang kode."</string>
     <string name="ui_terminal_environment_updated">"Terminal &amp; lingkungan diperbarui"</string>
     <string name="ui_the_linux_toolchain_gained_new_packages">"Alat Linux mendapatkan paket baru: %1$s. "</string>
@@ -1574,7 +1550,6 @@
     <string name="ui_model_1708">"Model: %1$s"</string>
     <string name="ui_tokens_used">"Token terpakai: %1$s"</string>
     <string name="ui_updated_1710">"Diperbarui: %1$s"</string>
-    <string name="ui_rename_project">"Ganti nama proyek"</string>
     <string name="ui_rename_chat">"Ganti nama chat"</string>
     <string name="ui_changes">"Perubahan"</string>
     <string name="ui_browse_this_workspace">"Jelajahi ruang kerja ini"</string>
@@ -1586,7 +1561,7 @@
     <string name="ui_access_mode">"Mode akses: %1$s"</string>
     <string name="ui_scheduled_tasks">"Tugas terjadwal"</string>
     <string name="ui_project_and_chat_sidebar">"Bilah samping proyek dan chat"</string>
-    <string name="ui_androidharness_icon">"Ikon AndroidHarness"</string>
+    <string name="ui_androidharness_icon">"Ikon AHR"</string>
     <string name="ui_collapse_sidebar">"Ciutkan bilah samping"</string>
     <string name="ui_search_chats_and_messages">"Cari chat dan pesan"</string>
     <string name="ui_search_chats">"Cari chat"</string>
@@ -1595,23 +1570,13 @@
     <string name="ui_contains_text">"Mengandung teks"</string>
     <string name="ui_match_words">"Cocokkan kata"</string>
     <string name="ui_no_chats_found_try_another_title_or">"Tidak ada chat ditemukan. Coba judul atau pesan lain."</string>
-    <string name="ui_archived_projects">"Proyek yang diarsipkan"</string>
-    <string name="ui_your_projects">"Proyek Anda"</string>
-    <string name="ui_manage_projects">"Kelola proyek"</string>
     <string name="ui_pinned">"Tersemat"</string>
-    <string name="ui_all_projects">"Semua proyek"</string>
     <string name="ui_no_chats_yet">"Belum ada chat"</string>
-    <string name="ui_no_archived_projects">"Tidak ada proyek diarsipkan"</string>
     <string name="ui_add_a_project_to_organize_its_chats">"Tambahkan proyek untuk mengatur chat dan ruang kerjanya."</string>
     <string name="ui_archived_chats">"Chat yang diarsipkan"</string>
     <string name="ui_no_archived_chats">"Tidak ada chat diarsipkan"</string>
     <string name="ui_recent_chats">"Chat terbaru"</string>
     <string name="ui_your_conversations_will_appear_here">"Percakapan Anda akan muncul di sini."</string>
-    <string name="ui_open_project">"Buka proyek"</string>
-    <string name="ui_unpin_project">"Lepas sematan proyek"</string>
-    <string name="ui_pin_project">"Sematkan proyek"</string>
-    <string name="ui_restore_project">"Pulihkan proyek"</string>
-    <string name="ui_archive_project">"Arsipkan proyek"</string>
     <string name="ui_chat_actions">"Tindakan chat"</string>
     <string name="ui_working_1753">"Sedang bekerja"</string>
     <string name="ui_needs_you">"Memerlukan Anda"</string>
@@ -1631,8 +1596,6 @@
     <plurals name="answer_table_columns"><item quantity="other">"%1$d kolom"</item></plurals>
     <plurals name="answer_table_rows"><item quantity="other">"%1$d baris"</item></plurals>
     <string name="voice_transcribing">Mentranskripsikan…</string>
-    <string name="donate_funding_message">Dana untuk melanjutkan pengembangan AndroidHarness mulai menipis. Dukungan Anda membantu kami terus berkarya.</string>
-    <string name="donate_dismiss_message">Tutup pesan donasi</string>
     <string name="background_settings_title">Latar belakang &amp; notifikasi</string>
     <string name="background_settings_description">Atur pekerjaan latar belakang dan notifikasi.</string>
     <string name="background_run_title">Jalankan di latar belakang</string>
@@ -1641,7 +1604,7 @@
     <string name="background_notifications_description">Izinkan peringatan. Android mengatur pemberitahuan layanan.</string>
     <string name="background_android_title">Setelan notifikasi Android</string>
     <string name="background_android_description">Kelola semua setelan notifikasi Android.</string>
-    <string name="background_run_blocked">Proses latar belakang nonaktif. Buka AndroidHarness untuk memulai atau melanjutkan tugas.</string>
+    <string name="background_run_blocked">Proses latar belakang nonaktif. Buka AHR untuk memulai atau melanjutkan tugas.</string>
     <string name="background_service_notice">Layanan latar belakang berjalan</string>
     <string name="local_gpu_download_title">Dukungan GPU</string>
     <string name="local_gpu_runtime_repository">Sumber: Sanuu7/AH-GPU-Runtime</string>
@@ -1848,4 +1811,10 @@
     <string name="lms_field_prompt_threads">"Kecepatan membaca"</string>
     <string name="lms_field_prompt_threads_help">"Inti CPU saat membaca pesan Anda."</string>
     <string name="lms_unit_cores">"inti"</string>
+    <string name="ui_files_in_chat">"Files in Chat"</string>
+    <string name="ui_delete_message_title">"Delete message?"</string>
+    <string name="ui_delete_message_confirm">"Are you sure you want to delete your message and the model\'s response from this chat?"</string>
+    <string name="ui_delete_message_revert_files">"Also revert file changes and remove files created in this response"</string>
+    <string name="ui_search_depth_searches_label">"Searches"</string>
+    <string name="ui_search_depth_requirement">"Prompt requirement: %1$d searches"</string>
 </resources>

@@ -91,9 +91,6 @@
     <string name="ui_connect_a_provider">"공급자 연결"</string>
     <string name="ui_start_with_an_idea_or_create_a">"아이디어로 시작하거나 새 프로젝트를 만들어 보세요."</string>
     <string name="ui_add_an_api_key_for_openai_anthropic">"시작하려면 OpenAI, Anthropic 또는 Gemini용 API 키를 추가하세요."</string>
-    <string name="ui_open_buy_me_a_coffee">"Buy Me a Coffee 열기"</string>
-    <string name="ui_no_browser_available_visit_buymeacoffee_com_sanuj7">"사용 가능한 브라우저가 없습니다. buymeacoffee.com/sanuj7을 방문하여 기부하세요."</string>
-    <string name="ui_donate">"기부"</string>
     <string name="ui_help_us_keep_building">"계속해서 구축할 수 있도록 도와주세요"</string>
     <string name="ui_open_navigation">"탐색 열기"</string>
     <string name="ui_forked_session">"포크된 세션"</string>
@@ -101,24 +98,9 @@
     <string name="ui_more_options">"추가 옵션"</string>
     <string name="ui_search_depth">"검색 깊이"</string>
     <string name="ui_search_depth_current">"검색 깊이: %1$s"</string>
-    <string name="ui_search_depth_off_short">"끄기"</string>
-    <string name="ui_search_depth_off">"끄기"</string>
-    <string name="ui_search_depth_off_hint">"검색이 비활성화되었습니다. 링크는 계속 읽을 수 있습니다."</string>
     <string name="ui_search_depth_auto_short">"자동"</string>
-    <string name="ui_search_depth_instant_short">"인스턴트"</string>
     <string name="ui_search_depth_deep_short">"깊은"</string>
-    <string name="ui_search_depth_research_short">"연구"</string>
-    <string name="ui_search_depth_max_short">"맥스"</string>
     <string name="ui_search_depth_auto">"자동"</string>
-    <string name="ui_search_depth_auto_hint">"상담원이 결정"</string>
-    <string name="ui_search_depth_instant">"인스턴트"</string>
-    <string name="ui_search_depth_instant_hint">"최대 5개 소스"</string>
-    <string name="ui_search_depth_deep">"심층 검색"</string>
-    <string name="ui_search_depth_deep_hint">"최대 20개 소스"</string>
-    <string name="ui_search_depth_research">"심층 연구"</string>
-    <string name="ui_search_depth_research_hint">"최대 50개 소스"</string>
-    <string name="ui_search_depth_max">"최대 연구"</string>
-    <string name="ui_search_depth_max_hint">"최대 100개의 소스"</string>
     <string name="ui_act_mode">"Act 모드"</string>
     <string name="ui_plan_mode">"Plan 모드"</string>
     <string name="ui_dual_planning">"이중 계획"</string>
@@ -477,7 +459,6 @@
     <string name="ui_some_preview_content_couldn_t_load">"일부 미리보기 콘텐츠를 로드할 수 없습니다."</string>
     <string name="ui_reload_response_preview">"응답 미리보기 새로고침"</string>
     <string name="ui_ask_about_this">"이것에 대해 물어보세요"</string>
-    <string name="ui_preview_expanded">"미리보기 확장됨"</string>
     <string name="ui_context_and_usage">"상황과 사용법"</string>
     <string name="ui_context_window">"컨텍스트 창"</string>
     <string name="ui_messages">"메시지"</string>
@@ -638,7 +619,7 @@
     <string name="ui_shizuku_is_disabled">"Shizuku가 비활성화되었습니다."</string>
     <string name="ui_shizuku_is_no_longer_available_its_server">"Shizuku는 더 이상 사용할 수 없습니다. 서버가 중지되었거나 종료되었을 수 있습니다. "</string>
     <string name="ui_in_the_background_or_this_app_s">"또는 이 앱의 접근 권한이 취소되었을 수 있습니다. "</string>
-    <string name="ui_start_shizuku_and_allow_androidharness_access_to">"Shizuku를 시작하고 AndroidHarness 액세스를 허용하여 다시 사용할 수 있습니다."</string>
+    <string name="ui_start_shizuku_and_allow_androidharness_access_to">"Shizuku를 시작하고 AHR 액세스를 허용하여 다시 사용할 수 있습니다."</string>
     <string name="ui_never_show_this_message_again">"이 메시지를 다시 표시하지 않음"</string>
     <string name="ui_limits_resets">"한도 및 재설정"</string>
     <string name="ui_view_live_limits_in_chatgpt">"ChatGPT에서 실시간 한도 보기"</string>
@@ -1111,7 +1092,7 @@
     <string name="ui_the_app_needs_node_python_from_the">"앱. Linux 환경의 node/python가 필요합니다."</string>
     <string name="ui_not_installed_optional">"설치되지 않음: 선택 사항입니다."</string>
     <string name="ui_installed_not_running">"설치되었으나 실행되지 않습니다."</string>
-    <string name="ui_running_grant_androidharness_access">"실행 중: AndroidHarness 액세스 권한을 부여합니다."</string>
+    <string name="ui_running_grant_androidharness_access">"실행 중: AHR 액세스 권한을 부여합니다."</string>
     <string name="ui_connected_shell_privileges_ready">"연결됨: 쉘 권한이 준비되었습니다."</string>
     <string name="ui_connected_in_compatibility_mode_shell_privileges_ready">"호환 모드로 연결됨: 쉘 권한이 준비되었습니다."</string>
     <string name="ui_access_granted_connecting_to_the_shell_runner">"액세스 권한이 부여되었습니다. 쉘 러너에 연결 중…"</string>
@@ -1158,10 +1139,10 @@
     <string name="ui_open_source">"오픈 소스"</string>
     <string name="ui_use_it_change_it_ship_it_even">"상용 앱 내에서도 사용하고, 변경하고, 배송하세요. 조건 중 하나는 "</string>
     <string name="ui_copyright_notice_and_the_license_text_travel">"저작권 표시 및 라이센스 텍스트는 코드와 함께 이동됩니다. 보증은 제공되지 않습니다."</string>
-    <string name="ui_androidharness_is_built_on_open_source_work">"AndroidHarness는 오픈 소스 작업을 기반으로 구축되었으며 이전 에이전트의 아이디어를 차용했습니다."</string>
+    <string name="ui_androidharness_is_built_on_open_source_work">"AHR는 오픈 소스 작업을 기반으로 구축되었으며 이전 에이전트의 아이디어를 차용했습니다."</string>
     <string name="ui_built_with">"다음으로 제작됨"</string>
     <string name="ui_inspired_by">"영감을 받은 것"</string>
-    <string name="ui_every_project_keeps_its_own_license_androidharness">"모든 프로젝트는 자체 라이센스를 유지합니다. AndroidHarness는 그들과 제휴하지 않습니다."</string>
+    <string name="ui_every_project_keeps_its_own_license_androidharness">"모든 프로젝트는 자체 라이센스를 유지합니다. AHR는 그들과 제휴하지 않습니다."</string>
     <string name="ui_exported_chats_messages">"%1$s 채팅을 내보냈습니다(%2$s 메시지, %3$s 메모리)."</string>
     <string name="ui_export_failed">"내보내기에 실패했습니다."</string>
     <string name="ui_export_failed_1230">"내보내기 실패: %1$s"</string>
@@ -1250,7 +1231,7 @@
     <string name="ui_status">"상태"</string>
     <string name="ui_retry_resume">"재시도/재개"</string>
     <string name="ui_pause_telegram">"일시중지 Telegram"</string>
-    <string name="ui_welcome_to_androidharness">"AndroidHarness에 오신 것을 환영합니다"</string>
+    <string name="ui_welcome_to_androidharness">"AHR에 오신 것을 환영합니다"</string>
     <string name="ui_grant_storage_access_to_start_coding_notifications">"코딩을 시작하려면 저장소 액세스 권한을 부여하세요. 알림 및 기타 도구는 선택 사항입니다."</string>
     <string name="ui_device_storage_access_granted">"기기 저장소 액세스 권한이 부여되었습니다."</string>
     <string name="ui_required_allow_access_to_device_files_and">"필수: 장치 파일 및 폴더에 대한 액세스를 허용합니다."</string>
@@ -1508,7 +1489,6 @@
     <string name="ui_renamed_from">"%1$s에서 이름이 변경되었습니다."</string>
     <string name="ui_of_files_selected">"%2$s 파일 중 %1$s가 선택됨"</string>
     <string name="ui_commit_selected_files_push">"선택한 파일 커밋 및 푸시"</string>
-    <string name="ui_actions_for_project">"프로젝트 %1$s에 대한 작업"</string>
     <string name="ui_delete_project">"프로젝트 삭제"</string>
     <string name="ui_add_project">"프로젝트 추가"</string>
     <string name="ui_refresh_project">"프로젝트 새로 고침"</string>
@@ -1532,7 +1512,6 @@
     <string name="ui_manage_automations">"자동화 관리"</string>
     <string name="ui_project_memory">"프로젝트 메모리"</string>
     <string name="ui_project_details">"프로젝트 세부정보"</string>
-    <string name="ui_project_name">"프로젝트 이름"</string>
     <string name="ui_the_app_workspace_cannot_be_deleted">"앱 작업 영역은 삭제할 수 없습니다."</string>
     <string name="ui_could_not_read_memory_retry_when_the">"메모리를 읽을 수 없습니다. 작업공간을 사용할 수 있게 되면 다시 시도하세요."</string>
     <string name="ui_memory">"메모리"</string>
@@ -1554,9 +1533,6 @@
     <string name="ui_resize_workspace_panes">"작업 영역 창 크기 조정"</string>
     <string name="ui_chat_restored">"Chat 복원됨"</string>
     <string name="ui_chat_archived">"Chat 보관됨"</string>
-    <string name="ui_could_not_create_chat">"채팅을 만들 수 없습니다."</string>
-    <string name="ui_project_restored">"프로젝트가 복원되었습니다."</string>
-    <string name="ui_project_archived">"프로젝트가 보관되었습니다."</string>
     <string name="ui_choose_a_workspace_before_asking_about_code">"코드에 관해 질문하기 전에 작업공간을 선택하세요."</string>
     <string name="ui_terminal_environment_updated">"터미널 및 환경 업데이트"</string>
     <string name="ui_the_linux_toolchain_gained_new_packages">"Linux 툴체인에 %1$s라는 새로운 패키지가 추가되었습니다. "</string>
@@ -1576,7 +1552,6 @@
     <string name="ui_model_1708">"모델: %1$s"</string>
     <string name="ui_tokens_used">"사용된 토큰: %1$s"</string>
     <string name="ui_updated_1710">"업데이트됨: %1$s"</string>
-    <string name="ui_rename_project">"프로젝트 이름 바꾸기"</string>
     <string name="ui_rename_chat">"채팅 이름 바꾸기"</string>
     <string name="ui_changes">"변경 사항"</string>
     <string name="ui_browse_this_workspace">"이 작업공간 찾아보기"</string>
@@ -1588,7 +1563,7 @@
     <string name="ui_access_mode">"액세스 모드: %1$s"</string>
     <string name="ui_scheduled_tasks">"예약된 작업"</string>
     <string name="ui_project_and_chat_sidebar">"프로젝트 및 채팅 사이드바"</string>
-    <string name="ui_androidharness_icon">"AndroidHarness 아이콘"</string>
+    <string name="ui_androidharness_icon">"AHR 아이콘"</string>
     <string name="ui_collapse_sidebar">"사이드바 접기"</string>
     <string name="ui_search_chats_and_messages">"채팅 및 메시지 검색"</string>
     <string name="ui_search_chats">"채팅 검색"</string>
@@ -1597,23 +1572,13 @@
     <string name="ui_contains_text">"텍스트를 포함합니다"</string>
     <string name="ui_match_words">"단어 일치"</string>
     <string name="ui_no_chats_found_try_another_title_or">"채팅을 찾을 수 없습니다. 다른 제목이나 메시지를 시도해 보세요."</string>
-    <string name="ui_archived_projects">"보관된 프로젝트"</string>
-    <string name="ui_your_projects">"귀하의 프로젝트"</string>
-    <string name="ui_manage_projects">"프로젝트 관리"</string>
     <string name="ui_pinned">"고정됨"</string>
-    <string name="ui_all_projects">"모든 프로젝트"</string>
     <string name="ui_no_chats_yet">"아직 채팅이 없습니다."</string>
-    <string name="ui_no_archived_projects">"보관된 프로젝트 없음"</string>
     <string name="ui_add_a_project_to_organize_its_chats">"프로젝트를 추가하여 채팅과 작업 공간을 구성하세요."</string>
     <string name="ui_archived_chats">"보관된 채팅"</string>
     <string name="ui_no_archived_chats">"보관된 채팅 없음"</string>
     <string name="ui_recent_chats">"최근 채팅"</string>
     <string name="ui_your_conversations_will_appear_here">"대화가 여기에 표시됩니다."</string>
-    <string name="ui_open_project">"프로젝트 열기"</string>
-    <string name="ui_unpin_project">"프로젝트 고정 해제"</string>
-    <string name="ui_pin_project">"프로젝트 고정"</string>
-    <string name="ui_restore_project">"프로젝트 복원"</string>
-    <string name="ui_archive_project">"프로젝트 보관"</string>
     <string name="ui_chat_actions">"Chat 작업"</string>
     <string name="ui_working_1753">"일 중"</string>
     <string name="ui_needs_you">"당신이 필요합니다"</string>
@@ -1638,8 +1603,6 @@
         <item quantity="other">"%1$d 행"</item>
     </plurals>
     <string name="voice_transcribing">"스크립트 작성 중…"</string>
-    <string name="donate_funding_message">"AndroidHarness 개발을 계속 진행하기 위한 자금이 부족합니다. 귀하의 지원은 우리가 계속해서 발전하는 데 도움이 됩니다."</string>
-    <string name="donate_dismiss_message">"기부 메시지 닫기"</string>
     <string name="background_settings_title">"배경 및 알림"</string>
     <string name="background_settings_description">"백그라운드 작업 및 알림을 관리합니다."</string>
     <string name="background_run_title">"백그라운드에서 실행"</string>
@@ -1648,7 +1611,7 @@
     <string name="background_notifications_description">"앱 알림을 허용합니다. Android는 서비스 공지를 관리합니다."</string>
     <string name="background_android_title">"Android 알림 설정"</string>
     <string name="background_android_description">"모든 Android 알림 설정을 관리합니다."</string>
-    <string name="background_run_blocked">"백그라운드 실행이 꺼져 있습니다. 작업을 시작하거나 계속하려면 AndroidHarness를 엽니다."</string>
+    <string name="background_run_blocked">"백그라운드 실행이 꺼져 있습니다. 작업을 시작하거나 계속하려면 AHR를 엽니다."</string>
     <string name="background_service_notice">"백그라운드 서비스가 실행 중입니다."</string>
     <string name="local_gpu_download_title">"GPU 지원"</string>
     <string name="local_gpu_runtime_repository">"출처: Sanuu7/AH-GPU-런타임"</string>
@@ -1852,4 +1815,10 @@
     <string name="lms_field_prompt_threads">"읽기 속도"</string>
     <string name="lms_field_prompt_threads_help">"메시지를 읽을 때 사용하는 CPU 코어 수."</string>
     <string name="lms_unit_cores">"코어"</string>
+    <string name="ui_files_in_chat">"Files in Chat"</string>
+    <string name="ui_delete_message_title">"Delete message?"</string>
+    <string name="ui_delete_message_confirm">"Are you sure you want to delete your message and the model\'s response from this chat?"</string>
+    <string name="ui_delete_message_revert_files">"Also revert file changes and remove files created in this response"</string>
+    <string name="ui_search_depth_searches_label">"Searches"</string>
+    <string name="ui_search_depth_requirement">"Prompt requirement: %1$d searches"</string>
 </resources>

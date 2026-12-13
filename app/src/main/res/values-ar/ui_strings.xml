@@ -91,9 +91,6 @@
     <string name="ui_connect_a_provider">"ربط مزوّد"</string>
     <string name="ui_start_with_an_idea_or_create_a">"ابدأ بفكرة أو أنشئ مشروعاً جديداً."</string>
     <string name="ui_add_an_api_key_for_openai_anthropic">"أضف مفتاح API لـ OpenAI أو Anthropic أو Gemini للبدء."</string>
-    <string name="ui_open_buy_me_a_coffee">"فتح Buy Me a Coffee"</string>
-    <string name="ui_no_browser_available_visit_buymeacoffee_com_sanuj7">"لا يتوفر متصفّح. للتبرع، زر buymeacoffee.com/sanuj7."</string>
-    <string name="ui_donate">"تبرّع"</string>
     <string name="ui_help_us_keep_building">"ساعدنا على مواصلة التطوير"</string>
     <string name="ui_open_navigation">"فتح التنقّل"</string>
     <string name="ui_forked_session">"جلسة متفرّعة"</string>
@@ -101,24 +98,9 @@
     <string name="ui_more_options">"خيارات إضافية"</string>
     <string name="ui_search_depth">"عمق البحث"</string>
     <string name="ui_search_depth_current">"عمق البحث: %1$s"</string>
-    <string name="ui_search_depth_off_short">"متوقف"</string>
-    <string name="ui_search_depth_off">"متوقف"</string>
-    <string name="ui_search_depth_off_hint">"البحث معطّل · ما زالت قراءة الروابط متاحة"</string>
     <string name="ui_search_depth_auto_short">"تلقائي"</string>
-    <string name="ui_search_depth_instant_short">"فوري"</string>
     <string name="ui_search_depth_deep_short">"عميق"</string>
-    <string name="ui_search_depth_research_short">"بحث"</string>
-    <string name="ui_search_depth_max_short">"أقصى"</string>
     <string name="ui_search_depth_auto">"تلقائي"</string>
-    <string name="ui_search_depth_auto_hint">"يقرر الوكيل"</string>
-    <string name="ui_search_depth_instant">"فوري"</string>
-    <string name="ui_search_depth_instant_hint">"حتى 5 مصادر"</string>
-    <string name="ui_search_depth_deep">"بحث عميق"</string>
-    <string name="ui_search_depth_deep_hint">"حتى 20 مصدراً"</string>
-    <string name="ui_search_depth_research">"بحث معمّق"</string>
-    <string name="ui_search_depth_research_hint">"حتى 50 مصدراً"</string>
-    <string name="ui_search_depth_max">"بحث بأقصى عمق"</string>
-    <string name="ui_search_depth_max_hint">"حتى 100 مصدر"</string>
     <string name="ui_act_mode">"وضع التنفيذ"</string>
     <string name="ui_plan_mode">"وضع التخطيط"</string>
     <string name="ui_dual_planning">"التخطيط الثنائي"</string>
@@ -475,7 +457,6 @@
     <string name="ui_some_preview_content_couldn_t_load">"تعذّر تحميل بعض محتوى المعاينة."</string>
     <string name="ui_reload_response_preview">"إعادة تحميل معاينة الرد"</string>
     <string name="ui_ask_about_this">"السؤال عن هذا"</string>
-    <string name="ui_preview_expanded">"المعاينة موسّعة"</string>
     <string name="ui_context_and_usage">"السياق والاستخدام"</string>
     <string name="ui_context_window">"نافذة السياق"</string>
     <string name="ui_messages">"الرسائل"</string>
@@ -636,7 +617,7 @@
     <string name="ui_shizuku_is_disabled">"Shizuku معطّل"</string>
     <string name="ui_shizuku_is_no_longer_available_its_server">"لم يعد Shizuku متاحاً. ربما توقّف خادمه أو أُغلق "</string>
     <string name="ui_in_the_background_or_this_app_s">"في الخلفية، أو أُلغي وصول هذا التطبيق إليه. "</string>
-    <string name="ui_start_shizuku_and_allow_androidharness_access_to">"شغّل Shizuku واسمح لـ AndroidHarness بالوصول لاستخدامه مجدداً."</string>
+    <string name="ui_start_shizuku_and_allow_androidharness_access_to">"شغّل Shizuku واسمح لـ AHR بالوصول لاستخدامه مجدداً."</string>
     <string name="ui_never_show_this_message_again">"عدم عرض هذه الرسالة مجدداً"</string>
     <string name="ui_limits_resets">"الحدود وإعادة التعيين"</string>
     <string name="ui_view_live_limits_in_chatgpt">"عرض الحدود الحالية في ChatGPT"</string>
@@ -1109,7 +1090,7 @@
     <string name="ui_the_app_needs_node_python_from_the">"التطبيق. تتطلب node أو python من بيئة Linux."</string>
     <string name="ui_not_installed_optional">"غير مثبّت: اختياري."</string>
     <string name="ui_installed_not_running">"مثبّت، غير مشغّل."</string>
-    <string name="ui_running_grant_androidharness_access">"قيد التشغيل: امنح AndroidHarness الوصول."</string>
+    <string name="ui_running_grant_androidharness_access">"قيد التشغيل: امنح AHR الوصول."</string>
     <string name="ui_connected_shell_privileges_ready">"متصل: صلاحيات الصدفة جاهزة."</string>
     <string name="ui_connected_in_compatibility_mode_shell_privileges_ready">"متصل في وضع التوافق: صلاحيات الصدفة جاهزة."</string>
     <string name="ui_access_granted_connecting_to_the_shell_runner">"مُنح الوصول. جارٍ الاتصال بمشغّل الصدفة…"</string>
@@ -1156,10 +1137,10 @@
     <string name="ui_open_source">"مفتوح المصدر"</string>
     <string name="ui_use_it_change_it_ship_it_even">"استخدمه وعدّله وانشره، حتى داخل تطبيق تجاري. الشرط الوحيد هو أن "</string>
     <string name="ui_copyright_notice_and_the_license_text_travel">"يرافق الكود إشعار حقوق النشر ونص الترخيص. يأتي دون ضمان."</string>
-    <string name="ui_androidharness_is_built_on_open_source_work">"بُني AndroidHarness على أعمال مفتوحة المصدر واستلهم أفكاراً من الوكلاء الذين سبقوه."</string>
+    <string name="ui_androidharness_is_built_on_open_source_work">"بُني AHR على أعمال مفتوحة المصدر واستلهم أفكاراً من الوكلاء الذين سبقوه."</string>
     <string name="ui_built_with">"بُني باستخدام"</string>
     <string name="ui_inspired_by">"مستوحى من"</string>
-    <string name="ui_every_project_keeps_its_own_license_androidharness">"يحتفظ كل مشروع بترخيصه الخاص. لا يرتبط AndroidHarness بهذه المشاريع رسمياً."</string>
+    <string name="ui_every_project_keeps_its_own_license_androidharness">"يحتفظ كل مشروع بترخيصه الخاص. لا يرتبط AHR بهذه المشاريع رسمياً."</string>
     <string name="ui_exported_chats_messages">"صُدّرت %1$s محادثة (%2$s رسالة و%3$s ذكرى)."</string>
     <string name="ui_export_failed">"فشل التصدير."</string>
     <string name="ui_export_failed_1230">"فشل التصدير: %1$s"</string>
@@ -1248,7 +1229,7 @@
     <string name="ui_status">"الحالة"</string>
     <string name="ui_retry_resume">"إعادة المحاولة / الاستئناف"</string>
     <string name="ui_pause_telegram">"إيقاف Telegram مؤقتاً"</string>
-    <string name="ui_welcome_to_androidharness">"مرحباً بك في AndroidHarness"</string>
+    <string name="ui_welcome_to_androidharness">"مرحباً بك في AHR"</string>
     <string name="ui_grant_storage_access_to_start_coding_notifications">"امنح الوصول إلى التخزين لبدء البرمجة. الإشعارات والأدوات الأخرى اختيارية."</string>
     <string name="ui_device_storage_access_granted">"مُنح الوصول إلى تخزين الجهاز"</string>
     <string name="ui_required_allow_access_to_device_files_and">"مطلوب: السماح بالوصول إلى ملفات الجهاز ومجلداته"</string>
@@ -1506,7 +1487,6 @@
     <string name="ui_renamed_from">"أُعيدت تسميته من %1$s"</string>
     <string name="ui_of_files_selected">"حُدّد %1$s من %2$s ملف"</string>
     <string name="ui_commit_selected_files_push">"تسجيل الملفات المحددة ودفعها"</string>
-    <string name="ui_actions_for_project">"إجراءات المشروع %1$s"</string>
     <string name="ui_delete_project">"حذف المشروع"</string>
     <string name="ui_add_project">"إضافة مشروع"</string>
     <string name="ui_refresh_project">"تحديث المشروع"</string>
@@ -1530,7 +1510,6 @@
     <string name="ui_manage_automations">"إدارة الأتمتة"</string>
     <string name="ui_project_memory">"ذاكرة المشروع"</string>
     <string name="ui_project_details">"تفاصيل المشروع"</string>
-    <string name="ui_project_name">"اسم المشروع"</string>
     <string name="ui_the_app_workspace_cannot_be_deleted">"لا يمكن حذف مساحة عمل التطبيق."</string>
     <string name="ui_could_not_read_memory_retry_when_the">"تعذّرت قراءة الذاكرة. أعد المحاولة عندما تتوفر مساحة العمل."</string>
     <string name="ui_memory">"الذاكرة"</string>
@@ -1552,9 +1531,6 @@
     <string name="ui_resize_workspace_panes">"تغيير حجم ألواح مساحة العمل"</string>
     <string name="ui_chat_restored">"استُعيدت المحادثة"</string>
     <string name="ui_chat_archived">"أُرشفت المحادثة"</string>
-    <string name="ui_could_not_create_chat">"تعذّر إنشاء المحادثة."</string>
-    <string name="ui_project_restored">"استُعيد المشروع"</string>
-    <string name="ui_project_archived">"أُرشف المشروع"</string>
     <string name="ui_choose_a_workspace_before_asking_about_code">"اختر مساحة عمل قبل السؤال عن الكود."</string>
     <string name="ui_terminal_environment_updated">"حُدّثت الطرفية والبيئة"</string>
     <string name="ui_the_linux_toolchain_gained_new_packages">"أُضيفت حزم جديدة إلى أدوات Linux: %1$s. "</string>
@@ -1574,7 +1550,6 @@
     <string name="ui_model_1708">"النموذج: %1$s"</string>
     <string name="ui_tokens_used">"الرموز المستخدمة: %1$s"</string>
     <string name="ui_updated_1710">"آخر تحديث: %1$s"</string>
-    <string name="ui_rename_project">"إعادة تسمية المشروع"</string>
     <string name="ui_rename_chat">"إعادة تسمية المحادثة"</string>
     <string name="ui_changes">"التغييرات"</string>
     <string name="ui_browse_this_workspace">"تصفّح مساحة العمل هذه"</string>
@@ -1586,7 +1561,7 @@
     <string name="ui_access_mode">"وضع الوصول: %1$s"</string>
     <string name="ui_scheduled_tasks">"المهام المجدولة"</string>
     <string name="ui_project_and_chat_sidebar">"الشريط الجانبي للمشاريع والمحادثات"</string>
-    <string name="ui_androidharness_icon">"أيقونة AndroidHarness"</string>
+    <string name="ui_androidharness_icon">"أيقونة AHR"</string>
     <string name="ui_collapse_sidebar">"طي الشريط الجانبي"</string>
     <string name="ui_search_chats_and_messages">"البحث في المحادثات والرسائل"</string>
     <string name="ui_search_chats">"البحث في المحادثات"</string>
@@ -1595,23 +1570,13 @@
     <string name="ui_contains_text">"يتضمن النص"</string>
     <string name="ui_match_words">"مطابقة الكلمات"</string>
     <string name="ui_no_chats_found_try_another_title_or">"لم يُعثر على محادثات. جرّب عنواناً أو رسالة أخرى."</string>
-    <string name="ui_archived_projects">"المشاريع المؤرشفة"</string>
-    <string name="ui_your_projects">"مشاريعك"</string>
-    <string name="ui_manage_projects">"إدارة المشاريع"</string>
     <string name="ui_pinned">"مثبّت"</string>
-    <string name="ui_all_projects">"كل المشاريع"</string>
     <string name="ui_no_chats_yet">"لا توجد محادثات بعد"</string>
-    <string name="ui_no_archived_projects">"لا توجد مشاريع مؤرشفة"</string>
     <string name="ui_add_a_project_to_organize_its_chats">"أضف مشروعاً لتنظيم محادثاته ومساحة عمله."</string>
     <string name="ui_archived_chats">"المحادثات المؤرشفة"</string>
     <string name="ui_no_archived_chats">"لا توجد محادثات مؤرشفة"</string>
     <string name="ui_recent_chats">"المحادثات الأخيرة"</string>
     <string name="ui_your_conversations_will_appear_here">"ستظهر محادثاتك هنا."</string>
-    <string name="ui_open_project">"فتح المشروع"</string>
-    <string name="ui_unpin_project">"إلغاء تثبيت المشروع"</string>
-    <string name="ui_pin_project">"تثبيت المشروع في الأعلى"</string>
-    <string name="ui_restore_project">"استعادة المشروع"</string>
-    <string name="ui_archive_project">"أرشفة المشروع"</string>
     <string name="ui_chat_actions">"إجراءات المحادثة"</string>
     <string name="ui_working_1753">"جارٍ العمل"</string>
     <string name="ui_needs_you">"يحتاج إليك"</string>
@@ -1645,8 +1610,6 @@
         <item quantity="other">"%1$d صف"</item>
     </plurals>
     <string name="voice_transcribing">جارٍ تحويل الصوت إلى نص…</string>
-    <string name="donate_funding_message">نواجه نقصًا في التمويل لمواصلة تطوير AndroidHarness. دعمك يساعدنا على الاستمرار.</string>
-    <string name="donate_dismiss_message">إخفاء رسالة التبرع</string>
     <string name="background_settings_title">الخلفية والإشعارات</string>
     <string name="background_settings_description">إدارة العمل في الخلفية والإشعارات.</string>
     <string name="background_run_title">التشغيل في الخلفية</string>
@@ -1655,7 +1618,7 @@
     <string name="background_notifications_description">السماح بتنبيهات التطبيق. يدير Android إشعارات الخدمات.</string>
     <string name="background_android_title">إعدادات إشعارات Android</string>
     <string name="background_android_description">إدارة كل إعدادات إشعارات Android.</string>
-    <string name="background_run_blocked">التشغيل في الخلفية متوقف. افتح AndroidHarness لبدء مهمة أو متابعتها.</string>
+    <string name="background_run_blocked">التشغيل في الخلفية متوقف. افتح AHR لبدء مهمة أو متابعتها.</string>
     <string name="background_service_notice">خدمة في الخلفية قيد التشغيل</string>
     <string name="local_gpu_download_title">دعم GPU</string>
     <string name="local_gpu_runtime_repository">المصدر: Sanuu7/AH-GPU-Runtime</string>
@@ -1862,4 +1825,10 @@
     <string name="lms_field_prompt_threads">"سرعة القراءة"</string>
     <string name="lms_field_prompt_threads_help">"أنوية CPU أثناء قراءة رسالتك."</string>
     <string name="lms_unit_cores">"أنوية"</string>
+    <string name="ui_files_in_chat">"Files in Chat"</string>
+    <string name="ui_delete_message_title">"Delete message?"</string>
+    <string name="ui_delete_message_confirm">"Are you sure you want to delete your message and the model\'s response from this chat?"</string>
+    <string name="ui_delete_message_revert_files">"Also revert file changes and remove files created in this response"</string>
+    <string name="ui_search_depth_searches_label">"Searches"</string>
+    <string name="ui_search_depth_requirement">"Prompt requirement: %1$d searches"</string>
 </resources>

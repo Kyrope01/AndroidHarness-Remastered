@@ -144,9 +144,9 @@
     <string name="settings_search_license_title">"බලපත්රයක්"</string>
     <string name="settings_search_license_desc">"About · MIT බලපත්ර සහ එය forks සඳහා අදහස් කරන්නේ කුමක්ද"</string>
     <string name="settings_search_credits_title">"ණය"</string>
-    <string name="settings_search_credits_desc">"· විවෘත මූලාශ් ර ව්‍යාපෘති පසුපස AndroidHarness"</string>
+    <string name="settings_search_credits_desc">"· විවෘත මූලාශ් ර ව්‍යාපෘති පසුපස AHR"</string>
     <string name="settings_search_author_title">"ලේඛකයා"</string>
-    <string name="settings_search_author_desc">"About: කවුද ගොඩනගන්නේ AndroidHarness කොහෙද හොයාගන්නේ"</string>
+    <string name="settings_search_author_desc">"About: කවුද ගොඩනගන්නේ AHR කොහෙද හොයාගන්නේ"</string>
     <string name="settings_anchor_progress_bar_style">"ප්‍රගති තීරුවේ විලාසය"</string>
     <string name="settings_anchor_fallbacks">"පිටුපස"</string>
     <string name="settings_anchor_continue_chatgpt">"ChatGPT සමඟ ඉදිරියට යන්න"</string>
@@ -292,10 +292,10 @@
     <string name="settings_restore_reconnect_title">"ආපසු සම්බන්ධ කළ චැට්"</string>
     <string name="settings_restore_reconnect_note">"Read-only access only remains reading-only. විවිධ වැඩපිළිවෙළ භාවිතා කරන චැට් සෑම සඳහාම වෙන් ෆෝල්ඩර් අවශ්ය වේ."</string>
     <string name="settings_accounts_using_plan">"ඔබ ඔබේ භාවිතය ChatGPT සැලැස්ම"</string>
-    <string name="settings_accounts_using_plan_desc">"සුදුසු අයදුම්පත් AndroidHarness ඔබේ භාවිතය ChatGPT සැලසුම් හෝ ක්රෙඩිට්. මෙම යෙදුම ප්‍රවේශය පරික්ෂා හා කළමනාකරණය ChatGPT settings එක"</string>
+    <string name="settings_accounts_using_plan_desc">"සුදුසු අයදුම්පත් AHR ඔබේ භාවිතය ChatGPT සැලසුම් හෝ ක්රෙඩිට්. මෙම යෙදුම ප්‍රවේශය පරික්ෂා හා කළමනාකරණය ChatGPT settings එක"</string>
     <string name="settings_action_got_it">"ලැබුනා"</string>
     <string name="settings_accounts_signout_title">"මෙම ගිණුමේ පිටතට ලියාපදිංචි වන්නද?"</string>
-    <string name="settings_accounts_signout_message">"මෙය ගිණුම ඉවත් කරයි AndroidHarness එය ස්වයංක්‍රීය Switching වලින් ඉවත් කරන්න. ඔබට පසුව නැවත ලියාපදිංචි කළ හැකිය."</string>
+    <string name="settings_accounts_signout_message">"මෙය ගිණුම ඉවත් කරයි AHR එය ස්වයංක්‍රීය Switching වලින් ඉවත් කරන්න. ඔබට පසුව නැවත ලියාපදිංචි කළ හැකිය."</string>
     <string name="settings_action_continue">"ඉදිරියට යන්න"</string>
     <string name="settings_progress_bar_subtitle">"වැඩසටහන බාර් පෙනුම කෙසේද යන්න තෝරා ගන්න. වහාම අයදුම් කරන්න."</string>
     <string name="settings_provider_select">"තෝරන්න"</string>
@@ -902,7 +902,7 @@
     <string name="chat_handoff_picker_note">"ඔබගේ චැට් සැලැස්ම එකට එයි තෝරා ගන්න."</string>
     <string name="chat_handoff_close">"වැඩපිළිවෙළ picker"</string>
     <string name="chat_handoff_no_workspace">"Continue to Code එකේ වැඩපිළිවෙළක් එකතු කරන්න."</string>
-    <string name="chat_share_target">"AndroidHarness කතාබහ"</string>
+    <string name="chat_share_target">"AHR කතාබහ"</string>
     <string name="chat_share_title">"චැට් එකට Share"</string>
     <string name="chat_share_review">"ඔබගේ බෙදාහරින්න අයිතීන් සමාලෝචනය කරන්න, චැට් තෝරන්න, හා ප්රශ්නයක් එකතු කරන්න. ඔබ චැට් යැවීම ටැප් කරන තුරු කිසිවක් යැවිය නොහැක."</string>
     <string name="chat_share_new">"නව කතාබහක්"</string>
@@ -967,7 +967,7 @@
     <string name="glass_unsupported">වීදුරු ප්‍රභා සඳහා Android 12 හෝ ඊට පසු අවශ්‍ය වේ.</string>
     <string name="glass_liquid_unsupported">Liquid Glass සඳහා Android 13 හෝ ඊට පසු අවශ්‍ය වේ. මෙම උපාංගයේ මීදුම් වීදුරු ඇත.</string>
     <string name="glass_preview_label">වීදුරු පෙරදසුන</string>
-    <string name="glass_preview_title">AndroidHarness</string>
+    <string name="glass_preview_title">AHR</string>
     <string name="glass_preview_text">පැහැදිලි පෙළ. මෘදු පසුබිමක්.</string>
     <string name="glass_transparency">පාරදෘශ්‍යතාව</string>
     <string name="glass_transparency_percent">%1$d%%</string>
@@ -1002,7 +1002,6 @@
     <string name="auto_compact_status">මෙම සංවාදය ආසන්න වශයෙන් සන්දර්භ ටෝකන් %1$sකදී ස්වයංක්‍රීයව සංක්ෂිප්ත වේ. වෙනස් කිරීමට /autocompact 350K භාවිතා කරන්න, නැතහොත් සැකසීම් අනුගමනය කිරීමට /autocompact default භාවිතා කරන්න.</string>
     <string name="auto_compact_saved">මෙම සංවාදය ආසන්න වශයෙන් සන්දර්භ ටෝකන් %1$sකදී ස්වයංක්‍රීයව සංක්ෂිප්ත වී දිගටම යයි. පිළිතුර සඳහා ඉඩ තබා ඇත.</string>
     <string name="auto_compact_reset">පෙරනිමිය අනුගමනය: ආසන්න වශයෙන් සන්දර්භ ටෝකන් %1$sකදී ස්වයංක්‍රීයව සංක්ෂිප්ත කරන්න.</string>
-    <string name="tip_auto_compact">ටෝකන් 350,000දී සන්දර්භය ස්වයංක්‍රීයව සාරාංශ කර මෙම සංවාදය දිගටම කරගෙන යාමට /autocompact 350K භාවිතා කරන්න. 258K හෝ 1M ද පිළිගනී. /autocompact default සැකසීම් → කේතනය → නියෝජිත හැසිරීම අනුගමනය කරයි.</string>
     <string name="harness_free_quota_title">"Harness නොමිලේ කෝටාව අවසන් වී ඇත"</string>
     <string name="harness_free_quota_body">"නොමිලේ ප්‍රමාණය ඔබේ ජාලය සමඟ බෙදා ගන්නා අතර පැයක කවුළුවකින් අලුත් වේ. නැවත සැකසීමට රැඳී සිටින්න, නැතහොත් දිගටම යාමට සැපයුම්කරු මාරු කරන්න."</string>
     <string name="harness_free_rate_title">"Harness නොමිලේ මාදිලි තාවකාලිකව සීමා කර ඇත"</string>
@@ -1075,7 +1074,6 @@
     <string name="chat_answer_outline">"කොටසට යන්න"</string>
     <string name="chat_claim_check">"මෙම ප්‍රකාශය පරීක්ෂා කරන්න"</string>
     <string name="chat_claim_sources">"මූලාශ්‍ර එකඟ නොවේ නැතහොත් එකක් පමණක් මෙය තහවුරු කරයි"</string>
-    <string name="chat_draft_checking">"කෙටුම්පත. තවත් මූලාශ්‍ර කිහිපයක් පරීක්ෂා කරමින්"</string>
     <string name="chat_attachment_image_unconfirmed_hint">"මෙම ආකෘතිය සඳහා රූප සහාය තහවුරු කර නැත."</string>
     <string name="ui_attachment">"ඇමුණුම"</string>
     <string name="ui_image_counter">"%2$d න් %1$d"</string>
@@ -1092,7 +1090,7 @@
     <string name="reminders_on_time">"වේලාවට මතක් කිරීම්"</string>
     <string name="reminders_on_time_on">"සක්‍රීයයි. මතක් කිරීම් නිශ්චිත මිනිත්තුවේ පෙන්වයි."</string>
     <string name="reminders_on_time_off">"අක්‍රීයයි. Android මිනිත්තු කිහිපයක් ප්‍රමාදව පෙන්විය හැක. ඉඩ දීමට තට්ටු කරන්න."</string>
-    <string name="reminders_notifications_blocked">"AndroidHarness සඳහා දැනුම්දීම් අවහිරයි, එබැවින් මතක් කිරීම් නොපෙනේ. ඉඩ දීමට තට්ටු කරන්න."</string>
+    <string name="reminders_notifications_blocked">"AHR සඳහා දැනුම්දීම් අවහිරයි, එබැවින් මතක් කිරීම් නොපෙනේ. ඉඩ දීමට තට්ටු කරන්න."</string>
     <string name="reminders_upcoming">"ඉදිරියේ"</string>
     <string name="reminders_cancel">"මතක් කිරීම අවලංගු කරන්න"</string>
     <string name="reminders_channel">"මතක් කිරීම්"</string>
@@ -1357,4 +1355,5 @@
     <string name="chat_sync_off_body">This phone stops taking part in the group. Chats on it are not deleted, and it stops syncing with the others.</string>
     <string name="chat_sync_result">%1$d uploaded, %2$d merged from your devices</string>
     <string name="chat_sync_error">Chat sync: %1$s</string>
+    <string name="chat_activity_more_tools">"%1$s and %2$d other tool calls"</string>
 </resources>

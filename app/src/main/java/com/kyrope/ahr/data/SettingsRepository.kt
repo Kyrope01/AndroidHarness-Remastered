@@ -43,6 +43,8 @@ data class AppSettings(
     val dynamicColor: Boolean = true,
     val colorPalette: ThemePalette = ThemePalette.BLUE,
     val customPalettes: List<CustomThemePalette> = emptyList(),
+    /** User-selected accent, background, surface, and text colors. */
+    val customColors: CustomColorSettings = CustomColorSettings(),
     /** Settings sections the user built for themselves, shown on the settings home. */
     val customSections: List<CustomSettingsSection> = emptyList(),
     val activeCustomPaletteId: String? = null,
@@ -54,9 +56,9 @@ data class AppSettings(
     val motionBlurEnabled: Boolean = false,
     val motionBlurIntensity: Float = 0.5f,
     val progressBarStyle: ProgressBarStyle = ProgressBarStyle.SQUIGGLY,
-    val thinkingOrb: ThinkingOrbStyle = ThinkingOrbStyle.ORBITS,
+    val thinkingOrb: ThinkingOrbStyle = ThinkingOrbStyle.RIBBON,
     /** Which glow the digital assistant wears over other apps. */
-    val assistantGlow: AssistantGlowStyle = AssistantGlowStyle.PULSE_OUTSIDE,
+    val assistantGlow: AssistantGlowStyle = AssistantGlowStyle.BEAM,
     val chatLayout: ChatLayoutStyle = ChatLayoutStyle(),
     val workspaceLayout: WorkspaceLayoutMode = WorkspaceLayoutMode.AUTO,
     val editorWordWrap: Boolean = false,
@@ -86,9 +88,6 @@ data class AppSettings(
     /** Drawer: pinned / archived session ids (DataStore, no DB migration). */
     val pinnedSessions: Set<String> = emptySet(),
     val archivedSessions: Set<String> = emptySet(),
-    val sidebarProjects: Boolean = false,
-    val pinnedProjects: Set<String> = emptySet(),
-    val archivedProjects: Set<String> = emptySet(),
     /** First-run setup was finished or skipped; stops the setup gate. */
     val onboardingDone: Boolean = false,
     /**
@@ -197,19 +196,17 @@ data class AppSettings(
     val rumbleCombo: Int = RUMBLE_DEFAULT_COMBO,
     /** Default image appetite for chats that have not overridden it. */
     val chatImageFrequency: ImageFrequency = ImageFrequency.DEFAULT,
-    val chatInstructions: String = "",
+    val chatInstructions: String = ChatInstructions.DEFAULT,
     val chatAgents: List<ChatAgentProfile> = emptyList(),
     /** Code opens a fresh conversation unless the user asks to continue the latest one. */
     /** Web research effort for Chat turns. */
     val searchDepth: SearchDepth = SearchDepth.AUTO,
+    /** Custom web-search allowance (5–300); the prompt requires 80% as a whole number. */
+    val customSearchCount: Int = SearchDepth.CUSTOM_SEARCH_DEFAULT,
     /** What sending a message does while the agent works. */
     val steeringMode: SteeringMode = SteeringMode.AH_AUTO,
-    /** Occasional tips about features and settings while the agent works. */
-    val runTipsEnabled: Boolean = true,
     /** What the agent may do when asked to change a setting from a conversation. */
     val agentSettingsAccess: AgentSettingsAccess = AgentSettingsAccess.ALLOWED,
-    /** Position in the tip rotation, so tips do not repeat until all were shown. */
-    val runTipCursor: Int = 0,
     /** Master switch for section memories and legacy project notes. */
     val memoryEnabled: Boolean = true,
     val memoryEntryUnlimited: Boolean = false,
@@ -362,6 +359,7 @@ class SettingsRepository(private val context: Context) {
         val DEBUG_CONSOLE_CONSENT = booleanPreferencesKey("debug_console_consent")
         val COLOR_PALETTE = stringPreferencesKey("color_palette")
         val CUSTOM_PALETTES = stringPreferencesKey("custom_palettes")
+        val CUSTOM_COLORS = stringPreferencesKey("custom_colors")
         val CUSTOM_SECTIONS = stringPreferencesKey("custom_settings_sections")
         val ACTIVE_CUSTOM_PALETTE = stringPreferencesKey("active_custom_palette")
         val HARNESS_CANVAS = stringPreferencesKey("harness_canvas")
@@ -398,9 +396,6 @@ class SettingsRepository(private val context: Context) {
         val LIVE_UPDATES_ENABLED = booleanPreferencesKey("live_updates_enabled")
         val PINNED = stringSetPreferencesKey("pinned_sessions")
         val ARCHIVED = stringSetPreferencesKey("archived_sessions")
-        val SIDEBAR_PROJECTS = booleanPreferencesKey("sidebar_projects")
-        val PINNED_PROJECTS = stringSetPreferencesKey("pinned_projects")
-        val ARCHIVED_PROJECTS = stringSetPreferencesKey("archived_projects")
         val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
         val ACTIVE_MODEL = stringPreferencesKey("active_model")
         val SAME_MODEL_ACROSS_CHATS = booleanPreferencesKey("same_model_across_chats")
@@ -415,7 +410,6 @@ class SettingsRepository(private val context: Context) {
         val EXECUTION_MODEL = stringPreferencesKey("execution_model")
         val PLANNING_PROMO_SEEN = booleanPreferencesKey("planning_promo_seen")
         val FORK_PROMO_SEEN = booleanPreferencesKey("fork_promo_seen")
-        val DONATION_NOTICE_DISMISSED = booleanPreferencesKey("donation_notice_dismissed")
         val BIOMETRIC_LOCK_ENABLED = booleanPreferencesKey("biometric_lock_enabled")
         val BIOMETRIC_LOCK_TIMEOUT = intPreferencesKey("biometric_lock_timeout_minutes")
         val VOICE_ENGINE = stringPreferencesKey("voice_engine")
@@ -459,10 +453,9 @@ class SettingsRepository(private val context: Context) {
         val CHAT_SEARCH_CODE_CHATS = booleanPreferencesKey("chat_search_code_chats")
         val CODE_SEARCH_CHAT_CHATS = booleanPreferencesKey("code_search_chat_chats")
         val SEARCH_DEPTH = stringPreferencesKey("search_depth")
+        val CUSTOM_SEARCH_COUNT = intPreferencesKey("custom_search_count")
         val STEERING_MODE = stringPreferencesKey("steering_mode")
-        val RUN_TIPS_ENABLED = booleanPreferencesKey("run_tips_enabled")
         val AGENT_SETTINGS_ACCESS = stringPreferencesKey("agent_settings_access")
-        val RUN_TIP_CURSOR = intPreferencesKey("run_tip_cursor")
         val CHAT_MEMORY_ENABLED = booleanPreferencesKey("chat_memory_enabled")
         val CODE_MEMORY_ENABLED = booleanPreferencesKey("code_memory_enabled")
         val CHAT_RECALL_CODE_MEMORY = booleanPreferencesKey("chat_recall_code_memory")
@@ -492,15 +485,6 @@ class SettingsRepository(private val context: Context) {
         val CAVEMAN_WENYAN = booleanPreferencesKey("caveman_wenyan")
     }
 
-    /** Device-local dismissal shared by the empty Chat and Code screens. */
-    val donationNoticeDismissed: Flow<Boolean> = context.settingsStore.data.map { prefs ->
-        prefs[Keys.DONATION_NOTICE_DISMISSED] ?: false
-    }
-
-    suspend fun setDonationNoticeDismissed(dismissed: Boolean) {
-        context.settingsStore.edit { it[Keys.DONATION_NOTICE_DISMISSED] = dismissed }
-    }
-
     val settings: Flow<AppSettings> = context.settingsStore.data.map { prefs ->
         AppSettings(
             permissionMode = prefs[Keys.PERMISSION_MODE]
@@ -515,6 +499,9 @@ class SettingsRepository(private val context: Context) {
             dynamicColor = prefs[Keys.DYNAMIC_COLOR] ?: true,
             colorPalette = ThemePalette.fromStored(prefs[Keys.COLOR_PALETTE]),
             customPalettes = runCatching { kotlinx.serialization.json.Json.decodeFromString<List<CustomThemePalette>>(prefs[Keys.CUSTOM_PALETTES] ?: "[]") }.getOrDefault(emptyList()),
+            customColors = runCatching {
+                kotlinx.serialization.json.Json.decodeFromString<CustomColorSettings>(prefs[Keys.CUSTOM_COLORS] ?: "{}")
+            }.getOrDefault(CustomColorSettings()).takeIf { it.valid() } ?: CustomColorSettings(),
             customSections = CustomSettingsSections.decode(prefs[Keys.CUSTOM_SECTIONS]),
             activeCustomPaletteId = prefs[Keys.ACTIVE_CUSTOM_PALETTE],
             harnessCanvas = runCatching { kotlinx.serialization.json.Json.decodeFromString<HarnessCanvasSettings>(prefs[Keys.HARNESS_CANVAS] ?: "{}") }.getOrDefault(HarnessCanvasSettings()),
@@ -526,9 +513,9 @@ class SettingsRepository(private val context: Context) {
             progressBarStyle = ProgressBarStyle.entries.firstOrNull { it.name == prefs[Keys.PROGRESS_BAR_STYLE] }
                 ?: ProgressBarStyle.SQUIGGLY,
             thinkingOrb = ThinkingOrbStyle.entries.firstOrNull { it.name == prefs[Keys.THINKING_ORB] }
-                ?: ThinkingOrbStyle.ORBITS,
+                ?: ThinkingOrbStyle.RIBBON,
             assistantGlow = AssistantGlowStyle.entries.firstOrNull { it.name == prefs[Keys.ASSISTANT_GLOW] }
-                ?: AssistantGlowStyle.PULSE_OUTSIDE,
+                ?: AssistantGlowStyle.BEAM,
             chatLayout = ChatLayoutStyle(
                 density = ChatDensity.entries.firstOrNull { it.name == prefs[Keys.CHAT_DENSITY] } ?: ChatDensity.DEFAULT,
                 lineSpacing = ChatLayoutStyle.clampLineSpacing(prefs[Keys.CHAT_LINE_SPACING]),
@@ -559,9 +546,6 @@ class SettingsRepository(private val context: Context) {
             liveUpdatesEnabled = prefs[Keys.LIVE_UPDATES_ENABLED] ?: true,
             pinnedSessions = prefs[Keys.PINNED] ?: emptySet(),
             archivedSessions = prefs[Keys.ARCHIVED] ?: emptySet(),
-            sidebarProjects = prefs[Keys.SIDEBAR_PROJECTS] ?: false,
-            pinnedProjects = prefs[Keys.PINNED_PROJECTS] ?: emptySet(),
-            archivedProjects = prefs[Keys.ARCHIVED_PROJECTS] ?: emptySet(),
             onboardingDone = prefs[Keys.ONBOARDING_DONE] ?: false,
             activeModel = prefs[Keys.ACTIVE_MODEL],
             sameModelAcrossChats = prefs[Keys.SAME_MODEL_ACROSS_CHATS] ?: true,
@@ -620,16 +604,15 @@ class SettingsRepository(private val context: Context) {
             rumbleSkipOnBatterySaver = prefs[Keys.RUMBLE_BATTERY_SAVER] ?: true,
             rumbleCues = decodeRumbleCues(prefs[Keys.RUMBLE_CUES]),
             rumbleCombo = (prefs[Keys.RUMBLE_COMBO] ?: RUMBLE_DEFAULT_COMBO).coerceIn(0, RUMBLE_COMBO_COUNT - 1),
-            chatInstructions = prefs[Keys.CHAT_INSTRUCTIONS].orEmpty(),
+            chatInstructions = prefs[Keys.CHAT_INSTRUCTIONS] ?: ChatInstructions.DEFAULT,
             chatAgents = ChatAgentProfile.decodeList(prefs[Keys.CHAT_AGENTS]),
             chatImageFrequency = prefs[Keys.CHAT_IMAGE_FREQUENCY]?.let {
                 runCatching { ImageFrequency.valueOf(it) }.getOrNull()
             } ?: ImageFrequency.DEFAULT,
             searchDepth = SearchDepth.fromStored(prefs[Keys.SEARCH_DEPTH]),
+            customSearchCount = SearchDepth.clampCustomCount(prefs[Keys.CUSTOM_SEARCH_COUNT] ?: SearchDepth.CUSTOM_SEARCH_DEFAULT),
             steeringMode = SteeringMode.fromStored(prefs[Keys.STEERING_MODE]),
-            runTipsEnabled = prefs[Keys.RUN_TIPS_ENABLED] ?: true,
             agentSettingsAccess = AgentSettingsAccess.fromStored(prefs[Keys.AGENT_SETTINGS_ACCESS]),
-            runTipCursor = prefs[Keys.RUN_TIP_CURSOR] ?: 0,
             chatMemoryEnabled = prefs[Keys.CHAT_MEMORY_ENABLED] ?: true,
             codeMemoryEnabled = prefs[Keys.CODE_MEMORY_ENABLED] ?: true,
             chatRecallCodeMemory = prefs[Keys.CHAT_RECALL_CODE_MEMORY] ?: false,
@@ -673,6 +656,7 @@ class SettingsRepository(private val context: Context) {
             p[Keys.DYNAMIC_COLOR] = s.dynamicColor
             p[Keys.COLOR_PALETTE] = s.colorPalette.name
             p[Keys.CUSTOM_PALETTES] = kotlinx.serialization.json.Json.encodeToString(s.customPalettes)
+            p[Keys.CUSTOM_COLORS] = kotlinx.serialization.json.Json.encodeToString(s.customColors)
             p[Keys.CUSTOM_SECTIONS] = CustomSettingsSections.encode(s.customSections)
             s.activeCustomPaletteId?.let { p[Keys.ACTIVE_CUSTOM_PALETTE] = it } ?: p.remove(Keys.ACTIVE_CUSTOM_PALETTE)
             p[Keys.HARNESS_CANVAS] = kotlinx.serialization.json.Json.encodeToString(s.harnessCanvas)
@@ -749,8 +733,8 @@ class SettingsRepository(private val context: Context) {
             p[Keys.CHAT_INSTRUCTIONS] = s.chatInstructions.take(ConversationConfig.MAX_INSTRUCTIONS_CHARS)
             p[Keys.CHAT_AGENTS] = ChatAgentProfile.encodeList(s.chatAgents)
             p[Keys.SEARCH_DEPTH] = s.searchDepth.name
+            p[Keys.CUSTOM_SEARCH_COUNT] = SearchDepth.clampCustomCount(s.customSearchCount)
             p[Keys.STEERING_MODE] = s.steeringMode.name
-            p[Keys.RUN_TIPS_ENABLED] = s.runTipsEnabled
             p[Keys.AGENT_SETTINGS_ACCESS] = s.agentSettingsAccess.name
             p[Keys.CHAT_MEMORY_ENABLED] = s.chatMemoryEnabled
             p[Keys.CODE_MEMORY_ENABLED] = s.codeMemoryEnabled
@@ -945,6 +929,18 @@ class SettingsRepository(private val context: Context) {
     suspend fun setCustomSections(sections: List<CustomSettingsSection>) {
         require(CustomSettingsSections.valid(sections)) { "Those sections break the limits." }
         context.settingsStore.edit { prefs -> prefs[Keys.CUSTOM_SECTIONS] = CustomSettingsSections.encode(sections) }
+    }
+
+    /** Updates the user's color overrides and rejects malformed ARGB values. */
+    suspend fun setCustomColors(transform: (CustomColorSettings) -> CustomColorSettings) {
+        context.settingsStore.edit { prefs ->
+            val current = runCatching {
+                kotlinx.serialization.json.Json.decodeFromString<CustomColorSettings>(prefs[Keys.CUSTOM_COLORS] ?: "{}")
+            }.getOrDefault(CustomColorSettings())
+            val next = transform(current)
+            require(next.valid()) { "Those custom colors are invalid." }
+            prefs[Keys.CUSTOM_COLORS] = kotlinx.serialization.json.Json.encodeToString(next)
+        }
     }
 
     suspend fun saveCustomPalette(palette: CustomThemePalette) {
@@ -1325,28 +1321,9 @@ class SettingsRepository(private val context: Context) {
         }
     }
 
-    suspend fun setSidebarProjects(projects: Boolean) {
-        context.settingsStore.edit { it[Keys.SIDEBAR_PROJECTS] = projects }
-    }
-
-    suspend fun setProjectPinned(projectId: String, pinned: Boolean) {
+    /** Removes sidebar and active-chat references to chats that were deleted. */
+    suspend fun removeChatReferences(chatIds: Set<String>) {
         context.settingsStore.edit { prefs ->
-            val current = prefs[Keys.PINNED_PROJECTS] ?: emptySet()
-            prefs[Keys.PINNED_PROJECTS] = if (pinned) current + projectId else current - projectId
-        }
-    }
-
-    suspend fun setProjectArchived(projectId: String, archived: Boolean) {
-        context.settingsStore.edit { prefs ->
-            val current = prefs[Keys.ARCHIVED_PROJECTS] ?: emptySet()
-            prefs[Keys.ARCHIVED_PROJECTS] = if (archived) current + projectId else current - projectId
-        }
-    }
-
-    suspend fun removeProjectReferences(projectId: String, chatIds: Set<String>) {
-        context.settingsStore.edit { prefs ->
-            prefs[Keys.PINNED_PROJECTS] = (prefs[Keys.PINNED_PROJECTS] ?: emptySet()) - projectId
-            prefs[Keys.ARCHIVED_PROJECTS] = (prefs[Keys.ARCHIVED_PROJECTS] ?: emptySet()) - projectId
             prefs[Keys.PINNED] = (prefs[Keys.PINNED] ?: emptySet()) - chatIds
             prefs[Keys.ARCHIVED] = (prefs[Keys.ARCHIVED] ?: emptySet()) - chatIds
             if (prefs[Keys.LAST_ACTIVE_SESSION] in chatIds) prefs.remove(Keys.LAST_ACTIVE_SESSION)
@@ -1579,20 +1556,17 @@ class SettingsRepository(private val context: Context) {
         context.settingsStore.edit { it[Keys.SEARCH_DEPTH] = depth.name }
     }
 
+    suspend fun setCustomSearchCount(count: Int) {
+        val safe = SearchDepth.clampCustomCount(count)
+        context.settingsStore.edit { it[Keys.CUSTOM_SEARCH_COUNT] = safe }
+    }
+
     suspend fun setSteeringMode(mode: SteeringMode) {
         context.settingsStore.edit { it[Keys.STEERING_MODE] = mode.name }
     }
 
-    suspend fun setRunTipsEnabled(enabled: Boolean) {
-        context.settingsStore.edit { it[Keys.RUN_TIPS_ENABLED] = enabled }
-    }
-
     suspend fun setAgentSettingsAccess(access: AgentSettingsAccess) {
         context.settingsStore.edit { it[Keys.AGENT_SETTINGS_ACCESS] = access.name }
-    }
-
-    suspend fun setRunTipCursor(cursor: Int) {
-        context.settingsStore.edit { it[Keys.RUN_TIP_CURSOR] = cursor }
     }
 
     suspend fun setResumeLastChat(enabled: Boolean) {

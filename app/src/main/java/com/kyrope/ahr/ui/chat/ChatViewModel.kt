@@ -96,6 +96,8 @@ data class ChatUiState(
     val isLoadingOlderMessages: Boolean = false,
     val streamingText: String? = null,
     val streamingThinking: String? = null,
+    /** Ordered reasoning/text pieces in the current live model request. */
+    val streamingSegments: List<com.kyrope.ahr.core.ActivitySegment> = emptyList(),
     /** Stable id of the streaming message; the committed row reuses it. */
     val streamingMessageId: String? = null,
     /** True while held content stands in for a just-committed row not yet delivered by Room. */
@@ -119,6 +121,8 @@ data class ChatUiState(
     val permissionMode: PermissionMode = PermissionMode.CONFIRM_RISKY,
     val thinkingLevel: ThinkingLevel = ThinkingLevel.OFF,
     val searchDepth: com.kyrope.ahr.data.SearchDepth = com.kyrope.ahr.data.SearchDepth.AUTO,
+    /** Custom web-search allowance selected in the header. */
+    val customSearchCount: Int = com.kyrope.ahr.data.SearchDepth.CUSTOM_SEARCH_DEFAULT,
     val reasoningConfigs: Map<String, com.kyrope.ahr.agent.CustomReasoningConfig> = emptyMap(),
     val customThinkingLevels: Map<String, String> = emptyMap(),
     val mode: AgentMode = AgentMode.ACT,
@@ -415,6 +419,7 @@ class ChatViewModel(
         val messageId: String,
         val text: String?,
         val thinking: String?,
+        val segments: List<com.kyrope.ahr.core.ActivitySegment>,
     )
 
     private var heldStream: HeldStream? = null
@@ -581,6 +586,7 @@ class ChatViewModel(
                             isLoadingMessages = false,
                             hasOlderMessages = window.hasOlder, isLoadingOlderMessages = false,
                             streamingText = null, streamingThinking = null,
+                            streamingSegments = emptyList(),
                             streamingMessageId = null, streamingCommitted = false,
                             codeDrafts = emptyMap(),
                         ).withCurrentAction()
@@ -663,6 +669,7 @@ class ChatViewModel(
                         conversation = _state.value.conversation,
                         sessionId = initialSessionId,
                         searchDepth = _state.value.searchDepth,
+                        customSearchCount = _state.value.customSearchCount,
                         chatInstructions = c.settings.settings.first().chatInstructions,
                     )
                     _state.update { it.copy(estimate = fresh) }
@@ -691,9 +698,10 @@ class ChatViewModel(
         _state.update { st ->
             var streamingText = live.streamingText
             var streamingThinking = live.streamingThinking
+            var streamingSegments = live.streamingSegments
             var streamingMessageId = live.liveMessageId
             var committed = false
-            if (streamingText == null && streamingThinking == null) {
+            if (streamingText == null && streamingThinking == null && streamingSegments.isEmpty()) {
                 val hold = heldStream ?: run {
                     // Only hold the stream that was actually just committed,
                     // matches by id so a stale commit id from an earlier
@@ -701,10 +709,11 @@ class ChatViewModel(
                     val lastId = live.lastCommittedId
                     val prevText = st.streamingText
                     val prevThinking = st.streamingThinking
+                    val prevSegments = st.streamingSegments
                     if (lastId != null && st.streamingMessageId == lastId &&
-                        (!prevText.isNullOrBlank() || !prevThinking.isNullOrBlank())
+                        (!prevText.isNullOrBlank() || !prevThinking.isNullOrBlank() || prevSegments.isNotEmpty())
                     ) {
-                        HeldStream(live.sessionId, lastId, prevText, prevThinking).also { h ->
+                        HeldStream(live.sessionId, lastId, prevText, prevThinking, prevSegments).also { h ->
                             heldStream = h
                             scheduleHoldRelease(h)
                         }
@@ -713,6 +722,7 @@ class ChatViewModel(
                 if (hold != null && st.messages.none { it.id == hold.messageId }) {
                     streamingText = hold.text
                     streamingThinking = hold.thinking
+                    streamingSegments = hold.segments
                     streamingMessageId = hold.messageId
                     committed = true
                 } else if (hold != null) {
@@ -725,6 +735,7 @@ class ChatViewModel(
                 busy = live.running || compactionJob?.isActive == true,
                 streamingText = streamingText,
                 streamingThinking = streamingThinking,
+                streamingSegments = streamingSegments,
                 streamingMessageId = streamingMessageId,
                 streamingCommitted = committed,
                 currentTurnId = live.turnId,
@@ -760,6 +771,7 @@ class ChatViewModel(
                 _state.update {
                     it.copy(
                         streamingText = null, streamingThinking = null,
+                        streamingSegments = emptyList(),
                         streamingMessageId = null, streamingCommitted = false,
                     ).withCurrentAction()
                 }
@@ -775,7 +787,9 @@ class ChatViewModel(
         _state.update { it.copy(
             permissionMode = settings.permissionMode,
             thinkingLevel = selection.thinking,
-            searchDepth = settings.searchDepth,
+            searchDepth = if (settings.searchDepth == com.kyrope.ahr.data.SearchDepth.CUSTOM)
+                com.kyrope.ahr.data.SearchDepth.CUSTOM else com.kyrope.ahr.data.SearchDepth.AUTO,
+            customSearchCount = settings.customSearchCount,
             reasoningConfigs = settings.reasoningConfigs,
             customThinkingLevels = selection.customThinkingLevels,
             maxContextTokens = settings.maxContextTokens,
@@ -1615,7 +1629,11 @@ class ChatViewModel(
     }
 
     private fun deleteWorkspaceCopy(path: String) {
-        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) { runCatching { chatWorkspace().resolve(path).delete() } }
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            val sid = sessionId ?: return@launch
+            val fs = runCatching { c.chatFiles.fs(sid) }.getOrNull() ?: return@launch
+            runCatching { fs.resolve(path).delete() }
+        }
     }
 
     fun attachmentBlockReason(): String? {
@@ -1687,11 +1705,22 @@ class ChatViewModel(
                         } else null
                     if (!active()) return@launch
                     if (extracted != null) {
+                        // The text rides in the message; the original also lands in the chat's
+                        // uploads folder so the model can read the whole file later.
+                        val uploadPath = try {
+                            writeAttachmentToWorkspace(resolver, uri, name, id, target).first
+                        } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                        catch (_: Exception) { null }
                         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main.immediate) {
                             if (active()) {
                                 val sizeLabel = FileAttachments.humanBytes(size ?: extracted.length.toLong()) +
                                     (pdfExtract?.let { ", " + if (it.pageCount == 1) "1 page" else c.appContext.getString(R.string.ui_pages, it.pageCount.toString()) } ?: "")
-                                addFileAttachment(FileAttachment(name, mime, sizeLabel, extracted, null), target)
+                                addFileAttachment(FileAttachment(name, mime, sizeLabel, extracted, uploadPath), target)
+                            } else uploadPath?.let { path ->
+                                viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                                    val sid = sessionId ?: return@launch
+                                    runCatching { c.chatFiles.fs(sid)?.resolve(path)?.delete() }
+                                }
                             }
                         }
                     } else if (pdf) {
@@ -1735,7 +1764,9 @@ class ChatViewModel(
         if (index < pendingFileAttachments.size) pendingFileAttachments.removeAt(index)
         removed.workspacePath?.let { path ->
             viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-                runCatching { chatWorkspace().resolve(path).delete() }
+                val sid = sessionId ?: return@launch
+                val fs = runCatching { c.chatFiles.fs(sid) }.getOrNull() ?: return@launch
+                runCatching { fs.resolve(path).delete() }
             }
         }
         _state.update { it.copy(fileAttachments = it.fileAttachments.toMutableList().apply { removeAt(index) }) }
@@ -1792,7 +1823,11 @@ class ChatViewModel(
         return "$name.$ext"
     }
 
-    /** Streams [uri] into .harness/attachments and returns its workspace-relative path and size. */
+    /**
+     * Streams [uri] into this chat's own `uploads` folder and returns its path
+     * and size. The folder belongs to the chat, not to a linked workspace, so it
+     * survives the whole conversation and disappears with the chat.
+     */
     private suspend fun writeAttachmentToWorkspace(
         resolver: android.content.ContentResolver,
         uri: Uri,
@@ -1800,12 +1835,10 @@ class ChatViewModel(
         importId: String,
         target: AttachTarget,
     ): Pair<String, Long> {
-        val fs = chatWorkspace()
-        val dir = fs.resolve(".harness/attachments")
+        val fs = c.chatFiles.ensureFs(ensureSession()) ?: error(c.appContext.getString(R.string.chat_attachment_failed))
+        val dir = fs.resolve(com.kyrope.ahr.workspace.ChatFiles.UPLOADS)
         dir.mkdirs()
-        val safe = name.replace(Regex("[^A-Za-z0-9._\\- ()]"), "_").take(80).ifBlank { "file" }
-        val stamp = java.text.SimpleDateFormat("MMdd-HHmmss", java.util.Locale.US).format(java.util.Date())
-        val unique = "$stamp-${importId.take(8)}-$safe"
+        val unique = com.kyrope.ahr.workspace.ChatFiles.uniqueName(name, importId)
         val node = dir.createFile(unique)
         try {
             // Stream straight to disk so attachment size is bounded only by free storage, never by heap.
@@ -1820,7 +1853,7 @@ class ChatViewModel(
                     override fun read(): Int = super.read().also { if (it >= 0) copied++ }
                 })
             }
-            return ".harness/attachments/$unique" to copied
+            return "${com.kyrope.ahr.workspace.ChatFiles.UPLOADS}/$unique" to copied
         } catch (e: Exception) { runCatching { node.delete() }; throw e }
     }
 
@@ -1835,10 +1868,17 @@ class ChatViewModel(
             throw AttachmentProblem(AttachmentImportStatus.FAILED,
                 c.appContext.getString(R.string.chat_attachment_failed))
         }
+        // The video itself joins the chat's uploads folder; the frames below are what the model sees.
+        val uploadPath = try {
+            writeAttachmentToWorkspace(c.appContext.contentResolver, uri, name, importId, target).first
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+        catch (_: Exception) { null }
         val refs = frames.mapIndexed { index, frame ->
             try {
                 val caption = "${name.take(120)} · frame ${index + 1}/${frames.size} @ ${VideoFrames.timecode(frame.timeMs)}"
-                c.images.saveFrame(frame.bitmap, caption)
+                val saved = c.images.saveFrame(frame.bitmap, caption)
+                // The first frame points at the video in the chat's uploads folder.
+                if (index == 0 && uploadPath != null) saved.copy(workspacePath = uploadPath) else saved
             } finally {
                 frame.bitmap.recycle()
             }
@@ -2072,7 +2112,8 @@ class ChatViewModel(
                     queuedPromptId = queuedPromptId,
                     replacementMessageId = replacement?.id,
                     allowModelFallback = s0.sameModelAcrossChats && retryChoice == null,
-                    searchDepthOverride = searchDepth,
+                    searchDepthOverride = searchDepth ?: s0.searchDepth,
+                    customSearchCountOverride = s0.customSearchCount,
                 )
                 if (sessionId == null) {
                     sessionId = sid
@@ -2534,6 +2575,20 @@ class ChatViewModel(
         return startRun(newText, replacement = message, retryModel = retryModel, searchDepth = searchDepth)
     }
 
+    /** Deletes the selected user message and its model response, optionally reverting files. */
+    fun deleteMessageAndResponse(message: ChatMessage, revertFiles: Boolean) {
+        val sid = sessionId
+        val messageId = message.id
+        if (sid == null || messageId == null || message.role != Role.USER || _state.value.busy) return
+        viewModelScope.launch {
+            try {
+                c.runManager.deleteMessageAndResponse(sid, messageId, revertFiles)
+                _state.update { it.copy(error = null, turnsWithCheckpoints = refreshCheckpoints(sid)) }
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (e: Exception) { _state.update { it.copy(error = e.message) } }
+        }
+    }
+
     /** Answers the latest question again with Deep search, kept as a new answer version; the saved depth is unchanged. */
     fun digDeeper() {
         if (_state.value.busy) return
@@ -2663,6 +2718,7 @@ class ChatViewModel(
                     c.sessions.historyFor(sid).second), chatWorkspace(), current.mode,
                     current.permissionMode == PermissionMode.FULL_ACCESS, conversation = current.conversation,
                     sessionId = sid, searchDepth = current.searchDepth,
+                    customSearchCount = current.customSearchCount,
                     chatInstructions = c.settings.settings.first().chatInstructions)
                 if (sessionId == sid) _state.update { it.copy(estimate = fresh) }
             }
@@ -2689,6 +2745,12 @@ class ChatViewModel(
     fun setSearchDepth(depth: com.kyrope.ahr.data.SearchDepth) {
         _state.update { it.copy(searchDepth = depth) }
         viewModelScope.launch { c.settings.setSearchDepth(depth) }
+    }
+
+    fun setCustomSearchCount(count: Int) {
+        val safe = com.kyrope.ahr.data.SearchDepth.clampCustomCount(count)
+        _state.update { it.copy(customSearchCount = safe) }
+        viewModelScope.launch { c.settings.setCustomSearchCount(safe) }
     }
 
     fun saveReasoningConfig(config: ProviderConfig, custom: com.kyrope.ahr.agent.CustomReasoningConfig?) {

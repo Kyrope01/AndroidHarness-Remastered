@@ -91,9 +91,6 @@
     <string name="ui_connect_a_provider">"Ikonekta ang isang provider"</string>
     <string name="ui_start_with_an_idea_or_create_a">"Magsimula sa isang ideya o lumikha ng isang bagong proyekto."</string>
     <string name="ui_add_an_api_key_for_openai_anthropic">"Magdagdag ng API key para sa OpenAI, Anthropic o Gemini upang makapagsimula."</string>
-    <string name="ui_open_buy_me_a_coffee">"Buksan ang Buy Me a Coffee"</string>
-    <string name="ui_no_browser_available_visit_buymeacoffee_com_sanuj7">"Walang available na browser. Bisitahin ang buymeacoffee.com/sanuj7 para mag-donate."</string>
-    <string name="ui_donate">"Mag-donate"</string>
     <string name="ui_help_us_keep_building">"Tulungan kaming magpatuloy sa pagbuo"</string>
     <string name="ui_open_navigation">"Buksan ang nabigasyon"</string>
     <string name="ui_forked_session">"Forked session"</string>
@@ -101,24 +98,9 @@
     <string name="ui_more_options">"Higit pang mga pagpipilian"</string>
     <string name="ui_search_depth">"Ang lalim ng paghahanap"</string>
     <string name="ui_search_depth_current">"Lalim ng paghahanap: %1$s"</string>
-    <string name="ui_search_depth_off_short">"Naka-off"</string>
-    <string name="ui_search_depth_off">"Naka-off"</string>
-    <string name="ui_search_depth_off_hint">"Hindi pinagana ang paghahanap · mababasa pa rin ang mga link"</string>
     <string name="ui_search_depth_auto_short">"Auto"</string>
-    <string name="ui_search_depth_instant_short">"Instant"</string>
     <string name="ui_search_depth_deep_short">"Malalim"</string>
-    <string name="ui_search_depth_research_short">"Pananaliksik"</string>
-    <string name="ui_search_depth_max_short">"Max"</string>
     <string name="ui_search_depth_auto">"Auto"</string>
-    <string name="ui_search_depth_auto_hint">"Nagpapasya ang ahente"</string>
-    <string name="ui_search_depth_instant">"Instant"</string>
-    <string name="ui_search_depth_instant_hint">"Hanggang 5 source"</string>
-    <string name="ui_search_depth_deep">"Malalim na paghahanap"</string>
-    <string name="ui_search_depth_deep_hint">"Hanggang sa 20 mga mapagkukunan"</string>
-    <string name="ui_search_depth_research">"Malalim na pananaliksik"</string>
-    <string name="ui_search_depth_research_hint">"Hanggang sa 50 mga mapagkukunan"</string>
-    <string name="ui_search_depth_max">"Max na pananaliksik"</string>
-    <string name="ui_search_depth_max_hint">"Hanggang sa 100 mga mapagkukunan"</string>
     <string name="ui_act_mode">"Act mode"</string>
     <string name="ui_plan_mode">"Plan mode"</string>
     <string name="ui_dual_planning">"Dalawahang pagpaplano"</string>
@@ -477,7 +459,6 @@
     <string name="ui_some_preview_content_couldn_t_load">"Hindi ma-load ang ilang preview na content."</string>
     <string name="ui_reload_response_preview">"I-reload ang preview ng tugon"</string>
     <string name="ui_ask_about_this">"Magtanong tungkol dito"</string>
-    <string name="ui_preview_expanded">"Pinalawak ang preview"</string>
     <string name="ui_context_and_usage">"Konteksto at Paggamit"</string>
     <string name="ui_context_window">"Context Window"</string>
     <string name="ui_messages">"Mga mensahe"</string>
@@ -638,7 +619,7 @@
     <string name="ui_shizuku_is_disabled">"Ang Shizuku ay hindi pinagana"</string>
     <string name="ui_shizuku_is_no_longer_available_its_server">"Hindi na available ang Shizuku. Maaaring tumigil o napatay ang server nito "</string>
     <string name="ui_in_the_background_or_this_app_s">"sa background, o maaaring binawi ang access ng app na ito. "</string>
-    <string name="ui_start_shizuku_and_allow_androidharness_access_to">"Simulan ang Shizuku at payagan ang AndroidHarness na access na magamit itong muli."</string>
+    <string name="ui_start_shizuku_and_allow_androidharness_access_to">"Simulan ang Shizuku at payagan ang AHR na access na magamit itong muli."</string>
     <string name="ui_never_show_this_message_again">"Huwag kailanman ipakita muli ang mensaheng ito"</string>
     <string name="ui_limits_resets">"Mga limitasyon at pag-reset"</string>
     <string name="ui_view_live_limits_in_chatgpt">"Tingnan ang mga live na limitasyon sa ChatGPT"</string>
@@ -1111,7 +1092,7 @@
     <string name="ui_the_app_needs_node_python_from_the">"ang app. Kailangan ng node/python mula sa Linux na kapaligiran."</string>
     <string name="ui_not_installed_optional">"Hindi naka-install: opsyonal."</string>
     <string name="ui_installed_not_running">"Naka-install, hindi tumatakbo."</string>
-    <string name="ui_running_grant_androidharness_access">"Tumatakbo: bigyan ng AndroidHarness access."</string>
+    <string name="ui_running_grant_androidharness_access">"Tumatakbo: bigyan ng AHR access."</string>
     <string name="ui_connected_shell_privileges_ready">"Nakakonekta: handa na ang mga pribilehiyo ng shell."</string>
     <string name="ui_connected_in_compatibility_mode_shell_privileges_ready">"Nakakonekta sa compatibility mode: handa na ang mga pribilehiyo ng shell."</string>
     <string name="ui_access_granted_connecting_to_the_shell_runner">"Ibinigay ang access. Kumokonekta sa shell runner…"</string>
@@ -1158,10 +1139,10 @@
     <string name="ui_open_source">"Open source"</string>
     <string name="ui_use_it_change_it_ship_it_even">"Gamitin ito, baguhin ito, ipadala ito, kahit sa loob ng isang komersyal na app. Ang isang kundisyon ay ang "</string>
     <string name="ui_copyright_notice_and_the_license_text_travel">"abiso sa copyright at ang text ng lisensya na naglalakbay kasama ang code. Wala itong warranty."</string>
-    <string name="ui_androidharness_is_built_on_open_source_work">"Ang AndroidHarness ay binuo sa open source na trabaho at humihiram ng mga ideya mula sa mga ahente na nauna rito."</string>
+    <string name="ui_androidharness_is_built_on_open_source_work">"Ang AHR ay binuo sa open source na trabaho at humihiram ng mga ideya mula sa mga ahente na nauna rito."</string>
     <string name="ui_built_with">"Itinayo gamit ang"</string>
     <string name="ui_inspired_by">"May inspirasyon ng"</string>
-    <string name="ui_every_project_keeps_its_own_license_androidharness">"Ang bawat proyekto ay nagpapanatili ng sarili nitong lisensya. Ang AndroidHarness ay hindi kaakibat sa kanila."</string>
+    <string name="ui_every_project_keeps_its_own_license_androidharness">"Ang bawat proyekto ay nagpapanatili ng sarili nitong lisensya. Ang AHR ay hindi kaakibat sa kanila."</string>
     <string name="ui_exported_chats_messages">"Na-export na %1$s chat (%2$s messages, %3$s memories)."</string>
     <string name="ui_export_failed">"Nabigo ang pag-export."</string>
     <string name="ui_export_failed_1230">"Nabigo ang pag-export: %1$s"</string>
@@ -1250,7 +1231,7 @@
     <string name="ui_status">"Katayuan"</string>
     <string name="ui_retry_resume">"Subukan muli / ipagpatuloy"</string>
     <string name="ui_pause_telegram">"I-pause ang Telegram"</string>
-    <string name="ui_welcome_to_androidharness">"Maligayang pagdating sa AndroidHarness"</string>
+    <string name="ui_welcome_to_androidharness">"Maligayang pagdating sa AHR"</string>
     <string name="ui_grant_storage_access_to_start_coding_notifications">"Bigyan ng access ang storage para simulan ang coding. Ang mga abiso at iba pang mga tool ay opsyonal."</string>
     <string name="ui_device_storage_access_granted">"Ibinigay ang access sa storage ng device"</string>
     <string name="ui_required_allow_access_to_device_files_and">"Kinakailangan: payagan ang pag-access sa mga file at folder ng device"</string>
@@ -1508,7 +1489,6 @@
     <string name="ui_renamed_from">"Pinalitan ng pangalan mula sa %1$s"</string>
     <string name="ui_of_files_selected">"%1$s ng %2$s file ang napili"</string>
     <string name="ui_commit_selected_files_push">"I-commit ang mga napiling file at itulak"</string>
-    <string name="ui_actions_for_project">"Mga aksyon para sa proyekto %1$s"</string>
     <string name="ui_delete_project">"Tanggalin ang proyekto"</string>
     <string name="ui_add_project">"Magdagdag ng proyekto"</string>
     <string name="ui_refresh_project">"I-refresh ang proyekto"</string>
@@ -1532,7 +1512,6 @@
     <string name="ui_manage_automations">"Pamahalaan ang mga automation"</string>
     <string name="ui_project_memory">"Memorya ng proyekto"</string>
     <string name="ui_project_details">"Mga detalye ng proyekto"</string>
-    <string name="ui_project_name">"Pangalan ng proyekto"</string>
     <string name="ui_the_app_workspace_cannot_be_deleted">"Hindi matatanggal ang workspace ng app."</string>
     <string name="ui_could_not_read_memory_retry_when_the">"Hindi mabasa ang memorya. Subukang muli kapag available ang workspace."</string>
     <string name="ui_memory">"Alaala"</string>
@@ -1554,9 +1533,6 @@
     <string name="ui_resize_workspace_panes">"Baguhin ang laki ng mga pane ng workspace"</string>
     <string name="ui_chat_restored">"Na-restore ang Chat"</string>
     <string name="ui_chat_archived">"Chat na-archive"</string>
-    <string name="ui_could_not_create_chat">"Hindi makalikha ng chat."</string>
-    <string name="ui_project_restored">"Na-restore ang proyekto"</string>
-    <string name="ui_project_archived">"Na-archive ang proyekto"</string>
     <string name="ui_choose_a_workspace_before_asking_about_code">"Pumili ng workspace bago magtanong tungkol sa code."</string>
     <string name="ui_terminal_environment_updated">"Na-update ang terminal at kapaligiran"</string>
     <string name="ui_the_linux_toolchain_gained_new_packages">"Ang Linux toolchain ay nakakuha ng mga bagong pakete: %1$s. "</string>
@@ -1576,7 +1552,6 @@
     <string name="ui_model_1708">"Modelo: %1$s"</string>
     <string name="ui_tokens_used">"Token na ginamit: %1$s"</string>
     <string name="ui_updated_1710">"Na-update: %1$s"</string>
-    <string name="ui_rename_project">"Palitan ang pangalan ng proyekto"</string>
     <string name="ui_rename_chat">"Palitan ang pangalan ng chat"</string>
     <string name="ui_changes">"Mga pagbabago"</string>
     <string name="ui_browse_this_workspace">"I-browse ang workspace na ito"</string>
@@ -1588,7 +1563,7 @@
     <string name="ui_access_mode">"Access mode: %1$s"</string>
     <string name="ui_scheduled_tasks">"Mga naka-iskedyul na gawain"</string>
     <string name="ui_project_and_chat_sidebar">"Project at chat sidebar"</string>
-    <string name="ui_androidharness_icon">"AndroidHarness icon"</string>
+    <string name="ui_androidharness_icon">"AHR icon"</string>
     <string name="ui_collapse_sidebar">"I-collapse ang sidebar"</string>
     <string name="ui_search_chats_and_messages">"Maghanap ng mga chat at mensahe"</string>
     <string name="ui_search_chats">"Maghanap ng mga chat"</string>
@@ -1597,23 +1572,13 @@
     <string name="ui_contains_text">"Naglalaman ng teksto"</string>
     <string name="ui_match_words">"Magtugma ng mga salita"</string>
     <string name="ui_no_chats_found_try_another_title_or">"Walang nahanap na mga chat. Subukan ang ibang pamagat o mensahe."</string>
-    <string name="ui_archived_projects">"Mga naka-archive na proyekto"</string>
-    <string name="ui_your_projects">"Ang iyong mga proyekto"</string>
-    <string name="ui_manage_projects">"Pamahalaan ang mga proyekto"</string>
     <string name="ui_pinned">"Naka-pin"</string>
-    <string name="ui_all_projects">"Lahat ng proyekto"</string>
     <string name="ui_no_chats_yet">"Wala pang chat"</string>
-    <string name="ui_no_archived_projects">"Walang mga naka-archive na proyekto"</string>
     <string name="ui_add_a_project_to_organize_its_chats">"Magdagdag ng proyekto para ayusin ang mga chat at workspace nito."</string>
     <string name="ui_archived_chats">"Mga naka-archive na chat"</string>
     <string name="ui_no_archived_chats">"Walang mga naka-archive na chat"</string>
     <string name="ui_recent_chats">"Mga kamakailang chat"</string>
     <string name="ui_your_conversations_will_appear_here">"Lalabas dito ang iyong mga pag-uusap."</string>
-    <string name="ui_open_project">"Buksan ang proyekto"</string>
-    <string name="ui_unpin_project">"I-unpin ang proyekto"</string>
-    <string name="ui_pin_project">"I-pin ang proyekto"</string>
-    <string name="ui_restore_project">"Ibalik ang proyekto"</string>
-    <string name="ui_archive_project">"I-archive ang proyekto"</string>
     <string name="ui_chat_actions">"Chat aksyon"</string>
     <string name="ui_working_1753">"Nagtatrabaho"</string>
     <string name="ui_needs_you">"Kailangan ka"</string>
@@ -1640,8 +1605,6 @@
         <item quantity="other">"%1$d na mga hilera"</item>
     </plurals>
     <string name="voice_transcribing">"Tina-transcribe..."</string>
-    <string name="donate_funding_message">"Kapos kami sa pondo para mapanatili ang pag-unlad ng AndroidHarness. Ang iyong suporta ay tumutulong sa amin na magpatuloy sa pagbuo."</string>
-    <string name="donate_dismiss_message">"I-dismiss ang mensahe ng donasyon"</string>
     <string name="background_settings_title">"Background at mga notification"</string>
     <string name="background_settings_description">"Pamahalaan ang background work at mga notification."</string>
     <string name="background_run_title">"Tumakbo sa background"</string>
@@ -1650,7 +1613,7 @@
     <string name="background_notifications_description">"Payagan ang mga alerto sa app. Ang Android ay namamahala sa mga paunawa sa serbisyo."</string>
     <string name="background_android_title">"Mga setting ng notification ng Android"</string>
     <string name="background_android_description">"Pamahalaan ang lahat ng mga setting ng notification ng Android."</string>
-    <string name="background_run_blocked">"Naka-off ang background running. Buksan ang AndroidHarness upang simulan o ipagpatuloy ang isang gawain."</string>
+    <string name="background_run_blocked">"Naka-off ang background running. Buksan ang AHR upang simulan o ipagpatuloy ang isang gawain."</string>
     <string name="background_service_notice">"Ang serbisyo sa background ay tumatakbo"</string>
     <string name="local_gpu_download_title">"Suporta sa GPU"</string>
     <string name="local_gpu_runtime_repository">"Pinagmulan: Sanuu7/AH-GPU-Runtime"</string>
@@ -1854,4 +1817,10 @@
     <string name="lms_field_prompt_threads">"Bilis sa pagbasa"</string>
     <string name="lms_field_prompt_threads_help">"Mga core ng CPU habang binabasa ang mensahe mo."</string>
     <string name="lms_unit_cores">"core"</string>
+    <string name="ui_files_in_chat">"Files in Chat"</string>
+    <string name="ui_delete_message_title">"Delete message?"</string>
+    <string name="ui_delete_message_confirm">"Are you sure you want to delete your message and the model\'s response from this chat?"</string>
+    <string name="ui_delete_message_revert_files">"Also revert file changes and remove files created in this response"</string>
+    <string name="ui_search_depth_searches_label">"Searches"</string>
+    <string name="ui_search_depth_requirement">"Prompt requirement: %1$d searches"</string>
 </resources>

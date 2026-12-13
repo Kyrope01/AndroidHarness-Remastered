@@ -91,9 +91,6 @@
     <string name="ui_connect_a_provider">"Anbieter verbinden"</string>
     <string name="ui_start_with_an_idea_or_create_a">"Starte mit einer Idee oder erstelle ein neues Projekt."</string>
     <string name="ui_add_an_api_key_for_openai_anthropic">"Füge einen API-Schlüssel für OpenAI, Anthropic oder Gemini hinzu, um zu starten."</string>
-    <string name="ui_open_buy_me_a_coffee">"Buy Me a Coffee öffnen"</string>
-    <string name="ui_no_browser_available_visit_buymeacoffee_com_sanuj7">"Kein Browser verfügbar. Besuche buymeacoffee.com/sanuj7, um zu spenden."</string>
-    <string name="ui_donate">"Spenden"</string>
     <string name="ui_help_us_keep_building">"Hilf uns weiterzubauen"</string>
     <string name="ui_open_navigation">"Navigation öffnen"</string>
     <string name="ui_forked_session">"Verzweigte Sitzung"</string>
@@ -101,24 +98,9 @@
     <string name="ui_more_options">"Weitere Optionen"</string>
     <string name="ui_search_depth">"Suchtiefe"</string>
     <string name="ui_search_depth_current">"Suchtiefe: %1$s"</string>
-    <string name="ui_search_depth_off_short">"Aus"</string>
-    <string name="ui_search_depth_off">"Aus"</string>
-    <string name="ui_search_depth_off_hint">"Suche deaktiviert · Links können weiterhin gelesen werden"</string>
     <string name="ui_search_depth_auto_short">"Auto"</string>
-    <string name="ui_search_depth_instant_short">"Sofort"</string>
     <string name="ui_search_depth_deep_short">"Tief"</string>
-    <string name="ui_search_depth_research_short">"Recherche"</string>
-    <string name="ui_search_depth_max_short">"Max"</string>
     <string name="ui_search_depth_auto">"Auto"</string>
-    <string name="ui_search_depth_auto_hint">"Agent entscheidet"</string>
-    <string name="ui_search_depth_instant">"Sofort"</string>
-    <string name="ui_search_depth_instant_hint">"Bis zu 5 Quellen"</string>
-    <string name="ui_search_depth_deep">"Tiefe Suche"</string>
-    <string name="ui_search_depth_deep_hint">"Bis zu 20 Quellen"</string>
-    <string name="ui_search_depth_research">"Tiefenrecherche"</string>
-    <string name="ui_search_depth_research_hint">"Bis zu 50 Quellen"</string>
-    <string name="ui_search_depth_max">"Max. Recherche"</string>
-    <string name="ui_search_depth_max_hint">"Bis zu 100 Quellen"</string>
     <string name="ui_act_mode">"Act-Modus"</string>
     <string name="ui_plan_mode">"Planungsmodus"</string>
     <string name="ui_dual_planning">"Duale Planung"</string>
@@ -477,7 +459,6 @@
     <string name="ui_some_preview_content_couldn_t_load">"Einige Vorschauinhalte konnten nicht geladen werden."</string>
     <string name="ui_reload_response_preview">"Antwortvorschau neu laden"</string>
     <string name="ui_ask_about_this">"Dazu fragen"</string>
-    <string name="ui_preview_expanded">"Vorschau erweitert"</string>
     <string name="ui_context_and_usage">"Kontext und Nutzung"</string>
     <string name="ui_context_window">"Kontextfenster"</string>
     <string name="ui_messages">"Nachrichten"</string>
@@ -638,7 +619,7 @@
     <string name="ui_shizuku_is_disabled">"Shizuku ist deaktiviert"</string>
     <string name="ui_shizuku_is_no_longer_available_its_server">"Shizuku ist nicht mehr verfügbar. Der Server wurde möglicherweise gestoppt oder beendet "</string>
     <string name="ui_in_the_background_or_this_app_s">"im Hintergrund, oder der Zugriff dieser App wurde widerrufen. "</string>
-    <string name="ui_start_shizuku_and_allow_androidharness_access_to">"Starte Shizuku und erlaube AndroidHarness den Zugriff, um es erneut zu verwenden."</string>
+    <string name="ui_start_shizuku_and_allow_androidharness_access_to">"Starte Shizuku und erlaube AHR den Zugriff, um es erneut zu verwenden."</string>
     <string name="ui_never_show_this_message_again">"Diese Meldung nicht mehr anzeigen"</string>
     <string name="ui_limits_resets">"Limits &amp; Zurücksetzungen"</string>
     <string name="ui_view_live_limits_in_chatgpt">"Live-Limits in ChatGPT ansehen"</string>
@@ -1111,7 +1092,7 @@
     <string name="ui_the_app_needs_node_python_from_the">"der App. Benötigt node/python aus der Linux-Umgebung."</string>
     <string name="ui_not_installed_optional">"Nicht installiert: optional."</string>
     <string name="ui_installed_not_running">"Installiert, läuft nicht."</string>
-    <string name="ui_running_grant_androidharness_access">"Läuft: AndroidHarness Zugriff gewähren."</string>
+    <string name="ui_running_grant_androidharness_access">"Läuft: AHR Zugriff gewähren."</string>
     <string name="ui_connected_shell_privileges_ready">"Verbunden: Shell-Rechte bereit."</string>
     <string name="ui_connected_in_compatibility_mode_shell_privileges_ready">"Im Kompatibilitätsmodus verbunden: Shell-Rechte bereit."</string>
     <string name="ui_access_granted_connecting_to_the_shell_runner">"Zugriff gewährt. Verbinde mit dem Shell-Runner…"</string>
@@ -1158,10 +1139,10 @@
     <string name="ui_open_source">"Quelloffen"</string>
     <string name="ui_use_it_change_it_ship_it_even">"Nutze es, ändere es, liefere es aus, sogar in einer kommerziellen App. Die einzige Bedingung ist, dass die "</string>
     <string name="ui_copyright_notice_and_the_license_text_travel">"Copyright-Hinweise und der Lizenztext mit dem Code mitreisen. Es gibt keine Garantie."</string>
-    <string name="ui_androidharness_is_built_on_open_source_work">"AndroidHarness basiert auf quelloffener Arbeit und leiht sich Ideen von den Agenten, die vor ihm kamen."</string>
+    <string name="ui_androidharness_is_built_on_open_source_work">"AHR basiert auf quelloffener Arbeit und leiht sich Ideen von den Agenten, die vor ihm kamen."</string>
     <string name="ui_built_with">"Erstellt mit"</string>
     <string name="ui_inspired_by">"Inspiriert von"</string>
-    <string name="ui_every_project_keeps_its_own_license_androidharness">"Jedes Projekt behält seine eigene Lizenz. AndroidHarness ist nicht mit ihnen verbunden."</string>
+    <string name="ui_every_project_keeps_its_own_license_androidharness">"Jedes Projekt behält seine eigene Lizenz. AHR ist nicht mit ihnen verbunden."</string>
     <string name="ui_exported_chats_messages">"Exportiert: %1$s Chats (%2$s Nachrichten, %3$s Erinnerungen)."</string>
     <string name="ui_export_failed">"Export fehlgeschlagen."</string>
     <string name="ui_export_failed_1230">"Export fehlgeschlagen: %1$s"</string>
@@ -1250,7 +1231,7 @@
     <string name="ui_status">"Status"</string>
     <string name="ui_retry_resume">"Wiederholen / Fortsetzen"</string>
     <string name="ui_pause_telegram">"Telegram pausieren"</string>
-    <string name="ui_welcome_to_androidharness">"Willkommen bei AndroidHarness"</string>
+    <string name="ui_welcome_to_androidharness">"Willkommen bei AHR"</string>
     <string name="ui_grant_storage_access_to_start_coding_notifications">"Gewähre Speicherzugriff, um mit dem Coden zu beginnen. Benachrichtigungen und andere Tools sind optional."</string>
     <string name="ui_device_storage_access_granted">"Gerätespeicherzugriff gewährt"</string>
     <string name="ui_required_allow_access_to_device_files_and">"Erforderlich: Zugriff auf Gerätedateien und -ordner erlauben"</string>
@@ -1508,7 +1489,6 @@
     <string name="ui_renamed_from">"Umbenannt von %1$s"</string>
     <string name="ui_of_files_selected">"%1$s von %2$s Dateien ausgewählt"</string>
     <string name="ui_commit_selected_files_push">"Ausgewählte Dateien committen &amp; pushen"</string>
-    <string name="ui_actions_for_project">"Aktionen für Projekt %1$s"</string>
     <string name="ui_delete_project">"Projekt löschen"</string>
     <string name="ui_add_project">"Projekt hinzufügen"</string>
     <string name="ui_refresh_project">"Projekt aktualisieren"</string>
@@ -1532,7 +1512,6 @@
     <string name="ui_manage_automations">"Automatisierungen verwalten"</string>
     <string name="ui_project_memory">"Projekterinnerungen"</string>
     <string name="ui_project_details">"Projektdetails"</string>
-    <string name="ui_project_name">"Projektname"</string>
     <string name="ui_the_app_workspace_cannot_be_deleted">"Der App-Arbeitsbereich kann nicht gelöscht werden."</string>
     <string name="ui_could_not_read_memory_retry_when_the">"Erinnerungen konnten nicht gelesen werden. Versuche es erneut, wenn der Arbeitsbereich verfügbar ist."</string>
     <string name="ui_memory">"Erinnerungen"</string>
@@ -1554,9 +1533,6 @@
     <string name="ui_resize_workspace_panes">"Arbeitsbereich-Bereiche in der Größe ändern"</string>
     <string name="ui_chat_restored">"Chat wiederhergestellt"</string>
     <string name="ui_chat_archived">"Chat archiviert"</string>
-    <string name="ui_could_not_create_chat">"Chat konnte nicht erstellt werden."</string>
-    <string name="ui_project_restored">"Projekt wiederhergestellt"</string>
-    <string name="ui_project_archived">"Projekt archiviert"</string>
     <string name="ui_choose_a_workspace_before_asking_about_code">"Wähle einen Arbeitsbereich, bevor du nach Code fragst."</string>
     <string name="ui_terminal_environment_updated">"Terminal &amp; Umgebung aktualisiert"</string>
     <string name="ui_the_linux_toolchain_gained_new_packages">"Die Linux-Toolchain hat neue Pakete erhalten: %1$s. "</string>
@@ -1576,7 +1552,6 @@
     <string name="ui_model_1708">"Modell: %1$s"</string>
     <string name="ui_tokens_used">"Verwendete Tokens: %1$s"</string>
     <string name="ui_updated_1710">"Aktualisiert: %1$s"</string>
-    <string name="ui_rename_project">"Projekt umbenennen"</string>
     <string name="ui_rename_chat">"Chat umbenennen"</string>
     <string name="ui_changes">"Änderungen"</string>
     <string name="ui_browse_this_workspace">"Diesen Arbeitsbereich durchsuchen"</string>
@@ -1588,7 +1563,7 @@
     <string name="ui_access_mode">"Zugriffsmodus: %1$s"</string>
     <string name="ui_scheduled_tasks">"Geplante Aufgaben"</string>
     <string name="ui_project_and_chat_sidebar">"Projekt- und Chat-Seitenleiste"</string>
-    <string name="ui_androidharness_icon">"AndroidHarness-Symbol"</string>
+    <string name="ui_androidharness_icon">"AHR-Symbol"</string>
     <string name="ui_collapse_sidebar">"Seitenleiste einklappen"</string>
     <string name="ui_search_chats_and_messages">"Chats und Nachrichten durchsuchen"</string>
     <string name="ui_search_chats">"Chats durchsuchen"</string>
@@ -1597,23 +1572,13 @@
     <string name="ui_contains_text">"Enthält Text"</string>
     <string name="ui_match_words">"Ganze Wörter abgleichen"</string>
     <string name="ui_no_chats_found_try_another_title_or">"Keine Chats gefunden. Versuche einen anderen Titel oder eine Nachricht."</string>
-    <string name="ui_archived_projects">"Archivierte Projekte"</string>
-    <string name="ui_your_projects">"Deine Projekte"</string>
-    <string name="ui_manage_projects">"Projekte verwalten"</string>
     <string name="ui_pinned">"Angeheftet"</string>
-    <string name="ui_all_projects">"Alle Projekte"</string>
     <string name="ui_no_chats_yet">"Noch keine Chats"</string>
-    <string name="ui_no_archived_projects">"Keine archivierten Projekte"</string>
     <string name="ui_add_a_project_to_organize_its_chats">"Füge ein Projekt hinzu, um seine Chats und seinen Arbeitsbereich zu organisieren."</string>
     <string name="ui_archived_chats">"Archivierte Chats"</string>
     <string name="ui_no_archived_chats">"Keine archivierten Chats"</string>
     <string name="ui_recent_chats">"Aktuelle Chats"</string>
     <string name="ui_your_conversations_will_appear_here">"Deine Unterhaltungen erscheinen hier."</string>
-    <string name="ui_open_project">"Projekt öffnen"</string>
-    <string name="ui_unpin_project">"Anheftung aufheben"</string>
-    <string name="ui_pin_project">"Projekt anheften"</string>
-    <string name="ui_restore_project">"Projekt wiederherstellen"</string>
-    <string name="ui_archive_project">"Projekt archivieren"</string>
     <string name="ui_chat_actions">"Chat-Aktionen"</string>
     <string name="ui_working_1753">"Arbeitet"</string>
     <string name="ui_needs_you">"Braucht dich"</string>
@@ -1637,8 +1602,6 @@
         <item quantity="other">"%1$d Zeilen"</item>
     </plurals>
     <string name="voice_transcribing">"Transkription…"</string>
-    <string name="donate_funding_message">"Uns fehlen die Mittel, um AndroidHarness weiterzuentwickeln. Deine Unterstützung hilft uns, weiterzumachen."</string>
-    <string name="donate_dismiss_message">"Spendenhinweis schließen"</string>
     <string name="background_settings_title">Hintergrund und Benachrichtigungen</string>
     <string name="background_settings_description">Hintergrundarbeit und Benachrichtigungen verwalten.</string>
     <string name="background_run_title">Im Hintergrund ausführen</string>
@@ -1647,7 +1610,7 @@
     <string name="background_notifications_description">App-Hinweise erlauben. Android verwaltet Diensthinweise.</string>
     <string name="background_android_title">Android-Benachrichtigungseinstellungen</string>
     <string name="background_android_description">Alle Android-Benachrichtigungseinstellungen verwalten.</string>
-    <string name="background_run_blocked">Hintergrundausführung ist aus. Öffne AndroidHarness, um eine Aufgabe zu starten oder fortzusetzen.</string>
+    <string name="background_run_blocked">Hintergrundausführung ist aus. Öffne AHR, um eine Aufgabe zu starten oder fortzusetzen.</string>
     <string name="background_service_notice">Hintergrunddienst läuft</string>
     <string name="local_gpu_download_title">GPU-Unterstützung</string>
     <string name="local_gpu_runtime_repository">Quelle: Sanuu7/AH-GPU-Runtime</string>
@@ -1854,4 +1817,10 @@
     <string name="lms_field_prompt_threads">"Lesegeschwindigkeit"</string>
     <string name="lms_field_prompt_threads_help">"CPU-Kerne beim Lesen deiner Nachricht."</string>
     <string name="lms_unit_cores">"Kerne"</string>
+    <string name="ui_files_in_chat">"Files in Chat"</string>
+    <string name="ui_delete_message_title">"Delete message?"</string>
+    <string name="ui_delete_message_confirm">"Are you sure you want to delete your message and the model\'s response from this chat?"</string>
+    <string name="ui_delete_message_revert_files">"Also revert file changes and remove files created in this response"</string>
+    <string name="ui_search_depth_searches_label">"Searches"</string>
+    <string name="ui_search_depth_requirement">"Prompt requirement: %1$d searches"</string>
 </resources>

@@ -91,9 +91,6 @@
     <string name="ui_connect_a_provider">"連線提供商"</string>
     <string name="ui_start_with_an_idea_or_create_a">"從一個想法開始，或建立新專案。"</string>
     <string name="ui_add_an_api_key_for_openai_anthropic">"新增 OpenAI、Anthropic 或 Gemini 的 API 金鑰以開始使用。"</string>
-    <string name="ui_open_buy_me_a_coffee">"開啟 Buy Me a Coffee"</string>
-    <string name="ui_no_browser_available_visit_buymeacoffee_com_sanuj7">"沒有可用的瀏覽器。請訪問 buymeacoffee.com/sanuj7 捐贈。"</string>
-    <string name="ui_donate">"捐贈"</string>
     <string name="ui_help_us_keep_building">"支援我們繼續開發"</string>
     <string name="ui_open_navigation">"開啟導航"</string>
     <string name="ui_forked_session">"分支會話"</string>
@@ -101,24 +98,9 @@
     <string name="ui_more_options">"更多選項"</string>
     <string name="ui_search_depth">"搜尋深度"</string>
     <string name="ui_search_depth_current">"搜尋深度：%1$s"</string>
-    <string name="ui_search_depth_off_short">"關閉"</string>
-    <string name="ui_search_depth_off">"關閉"</string>
-    <string name="ui_search_depth_off_hint">"停用搜尋 · 仍可閱讀連結"</string>
     <string name="ui_search_depth_auto_short">"自動"</string>
-    <string name="ui_search_depth_instant_short">"極速"</string>
     <string name="ui_search_depth_deep_short">"深度"</string>
-    <string name="ui_search_depth_research_short">"研究"</string>
-    <string name="ui_search_depth_max_short">"極限"</string>
     <string name="ui_search_depth_auto">"自動"</string>
-    <string name="ui_search_depth_auto_hint">"由智慧體決定"</string>
-    <string name="ui_search_depth_instant">"極速"</string>
-    <string name="ui_search_depth_instant_hint">"最多 5 個來源"</string>
-    <string name="ui_search_depth_deep">"深度搜尋"</string>
-    <string name="ui_search_depth_deep_hint">"最多 20 個來源"</string>
-    <string name="ui_search_depth_research">"深度研究"</string>
-    <string name="ui_search_depth_research_hint">"最多 50 個來源"</string>
-    <string name="ui_search_depth_max">"極限研究"</string>
-    <string name="ui_search_depth_max_hint">"最多 100 個來源"</string>
     <string name="ui_act_mode">"執行模式"</string>
     <string name="ui_plan_mode">"計劃模式"</string>
     <string name="ui_dual_planning">"雙模型規劃"</string>
@@ -475,7 +457,6 @@
     <string name="ui_some_preview_content_couldn_t_load">"部分預覽內容未能載入。"</string>
     <string name="ui_reload_response_preview">"重新載入響應預覽"</string>
     <string name="ui_ask_about_this">"繼續探討"</string>
-    <string name="ui_preview_expanded">"預覽已展開"</string>
     <string name="ui_context_and_usage">"上下文與用量"</string>
     <string name="ui_context_window">"上下文視窗"</string>
     <string name="ui_messages">"訊息"</string>
@@ -636,7 +617,7 @@
     <string name="ui_shizuku_is_disabled">"Shizuku 已停用"</string>
     <string name="ui_shizuku_is_no_longer_available_its_server">"Shizuku 已不可用。伺服器可能已停止、被後臺終止，"</string>
     <string name="ui_in_the_background_or_this_app_s">"或此應用的訪問許可權已被撤銷。"</string>
-    <string name="ui_start_shizuku_and_allow_androidharness_access_to">"啟動 Shizuku 並允許 AndroidHarness 訪問，以再次使用。"</string>
+    <string name="ui_start_shizuku_and_allow_androidharness_access_to">"啟動 Shizuku 並允許 AHR 訪問，以再次使用。"</string>
     <string name="ui_never_show_this_message_again">"不再顯示此訊息"</string>
     <string name="ui_limits_resets">"限制與重置"</string>
     <string name="ui_view_live_limits_in_chatgpt">"在 ChatGPT 中檢視實時限制"</string>
@@ -1109,7 +1090,7 @@
     <string name="ui_the_app_needs_node_python_from_the">"需要 Linux 環境提供 node/python。"</string>
     <string name="ui_not_installed_optional">"未安裝：可選。"</string>
     <string name="ui_installed_not_running">"已安裝，未執行。"</string>
-    <string name="ui_running_grant_androidharness_access">"正在執行：請授予 AndroidHarness 訪問許可權。"</string>
+    <string name="ui_running_grant_androidharness_access">"正在執行：請授予 AHR 訪問許可權。"</string>
     <string name="ui_connected_shell_privileges_ready">"已連線：Shell 許可權就緒。"</string>
     <string name="ui_connected_in_compatibility_mode_shell_privileges_ready">"已透過相容模式連線：Shell 許可權就緒。"</string>
     <string name="ui_access_granted_connecting_to_the_shell_runner">"已授權。正在連線 Shell 執行器…"</string>
@@ -1156,10 +1137,10 @@
     <string name="ui_open_source">"開源"</string>
     <string name="ui_use_it_change_it_ship_it_even">"你可以使用、修改和釋出它，包括用於商業應用。唯一要求是"</string>
     <string name="ui_copyright_notice_and_the_license_text_travel">"版權宣告和許可證文字隨程式碼保留。本軟體不提供任何擔保。"</string>
-    <string name="ui_androidharness_is_built_on_open_source_work">"AndroidHarness 基於開源成果構建，並借鑑了先前智慧體的設計。"</string>
+    <string name="ui_androidharness_is_built_on_open_source_work">"AHR 基於開源成果構建，並借鑑了先前智慧體的設計。"</string>
     <string name="ui_built_with">"使用的專案"</string>
     <string name="ui_inspired_by">"靈感來源"</string>
-    <string name="ui_every_project_keeps_its_own_license_androidharness">"各專案保留各自的許可證。AndroidHarness 與這些專案無隸屬關係。"</string>
+    <string name="ui_every_project_keeps_its_own_license_androidharness">"各專案保留各自的許可證。AHR 與這些專案無隸屬關係。"</string>
     <string name="ui_exported_chats_messages">"已匯出 %1$s 個聊天（%2$s 條訊息，%3$s 條記憶）。"</string>
     <string name="ui_export_failed">"匯出失敗。"</string>
     <string name="ui_export_failed_1230">"匯出失敗：%1$s"</string>
@@ -1248,7 +1229,7 @@
     <string name="ui_status">"狀態"</string>
     <string name="ui_retry_resume">"重試 / 恢復"</string>
     <string name="ui_pause_telegram">"暫停 Telegram"</string>
-    <string name="ui_welcome_to_androidharness">"歡迎使用 AndroidHarness"</string>
+    <string name="ui_welcome_to_androidharness">"歡迎使用 AHR"</string>
     <string name="ui_grant_storage_access_to_start_coding_notifications">"授予儲存訪問許可權以開始程式設計。通知和其他工具為可選項。"</string>
     <string name="ui_device_storage_access_granted">"已獲得裝置儲存訪問許可權"</string>
     <string name="ui_required_allow_access_to_device_files_and">"必需：允許訪問裝置檔案和資料夾"</string>
@@ -1506,7 +1487,6 @@
     <string name="ui_renamed_from">"原名稱為 %1$s"</string>
     <string name="ui_of_files_selected">"已選擇 %1$s / %2$s 個檔案"</string>
     <string name="ui_commit_selected_files_push">"提交所選檔案並推送"</string>
-    <string name="ui_actions_for_project">"專案 %1$s 的操作"</string>
     <string name="ui_delete_project">"刪除專案"</string>
     <string name="ui_add_project">"新增專案"</string>
     <string name="ui_refresh_project">"重新整理專案"</string>
@@ -1530,7 +1510,6 @@
     <string name="ui_manage_automations">"管理自動化"</string>
     <string name="ui_project_memory">"專案記憶"</string>
     <string name="ui_project_details">"專案詳情"</string>
-    <string name="ui_project_name">"專案名稱"</string>
     <string name="ui_the_app_workspace_cannot_be_deleted">"無法刪除應用工作區。"</string>
     <string name="ui_could_not_read_memory_retry_when_the">"無法讀取記憶。請在工作區可用時重試。"</string>
     <string name="ui_memory">"記憶"</string>
@@ -1552,9 +1531,6 @@
     <string name="ui_resize_workspace_panes">"調整工作區面板大小"</string>
     <string name="ui_chat_restored">"聊天已恢復"</string>
     <string name="ui_chat_archived">"聊天已歸檔"</string>
-    <string name="ui_could_not_create_chat">"無法建立聊天。"</string>
-    <string name="ui_project_restored">"專案已恢復"</string>
-    <string name="ui_project_archived">"專案已歸檔"</string>
     <string name="ui_choose_a_workspace_before_asking_about_code">"請先選擇工作區，再詢問程式碼。"</string>
     <string name="ui_terminal_environment_updated">"終端和環境已更新"</string>
     <string name="ui_the_linux_toolchain_gained_new_packages">"Linux 工具鏈新增了軟體包：%1$s。"</string>
@@ -1574,7 +1550,6 @@
     <string name="ui_model_1708">"模型：%1$s"</string>
     <string name="ui_tokens_used">"已用 Token：%1$s"</string>
     <string name="ui_updated_1710">"更新時間：%1$s"</string>
-    <string name="ui_rename_project">"重新命名專案"</string>
     <string name="ui_rename_chat">"重新命名聊天"</string>
     <string name="ui_changes">"更改"</string>
     <string name="ui_browse_this_workspace">"瀏覽此工作區"</string>
@@ -1586,7 +1561,7 @@
     <string name="ui_access_mode">"訪問模式：%1$s"</string>
     <string name="ui_scheduled_tasks">"定時任務"</string>
     <string name="ui_project_and_chat_sidebar">"專案與聊天側邊欄"</string>
-    <string name="ui_androidharness_icon">"AndroidHarness 圖示"</string>
+    <string name="ui_androidharness_icon">"AHR 圖示"</string>
     <string name="ui_collapse_sidebar">"收起側邊欄"</string>
     <string name="ui_search_chats_and_messages">"搜尋聊天和訊息"</string>
     <string name="ui_search_chats">"搜尋聊天"</string>
@@ -1595,23 +1570,13 @@
     <string name="ui_contains_text">"包含文字"</string>
     <string name="ui_match_words">"匹配詞語"</string>
     <string name="ui_no_chats_found_try_another_title_or">"未找到聊天。請嘗試其他標題或訊息。"</string>
-    <string name="ui_archived_projects">"已歸檔專案"</string>
-    <string name="ui_your_projects">"你的專案"</string>
-    <string name="ui_manage_projects">"管理專案"</string>
     <string name="ui_pinned">"已固定"</string>
-    <string name="ui_all_projects">"所有專案"</string>
     <string name="ui_no_chats_yet">"尚無聊天"</string>
-    <string name="ui_no_archived_projects">"沒有已歸檔專案"</string>
     <string name="ui_add_a_project_to_organize_its_chats">"新增專案以組織聊天和工作區。"</string>
     <string name="ui_archived_chats">"已歸檔聊天"</string>
     <string name="ui_no_archived_chats">"沒有已歸檔聊天"</string>
     <string name="ui_recent_chats">"最近的聊天"</string>
     <string name="ui_your_conversations_will_appear_here">"你的對話會顯示在這裡。"</string>
-    <string name="ui_open_project">"開啟專案"</string>
-    <string name="ui_unpin_project">"取消固定專案"</string>
-    <string name="ui_pin_project">"固定專案"</string>
-    <string name="ui_restore_project">"恢復專案"</string>
-    <string name="ui_archive_project">"歸檔專案"</string>
     <string name="ui_chat_actions">"聊天操作"</string>
     <string name="ui_working_1753">"正在工作"</string>
     <string name="ui_needs_you">"需要你處理"</string>
@@ -1635,8 +1600,6 @@
         <item quantity="other">"%1$d 行"</item>
     </plurals>
     <string name="voice_transcribing">"正在轉寫…"</string>
-    <string name="donate_funding_message">"我們用於持續開發 AndroidHarness 的資金不足。您的支援能幫助我們繼續開發。"</string>
-    <string name="donate_dismiss_message">"關閉捐贈提示"</string>
     <string name="background_settings_title">"後臺與通知"</string>
     <string name="background_settings_description">"管理後臺工作和通知。"</string>
     <string name="background_run_title">"在後臺執行"</string>
@@ -1645,7 +1608,7 @@
     <string name="background_notifications_description">"允許應用提醒。服務通知由 Android 管理。"</string>
     <string name="background_android_title">"Android 通知設定"</string>
     <string name="background_android_description">"管理所有 Android 通知設定。"</string>
-    <string name="background_run_blocked">"後臺執行已關閉。請開啟 AndroidHarness 以開始或繼續任務。"</string>
+    <string name="background_run_blocked">"後臺執行已關閉。請開啟 AHR 以開始或繼續任務。"</string>
     <string name="background_service_notice">"後臺服務正在執行"</string>
     <string name="local_gpu_download_title">"GPU 支援"</string>
     <string name="local_gpu_runtime_repository">"來源：Sanuu7/AH-GPU-Runtime"</string>
@@ -1852,4 +1815,10 @@
     <string name="lms_field_prompt_threads">"讀取速度"</string>
     <string name="lms_field_prompt_threads_help">"讀取你的訊息時使用的 CPU 核心數。"</string>
     <string name="lms_unit_cores">"核心"</string>
+    <string name="ui_files_in_chat">"Files in Chat"</string>
+    <string name="ui_delete_message_title">"Delete message?"</string>
+    <string name="ui_delete_message_confirm">"Are you sure you want to delete your message and the model\'s response from this chat?"</string>
+    <string name="ui_delete_message_revert_files">"Also revert file changes and remove files created in this response"</string>
+    <string name="ui_search_depth_searches_label">"Searches"</string>
+    <string name="ui_search_depth_requirement">"Prompt requirement: %1$d searches"</string>
 </resources>
