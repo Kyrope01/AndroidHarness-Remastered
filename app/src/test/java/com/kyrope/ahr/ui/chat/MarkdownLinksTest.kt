@@ -47,4 +47,16 @@ class MarkdownLinksTest {
         val address = listOf("221B Baker Street", "London NW1 6XE", "United Kingdom.")
         assertEquals(listOf(address), splitRunOnParagraphs(address))
     }
+
+    @Test fun aSingleNewlineInsideAParagraphIsASoftBreak() {
+        // The model's own line ends must not become hard breaks: the text re-wraps
+        // to the width of the screen instead of stacking one word per line.
+        assertEquals("Yes I can help with that", joinSoftLines(listOf("Yes", "I can help with that")))
+        assertEquals("One Two Three", joinSoftLines(listOf("One", "Two", "Three")))
+    }
+
+    @Test fun twoTrailingSpacesStillForceAHardBreak() {
+        assertEquals("First  \nSecond", joinSoftLines(listOf("First  ", "Second")))
+        assertEquals("First\\\nSecond", joinSoftLines(listOf("First\\", "Second")))
+    }
 }

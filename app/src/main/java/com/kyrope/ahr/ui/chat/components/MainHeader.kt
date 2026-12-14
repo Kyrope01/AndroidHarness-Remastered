@@ -52,7 +52,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -132,6 +134,8 @@ internal fun MainHeader(
     customSearchCount: Int = com.kyrope.ahr.data.SearchDepth.CUSTOM_SEARCH_DEFAULT,
     onSetSearchDepth: (com.kyrope.ahr.data.SearchDepth) -> Unit = {},
     onSetCustomSearchCount: (Int) -> Unit = {},
+    /** Sets the research mode and its allowance in one write. */
+    onSetResearch: (com.kyrope.ahr.data.SearchDepth, Int) -> Unit = { depth, count -> onSetSearchDepth(depth); onSetCustomSearchCount(count) },
     onOpenChatSettings: (() -> Unit)? = null,
     onOpenSources: (() -> Unit)? = null,
     chatPinned: Boolean = false,
@@ -156,7 +160,8 @@ internal fun MainHeader(
             showPreviewShortcut = showWebPreviewShortcut, conversation = conversation,
             workspaceName = workspaceName, onOpenDrawer = onOpenDrawer,
             searchDepth = searchDepth, customSearchCount = customSearchCount,
-            onSetSearchDepth = onSetSearchDepth, onSetCustomSearchCount = onSetCustomSearchCount, onFind = onFind,
+            onSetSearchDepth = onSetSearchDepth, onSetCustomSearchCount = onSetCustomSearchCount,
+            onSetResearch = onSetResearch, onFind = onFind,
             onOpenChatSettings = onOpenChatSettings, onOpenSources = onOpenSources,
             chatPinned = chatPinned, chatArchived = chatArchived, onToggleChatPin = onToggleChatPin, onToggleChatArchive = onToggleChatArchive)
         }
@@ -204,7 +209,7 @@ internal fun MainHeader(
                             modifier = Modifier.size(18.dp))
                     }
                     if (glass) Spacer(Modifier.width(4.dp))
-                    SearchDepthControl(searchDepth, customSearchCount, onSetSearchDepth, onSetCustomSearchCount)
+                    SearchDepthControl(searchDepth, customSearchCount, onSetSearchDepth, onSetCustomSearchCount, onSetResearch)
                     Spacer(Modifier.width(2.dp))
                     Box {
                         ExpressiveIconButton(glassChrome = true, onClick = { menu = true }) {
@@ -401,6 +406,8 @@ private fun DesktopConversationHeader(
     customSearchCount: Int,
     onSetSearchDepth: (com.kyrope.ahr.data.SearchDepth) -> Unit,
     onSetCustomSearchCount: (Int) -> Unit,
+    /** Sets the research mode and its allowance in one write. */
+    onSetResearch: (com.kyrope.ahr.data.SearchDepth, Int) -> Unit = { depth, count -> onSetSearchDepth(depth); onSetCustomSearchCount(count) },
     onFind: (() -> Unit)? = null,
     onOpenChatSettings: (() -> Unit)? = null,
     onOpenSources: (() -> Unit)? = null,
@@ -444,7 +451,7 @@ private fun DesktopConversationHeader(
                 Icon(Icons.Outlined.Language, uiContext.getString(R.string.ui_open_web_browser), Modifier.size(18.dp))
             }
             Spacer(Modifier.width(6.dp))
-            SearchDepthControl(searchDepth, customSearchCount, onSetSearchDepth, onSetCustomSearchCount)
+            SearchDepthControl(searchDepth, customSearchCount, onSetSearchDepth, onSetCustomSearchCount, onSetResearch)
             Box {
                 ExpressiveIconButton(glassChrome = true, onClick = { menu = true }, modifier = Modifier.size(36.dp)) {
                     Icon(Icons.Filled.MoreVert, uiContext.getString(R.string.ui_conversation_actions), Modifier.size(18.dp))
@@ -547,6 +554,8 @@ private fun SearchDepthControl(
     customSearchCount: Int,
     onSet: (com.kyrope.ahr.data.SearchDepth) -> Unit,
     onSetCustomSearchCount: (Int) -> Unit,
+    /** Sets the mode and the allowance in one write, so the slider never jumps back. */
+    onSetResearch: (com.kyrope.ahr.data.SearchDepth, Int) -> Unit = { depth, count -> onSet(depth); onSetCustomSearchCount(count) },
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     val scheme = MaterialTheme.colorScheme
@@ -554,7 +563,14 @@ private fun SearchDepthControl(
     val selected = if (depth == com.kyrope.ahr.data.SearchDepth.CUSTOM)
         com.kyrope.ahr.data.SearchDepth.CUSTOM else com.kyrope.ahr.data.SearchDepth.AUTO
     val safeCount = com.kyrope.ahr.data.SearchDepth.clampCustomCount(customSearchCount)
-    val required = com.kyrope.ahr.data.SearchDepth.requiredCustomSearches(safeCount)
+    // The setting is persisted, so it arrives a moment after the drag. The
+    // slider reads this local value while the finger is down, which keeps it
+    // under the finger instead of snapping back and animating forward.
+    var sliderValue by remember { mutableFloatStateOf(safeCount.toFloat()) }
+    var dragging by remember { mutableStateOf(false) }
+    LaunchedEffect(safeCount) { if (!dragging) sliderValue = safeCount.toFloat() }
+    val shownCount = if (dragging) sliderValue.roundToInt() else safeCount
+    val required = com.kyrope.ahr.data.SearchDepth.requiredCustomSearches(shownCount)
     val label = if (selected == com.kyrope.ahr.data.SearchDepth.CUSTOM)
         uiContext.getString(R.string.ui_custom) else uiContext.getString(R.string.ui_search_depth_auto_short)
     Box {
@@ -591,17 +607,24 @@ private fun SearchDepthControl(
             Column(Modifier.widthIn(min = 240.dp).padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(uiContext.getString(R.string.ui_search_depth_searches_label), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                    Text("$safeCount", style = MaterialTheme.typography.labelLarge, color = scheme.primary)
+                    Text("$shownCount", style = MaterialTheme.typography.labelLarge, color = scheme.primary)
                 }
                 Slider(
-                    value = safeCount.toFloat(),
+                    value = sliderValue,
                     onValueChange = { raw ->
+                        dragging = true
                         val next = raw.roundToInt().coerceIn(
                             com.kyrope.ahr.data.SearchDepth.CUSTOM_SEARCH_MIN,
                             com.kyrope.ahr.data.SearchDepth.CUSTOM_SEARCH_MAX,
                         )
-                        onSetCustomSearchCount(next)
-                        onSet(com.kyrope.ahr.data.SearchDepth.CUSTOM)
+                        sliderValue = next.toFloat()
+                        onSetResearch(com.kyrope.ahr.data.SearchDepth.CUSTOM, next)
+                    },
+                    // The finger owns the value while it is down; the setting
+                    // only takes over once the drag is over.
+                    onValueChangeFinished = {
+                        dragging = false
+                        sliderValue = shownCount.toFloat()
                     },
                     valueRange = com.kyrope.ahr.data.SearchDepth.CUSTOM_SEARCH_MIN.toFloat()..com.kyrope.ahr.data.SearchDepth.CUSTOM_SEARCH_MAX.toFloat(),
                     steps = com.kyrope.ahr.data.SearchDepth.CUSTOM_SEARCH_MAX - com.kyrope.ahr.data.SearchDepth.CUSTOM_SEARCH_MIN - 1,

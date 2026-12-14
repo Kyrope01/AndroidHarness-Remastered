@@ -263,6 +263,28 @@ internal fun splitRunOnParagraphs(lines: List<String>): List<List<String>> {
 
 private const val RUN_ON_PARAGRAPH_CHARS = 80
 
+/**
+ * Joins the lines of a paragraph the way Markdown does.
+ *
+ * A single newline inside a paragraph is a soft break, so the text re-wraps to
+ * the screen instead of keeping the model's line ends. Without this a reply
+ * that arrived one short line at a time rendered as a stack of one-word lines
+ * that could have fitted side by side. Two trailing spaces or a backslash
+ * still force a real break.
+ */
+internal fun joinSoftLines(lines: List<String>): String {
+    val out = StringBuilder()
+    lines.forEachIndexed { index, line ->
+        if (index > 0) {
+            val previous = lines[index - 1]
+            val hardBreak = previous.endsWith("  ") || previous.endsWith("\\")
+            out.append(if (hardBreak) "\n" else " ")
+        }
+        out.append(line)
+    }
+    return out.toString()
+}
+
 private fun parseBlocks(text: String): List<Block> {
     val out = mutableListOf<Block>()
     val lines = text.split('\n')
@@ -270,7 +292,7 @@ private fun parseBlocks(text: String): List<Block> {
     val paraBuf = mutableListOf<String>()
 
     fun emitParagraph(paragraphLines: List<String>) {
-        val joined = paragraphLines.joinToString("\n").trimEnd()
+        val joined = joinSoftLines(paragraphLines).trimEnd()
         val trimmed = joined.trim()
         standaloneImageRegex.matchEntire(trimmed)?.let {
             out += Block.Image(it.groupValues[2], it.groupValues[1])

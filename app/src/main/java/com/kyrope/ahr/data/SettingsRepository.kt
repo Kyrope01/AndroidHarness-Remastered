@@ -1586,6 +1586,21 @@ class SettingsRepository(private val context: Context) {
         context.settingsStore.edit { it[Keys.CUSTOM_SEARCH_COUNT] = safe }
     }
 
+    /**
+     * The research mode and its custom allowance, written together.
+     *
+     * Two separate writes let the settings flow publish a new mode beside the
+     * old allowance in between, which made the slider jump back and then slide
+     * forward again.
+     */
+    suspend fun setResearch(depth: SearchDepth, customCount: Int) {
+        val safe = SearchDepth.clampCustomCount(customCount)
+        context.settingsStore.edit {
+            it[Keys.SEARCH_DEPTH] = depth.name
+            it[Keys.CUSTOM_SEARCH_COUNT] = safe
+        }
+    }
+
     suspend fun setSteeringMode(mode: SteeringMode) {
         context.settingsStore.edit { it[Keys.STEERING_MODE] = mode.name }
     }

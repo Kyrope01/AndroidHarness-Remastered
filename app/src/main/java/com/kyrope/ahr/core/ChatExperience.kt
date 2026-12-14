@@ -75,29 +75,26 @@ object ChatExperience {
     ): com.kyrope.ahr.data.ImageFrequency =
         if (perChat == com.kyrope.ahr.data.ImageFrequency.DEFAULT) global else perChat
 
-    /** How readily this chat should add pictures; the model still chooses the count. */
+    /** This chat's picture setting, described rather than prescribed. */
     fun imageFrequencyPrompt(frequency: com.kyrope.ahr.data.ImageFrequency): String {
-        val timing = when (frequency) {
+        val setting = when (frequency) {
             com.kyrope.ahr.data.ImageFrequency.NONE ->
-                "Images are turned off for this chat. Do not add images, do not call web_fetch or browser_read with images=true, and do not include Markdown image syntax. Answer with text and links only. If the user asks for pictures, say that images are turned off for this chat and offer the source link."
+                "This chat has images turned off: text and links only, with no Markdown image syntax and no image discovery."
             com.kyrope.ahr.data.ImageFrequency.LESS ->
-                "Use images sparingly: include them when the user explicitly asks to see something, or when the answer would be unclear without them."
+                "This chat has images set to Rare: pictures are for explicit requests and for subjects that text alone cannot carry."
             com.kyrope.ahr.data.ImageFrequency.DEFAULT ->
-                "Choose images when they genuinely help the answer, including visual subjects and explicit requests."
+                "This chat has images set to Default: pictures appear where they genuinely help the answer."
             com.kyrope.ahr.data.ImageFrequency.MORE ->
-                "Lean toward showing images whenever the subject is visual or the user asks to see something."
+                "This chat has images set to Often: visual subjects and explicit requests usually carry a picture."
             com.kyrope.ahr.data.ImageFrequency.ALWAYS ->
-                "The user set images to Always: every substantive answer includes at least one relevant picture, even if the user did not ask and even when the subject is not visual. " +
-                    "The first answer in a chat must have one. To find it, call web_fetch or browser_read with images=true on a relevant page (an official site, an encyclopedia article, or a source you are already reading) and use an image URL it returns, or use an image the user supplied. " +
-                    "Skip pictures only for one-line replies and acknowledgements. If you tried and found no usable image, say so in one short line."
+                "This chat has images set to Always: substantive answers carry at least one relevant picture, and the first answer in a chat carries one too."
         }
-        return if (frequency == com.kyrope.ahr.data.ImageFrequency.NONE) timing else "$timing $IMAGE_PRESENTATION_PROMPT"
+        return if (frequency == com.kyrope.ahr.data.ImageFrequency.NONE) setting else "$setting $IMAGE_PRESENTATION_PROMPT"
     }
 
-    private const val IMAGE_PRESENTATION_PROMPT = "Image frequency controls how often to include pictures, not their count or layout. " +
-        "Choose as many distinct, relevant pictures as the answer needs, and honor the user's requested count and placement when available. If fewer usable pictures are found, explain the shortfall rather than inventing URLs. " +
-        "Multiple pictures can appear as ordinary Markdown images before, between, or after prose and rich components, inside rich components, or in a mix of both. " +
-        "Do not restrict inline pictures to one or put additional pictures in a gallery or tab merely because there are several. Use a gallery when a swipeable collection helps. Avoid unnecessary duplicates."
+    private const val IMAGE_PRESENTATION_PROMPT = "Image frequency is a setting about how often pictures appear, not how many or where. " +
+        "Pictures may sit before, between or after prose, inside rich components, or in a mix of both, and a gallery is one way of presenting a collection. " +
+        "The count and placement the user asked for still apply."
 
     /** True when an answer shows at least one picture: Markdown, a bare image URL, or a gallery/profile image. */
     fun answerHasImage(text: String): Boolean =
@@ -127,8 +124,18 @@ object ChatExperience {
             "$minimum sources read before answering. Open the most relevant result pages with web_fetch, " +
             "use their actual content, then answer with inline citations."
     }
-/** How the model should use the image tools; shared by the unified system prompt. */
-internal val imageToolGuide = """Web search can surface images: web_fetch(images=true) discovers direct image URLs and browser_read(images=true) discovers rendered-page assets; screenshot="viewport" or "full_page" captures HTML/CSS. view_chat_image(url or image_id/image_number) inspects the full frame. zoom_chat_image(image_id/image_number, left/top/right/bottom) crops on a 0..1000 scale; omit bounds for full frame. Zoom is optional: decide whether it helps, and use it only for unclear fine detail or a requested close-up. Do not routinely zoom every image. Prefer stable image_id; numbers stay fixed within this turn. Check delivered/image_attached before visual claims; available_image is saved metadata, not delivered pixels. Check degraded, dimensions and truncated. Tools return display_url for the exact inspected image or crop. Include it in your final answer as ![short caption](display_url), on its own line wherever it best supports the answer. Direct public image URLs also work. Never invent IDs/URLs, expose local paths, or claim unseen details."""
+/**
+ * What the image tools are. The app describes them; it does not tell the model
+ * when to reach for them, so a model that can already see an image never
+ * inspects or zooms it needlessly.
+ */
+internal val imageToolGuide = """Image capabilities available in this request:
+- Images attached to the conversation are already visible to models with image input, at their full size.
+- view_chat_image(url or image_id/image_number) returns the full frame of one image.
+- zoom_chat_image(image_id/image_number, left/top/right/bottom) returns a crop on a 0..1000 scale; omitted bounds mean the full frame.
+- web_fetch(images=true) and browser_read(images=true) discover image URLs and rendered-page assets; screenshot="viewport" or "full_page" captures HTML/CSS.
+- A tool result carries display_url for the exact image or crop that was inspected, and reports delivered/image_attached, available_image, degraded, dimensions and truncated.
+- A public image URL renders in the reply as ![caption](url)."""
 
 /** One line anchoring the model to the user's local date; date-sensitive questions need it. */
 fun dateLine(now: java.time.ZonedDateTime): String =
@@ -136,10 +143,10 @@ fun dateLine(now: java.time.ZonedDateTime): String =
 
 /** Answer shape for unified conversations: short paragraphs, follow-up chips, occasional profile cards. */
 internal const val ANSWER_STYLE = """# Answer shape
-Answers render on a phone touchscreen: keep paragraphs short, blank lines between blocks, a bold lead-in or a short heading for longer answers, and fence code with a language tag. End substantive answers with a follow-up block on its own lines, exactly like this:
+Answers render on a phone touchscreen: short paragraphs, blank lines between blocks, a bold lead-in or a short heading for longer answers, and code fenced with a language tag. A substantive answer can end with a follow-up block on its own lines, exactly like this:
 ::followups
 - A natural next question
 - Another useful next question
 ::
-Use two or three suggestions under 80 characters each; omit the block for one-line answers or when the user asked for a specific format. For a question about a named person, place, organization or product, prefer one compact native profile card when a short overview helps. Never expose tool internals."""
+The suggestions are two or three lines under 80 characters each. One-line answers and a requested format carry no such block. A question about a named person, place, organization or product can carry one compact native profile card. Tool internals stay out of the reply."""
 }

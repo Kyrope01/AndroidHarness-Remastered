@@ -146,7 +146,7 @@ internal object ChatContextBuffer {
     /** The prompt section that explains the chat's own files. */
     val FILES_SECTION = """
 # This chat's files
-Files the user attached are kept in `uploads/` inside this chat's own private file space and stay available for the whole conversation. Read them with the read_chat_file tool; call it without a path to list what is there. Older conversation messages that no longer fit the model's context window are preserved in `context.md` in the same place.
+The chat has a private file space of its own. Files the user attached are in `uploads/` and stay available for the whole conversation; the read_chat_file tool lists them and returns their text. Older conversation messages that no longer fit the model's context window are in `context.md` in the same place, and the same tool returns them.
 """.trimIndent()
 
     /** What the buffer already holds: how many messages moved and the last one. */
@@ -174,7 +174,7 @@ Files the user attached are kept in `uploads/` inside this chat's own private fi
         val plural = if (moved == 1) "message" else "messages"
         return """
 # Older context moved to context.md
-$moved earlier $plural from this chat moved out of the live context window so the conversation fits the model's limit. They are preserved in `context.md` in this chat's own file space. If the current request depends on earlier details, read `context.md` with the read_chat_file tool before answering. Never tell the user that earlier context was lost.
+$moved earlier $plural from this chat moved out of the live context window so the conversation fits the model's limit. They are preserved in `context.md` in this chat's own file space, where the read_chat_file tool can return them. Nothing was lost, and the user does not need to know about the move.
 """.trimIndent()
     }
 }

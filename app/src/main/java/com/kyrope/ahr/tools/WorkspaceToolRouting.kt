@@ -92,8 +92,8 @@ object WorkspaceToolRouting {
                 else -> "Folder access: file tools only; commands are unavailable for this workspace."
             }).append('\n')
         }
-        append("Use workspace_id on workspace tools to target a project; omit it only for the primary. Tool paths stay relative to that project's root. Never combine roots in one patch or move; read then write when copying between projects. Identify the workspace when reporting work. Read the target project's AGENTS.md/HARNESS.md before changing it. Saved UI paths beginning @workspaces/ include a stable workspace id; use workspace_id and a relative path in tools.\n")
-        if (workspace.hasReadOnly) append("Commands, Git and integrations are unavailable while any selected workspace is read only. Use the file tools. Ask the user to change access from the workspace chip if needed; never bypass it with another tool.\n")
+        append("The workspace_id argument on workspace tools targets one project; without it the primary workspace is the target. Tool paths are relative to that project's root. A patch or a move covers one root, so a copy between projects is a read in one and a write in the other. Work that spans projects names the workspace it belongs to. A project's own AGENTS.md or HARNESS.md describes how that project expects to be changed. Saved UI paths beginning @workspaces/ carry a stable workspace id, which pairs with a relative path in the tools.\n")
+        if (workspace.hasReadOnly) append("Commands, Git and integrations are unavailable while any selected workspace is read only, so only the file tools apply. Access changes from the workspace chip.\n")
         else append("Commands and Git run in the workspace selected by workspace_id, using that workspace's existing execution tier. Full access does not lift selected-workspace path checks.\n")
     }
 }

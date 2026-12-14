@@ -1589,6 +1589,7 @@ private fun ChatScreenContent(
                 customSearchCount = state.customSearchCount,
                 onSetSearchDepth = viewModel::setSearchDepth,
                 onSetCustomSearchCount = viewModel::setCustomSearchCount,
+                onSetResearch = viewModel::setResearch,
                 mode = state.mode,
                 dualPlanning = state.dualPlanning,
                 thinkingLevel = thinking?.level ?: state.thinkingLevel,

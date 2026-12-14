@@ -27,19 +27,19 @@ class ChatExperienceTest {
         assertFalse(ChatExperience.answerHasImage("Plain answer with a [link](https://example.com/page)."))
     }
 
-    @Test fun alwaysImagePromptAsksForAPictureInTheFirstAnswer() {
+    @Test fun alwaysImagePromptStatesThePictureSetting() {
         val always = ChatExperience.imageFrequencyPrompt(com.kyrope.ahr.data.ImageFrequency.ALWAYS)
-        assertTrue(always.contains("first answer in a chat must have one"))
-        assertTrue(always.contains("images=true"))
+        assertTrue(always.contains("images set to Always"))
+        assertTrue(always.contains("first answer in a chat carries one"))
         assertFalse(ChatExperience.imageToolGuide.contains("skip decorative pictures"))
     }
 
     @Test fun imageFrequencyPromptStatesTheChatSetting() {
         val none = ChatExperience.imageFrequencyPrompt(com.kyrope.ahr.data.ImageFrequency.NONE)
-        assertTrue(none.contains("Images are turned off"))
-        assertTrue(none.contains("do not call web_fetch"))
-        assertTrue(ChatExperience.imageFrequencyPrompt(com.kyrope.ahr.data.ImageFrequency.LESS).contains("sparingly"))
-        assertTrue(ChatExperience.imageFrequencyPrompt(com.kyrope.ahr.data.ImageFrequency.ALWAYS).contains("even if the user did not ask"))
+        assertTrue(none.contains("images turned off"))
+        assertTrue(none.contains("no Markdown image syntax"))
+        assertTrue(ChatExperience.imageFrequencyPrompt(com.kyrope.ahr.data.ImageFrequency.LESS).contains("Rare"))
+        assertTrue(ChatExperience.imageFrequencyPrompt(com.kyrope.ahr.data.ImageFrequency.ALWAYS).contains("at least one relevant picture"))
         assertEquals(
             com.kyrope.ahr.data.ImageFrequency.MORE,
             ChatExperience.effectiveImageFrequency(
@@ -59,8 +59,8 @@ class ChatExperienceTest {
     @Test fun enabledImageFrequenciesLeaveImageCountAndPlacementToTheRequest() {
         for (frequency in com.kyrope.ahr.data.ImageFrequency.entries.filter { it != com.kyrope.ahr.data.ImageFrequency.NONE }) {
             val prompt = ChatExperience.imageFrequencyPrompt(frequency)
-            assertTrue(prompt.contains("honor the user's requested count and placement"))
-            assertTrue(prompt.contains("before, between, or after prose and rich components"))
+            assertTrue(prompt.contains("The count and placement the user asked for still apply"))
+            assertTrue(prompt.contains("Pictures may sit before, between or after prose"))
             assertFalse(prompt.contains("One image is usually enough"))
             assertFalse(prompt.contains("two or three representative pictures"))
             assertFalse(prompt.contains("do not add galleries"))
@@ -79,6 +79,7 @@ class ChatExperienceTest {
         val instant = ChatExperience.researchDepthPrompt(com.kyrope.ahr.data.SearchDepth.INSTANT)
         assertTrue(instant.contains("at most 5 distinct sources"))
         assertTrue(instant.contains("enforces this turn's source budget"))
+        assertTrue(instant.contains("one quick search"))
 
         val deep = ChatExperience.researchDepthPrompt(com.kyrope.ahr.data.SearchDepth.DEEP)
         assertTrue(deep.contains("up to 20 distinct sources"))

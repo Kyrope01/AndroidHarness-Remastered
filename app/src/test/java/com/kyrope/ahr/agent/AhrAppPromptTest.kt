@@ -21,4 +21,12 @@ class AhrAppPromptTest {
         assertTrue(prompt.contains("knowledge"))
         assertTrue(prompt.contains("Use only the tools that are actually present"))
     }
+
+    @Test fun theAppContextNeverOrdersTheModelToUseATool() {
+        val prompt = AhrAppPrompt.BASE
+        // The app context describes what exists; it never tells the model what to do.
+        for (command in listOf("Call the ", "Always use", "Never use", "You must use")) {
+            assertFalse("'$command' should not appear", prompt.contains(command))
+        }
+    }
 }

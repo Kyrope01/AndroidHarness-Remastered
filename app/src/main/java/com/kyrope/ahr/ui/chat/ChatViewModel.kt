@@ -363,6 +363,8 @@ class ChatViewModel(
     private var pendingRunText: String? = null
     private var pendingReplacement: ChatMessage? = null
     private var pendingMcpWorkspace: com.kyrope.ahr.workspace.WorkspaceFs? = null
+    /** The research mode and allowance the user just chose, until the write lands. */
+    @Volatile private var pendingResearch: Pair<com.kyrope.ahr.data.SearchDepth, Int>? = null
     private var pendingConfigFingerprint: String? = null
     private var startingRun = false
 
@@ -789,9 +791,13 @@ class ChatViewModel(
         _state.update { it.copy(
             permissionMode = settings.permissionMode,
             thinkingLevel = selection.thinking,
-            searchDepth = if (settings.searchDepth == com.kyrope.ahr.data.SearchDepth.CUSTOM)
-                com.kyrope.ahr.data.SearchDepth.CUSTOM else com.kyrope.ahr.data.SearchDepth.AUTO,
-            customSearchCount = settings.customSearchCount,
+            // The research mode and its allowance are written together, so a flow
+            // emission never carries a new mode beside the old allowance. While a
+            // write is in flight the values the user just chose stay in place.
+            searchDepth = pendingResearch?.first
+                ?: if (settings.searchDepth == com.kyrope.ahr.data.SearchDepth.CUSTOM)
+                    com.kyrope.ahr.data.SearchDepth.CUSTOM else com.kyrope.ahr.data.SearchDepth.AUTO,
+            customSearchCount = pendingResearch?.second ?: settings.customSearchCount,
             reasoningConfigs = settings.reasoningConfigs,
             customThinkingLevels = selection.customThinkingLevels,
             maxContextTokens = settings.maxContextTokens,
@@ -2728,6 +2734,24 @@ class ChatViewModel(
         val safe = com.kyrope.ahr.data.SearchDepth.clampCustomCount(count)
         _state.update { it.copy(customSearchCount = safe) }
         viewModelScope.launch { c.settings.setCustomSearchCount(safe) }
+    }
+
+    /**
+     * Sets the research mode and its custom allowance together.
+     *
+     * Writing both at once keeps the settings flow from publishing a new mode
+     * beside the old allowance, which made the slider jump back to the old
+     * number and then slide forward again.
+     */
+    fun setResearch(depth: com.kyrope.ahr.data.SearchDepth, count: Int) {
+        val safe = com.kyrope.ahr.data.SearchDepth.clampCustomCount(count)
+        val shown = if (depth == com.kyrope.ahr.data.SearchDepth.CUSTOM)
+            com.kyrope.ahr.data.SearchDepth.CUSTOM else com.kyrope.ahr.data.SearchDepth.AUTO
+        pendingResearch = shown to safe
+        _state.update { it.copy(searchDepth = shown, customSearchCount = safe) }
+        viewModelScope.launch {
+            try { c.settings.setResearch(depth, safe) } finally { pendingResearch = null }
+        }
     }
 
     fun saveReasoningConfig(config: ProviderConfig, custom: com.kyrope.ahr.agent.CustomReasoningConfig?) {
