@@ -10,4 +10,6 @@
     <string name="context_window_compact">"壓縮"</string>
     <string name="context_window_compact_help">"傳送 /compact 以總結較早的訊息。"</string>
     <string name="context_window_busy">"壓縮前請先停止目前工作。"</string>
+    <string name="ui_context_total_tokens">"Total tokens used by this chat"</string>
+    <string name="ui_context_handled_in_background">"No need to worry about the context limit: the app keeps it in check in the background by moving older messages into context.md."</string>
 </resources>

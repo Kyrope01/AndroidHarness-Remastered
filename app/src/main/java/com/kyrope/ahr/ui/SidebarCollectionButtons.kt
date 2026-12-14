@@ -12,6 +12,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -93,7 +94,8 @@ internal fun SidebarCollectionButtons(
                     checkedIcon = Icons.Filled.Bookmark,
                     count = savedCount,
                     container = scheme.tertiaryContainer, content = scheme.onTertiaryContainer,
-                    checkedContainer = scheme.tertiary, checkedContent = scheme.onTertiary,
+                    checkedContainer = scheme.tertiary, checkedContent = scheme.onTertiaryContainer,
+                    checkedOutline = scheme.tertiary,
                 )
             }
             CollectionToggle(
@@ -105,7 +107,8 @@ internal fun SidebarCollectionButtons(
                 checkedIcon = Icons.Filled.Archive,
                 count = null,
                 container = scheme.secondaryContainer, content = scheme.onSecondaryContainer,
-                checkedContainer = scheme.secondary, checkedContent = scheme.onSecondary,
+                checkedContainer = scheme.secondary, checkedContent = scheme.onSecondaryContainer,
+                checkedOutline = scheme.secondary,
             )
         }
     }
@@ -125,18 +128,27 @@ private fun CollectionToggle(
     content: androidx.compose.ui.graphics.Color,
     checkedContainer: androidx.compose.ui.graphics.Color,
     checkedContent: androidx.compose.ui.graphics.Color,
+    /** The outline of the active state, so the active button reads at a glance. */
+    checkedOutline: androidx.compose.ui.graphics.Color,
 ) {
     // Resting collection buttons keep their tonal fill; the former glass branch stays dormant.
     val glass = LocalHarnessGlass.current.mode != HarnessGlassMode.OFF
     ToggleButton(
         checked = checked,
         onCheckedChange = onCheckedChange,
-        modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = description },
+        // The active collection is lighter and outlined, so the drawer never looks
+        // like it lost its chats while the archive is open.
+        modifier = Modifier.heightIn(min = 48.dp).semantics {
+            contentDescription = description
+        }.then(if (checked) Modifier.border(2.dp, checkedOutline, HarnessControlShape) else Modifier),
         shapes = ToggleButtonShapes(HarnessControlShape, HarnessControlShape, HarnessControlShape),
         colors = ToggleButtonDefaults.toggleButtonColors(
-            containerColor = if (glass) container.copy(alpha = .62f) else container,
+            // The resting button is faded; the open collection is the full,
+            // lighter tone with an outline, so it is obvious at a glance which
+            // list the drawer is showing.
+            containerColor = container.copy(alpha = if (glass) .45f else .55f),
             contentColor = content,
-            checkedContainerColor = checkedContainer,
+            checkedContainerColor = container,
             checkedContentColor = checkedContent,
         ),
     ) {

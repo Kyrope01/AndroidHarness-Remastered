@@ -77,11 +77,14 @@ internal fun ChatEmptyState(
     onCreateAgent: () -> Unit = {},
     onManageAgents: () -> Unit = {},
     showWorkspace: Boolean = false,
-    /** What the assistant may call the user; the line under the mark uses it. */
+    /** What the assistant may call the user; the line uses it. */
     userName: String? = null,
+    /** Changes the line, so every visit shows another one. */
+    greetingSeed: Int = 0,
 ) {
     val chatLabel = stringResource(R.string.chat_empty_title)
     val codeLabel = stringResource(R.string.ui_what_do_you_want_to_build)
+    val greeting = Greetings.pick(userName, greetingSeed)
     Box(modifier.fillMaxWidth().fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
@@ -108,24 +111,19 @@ internal fun ChatEmptyState(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    // The mark with the cog turning inside it, and one line under it.
+                    // Just the line: no mark, no frame, nothing else on the screen.
                     // The label keeps the screen findable for TalkBack and UI tests.
-                    val greeting = Greetings.line(userName)
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        com.kyrope.ahr.ui.common.CogHeadMark(
-                            Modifier.semantics {
+                    Text(
+                        greeting,
+                        style = MaterialTheme.typography.displaySmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        modifier = Modifier
+                            .widthIn(max = 460.dp)
+                            .semantics {
                                 contentDescription = if (code) codeLabel else chatLabel
                             },
-                            fillFraction = 0.42f,
-                        )
-                        Spacer(Modifier.height(18.dp))
-                        Text(
-                            greeting,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                        )
-                    }
+                    )
                 }
             }
         }
@@ -157,53 +155,52 @@ private fun StartControls(
         horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (code) {
-            if (showWorkspace) StartDropdown<com.kyrope.ahr.data.db.ProjectEntity>(
-                label = workspaces.firstOrNull { it.id == selectedWorkspaceId }?.name
-                    ?: stringResource(R.string.ui_choose_workspace),
-                enabled = enabled,
-                modifier = Modifier.widthIn(max = 168.dp),
-                entries = workspaces.sortedBy { it.name.lowercase() },
-                entryLabel = { it.name },
-                entryDetail = { workspace ->
-                    val description = describeWorkspace(workspace)
-                    description.kindLabel + " · " + stringResource(
-                        if (description.shellCapable) R.string.wp_full_shell else R.string.wp_file_tools,
-                    )
-                },
-                selected = { it.id == selectedWorkspaceId },
-                onSelect = { onSelectWorkspace(it.id) },
-                footerLabel = stringResource(R.string.wp_add_workspace),
-                footerDetail = stringResource(R.string.wp_add_sheet_sub),
-                onFooter = onAddWorkspace,
-            )
-        } else {
-            StartDropdown<Boolean>(
-                label = stringResource(if (personalized) R.string.chat_personalized else R.string.chat_unpersonalized),
-                enabled = enabled,
-                entries = listOf(true, false),
-                entryLabel = { stringResource(if (it) R.string.chat_personalized else R.string.chat_unpersonalized) },
-                entryDetail = {
-                    stringResource(if (it) R.string.chat_settings_personalization_desc else R.string.chat_unpersonalized_desc)
-                },
-                selected = { it == personalized },
-                onSelect = onSelectPersonalization,
-            )
-            StartDropdown<ChatAgentProfile?>(
-                label = agent?.name ?: stringResource(R.string.chat_agents_choose),
-                enabled = enabled,
-                modifier = Modifier.widthIn(max = 168.dp),
-                entries = listOf<ChatAgentProfile?>(null) + agents,
-                entryLabel = { it?.name ?: stringResource(R.string.chat_agents_regular) },
-                entryDetail = { it?.description ?: stringResource(R.string.chat_agents_regular_desc) },
-                selected = { it?.id == agent?.id },
-                onSelect = { if (it?.id != agent?.id) onSelectAgent(it) },
-                footerLabel = if (agents.size < ChatAgentProfile.MAX_AGENTS) stringResource(R.string.chat_agents_new) else null,
-                footerDetail = stringResource(R.string.chat_agents_description),
-                onFooter = onCreateAgent,
-                extra = if (agents.isNotEmpty()) stringResource(R.string.chat_agents_manage) to onManageAgents else null,
-            )
-        }
+        // The workspace the chat works in, when the screen offers one.
+        if (code && showWorkspace) StartDropdown<com.kyrope.ahr.data.db.ProjectEntity>(
+            label = workspaces.firstOrNull { it.id == selectedWorkspaceId }?.name
+                ?: stringResource(R.string.ui_choose_workspace),
+            enabled = enabled,
+            modifier = Modifier.widthIn(max = 168.dp),
+            entries = workspaces.sortedBy { it.name.lowercase() },
+            entryLabel = { it.name },
+            entryDetail = { workspace ->
+                val description = describeWorkspace(workspace)
+                description.kindLabel + " · " + stringResource(
+                    if (description.shellCapable) R.string.wp_full_shell else R.string.wp_file_tools,
+                )
+            },
+            selected = { it.id == selectedWorkspaceId },
+            onSelect = { onSelectWorkspace(it.id) },
+            footerLabel = stringResource(R.string.wp_add_workspace),
+            footerDetail = stringResource(R.string.wp_add_sheet_sub),
+            onFooter = onAddWorkspace,
+        )
+        StartDropdown<Boolean>(
+            label = stringResource(if (personalized) R.string.chat_personalized else R.string.chat_unpersonalized),
+            enabled = enabled,
+            entries = listOf(true, false),
+            entryLabel = { stringResource(if (it) R.string.chat_personalized else R.string.chat_unpersonalized) },
+            entryDetail = {
+                stringResource(if (it) R.string.chat_settings_personalization_desc else R.string.chat_unpersonalized_desc)
+            },
+            selected = { it == personalized },
+            onSelect = onSelectPersonalization,
+        )
+        // The chat agent: it picks the persona and the tools for this chat.
+        StartDropdown<ChatAgentProfile?>(
+            label = agent?.name ?: stringResource(R.string.chat_agents_choose),
+            enabled = enabled,
+            modifier = Modifier.widthIn(max = 168.dp),
+            entries = listOf<ChatAgentProfile?>(null) + agents,
+            entryLabel = { it?.name ?: stringResource(R.string.chat_agents_regular) },
+            entryDetail = { it?.description ?: stringResource(R.string.chat_agents_regular_desc) },
+            selected = { it?.id == agent?.id },
+            onSelect = { if (it?.id != agent?.id) onSelectAgent(it) },
+            footerLabel = if (agents.size < ChatAgentProfile.MAX_AGENTS) stringResource(R.string.chat_agents_new) else null,
+            footerDetail = stringResource(R.string.chat_agents_description),
+            onFooter = onCreateAgent,
+            extra = if (agents.isNotEmpty()) stringResource(R.string.chat_agents_manage) to onManageAgents else null,
+        )
     }
 }
 

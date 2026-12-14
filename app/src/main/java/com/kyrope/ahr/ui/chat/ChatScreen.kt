@@ -1923,6 +1923,7 @@ private fun ChatScreenContent(
                                         onAddWorkspace = { addingStartWorkspace = true },
                                         showWorkspace = showCodeWorkspacePicker,
                                         userName = globalSettings.userName,
+                                        greetingSeed = state.greetingSeed,
                                         onAddProvider = { addProviderInitially = true; activeProviderManagerTarget = ModelSelectionTarget.ACTIVE },
                                     )
                                 }

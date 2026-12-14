@@ -295,6 +295,32 @@ class ChatActivityPresentationTest {
         assertTrue(blocks[1] is ChatActivityPresentation.Block.Activity)
     }
 
+    @Test fun thinkingAndProseKeepTheirOrderInsideARound() {
+        // The model thinks, says something, and thinks again: the reader must see
+        // the thinking, the words, and then the renewed thinking.
+        val parent = ChatMessage(
+            role = Role.ASSISTANT,
+            text = "Said out loud",
+            toolCalls = listOf(call("t", "web_search")),
+            id = "a",
+            generation = GenerationMetadata(activitySegments = listOf(
+                ActivitySegment(ActivitySegmentKind.REASONING, "First thought"),
+                ActivitySegment(ActivitySegmentKind.TEXT, "Said out loud"),
+                ActivitySegment(ActivitySegmentKind.REASONING, "Renewed thought"),
+            )),
+        )
+        val blocks = ChatActivityPresentation.roundBlocks(ChatActivityPresentation.roundEntries(listOf(parent))["a"].orEmpty())
+        assertEquals(3, blocks.size)
+        assertTrue(blocks[0] is ChatActivityPresentation.Block.Activity)
+        assertTrue(blocks[1] is ChatActivityPresentation.Block.Prose)
+        assertTrue(blocks[2] is ChatActivityPresentation.Block.Activity)
+        assertEquals("Said out loud", (blocks[1] as ChatActivityPresentation.Block.Prose).text)
+        // The renewed thinking sits in the second block, not before the words.
+        val renewed = (blocks[2] as ChatActivityPresentation.Block.Activity).entries
+            .filterIsInstance<ChatActivityPresentation.Entry.Thought>()
+        assertEquals(listOf("Renewed thought"), renewed.map { it.text })
+    }
+
     @Test fun withinOneRoundTheWordsComeBeforeTheWork() {
         val search = call("search", "web_search")
         val messages = listOf(

@@ -117,22 +117,26 @@ internal object ChatActivityPresentation {
     }
 
     /**
-     * The blocks of one model round: the words the model wrote, then its work.
+     * The blocks of one model round, in the order the model produced them.
      *
-     * A model often writes a line and calls a tool in the same response. The
-     * line comes first, the way a person says what they are about to do, and
-     * the tool work is the one collapsed thinking block behind it.
+     * A model may think, say something for the user, and think again. The
+     * work between two pieces of prose is one collapsed block, so the reader
+     * sees: thinking, the words, more thinking.
      */
-    fun roundBlocks(entries: List<Entry>): List<Block> {
-        val prose = entries.filterIsInstance<Entry.Commentary>()
-        val work = entries.filter { it !is Entry.Commentary }
-        return buildList {
-            // One round speaks once: its words are one block, and the work follows.
-            if (prose.isNotEmpty()) {
-                add(Block.Prose(prose.first().key, prose.joinToString("\n\n") { it.text }))
-            }
-            if (work.isNotEmpty()) add(Block.Activity("activity-${work.first().key}", work))
+    fun roundBlocks(entries: List<Entry>): List<Block> = buildList {
+        var work = mutableListOf<Entry>()
+        fun flush() {
+            if (work.isEmpty()) return
+            add(Block.Activity("activity-${work.first().key}", work.toList()))
+            work = mutableListOf()
         }
+        for (entry in entries) {
+            if (entry is Entry.Commentary) {
+                flush()
+                add(Block.Prose(entry.key, entry.text))
+            } else work += entry
+        }
+        flush()
     }
 
     /**

@@ -10,4 +10,6 @@
     <string name="context_window_compact">சுருக்கு</string>
     <string name="context_window_compact_help">முந்தைய செய்திகளைச் சுருக்க /compact அனுப்பப்படும்.</string>
     <string name="context_window_busy">சுருக்குவதற்கு முன் தற்போதைய பணியை நிறுத்தவும்.</string>
+    <string name="ui_context_total_tokens">"Total tokens used by this chat"</string>
+    <string name="ui_context_handled_in_background">"No need to worry about the context limit: the app keeps it in check in the background by moving older messages into context.md."</string>
 </resources>

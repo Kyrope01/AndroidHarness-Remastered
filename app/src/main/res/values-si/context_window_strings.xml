@@ -10,4 +10,6 @@
     <string name="context_window_compact">සංක්ෂිප්ත කරන්න</string>
     <string name="context_window_compact_help">පෙර පණිවිඩ සාරාංශ කිරීමට /compact යවයි.</string>
     <string name="context_window_busy">සංක්ෂිප්ත කිරීමට පෙර වත්මන් කාර්යය නවත්වන්න.</string>
+    <string name="ui_context_total_tokens">"Total tokens used by this chat"</string>
+    <string name="ui_context_handled_in_background">"No need to worry about the context limit: the app keeps it in check in the background by moving older messages into context.md."</string>
 </resources>

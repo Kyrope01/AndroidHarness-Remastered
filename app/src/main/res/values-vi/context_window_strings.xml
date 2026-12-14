@@ -10,4 +10,6 @@
     <string name="context_window_compact">"Nén"</string>
     <string name="context_window_compact_help">"Gửi /compact để tóm tắt các tin nhắn cũ."</string>
     <string name="context_window_busy">"Dừng tác vụ hiện tại trước khi nén."</string>
+    <string name="ui_context_total_tokens">"Total tokens used by this chat"</string>
+    <string name="ui_context_handled_in_background">"No need to worry about the context limit: the app keeps it in check in the background by moving older messages into context.md."</string>
 </resources>

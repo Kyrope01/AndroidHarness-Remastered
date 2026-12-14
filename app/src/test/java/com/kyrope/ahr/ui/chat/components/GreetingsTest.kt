@@ -19,9 +19,13 @@ class GreetingsTest {
         assertEquals(Greetings.Part.NIGHT, Greetings.partNow(4))
     }
 
-    @Test fun aNamedUserGetsTheirNameInTheLine() {
-        val line = Greetings.forPart(Greetings.Part.MORNING, "Sam")
-        assertTrue(line.contains("Sam"))
+    @Test fun aNamedUserGetsTheirNameInTheLinesThatHaveASlot() {
+        // Some lines greet by name and some stay general, so the name shows
+        // often but the screen never reads like a form.
+        val lines = (0..40).map { Greetings.pick("Sam", it) }
+        assertTrue(lines.any { it.contains("Sam") })
+        assertTrue(lines.any { !it.contains("Sam") })
+        assertTrue(lines.none { it.contains("%s") })
     }
 
     @Test fun anUnnamedUserGetsALineWithoutAName() {
@@ -53,13 +57,10 @@ class GreetingsTest {
         }
     }
 
-    @Test fun theLineIsStableWithinADayAndChangesTheNextDay() {
+    @Test fun thePoolRotatesSoAWeekOfLinesDoesNotRepeatOneEntry() {
         val today = Calendar.getInstance()
-        val tomorrow = (today.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, 1) }
-        assertEquals(Greetings.line("Sam", today), Greetings.line("Sam", today))
-        // The pool rotates with the day, so a week of lines does not repeat one entry.
         val week = (0..6).map { offset ->
-            Greetings.line(null, (today.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, offset) })
+            Greetings.pick(null, offset)
         }
         assertTrue(week.toSet().size >= 3)
     }

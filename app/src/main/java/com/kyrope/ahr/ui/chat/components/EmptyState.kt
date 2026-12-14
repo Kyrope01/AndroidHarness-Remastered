@@ -98,8 +98,10 @@ internal fun EmptyState(
     onCreateAgent: () -> Unit = {},
     onManageAgents: () -> Unit = {},
     showWorkspace: Boolean = false,
-    /** What the assistant may call the user; the line under the mark uses it. */
+    /** What the assistant may call the user; the line uses it. */
     userName: String? = null,
+    /** Changes the line, so every visit shows another one. */
+    greetingSeed: Int = 0,
 ) {
     if (hasProvider) {
         ChatEmptyState(
@@ -120,6 +122,7 @@ internal fun EmptyState(
             onManageAgents = onManageAgents,
             showWorkspace = showWorkspace,
             userName = userName,
+            greetingSeed = greetingSeed,
         )
         return
     }

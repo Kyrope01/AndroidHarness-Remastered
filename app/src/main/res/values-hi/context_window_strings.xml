@@ -10,4 +10,6 @@
     <string name="context_window_compact">संक्षिप्त करें</string>
     <string name="context_window_compact_help">पुराने संदेशों को सारांशित करने के लिए /compact भेजता है।</string>
     <string name="context_window_busy">संक्षिप्त करने से पहले मौजूदा कार्य रोकें।</string>
+    <string name="ui_context_total_tokens">"Total tokens used by this chat"</string>
+    <string name="ui_context_handled_in_background">"No need to worry about the context limit: the app keeps it in check in the background by moving older messages into context.md."</string>
 </resources>

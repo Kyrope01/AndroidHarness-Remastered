@@ -96,6 +96,8 @@ data class ChatUiState(
     val isLoadingOlderMessages: Boolean = false,
     val streamingText: String? = null,
     val streamingThinking: String? = null,
+    /** The seed for the new-chat screen's line, fresh for every visit. */
+    val greetingSeed: Int = 0,
     /** Ordered reasoning/text pieces in the current live model request. */
     val streamingSegments: List<com.kyrope.ahr.core.ActivitySegment> = emptyList(),
     /** Stable id of the streaming message; the committed row reuses it. */
@@ -303,6 +305,8 @@ class ChatViewModel(
             conversation = com.kyrope.ahr.data.ConversationConfig(),
             conversationReady = initialSessionId == null,
             isLoadingMessages = initialSessionId != null,
+            // A new conversation gets its own line on the empty screen.
+            greetingSeed = com.kyrope.ahr.ui.chat.components.Greetings.nextSeed(),
         )
     )
     val state: StateFlow<ChatUiState> = _state

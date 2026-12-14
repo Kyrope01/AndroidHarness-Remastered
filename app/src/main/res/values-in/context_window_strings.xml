@@ -10,4 +10,6 @@
     <string name="context_window_compact">Ringkas</string>
     <string name="context_window_compact_help">Mengirim /compact untuk meringkas pesan lama.</string>
     <string name="context_window_busy">Hentikan tugas saat ini sebelum meringkas.</string>
+    <string name="ui_context_total_tokens">"Total tokens used by this chat"</string>
+    <string name="ui_context_handled_in_background">"No need to worry about the context limit: the app keeps it in check in the background by moving older messages into context.md."</string>
 </resources>
