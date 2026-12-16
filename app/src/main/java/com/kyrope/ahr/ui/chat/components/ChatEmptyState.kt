@@ -97,8 +97,8 @@ internal fun ChatEmptyState(
                     onAddWorkspace = onAddWorkspace, showWorkspace = showWorkspace,
                 )
             }
-            // The wordmark centers in the band under the controls, which keeps it clear of
-            // the floating composer rather than sitting in the middle of the whole screen.
+            // The greeting centers in the band under the controls, which keeps it clear
+            // of the floating composer rather than sitting in the middle of the whole screen.
             Box(
                 Modifier.weight(1f).fillMaxWidth().padding(horizontal = 8.dp),
                 contentAlignment = Alignment.Center,
@@ -115,7 +115,8 @@ internal fun ChatEmptyState(
                     // The label keeps the screen findable for TalkBack and UI tests.
                     Text(
                         greeting,
-                        style = MaterialTheme.typography.displaySmall,
+                        // The mock's greeting is about twice the height of the dropdown text.
+                        style = MaterialTheme.typography.headlineLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                         modifier = Modifier
@@ -152,13 +153,14 @@ private fun StartControls(
 ) {
     Row(
         modifier,
-        horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.spacedBy(28.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // The workspace the chat works in, when the screen offers one.
-        if (code && showWorkspace) StartDropdown<com.kyrope.ahr.data.db.ProjectEntity>(
+        // The workspace the chat works in, when the screen offers one. The label
+        // stays plain "Workspace" until one is picked, like the mock.
+        if (showWorkspace) StartDropdown<com.kyrope.ahr.data.db.ProjectEntity>(
             label = workspaces.firstOrNull { it.id == selectedWorkspaceId }?.name
-                ?: stringResource(R.string.ui_choose_workspace),
+                ?: stringResource(R.string.ui_workspace),
             enabled = enabled,
             modifier = Modifier.widthIn(max = 168.dp),
             entries = workspaces.sortedBy { it.name.lowercase() },
@@ -174,17 +176,6 @@ private fun StartControls(
             footerLabel = stringResource(R.string.wp_add_workspace),
             footerDetail = stringResource(R.string.wp_add_sheet_sub),
             onFooter = onAddWorkspace,
-        )
-        StartDropdown<Boolean>(
-            label = stringResource(if (personalized) R.string.chat_personalized else R.string.chat_unpersonalized),
-            enabled = enabled,
-            entries = listOf(true, false),
-            entryLabel = { stringResource(if (it) R.string.chat_personalized else R.string.chat_unpersonalized) },
-            entryDetail = {
-                stringResource(if (it) R.string.chat_settings_personalization_desc else R.string.chat_unpersonalized_desc)
-            },
-            selected = { it == personalized },
-            onSelect = onSelectPersonalization,
         )
         // The chat agent: it picks the persona and the tools for this chat.
         StartDropdown<ChatAgentProfile?>(
@@ -226,17 +217,15 @@ private fun <T> StartDropdown(
     var expanded by remember { mutableStateOf(false) }
     val chevron by animateFloatAsState(if (expanded) 180f else 0f, expressiveSpatialSpec(), label = "startChevron")
     val haptic = LocalHapticFeedback.current
-    val shape = RoundedCornerShape(HarnessCorner)
     Box(modifier) {
         Row(
             Modifier
-                .clip(shape)
                 .clickable(enabled = enabled, role = Role.Button) {
                     haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                     expanded = true
                 }
                 .heightIn(min = 40.dp)
-                .padding(start = 12.dp, end = 8.dp)
+                .padding(horizontal = 4.dp)
                 .semantics { contentDescription = label },
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -251,7 +240,7 @@ private fun <T> StartDropdown(
             Spacer(Modifier.width(4.dp))
             Icon(
                 Icons.Filled.KeyboardArrowDown, null,
-                Modifier.size(18.dp).graphicsLayer { rotationZ = chevron },
+                Modifier.size(16.dp).graphicsLayer { rotationZ = chevron },
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

@@ -45,9 +45,12 @@ class GreetingsTest {
     }
 
     @Test fun theWeekdayHasItsOwnLineOnTheDaysThatHaveOne() {
-        assertTrue(Greetings.genericWeekday(Calendar.MONDAY)!!.contains("Monday"))
-        assertTrue(Greetings.genericWeekday(Calendar.FRIDAY)!!.contains("Friday"))
-        assertTrue(Greetings.genericWeekday(Calendar.SUNDAY)!!.contains("Sunday"))
+        // The weekday line rotates through that day's own lines, so it does not
+        // always name the day; it always comes from that day's set.
+        for (day in listOf(Calendar.MONDAY, Calendar.FRIDAY, Calendar.SUNDAY)) {
+            val line = Greetings.genericWeekday(day)!!
+            assertTrue("day $day: $line", line in Greetings.weekdayLines(day))
+        }
     }
 
     @Test fun everyWeekdayHasItsOwnLine() {

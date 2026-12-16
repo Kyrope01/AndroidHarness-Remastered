@@ -12,6 +12,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -205,11 +206,12 @@ internal fun SidebarToolTile(
     val scheme = MaterialTheme.colorScheme
     val press = remember { MutableInteractionSource() }
     val fill by animateColorAsState(if (selected) scheme.secondaryContainer else scheme.surfaceContainerHighest, label = "tile fill")
-    val shape = HarnessControlShape
+    val shape = RoundedCornerShape(16.dp)
     Row(
         modifier
             .clip(shape)
             .harnessGlass(fill, shape)
+            .border(1.dp, scheme.outlineVariant.copy(alpha = .45f), shape)
             .clickable(press, ripple(color = scheme.primary), onClick = onClick)
             .semantics { this.selected = selected }
             .heightIn(min = 56.dp)
@@ -217,10 +219,11 @@ internal fun SidebarToolTile(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
+        // The badge is a circle, like the header's round targets.
         Box(
             Modifier.size(30.dp).background(
                 if (selected) scheme.primary else scheme.surfaceContainerLow,
-                RoundedCornerShape(8.dp),
+                androidx.compose.foundation.shape.CircleShape,
             ),
             contentAlignment = Alignment.Center,
         ) {
@@ -250,10 +253,12 @@ internal fun SidebarFooterPill(
     val scheme = MaterialTheme.colorScheme
     val press = remember { MutableInteractionSource() }
     val fill by animateColorAsState(if (selected) scheme.secondaryContainer else scheme.surfaceContainerHigh, label = "pill fill")
+    val shape = RoundedCornerShape(percent = 50)
     Row(
         modifier
-            .clip(HarnessControlShape)
-            .harnessGlass(fill, HarnessControlShape)
+            .clip(shape)
+            .harnessGlass(fill, shape)
+            .border(1.dp, scheme.outlineVariant.copy(alpha = .45f), shape)
             .clickable(press, ripple(color = scheme.primary), onClick = onClick)
             .semantics { this.selected = selected }
             .heightIn(min = 48.dp)

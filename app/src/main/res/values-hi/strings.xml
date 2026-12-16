@@ -733,9 +733,6 @@
     <string name="chat_instructions_replace">"इस चैट के लिए बदलें"</string>
     <string name="chat_instructions_replace_help">"केवल इस Chat में वैश्विक निर्देशों को प्रतिस्थापित करता है। बिना किसी निर्देश के उपयोग के लिए खाली छोड़ दें।"</string>
     <string name="chat_instructions_global_empty">"अभी तक कोई वैश्विक Chat निर्देश नहीं। उन्हें सेटिंग्स → Chat विकल्प में जोड़ें।"</string>
-    <string name="chat_personalized">"वैयक्तिकृत"</string>
-    <string name="chat_unpersonalized">"अवैयक्तिकृत"</string>
-    <string name="chat_unpersonalized_desc">"केवल इस वार्तालाप का उपयोग करें."</string>
     <string name="chat_settings_save_failed">"Chat सेटिंग्स सहेजा नहीं जा सका. पुनः प्रयास करें।"</string>
     <string name="chat_settings_personalization">"वैयक्तिकरण"</string>
     <string name="chat_settings_personalization_desc">"सहेजी गई मेमोरी और इस चैट के निर्देशों का उपयोग करें।"</string>

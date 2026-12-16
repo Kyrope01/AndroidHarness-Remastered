@@ -732,9 +732,6 @@
     <string name="chat_instructions_replace">"แทนที่แชทนี้"</string>
     <string name="chat_instructions_replace_help">"แทนที่คำสั่งสากลใน Chat นี้เท่านั้น เว้นว่างไว้หากไม่ต้องการใช้คำแนะนำ"</string>
     <string name="chat_instructions_global_empty">"ยังไม่มีคำสั่ง Chat ทั่วโลก เพิ่มในการตั้งค่า → ตัวเลือก Chat"</string>
-    <string name="chat_personalized">"ส่วนบุคคล"</string>
-    <string name="chat_unpersonalized">"ไม่มีตัวตน"</string>
-    <string name="chat_unpersonalized_desc">"ใช้การสนทนานี้เท่านั้น"</string>
     <string name="chat_settings_save_failed">"ไม่สามารถบันทึกการตั้งค่า Chat ลองอีกครั้ง"</string>
     <string name="chat_settings_personalization">"การปรับเปลี่ยนในแบบของคุณ"</string>
     <string name="chat_settings_personalization_desc">"ใช้หน่วยความจำที่บันทึกไว้และคำแนะนำในการแชทนี้"</string>

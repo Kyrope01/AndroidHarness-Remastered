@@ -732,9 +732,6 @@
     <string name="chat_instructions_replace">"이 채팅을 대체합니다."</string>
     <string name="chat_instructions_replace_help">"이 Chat의 전역 명령어만 대체합니다. 지침을 사용하지 않으려면 비워 두세요."</string>
     <string name="chat_instructions_global_empty">"아직 전역 Chat 지침이 없습니다. 설정 → Chat 옵션에서 추가하세요."</string>
-    <string name="chat_personalized">"맞춤형"</string>
-    <string name="chat_unpersonalized">"개인화되지 않은"</string>
-    <string name="chat_unpersonalized_desc">"이 대화만 사용하세요."</string>
     <string name="chat_settings_save_failed">"Chat 설정을 저장할 수 없습니다. 다시 시도해 보세요."</string>
     <string name="chat_settings_personalization">"개인화"</string>
     <string name="chat_settings_personalization_desc">"저장된 메모리와 이 채팅의 지침을 사용하세요."</string>

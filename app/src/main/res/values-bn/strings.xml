@@ -733,9 +733,6 @@
     <string name="chat_instructions_replace">"এই চ্যাটের জন্য প্রতিস্থাপন করুন"</string>
     <string name="chat_instructions_replace_help">"শুধুমাত্র এই Chat-এ বিশ্বব্যাপী নির্দেশাবলী প্রতিস্থাপন করে। কোনো নির্দেশনা ব্যবহার করতে খালি ছেড়ে দিন।"</string>
     <string name="chat_instructions_global_empty">"এখনও কোন বিশ্বব্যাপী Chat নির্দেশাবলী নেই। সেটিংস → Chat বিকল্পে তাদের যোগ করুন।"</string>
-    <string name="chat_personalized">"ব্যক্তিগতকৃত"</string>
-    <string name="chat_unpersonalized">"ব্যক্তিগতকৃত"</string>
-    <string name="chat_unpersonalized_desc">"শুধুমাত্র এই কথোপকথন ব্যবহার করুন."</string>
     <string name="chat_settings_save_failed">"Chat সেটিংস সংরক্ষণ করা যায়নি৷ আবার চেষ্টা করুন"</string>
     <string name="chat_settings_personalization">"ব্যক্তিগতকরণ"</string>
     <string name="chat_settings_personalization_desc">"সংরক্ষিত মেমরি এবং এই চ্যাটের নির্দেশাবলী ব্যবহার করুন।"</string>

@@ -254,7 +254,7 @@
     <string name="ui_queue_message">"Mensahe sa pila"</string>
     <string name="ui_describe_a_task">"Ilarawan ang isang gawain..."</string>
     <string name="ui_message">"Mensahe..."</string>
-    <string name="ui_composer_placeholder">"Magtanong ng kahit ano, / para sa mga command, @ para sa context..."</string>
+    <string name="ui_composer_placeholder">"Ask anything…"</string>
     <string name="ui_mode_build">"Build"</string>
     <string name="ui_mode_plan">"Plan"</string>
     <string name="ui_mode_group">"Mode"</string>

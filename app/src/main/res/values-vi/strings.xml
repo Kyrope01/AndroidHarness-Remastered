@@ -732,9 +732,6 @@
     <string name="chat_instructions_replace">"Thay thế cho chat này"</string>
     <string name="chat_instructions_replace_help">"Chỉ thay thế các lệnh chung trong Chat này. Để trống để không sử dụng hướng dẫn."</string>
     <string name="chat_instructions_global_empty">"Chưa có hướng dẫn Chat toàn cầu. Thêm chúng vào Cài đặt → Tùy chọn Chat."</string>
-    <string name="chat_personalized">"Cá nhân hóa"</string>
-    <string name="chat_unpersonalized">"Không được cá nhân hóa"</string>
-    <string name="chat_unpersonalized_desc">"Chỉ sử dụng cuộc trò chuyện này."</string>
     <string name="chat_settings_save_failed">"Không thể lưu cài đặt Chat. Hãy thử lại."</string>
     <string name="chat_settings_personalization">"Cá nhân hóa"</string>
     <string name="chat_settings_personalization_desc">"Sử dụng bộ nhớ đã lưu và hướng dẫn của chat này."</string>

@@ -15,6 +15,8 @@ import com.kyrope.ahr.ui.common.localizedThinkingOption
 import androidx.compose.material.icons.filled.Add
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,6 +24,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -504,24 +507,29 @@ private fun DesktopConversationHeader(
 private fun HeaderModelPicker(label: String, onPickModel: () -> Unit, modifier: Modifier = Modifier, scopeLabel: String? = null,
     compact: Boolean = false) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
+    val scheme = MaterialTheme.colorScheme
+    val glass = LocalHarnessGlass.current.mode != HarnessGlassMode.OFF
+    // The model name is a pill: a rounded chip with a hairline edge, not a square chip.
+    val shape = RoundedCornerShape(percent = 50)
     Row(
-        modifier.then(if (compact) Modifier.widthIn(max = 136.dp).semantics { contentDescription = label } else Modifier)
-            .then(if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF)
-                Modifier.harnessGlassChrome(Color.Transparent, RoundedCornerShape(HarnessCorner)) else Modifier)
-            .clip(if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) RoundedCornerShape(HarnessCorner) else RoundedCornerShape(10.dp)).clickable(onClick = onPickModel)
-            .heightIn(min = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) 40.dp else 36.dp).padding(horizontal = 6.dp, vertical = 2.dp),
+        modifier.then(if (compact) Modifier.widthIn(max = 168.dp).semantics { contentDescription = label } else Modifier)
+            .then(if (glass) Modifier.harnessGlassChrome(Color.Transparent, shape) else Modifier)
+            .clip(shape)
+            .then(if (glass) Modifier else Modifier.border(1.dp, scheme.outlineVariant, shape))
+            .clickable(onClick = onPickModel)
+            .heightIn(min = 40.dp).padding(horizontal = 12.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f, fill = false)) {
             Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurface)
+                color = scheme.onSurface)
             scopeLabel?.let { Text(it, style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.primary) }
+                color = scheme.primary) }
         }
         Spacer(Modifier.width(4.dp))
         Icon(Icons.Filled.KeyboardArrowDown, contentDescription = uiContext.getString(R.string.ui_switch_model),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
+            tint = scheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
     }
 }
 
@@ -574,23 +582,24 @@ private fun SearchDepthControl(
     val label = if (selected == com.kyrope.ahr.data.SearchDepth.CUSTOM)
         uiContext.getString(R.string.ui_custom) else uiContext.getString(R.string.ui_search_depth_auto_short)
     Box {
+        // The research control is a round target like the other header icons.
+        val shape = CircleShape
+        val glass = LocalHarnessGlass.current.mode != HarnessGlassMode.OFF
         Surface(
             chrome = true,
-            shape = RoundedCornerShape(HarnessCorner),
-            color = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) Color.Transparent else if (selected == com.kyrope.ahr.data.SearchDepth.AUTO) scheme.surfaceContainerHigh else scheme.primaryContainer,
-            contentColor = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) scheme.onSurface else if (selected == com.kyrope.ahr.data.SearchDepth.AUTO) scheme.onSurfaceVariant else scheme.primary,
+            shape = shape,
+            color = if (glass) Color.Transparent else scheme.surface,
+            contentColor = if (glass) scheme.onSurface else scheme.onSurfaceVariant,
             modifier = Modifier
-                .clip(RoundedCornerShape(HarnessCorner))
+                .size(40.dp)
+                .then(if (glass) Modifier.harnessGlassChrome(Color.Transparent, shape) else Modifier)
+                .clip(shape)
+                .then(if (glass) Modifier else Modifier.border(1.dp, scheme.outlineVariant, shape))
                 .clickable { menu = true }
                 .semantics { contentDescription = uiContext.getString(R.string.ui_search_depth_current, label) },
         ) {
-            Row(
-                Modifier.heightIn(min = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) 40.dp else 32.dp).padding(horizontal = 9.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(Icons.Outlined.TravelExplore, contentDescription = null, modifier = Modifier.size(if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) 18.dp else 15.dp))
-                Spacer(Modifier.width(4.dp))
-                Text(label, style = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) MaterialTheme.typography.labelLarge else MaterialTheme.typography.labelSmall, maxLines = 1)
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Icon(Icons.Outlined.TravelExplore, contentDescription = null, modifier = Modifier.size(18.dp))
             }
         }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
@@ -633,6 +642,32 @@ private fun SearchDepthControl(
             }
         }
     }
+}
+
+/**
+ * One icon in the header: a circle with a hairline edge.
+ *
+ * The header reads as a row of round targets rather than a strip of squares,
+ * which keeps it quiet next to the model pill.
+ */
+@Composable
+private fun HeaderCircleButton(
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+    content: @Composable () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val glass = LocalHarnessGlass.current.mode != HarnessGlassMode.OFF
+    val shape = CircleShape
+    Box(
+        Modifier
+            .size(40.dp)
+            .then(if (glass) Modifier.harnessGlassChrome(Color.Transparent, shape) else Modifier)
+            .clip(shape)
+            .then(if (glass) Modifier else Modifier.border(1.dp, scheme.outlineVariant, shape))
+            .clickable(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { content() }
 }
 
 @Composable

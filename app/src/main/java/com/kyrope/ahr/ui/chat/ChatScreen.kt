@@ -264,8 +264,9 @@ private fun ChatScreenContent(
     val startWorkspaces by remember { viewModel.workspaces }.collectAsStateWithLifecycle(initialValue = emptyList())
     val startSelection by remember(state.sessionId) { viewModel.container.workspace.selectionForChat(state.sessionId) }
         .collectAsStateWithLifecycle(initialValue = null)
-    val showCodeWorkspacePicker = conversationStart && startWorkspaces.isNotEmpty() &&
-        (startSelection?.grants?.size ?: 1) <= 1
+    // The new-chat screen always offers the workspace, so the top row has the
+    // Workspace and Choose Agent dropdowns.
+    val showCodeWorkspacePicker = startWorkspaces.isNotEmpty()
     val effectiveImageFrequency = com.kyrope.ahr.core.ChatExperience
         .effectiveImageFrequency(state.conversation.imageFrequency, globalSettings.chatImageFrequency)
     val ttsState by viewModel.container.tts.state.collectAsStateWithLifecycle()

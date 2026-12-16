@@ -733,9 +733,6 @@
     <string name="chat_instructions_replace">"இந்த அரட்டையை மாற்றவும்"</string>
     <string name="chat_instructions_replace_help">"இந்த Chat இல் மட்டும் உலகளாவிய வழிமுறைகளை மாற்றுகிறது. எந்த வழிமுறைகளையும் பயன்படுத்த காலியாக விடவும்."</string>
     <string name="chat_instructions_global_empty">"இதுவரை உலகளாவிய Chat வழிமுறைகள் எதுவும் இல்லை. அவற்றை அமைப்புகள் → Chat விருப்பத்தில் சேர்க்கவும்."</string>
-    <string name="chat_personalized">"தனிப்பயனாக்கப்பட்டது"</string>
-    <string name="chat_unpersonalized">"தனிப்பயனாக்கப்பட்டது"</string>
-    <string name="chat_unpersonalized_desc">"இந்த உரையாடலை மட்டும் பயன்படுத்தவும்."</string>
     <string name="chat_settings_save_failed">"Chat அமைப்புகளைச் சேமிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்."</string>
     <string name="chat_settings_personalization">"தனிப்பயனாக்கம்"</string>
     <string name="chat_settings_personalization_desc">"சேமித்த நினைவகம் மற்றும் இந்த அரட்டையின் வழிமுறைகளைப் பயன்படுத்தவும்."</string>

@@ -926,9 +926,6 @@
     <string name="chat_instructions_replace">"استبدال لهذه المحادثة"</string>
     <string name="chat_instructions_replace_help">"تستبدل الإرشادات العامة في هذه المحادثة فقط. اتركه فارغًا لعدم استخدام أي إرشادات."</string>
     <string name="chat_instructions_global_empty">"لا توجد إرشادات Chat عامة بعد. أضفها من الإعدادات ← Chat."</string>
-    <string name="chat_personalized">"مخصص"</string>
-    <string name="chat_unpersonalized">"غير مخصص"</string>
-    <string name="chat_unpersonalized_desc">"استخدم هذه المحادثة فقط."</string>
     <string name="chat_settings_save_failed">"تعذر حفظ إعدادات Chat. حاول مرة أخرى."</string>
     <string name="memory_section_chat">Chat</string>
     <string name="memory_section_code">Code</string>

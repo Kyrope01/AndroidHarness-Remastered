@@ -4,12 +4,8 @@ import android.graphics.Rect
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Density
 import androidx.lifecycle.ViewModelStore
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -19,7 +15,6 @@ import com.kyrope.ahr.core.ChatExperience
 import com.kyrope.ahr.core.ChatMessage
 import com.kyrope.ahr.core.Role
 import com.kyrope.ahr.data.*
-import com.kyrope.ahr.ui.chat.components.EmptyState
 import com.kyrope.ahr.ui.theme.HarnessTheme
 import com.kyrope.ahr.agent.*
 import com.kyrope.ahr.llm.*
@@ -264,42 +259,6 @@ class ChatPersonalizationDeviceTest {
             instrumentation.runOnMainSync { store.clear() }
             c.sessions.session(sid)?.let { c.sessions.deleteSession(it) }
             c.settings.setLastActiveSessionId(saved.lastActiveSessionId)
-        }
-    }
-
-    @Test fun switchStaysReachableAtLargeTextAndNeverAppearsInCode() {
-        val chat = mutableStateOf(true)
-        val enabled = mutableStateOf(true)
-        val desktop = mutableStateOf(false)
-        ActivityScenario.launch(ChatListTestActivity::class.java).use { scenario ->
-            scenario.onActivity { host -> host.setContent {
-                val density = LocalDensity.current
-                CompositionLocalProvider(LocalDensity provides Density(density.density, 1.5f),
-                    com.kyrope.ahr.ui.LocalDesktopLayout provides desktop.value) {
-                    HarnessTheme { Surface(Modifier.fillMaxSize()) {
-                        Column(Modifier.fillMaxSize().safeDrawingPadding()) {
-                            if (chat.value) com.kyrope.ahr.ui.chat.components.ChatPersonalizationDropdown(
-                                enabled.value, true, onSelect = { enabled.value = it })
-                            EmptyState(
-                                hasProvider = true,
-                                onAddProvider = {},
-                                chatOnly = chat.value,
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                    } }
-                }
-            } }
-            await("Personalized")
-            tap("Personalized"); tap("Unpersonalized"); await("Unpersonalized")
-            assertFalse(enabled.value)
-            screenshot("empty-chat-large-text")
-            scenario.onActivity { desktop.value = true }
-            tap("Unpersonalized"); tap("Personalized"); await("Personalized")
-            assertTrue(enabled.value)
-            scenario.onActivity { chat.value = false }
-            await("What do you want to build?")
-            assertNull(find("Personalized")); assertNull(find("Unpersonalized"))
         }
     }
 

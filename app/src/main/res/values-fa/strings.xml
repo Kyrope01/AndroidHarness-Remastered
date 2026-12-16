@@ -733,9 +733,6 @@
     <string name="chat_instructions_replace">"برای این گفتگوی جایگزین کنید"</string>
     <string name="chat_instructions_replace_help">"فقط در این گپ جایگزین دستورالعمل های کلی می شود. خالی بگذارید تا از دستورالعمل استفاده نکنید."</string>
     <string name="chat_instructions_global_empty">"هنوز دستورالعمل گفتگوی جهانی وجود ندارد. آنها را در تنظیمات → گزینه گفتگوی اضافه کنید."</string>
-    <string name="chat_personalized">"شخصی شده"</string>
-    <string name="chat_unpersonalized">"غیر شخصی"</string>
-    <string name="chat_unpersonalized_desc">"فقط از این مکالمه استفاده کنید."</string>
     <string name="chat_settings_save_failed">"تنظیمات گپ ذخیره نشد. دوباره امتحان کنید."</string>
     <string name="chat_settings_personalization">"شخصی سازی"</string>
     <string name="chat_settings_personalization_desc">"از حافظه ذخیره شده و دستورالعمل های این گفتگوی استفاده کنید."</string>

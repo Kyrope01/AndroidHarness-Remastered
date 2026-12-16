@@ -921,9 +921,6 @@
     <string name="chat_instructions_replace">"Ganti untuk chat ini"</string>
     <string name="chat_instructions_replace_help">"Menggantikan instruksi global hanya di Chat ini. Biarkan kosong untuk tidak memakai instruksi."</string>
     <string name="chat_instructions_global_empty">"Belum ada instruksi Chat global. Tambahkan di Pengaturan → Chat."</string>
-    <string name="chat_personalized">"Dipersonalisasi"</string>
-    <string name="chat_unpersonalized">"Tanpa personalisasi"</string>
-    <string name="chat_unpersonalized_desc">"Gunakan percakapan ini saja."</string>
     <string name="chat_settings_save_failed">"Tidak dapat menyimpan pengaturan Chat. Coba lagi."</string>
     <string name="memory_section_chat">Chat</string>
     <string name="memory_section_code">Code</string>

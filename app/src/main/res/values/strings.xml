@@ -782,9 +782,6 @@
     <string name="chat_instructions_replace">Replace for this chat</string>
     <string name="chat_instructions_replace_help">Replaces global instructions in this Chat only. Leave empty to use no instructions.</string>
     <string name="chat_instructions_global_empty">No global Chat instructions yet. Add them in Settings → Chat Option.</string>
-    <string name="chat_personalized">Personalized</string>
-    <string name="chat_unpersonalized">Unpersonalized</string>
-    <string name="chat_unpersonalized_desc">Use this conversation only.</string>
     <string name="chat_settings_save_failed">Could not save Chat settings. Try again.</string>
     <string name="chat_settings_personalization">Personalization</string>
     <string name="chat_settings_personalization_desc">Use saved memory and this chat\'s instructions.</string>

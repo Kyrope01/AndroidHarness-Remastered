@@ -12,6 +12,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -52,6 +53,9 @@ import com.kyrope.ahr.ui.theme.LocalHarnessGlass
 import com.kyrope.ahr.ui.theme.expressiveEffectsSpec
 import com.kyrope.ahr.ui.theme.expressiveSpatialSpec
 import com.kyrope.ahr.ui.theme.HarnessControlShape
+
+/** The sidebar's collection toggles are pills, like the header's round targets. */
+private val HarnessPillShape = RoundedCornerShape(percent = 50)
 
 /**
  * The Chat sidebar's two collections as quiet tonal toggle buttons. Saved only exists while
@@ -140,8 +144,8 @@ private fun CollectionToggle(
         // like it lost its chats while the archive is open.
         modifier = Modifier.heightIn(min = 48.dp).semantics {
             contentDescription = description
-        }.then(if (checked) Modifier.border(2.dp, checkedOutline, HarnessControlShape) else Modifier),
-        shapes = ToggleButtonShapes(HarnessControlShape, HarnessControlShape, HarnessControlShape),
+        }.then(if (checked) Modifier.border(2.dp, checkedOutline, HarnessPillShape) else Modifier),
+        shapes = ToggleButtonShapes(HarnessPillShape, HarnessPillShape, HarnessPillShape),
         colors = ToggleButtonDefaults.toggleButtonColors(
             // The resting button is faded; the open collection is the full,
             // lighter tone with an outline, so it is obvious at a glance which

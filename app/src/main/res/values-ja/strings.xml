@@ -732,9 +732,6 @@
     <string name="chat_instructions_replace">"このチャット用に置き換える"</string>
     <string name="chat_instructions_replace_help">"このChatでのみグローバル指示を置き換えます。空欄にすると指示なしになります。"</string>
     <string name="chat_instructions_global_empty">"グローバルChat指示はまだありません。設定 → Chatオプションで追加してください。"</string>
-    <string name="chat_personalized">"パーソナライズ済み"</string>
-    <string name="chat_unpersonalized">"未パーソナライズ"</string>
-    <string name="chat_unpersonalized_desc">"この会話のみを使用します。"</string>
     <string name="chat_settings_save_failed">"Chat設定を保存できませんでした。再試行してください。"</string>
     <string name="chat_settings_personalization">"パーソナライズ"</string>
     <string name="chat_settings_personalization_desc">"保存されたメモリとこのチャットの指示を使用します。"</string>

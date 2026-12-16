@@ -254,7 +254,7 @@
     <string name="ui_queue_message">"Poner mensaje en cola"</string>
     <string name="ui_describe_a_task">"Describe una tarea…"</string>
     <string name="ui_message">"Mensaje…"</string>
-    <string name="ui_composer_placeholder">"Pregunta lo que quieras, / para comandos, @ para contexto…"</string>
+    <string name="ui_composer_placeholder">"Ask anything…"</string>
     <string name="ui_mode_build">"Construir"</string>
     <string name="ui_mode_plan">"Planificar"</string>
     <string name="ui_mode_group">"Modo"</string>

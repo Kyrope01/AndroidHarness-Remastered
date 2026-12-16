@@ -732,9 +732,6 @@
     <string name="chat_instructions_replace">"Gantikan untuk sembang ini"</string>
     <string name="chat_instructions_replace_help">"Menggantikan arahan global dalam Chat ini sahaja. Biarkan kosong untuk tidak menggunakan arahan."</string>
     <string name="chat_instructions_global_empty">"Belum ada arahan global Chat. Tambahkannya dalam Tetapan → Pilihan Chat."</string>
-    <string name="chat_personalized">"diperibadikan"</string>
-    <string name="chat_unpersonalized">"Tidak diperibadikan"</string>
-    <string name="chat_unpersonalized_desc">"Gunakan perbualan ini sahaja."</string>
     <string name="chat_settings_save_failed">"Tidak dapat menyimpan tetapan Chat. Cuba lagi."</string>
     <string name="chat_settings_personalization">"Pemperibadian"</string>
     <string name="chat_settings_personalization_desc">"Gunakan memori yang disimpan dan arahan sembang ini."</string>

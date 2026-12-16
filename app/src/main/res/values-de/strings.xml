@@ -733,9 +733,6 @@
     <string name="chat_instructions_replace">"Für diesen Chat ersetzen"</string>
     <string name="chat_instructions_replace_help">"Ersetzt globale Anweisungen nur in diesem Chat. Leer lassen, um keine Anweisungen zu verwenden."</string>
     <string name="chat_instructions_global_empty">"Noch keine globalen Chat-Anweisungen. Füge sie unter Einstellungen → Chat-Optionen hinzu."</string>
-    <string name="chat_personalized">"Personalisiert"</string>
-    <string name="chat_unpersonalized">"Nicht personalisiert"</string>
-    <string name="chat_unpersonalized_desc">"Nur diese Unterhaltung verwenden."</string>
     <string name="chat_settings_save_failed">"Chat-Einstellungen konnten nicht gespeichert werden. Versuche es erneut."</string>
     <string name="chat_settings_personalization">"Personalisierung"</string>
     <string name="chat_settings_personalization_desc">"Verwendet gespeicherte Erinnerungen und die Anweisungen dieses Chats."</string>

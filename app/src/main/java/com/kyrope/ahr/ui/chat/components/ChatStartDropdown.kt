@@ -19,34 +19,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextOverflow
-import com.kyrope.ahr.R
+import androidx.compose.ui.unit.dp
 import com.kyrope.ahr.ui.common.TextButton
 
-/** Outside the transcript so scrolling content can never cover its touch target. */
-@Composable
-internal fun ChatPersonalizationDropdown(
-    personalized: Boolean,
-    enabled: Boolean,
-    onSelect: (Boolean) -> Unit,
-    modifier: Modifier = Modifier.fillMaxWidth(),
-) {
-    ChatStartDropdown(stringResource(if (personalized) R.string.chat_personalized else R.string.chat_unpersonalized), enabled, modifier) { dismiss ->
-        for (option in listOf(true, false)) {
-            ChatStartDropdownItem(
-                stringResource(if (option) R.string.chat_personalized else R.string.chat_unpersonalized),
-                stringResource(if (option) R.string.chat_settings_personalization_desc else R.string.chat_unpersonalized_desc),
-                option == personalized,
-            ) { dismiss(); onSelect(option) }
-        }
-    }
-}
-
+/**
+ * A dropdown trigger that opens outside the transcript, so scrolling content can
+ * never cover its touch target.
+ */
 @Composable
 internal fun ChatStartDropdown(
     label: String,
@@ -56,7 +39,7 @@ internal fun ChatStartDropdown(
     content: @Composable ColumnScope.(() -> Unit) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val chevron by animateFloatAsState(if (expanded) 180f else 0f, expressiveSpatialSpec(), label = "personalizationChevron")
+    val chevron by animateFloatAsState(if (expanded) 180f else 0f, expressiveSpatialSpec(), label = "startChevron")
     val menuWidth = with(LocalDensity.current) {
         LocalWindowInfo.current.containerSize.width.toDp() - 32.dp
     }.coerceIn(48.dp, 360.dp).coerceAtMost(320.dp)

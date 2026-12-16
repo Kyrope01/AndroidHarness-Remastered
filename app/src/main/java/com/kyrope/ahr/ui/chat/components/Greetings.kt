@@ -102,6 +102,18 @@ object Greetings {
     /** The weekday's line without a name. */
     fun genericWeekday(dayOfWeek: Int): String? = forWeekday(dayOfWeek, null)
 
+    /** Every line a weekday can show, without a name, so a caller can recognise the one it gets. */
+    fun weekdayLines(dayOfWeek: Int): List<String> = when (dayOfWeek) {
+        Calendar.MONDAY -> MONDAY
+        Calendar.TUESDAY -> TUESDAY
+        Calendar.WEDNESDAY -> WEDNESDAY
+        Calendar.THURSDAY -> THURSDAY
+        Calendar.FRIDAY -> FRIDAY
+        Calendar.SATURDAY -> SATURDAY
+        Calendar.SUNDAY -> SUNDAY
+        else -> emptyList()
+    }.map { it.replace(", %s", "").replace(" %s", "").replace("%s", "").replace(" ,", ",").trim() }
+
     /**
      * Puts the name into the line.
      *

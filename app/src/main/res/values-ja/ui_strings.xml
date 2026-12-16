@@ -254,7 +254,7 @@
     <string name="ui_queue_message">"メッセージをキューに追加"</string>
     <string name="ui_describe_a_task">"タスクを説明…"</string>
     <string name="ui_message">"メッセージ…"</string>
-    <string name="ui_composer_placeholder">"何でも聞いてください。/ はコマンド、@ はコンテキスト…"</string>
+    <string name="ui_composer_placeholder">"Ask anything…"</string>
     <string name="ui_mode_build">"ビルド"</string>
     <string name="ui_mode_plan">"プラン"</string>
     <string name="ui_mode_group">"モード"</string>

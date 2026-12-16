@@ -733,9 +733,6 @@
     <string name="chat_instructions_replace">"Bu sohbet için değiştirin"</string>
     <string name="chat_instructions_replace_help">"Yalnızca bu Chat\'deki genel talimatların yerine geçer. Talimat kullanmamak için boş bırakın."</string>
     <string name="chat_instructions_global_empty">"Henüz genel Chat talimatı yok. Bunları Ayarlar → Chat Seçeneği\'ne ekleyin."</string>
-    <string name="chat_personalized">"Kişiselleştirilmiş"</string>
-    <string name="chat_unpersonalized">"Kişiselleştirilmemiş"</string>
-    <string name="chat_unpersonalized_desc">"Yalnızca bu konuşmayı kullanın."</string>
     <string name="chat_settings_save_failed">"Chat ayarları kaydedilemedi. Tekrar deneyin."</string>
     <string name="chat_settings_personalization">"Kişiselleştirme"</string>
     <string name="chat_settings_personalization_desc">"Kaydedilen hafızayı ve bu sohbetin talimatlarını kullanın."</string>

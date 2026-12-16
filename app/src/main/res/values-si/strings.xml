@@ -733,9 +733,6 @@
     <string name="chat_instructions_replace">"මෙම කතාබහ සඳහා වෙනස් කරන්න"</string>
     <string name="chat_instructions_replace_help">"මෙම කතාබහේ පමණක් පොදු උපදෙස් ප්‍රතිස්ථාපනය කරයි. උපදෙස් භාවිත නොකිරීමට හිස්ව තබන්න."</string>
     <string name="chat_instructions_global_empty">"තවම පොදු කතාබස් උපදෙස් නැත. සැකසීම් → කතාබස් විකල්ප තුළ එක් කරන්න."</string>
-    <string name="chat_personalized">"පුද්ගලීකරණය කළ"</string>
-    <string name="chat_unpersonalized">"පුද්ගලීකරණය නොකළ"</string>
-    <string name="chat_unpersonalized_desc">"මෙම සංවාදය භාවිතා කරන්න."</string>
     <string name="chat_settings_save_failed">"චැට් සැකසුම් සුරක්ෂිත කළ නොහැක. නැවත උත්සාහ කරන්න."</string>
     <string name="chat_settings_personalization">"පුද්ගලිකත්වය"</string>
     <string name="chat_settings_personalization_desc">"සුරැකි මතකය සහ මෙම කතාබහේ උපදෙස් භාවිත කරන්න."</string>

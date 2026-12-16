@@ -921,9 +921,6 @@
     <string name="chat_instructions_replace">"為此 Chat 單獨設定"</string>
     <string name="chat_instructions_replace_help">"僅在本 Chat 中替換全域性指令。留空則不使用指令。"</string>
     <string name="chat_instructions_global_empty">"還沒有全域性 Chat 指令。請在設定 → Chat 選項 中新增。"</string>
-    <string name="chat_personalized">"已個人化"</string>
-    <string name="chat_unpersonalized">"未個人化"</string>
-    <string name="chat_unpersonalized_desc">"僅用於此對話。"</string>
     <string name="chat_settings_save_failed">"無法儲存 Chat 設定。請重試。"</string>
     <string name="memory_section_chat">"Chat"</string>
     <string name="memory_section_code">"Code"</string>

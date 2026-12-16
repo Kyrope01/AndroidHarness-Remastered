@@ -733,9 +733,6 @@
     <string name="chat_instructions_replace">"Palitan para sa chat na ito"</string>
     <string name="chat_instructions_replace_help">"Pinapalitan ang mga pandaigdigang tagubilin sa Chat na ito lamang. Iwanang walang laman upang walang mga tagubilin."</string>
     <string name="chat_instructions_global_empty">"Wala pang pandaigdigang tagubilin sa Chat. Idagdag ang mga ito sa Mga Setting → Chat Option."</string>
-    <string name="chat_personalized">"Personalized"</string>
-    <string name="chat_unpersonalized">"Hindi personalized"</string>
-    <string name="chat_unpersonalized_desc">"Gamitin lamang ang pag-uusap na ito."</string>
     <string name="chat_settings_save_failed">"Hindi ma-save ang mga setting ng Chat. Subukan muli."</string>
     <string name="chat_settings_personalization">"Personalization"</string>
     <string name="chat_settings_personalization_desc">"Gamitin ang naka-save na memorya at ang mga tagubilin ng chat na ito."</string>

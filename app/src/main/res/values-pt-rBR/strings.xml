@@ -743,9 +743,6 @@
     <string name="chat_instructions_replace">"Substituir neste chat"</string>
     <string name="chat_instructions_replace_help">"Substitui as instruções globais apenas neste chat. Deixe vazio para não usar instruções."</string>
     <string name="chat_instructions_global_empty">"Ainda não há instruções globais do chat. Adicione-as em Configurações → Opções do chat."</string>
-    <string name="chat_personalized">"Personalizado"</string>
-    <string name="chat_unpersonalized">"Não personalizado"</string>
-    <string name="chat_unpersonalized_desc">"Usar apenas esta conversa."</string>
     <string name="chat_settings_save_failed">"Não foi possível salvar as configurações do chat. Tente novamente."</string>
     <string name="chat_settings_personalization">"Personalização"</string>
     <string name="chat_settings_personalization_desc">"Usar memória salva e as instruções deste chat."</string>

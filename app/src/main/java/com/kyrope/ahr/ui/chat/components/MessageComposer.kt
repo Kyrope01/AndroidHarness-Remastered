@@ -319,11 +319,38 @@ internal fun MessageComposer(
                     }
                 }
             } else {
-                // The prompt: placeholder, then the text, with an attached skill in front of it.
+                // One row: the + menu, the prompt, the voice face and the send face.
                 Row(
-                    Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp),
+                    Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
                     verticalAlignment = if (inputLineCount > 1) Alignment.Top else Alignment.CenterVertically,
                 ) {
+                    ComposerLeadingButton(
+                        onPickImage = onAttachImage,
+                        onPickFile = onAttachFile,
+                        onSchedule = onSchedule,
+                        scheduleUnavailableReason = scheduleUnavailableReason,
+                        onLiveMode = onLiveMode,
+                        autoSendEnabled = autoSendEnabled,
+                        autoSendShowInPlus = autoSendShowInPlus,
+                        onToggleAutoSend = onToggleAutoSend,
+                        contextRing = if (chatOnly) null else contextRing,
+                        permissionMode = if (chatOnly) null else permissionMode,
+                        onSetPermissionMode = onSetPermissionMode,
+                        agentMode = if (chatOnly) null else mode,
+                        onSetAgentMode = onSetMode,
+                        // Groq starts a hands-free take; inbuilt audio toggles from the menu.
+                        onVoice = if (isGroq) ({ onStartGroqRecord(true) }) else onToggleInbuiltVoice,
+                        voiceLabel = uiContext.getString(
+                            when {
+                                isInbuiltListening -> R.string.ui_stop_voice_input
+                                isGroq -> R.string.ui_record_voice_message
+                                else -> R.string.settings_page_voice_title
+                            },
+                        ),
+                        onAskAside = onAskAside.takeIf { busy && canSend },
+                        muted = muted,
+                    )
+                    Spacer(Modifier.width(4.dp))
                     if (!attachedSkill.isNullOrBlank()) {
                         Surface(
                             shape = RoundedCornerShape(12.dp),
@@ -428,38 +455,26 @@ internal fun MessageComposer(
                     )
                 }
 
-                // The bottom row: attachments, the mode, and the send action.
+                // The voice and send faces sit at the end of the prompt row.
                 Row(
-                    Modifier.fillMaxWidth().heightIn(min = ComposerRow).padding(start = 4.dp, end = 4.dp, bottom = 6.dp),
+                    Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    ComposerLeadingButton(
-                        onPickImage = onAttachImage,
-                        onPickFile = onAttachFile,
-                        onSchedule = onSchedule,
-                        scheduleUnavailableReason = scheduleUnavailableReason,
-                        onLiveMode = onLiveMode,
-                        autoSendEnabled = autoSendEnabled,
-                        autoSendShowInPlus = autoSendShowInPlus,
-                        onToggleAutoSend = onToggleAutoSend,
-                        contextRing = if (chatOnly) null else contextRing,
-                        permissionMode = if (chatOnly) null else permissionMode,
-                        onSetPermissionMode = onSetPermissionMode,
-                        agentMode = if (chatOnly) null else mode,
-                        onSetAgentMode = onSetMode,
-                        // Groq starts a hands-free take; inbuilt audio toggles its listener.
-                        onVoice = if (isGroq) ({ onStartGroqRecord(true) }) else onToggleInbuiltVoice,
-                        voiceLabel = uiContext.getString(
-                            when {
-                                isInbuiltListening -> R.string.ui_stop_voice_input
-                                isGroq -> R.string.ui_record_voice_message
-                                else -> R.string.settings_page_voice_title
-                            },
-                        ),
-                        onAskAside = onAskAside.takeIf { busy && canSend },
-                        muted = muted,
-                    )
                     Spacer(Modifier.weight(1f))
+                    if (!isGroqActive) {
+                        ComposerVoiceButton(
+                            onClick = if (isGroq) ({ onStartGroqRecord(true) }) else onToggleInbuiltVoice,
+                            label = uiContext.getString(
+                                when {
+                                    isInbuiltListening -> R.string.ui_stop_voice_input
+                                    else -> R.string.settings_page_voice_title
+                                },
+                            ),
+                            active = isInbuiltListening,
+                            muted = muted,
+                        )
+                        Spacer(Modifier.width(2.dp))
+                    }
                     when {
                         showQueueSend && onSendSteered != null -> QueueSendButton(
                             enabled = sendAllowed,
@@ -527,7 +542,7 @@ private fun ComposerActionButton(
     val scale by animateFloatAsState(if (pressed) .92f else 1f, expressiveSpatialSpec(), label = "composerActionScale")
     Box(
         Modifier.size(ComposerRow)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(androidx.compose.foundation.shape.CircleShape)
             .combinedClickable(
                 interactionSource = interactions,
                 indication = null,
@@ -846,6 +861,37 @@ private fun SteerMenuItem(
         onClick = onClick,
         modifier = Modifier.testTag(tag),
     )
+}
+
+/**
+ * The voice face: a quiet round target that starts or stops the microphone.
+ * It sits inline at the end of the prompt, where a thumb expects it.
+ */
+@Composable
+private fun ComposerVoiceButton(
+    onClick: () -> Unit,
+    label: String,
+    active: Boolean,
+    muted: Color,
+) {
+    val haptics = LocalHapticFeedback.current
+    Box(
+        Modifier.size(ComposerRow)
+            .clip(androidx.compose.foundation.shape.CircleShape)
+            .clickable {
+                haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                onClick()
+            }
+            .semantics { contentDescription = label }
+            .testTag("composer-voice-inline"),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            painterResource(R.drawable.ic_chat_mic), null,
+            Modifier.size(20.dp),
+            tint = if (active) MaterialTheme.colorScheme.primary else muted,
+        )
+    }
 }
 
 @Composable
