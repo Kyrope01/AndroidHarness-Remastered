@@ -701,26 +701,25 @@ internal fun HeaderThinkingControl(
     val horizontalOffset = if (layoutDirection == LayoutDirection.Ltr) menuLeft - anchorBounds.left
         else anchorBounds.right - menuLeft - menuWidth
     Box(Modifier.onGloballyPositioned { anchorBounds = it.boundsInWindow() }) {
-        // The visible badge stays small; clickable expands its touch target as needed.
+        // A round target with the brain mark, like the other header icons. The level's
+        // name lives in the menu, so the header stays a row of quiet symbols.
+        val glass = LocalHarnessGlass.current.mode != HarnessGlassMode.OFF
+        val shape = CircleShape
         Box(
-            Modifier.widthIn(max = 148.dp).heightIn(min = 36.dp).clip(RoundedCornerShape(if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) 100.dp else 8.dp)).clickable { onMenuChange(true) },
+            Modifier
+                .size(36.dp)
+                .then(if (glass) Modifier.harnessGlassChrome(Color.Transparent, shape) else Modifier)
+                .clip(shape)
+                .then(if (glass) Modifier else Modifier.border(1.dp, scheme.outlineVariant.copy(alpha = .55f), shape))
+                .clickable { onMenuChange(true) },
             contentAlignment = Alignment.Center,
         ) {
-            Surface(
-                chrome = true,
-                shape = RoundedCornerShape(if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) 100.dp else 8.dp),
-                color = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) Color.Transparent else if (thinkingOn) scheme.primaryContainer else scheme.surfaceContainerHigh,
-                contentColor = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) scheme.onSurface else if (thinkingOn) scheme.primary else scheme.onSurfaceVariant,
-            ) {
-                Row(Modifier.heightIn(min = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) 40.dp else 28.dp).padding(horizontal = 8.dp, vertical = 3.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Icon(painterResource(R.drawable.ic_brain), contentDescription = uiContext.getString(R.string.ui_thinking_level), modifier = Modifier.size(if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) 18.dp else 14.dp),
-                        tint = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) scheme.onSurface else if (thinkingOn) scheme.primary else scheme.onSurfaceVariant)
-                    Spacer(Modifier.width(4.dp))
-                    Text(resolved?.label ?: localizedOption(thinkingLevel.label), maxLines = 1, overflow = TextOverflow.Ellipsis, style = if (LocalHarnessGlass.current.mode != HarnessGlassMode.OFF) MaterialTheme.typography.labelLarge else MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Medium)
-                }
-            }
+            Icon(
+                painterResource(R.drawable.ic_brain),
+                contentDescription = uiContext.getString(R.string.ui_thinking_level),
+                modifier = Modifier.size(18.dp),
+                tint = if (thinkingOn) scheme.primary else scheme.onSurfaceVariant,
+            )
         }
         DropdownMenu(
             expanded = thinkingMenu,
