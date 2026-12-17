@@ -108,6 +108,10 @@ class AppContainer(val appContext: Context) {
         // The file-based archive is gone; drop its leftover so no old log lingers.
         runCatching { java.io.File(appContext.filesDir, "provider-debug-traces.enc").delete() }
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO).launch {
+            // An install that was on the old AMOLED default moves to the dark one.
+            runCatching { settings.applyDarkThemeDefault() }
+        }
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO).launch {
             settings.settings.collect { value ->
                 debugCapture.enabled = value.debugConsoleEnabled
                 debugCapture.captureBodies = value.debugConsoleBodies

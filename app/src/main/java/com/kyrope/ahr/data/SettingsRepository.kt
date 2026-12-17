@@ -356,6 +356,8 @@ class SettingsRepository(private val context: Context) {
         val SUBAGENT_PROVIDER = stringPreferencesKey("subagent_provider_id")
         val SUBAGENT_MODEL = stringPreferencesKey("subagent_model")
         val THEME_MODE = stringPreferencesKey("theme_mode")
+        /** Marks the install as already having seen the dark default. */
+        val THEME_DEFAULT_DARK = stringPreferencesKey("theme_default_dark")
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
         val DEBUG_CONSOLE_ENABLED = booleanPreferencesKey("debug_console_enabled")
         val DEBUG_CONSOLE_BODIES = booleanPreferencesKey("debug_console_bodies")
@@ -900,6 +902,20 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setThemeMode(mode: ThemeMode) {
         context.settingsStore.edit { it[Keys.THEME_MODE] = mode.name }
+    }
+
+    /**
+     * Dark is the default theme now. An install that was still on the old AMOLED
+     * default moves to dark once, so the update looks the way the app ships. A
+     * theme picked after this point is left alone.
+     */
+    suspend fun applyDarkThemeDefault() {
+        context.settingsStore.edit { prefs ->
+            if (prefs[Keys.THEME_DEFAULT_DARK] != "1") {
+                if (prefs[Keys.THEME_MODE] == ThemeMode.AMOLED.name) prefs[Keys.THEME_MODE] = ThemeMode.DARK.name
+                prefs[Keys.THEME_DEFAULT_DARK] = "1"
+            }
+        }
     }
 
     suspend fun setDynamicColor(enabled: Boolean) {
