@@ -100,6 +100,15 @@ internal object ChatActivityPresentation {
     }
 
     /**
+     * How long the reasoning in one block took.
+     *
+     * Every stretch of thinking in the block counts, so a disclosure that holds
+     * several of them reports all of their time and not only the first one's.
+     */
+    fun blockThinkingMs(entries: List<Entry>): Long =
+        entries.filterIsInstance<Entry.Thought>().sumOf { it.milliseconds.coerceAtLeast(0) }
+
+    /**
      * Every block of one assistant turn, in order.
      *
      * Each model round contributes its work and then the prose it wrote. With no

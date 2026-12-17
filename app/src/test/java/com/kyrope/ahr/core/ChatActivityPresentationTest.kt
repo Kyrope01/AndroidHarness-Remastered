@@ -346,6 +346,50 @@ class ChatActivityPresentationTest {
         assertEquals(2, entries.filterIsInstance<ChatActivityPresentation.Entry.ToolLike>().size)
     }
 
+    @Test fun aMergedBlockReportsTheTimeOfEveryStretchItHolds() {
+        // Three rounds of thinking with no words between them become one disclosure,
+        // and that disclosure reports all three times, not only the first one's.
+        val messages = listOf(
+            ChatMessage(Role.ASSISTANT, toolCalls = listOf(call("t1", "web_search")), id = "a",
+                generation = GenerationMetadata(activitySegments = listOf(
+                    ActivitySegment(ActivitySegmentKind.REASONING, "First thought", 5_000)))),
+            result("t1", "ok"),
+            ChatMessage(Role.ASSISTANT, toolCalls = listOf(call("t2", "web_fetch")), id = "b",
+                generation = GenerationMetadata(activitySegments = listOf(
+                    ActivitySegment(ActivitySegmentKind.REASONING, "Second thought", 7_000)))),
+            result("t2", "page"),
+            ChatMessage(Role.ASSISTANT, "The answer", id = "c",
+                generation = GenerationMetadata(activitySegments = listOf(
+                    ActivitySegment(ActivitySegmentKind.REASONING, "Third thought", 3_000)))),
+        )
+        val blocks = ChatActivityPresentation.turnBlocks(messages)
+        assertEquals(1, blocks.size)
+        val activity = blocks.single() as ChatActivityPresentation.Block.Activity
+        assertEquals(15_000L, ChatActivityPresentation.blockThinkingMs(activity.entries))
+    }
+
+    @Test fun eachBlockReportsOnlyItsOwnShareOfTheThinking() {
+        // Words split the work into two blocks, and each one is timed on its own.
+        val messages = listOf(
+            ChatMessage(Role.ASSISTANT, toolCalls = listOf(call("t1", "web_search")), id = "a",
+                generation = GenerationMetadata(activitySegments = listOf(
+                    ActivitySegment(ActivitySegmentKind.REASONING, "First thought", 5_000),
+                    ActivitySegment(ActivitySegmentKind.TEXT, "Let me check.")))),
+            result("t1", "ok"),
+            ChatMessage(Role.ASSISTANT, toolCalls = listOf(call("t2", "web_fetch")), id = "b",
+                generation = GenerationMetadata(activitySegments = listOf(
+                    ActivitySegment(ActivitySegmentKind.REASONING, "Second thought", 7_000),
+                    ActivitySegment(ActivitySegmentKind.TEXT, "Found it.")))),
+            result("t2", "page"),
+        )
+        val blocks = ChatActivityPresentation.turnBlocks(messages)
+        val times = blocks.filterIsInstance<ChatActivityPresentation.Block.Activity>()
+            .map { ChatActivityPresentation.blockThinkingMs(it.entries) }
+        // The first block holds the first thought, the second the renewed one, and
+        // the last one only the call that followed the words.
+        assertEquals(listOf(5_000L, 7_000L, 0L), times)
+    }
+
     @Test fun proseBetweenRoundsSplitsTheWorkIntoSeparateBlocks() {
         val messages = listOf(
             ChatMessage(Role.ASSISTANT, "Let me check.", toolCalls = listOf(call("t1", "web_search")), id = "a",

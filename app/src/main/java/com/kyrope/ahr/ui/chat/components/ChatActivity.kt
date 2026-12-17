@@ -99,7 +99,17 @@ internal fun ChatActivity(
     val completedPhase = showToolPhase && active == null && lastCall?.result != null
     // A web search or page read is its own row in the body, so the header keeps saying Thinking.
     val phase = (active ?: lastCall?.call?.takeIf { completedPhase })?.name?.takeUnless { it in WebTools }
-    val thinkingMs = thinkingElapsedMs(messages, thinkingTiming, com.kyrope.ahr.agent.ThinkingTiming.now())
+    // The time this block's own work took. A disclosure that holds several stretches
+    // of thinking reports all of them; a block whose spans were never measured falls
+    // back to the turn's recorded thinking time, and a block without any thinking
+    // reports no time at all.
+    val thoughts = drawn.filterIsInstance<ChatActivityPresentation.Entry.Thought>()
+    val measuredThinkingMs = ChatActivityPresentation.blockThinkingMs(drawn)
+    val thinkingMs = when {
+        measuredThinkingMs > 0 -> measuredThinkingMs
+        thoughts.isNotEmpty() -> thinkingElapsedMs(messages, thinkingTiming, com.kyrope.ahr.agent.ThinkingTiming.now())
+        else -> 0L
+    }
     // A finished block summarises its work the way a colleague would: what was
     // done first, and how much else followed.
     val worked = drawn.filterIsInstance<ChatActivityPresentation.Entry.ToolLike>()
