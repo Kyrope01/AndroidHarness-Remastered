@@ -153,7 +153,7 @@ private fun StartControls(
 ) {
     Row(
         modifier,
-        horizontalArrangement = Arrangement.spacedBy(28.dp, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // The workspace the chat works in, when the screen offers one. The label

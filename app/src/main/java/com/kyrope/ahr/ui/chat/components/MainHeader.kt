@@ -185,7 +185,7 @@ internal fun MainHeader(
                         .heightIn(min = 48.dp)
                         .padding(horizontal = if (glass) 0.dp else 10.dp),
                 ) {
-                    ExpressiveIconButton(glassChrome = true, onClick = onOpenDrawer) {
+                    HeaderCircleButton(onClick = onOpenDrawer) {
                         Icon(painterResource(R.drawable.ic_chat_menu), contentDescription = uiContext.getString(R.string.ui_open_navigation), modifier = Modifier.size(18.dp))
                     }
                     Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
@@ -512,12 +512,12 @@ private fun HeaderModelPicker(label: String, onPickModel: () -> Unit, modifier: 
     // The model name is a pill: a rounded chip with a hairline edge, not a square chip.
     val shape = RoundedCornerShape(percent = 50)
     Row(
-        modifier.then(if (compact) Modifier.widthIn(max = 168.dp).semantics { contentDescription = label } else Modifier)
+        modifier.then(if (compact) Modifier.widthIn(max = 172.dp).semantics { contentDescription = label } else Modifier)
             .then(if (glass) Modifier.harnessGlassChrome(Color.Transparent, shape) else Modifier)
             .clip(shape)
-            .then(if (glass) Modifier else Modifier.border(1.dp, scheme.outlineVariant, shape))
+            .then(if (glass) Modifier else Modifier.border(1.dp, scheme.outlineVariant.copy(alpha = .55f), shape))
             .clickable(onClick = onPickModel)
-            .heightIn(min = 40.dp).padding(horizontal = 12.dp, vertical = 4.dp),
+            .heightIn(min = 36.dp).padding(horizontal = 12.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f, fill = false)) {
@@ -591,10 +591,10 @@ private fun SearchDepthControl(
             color = if (glass) Color.Transparent else scheme.surface,
             contentColor = if (glass) scheme.onSurface else scheme.onSurfaceVariant,
             modifier = Modifier
-                .size(40.dp)
+                .size(36.dp)
                 .then(if (glass) Modifier.harnessGlassChrome(Color.Transparent, shape) else Modifier)
                 .clip(shape)
-                .then(if (glass) Modifier else Modifier.border(1.dp, scheme.outlineVariant, shape))
+                .then(if (glass) Modifier else Modifier.border(1.dp, scheme.outlineVariant.copy(alpha = .55f), shape))
                 .clickable { menu = true }
                 .semantics { contentDescription = uiContext.getString(R.string.ui_search_depth_current, label) },
         ) {
@@ -661,10 +661,10 @@ private fun HeaderCircleButton(
     val shape = CircleShape
     Box(
         Modifier
-            .size(40.dp)
+            .size(36.dp)
             .then(if (glass) Modifier.harnessGlassChrome(Color.Transparent, shape) else Modifier)
             .clip(shape)
-            .then(if (glass) Modifier else Modifier.border(1.dp, scheme.outlineVariant, shape))
+            .then(if (glass) Modifier else Modifier.border(1.dp, scheme.outlineVariant.copy(alpha = .55f), shape))
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { content() }

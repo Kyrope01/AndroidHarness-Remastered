@@ -321,6 +321,54 @@ class ChatActivityPresentationTest {
         assertEquals(listOf("Renewed thought"), renewed.map { it.text })
     }
 
+    @Test fun aTurnWithNoProseIsOneBlockOfWork() {
+        // The model thinks and calls tools round after round without saying
+        // anything: the reader gets one "Worked for …" disclosure, not a stack.
+        val messages = listOf(
+            ChatMessage(Role.ASSISTANT, toolCalls = listOf(call("t1", "web_search")), id = "a",
+                generation = GenerationMetadata(activitySegments = listOf(
+                    ActivitySegment(ActivitySegmentKind.REASONING, "First thought")))),
+            result("t1", "ok"),
+            ChatMessage(Role.ASSISTANT, toolCalls = listOf(call("t2", "web_fetch")), id = "b",
+                generation = GenerationMetadata(activitySegments = listOf(
+                    ActivitySegment(ActivitySegmentKind.REASONING, "Second thought")))),
+            result("t2", "page"),
+            ChatMessage(Role.ASSISTANT, "The answer", id = "c",
+                generation = GenerationMetadata(activitySegments = listOf(
+                    ActivitySegment(ActivitySegmentKind.REASONING, "Third thought"),
+                    ActivitySegment(ActivitySegmentKind.TEXT, "The answer")))),
+        )
+        val blocks = ChatActivityPresentation.turnBlocks(messages)
+        assertEquals(1, blocks.size)
+        assertTrue(blocks.single() is ChatActivityPresentation.Block.Activity)
+        val entries = (blocks.single() as ChatActivityPresentation.Block.Activity).entries
+        assertEquals(3, entries.filterIsInstance<ChatActivityPresentation.Entry.Thought>().size)
+        assertEquals(2, entries.filterIsInstance<ChatActivityPresentation.Entry.ToolLike>().size)
+    }
+
+    @Test fun proseBetweenRoundsSplitsTheWorkIntoSeparateBlocks() {
+        val messages = listOf(
+            ChatMessage(Role.ASSISTANT, "Let me check.", toolCalls = listOf(call("t1", "web_search")), id = "a",
+                generation = GenerationMetadata(activitySegments = listOf(
+                    ActivitySegment(ActivitySegmentKind.REASONING, "First thought"),
+                    ActivitySegment(ActivitySegmentKind.TEXT, "Let me check.")))),
+            result("t1", "ok"),
+            ChatMessage(Role.ASSISTANT, "Found it.", toolCalls = listOf(call("t2", "web_fetch")), id = "b",
+                generation = GenerationMetadata(activitySegments = listOf(
+                    ActivitySegment(ActivitySegmentKind.REASONING, "Second thought"),
+                    ActivitySegment(ActivitySegmentKind.TEXT, "Found it.")))),
+            result("t2", "page"),
+        )
+        val blocks = ChatActivityPresentation.turnBlocks(messages)
+        // Work, prose, work, prose, and the work that followed the last words.
+        assertEquals(5, blocks.size)
+        assertTrue(blocks[0] is ChatActivityPresentation.Block.Activity)
+        assertTrue(blocks[1] is ChatActivityPresentation.Block.Prose)
+        assertTrue(blocks[2] is ChatActivityPresentation.Block.Activity)
+        assertTrue(blocks[3] is ChatActivityPresentation.Block.Prose)
+        assertTrue(blocks[4] is ChatActivityPresentation.Block.Activity)
+    }
+
     @Test fun withinOneRoundTheWordsComeBeforeTheWork() {
         val search = call("search", "web_search")
         val messages = listOf(

@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextOverflow
@@ -115,13 +116,16 @@ internal fun ChatActivity(
         }
         live && writing -> stringResource(R.string.chat_writing_reply)
         live -> stringResource(R.string.chat_thinking)
+        // A finished stretch of work reads as the time it took, not as a tool list.
+        thinkingMs >= 1_000 -> stringResource(R.string.chat_worked_for,
+            com.kyrope.ahr.ui.common.formatDuration(thinkingMs))
         callCount > 1 -> stringResource(R.string.chat_activity_more_tools,
             activityLabel(worked.first().call.name, false), callCount - 1)
         worked.size == 1 -> activityLabel(worked.first().call.name, false)
-        thinkingMs >= 1_000 -> stringResource(R.string.chat_thought_duration,
-            com.kyrope.ahr.ui.common.formatDuration(thinkingMs))
         else -> stringResource(R.string.chat_thought)
     }
+    // The finished block carries the app's mark instead of the thinking orb.
+    val finished = !live
     // Each step change of a live turn is felt once; a row that merely scrolls back into view stays silent.
     val step = when {
         !live -> null
@@ -155,7 +159,7 @@ internal fun ChatActivity(
     }, label = "Chat turn intro") { showActivity ->
     if (!showActivity) ChatTurnIntro(started = modelStarted || !live, onFinished = { introDone = true }) else
     ChatActivityRow(title, if (live && showToolPhase) (active ?: lastCall?.call?.takeIf { completedPhase })?.name else null, live, drawn.isNotEmpty(), followLatest = live, autoExpand = autoExpand,
-        writing = live && writing && active == null, thinking = true,
+        writing = live && writing && active == null, thinking = true, finished = finished,
         trailing = if (showThinkingMetrics) ({ ThinkingMetricsLabel(messages, streamingThinking, thinkingTiming,
             reasoningTokens, live, turnStartedAt, streamId) }) else null) {
         rows.forEachIndexed { index, row ->
@@ -344,6 +348,8 @@ private fun ChatActivityRow(
     writing: Boolean = false,
     /** The turn's thinking: an orb in the header, and a rail down the body instead of a card. */
     thinking: Boolean = false,
+    /** The work is finished: the header carries the app's mark instead of the thinking orb. */
+    finished: Boolean = false,
     /** Content shown beside the thinking label, such as the reasoning token count. */
     trailing: (@Composable () -> Unit)? = null,
     compactPreview: Boolean = false,
@@ -358,7 +364,8 @@ private fun ChatActivityRow(
     var expanded by rememberSaveable { mutableStateOf(false) }
     var autoOpened by remember { mutableStateOf(false) }
     // A live turn opens its working log so streamed commentary never disappears
-    // into a collapsed row, then folds away when the turn finishes.
+    // into a collapsed row. When the work is done it folds away into a single
+    // "Worked for …" line, so a long stretch of thinking reads as one step.
     LaunchedEffect(live, expandable, autoExpand) {
         if (autoExpand && live && expandable && !autoOpened) {
             expanded = true
@@ -461,7 +468,14 @@ private fun ChatActivityRow(
     Column(Modifier.fillMaxWidth().bringIntoViewRequester(reveal).onSizeChanged { cardHeight = it.height }) {
         val header: @Composable () -> Unit = {
             if (thinking) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                ThinkingOrb(
+                if (finished) {
+                    // A finished stretch of work wears the app's mark, not the thinking orb.
+                    Icon(
+                        painterResource(R.drawable.ic_psychology_logo), null,
+                        Modifier.size(18.dp),
+                        tint = scheme.onSurfaceVariant,
+                    )
+                } else ThinkingOrb(
                     LocalThinkingOrb.current.state,
                     Modifier,
                     size = OrbSize.S20,

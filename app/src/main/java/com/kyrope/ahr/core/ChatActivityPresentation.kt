@@ -99,6 +99,25 @@ internal object ChatActivityPresentation {
         data class Activity(override val key: String, val entries: List<Entry>) : Block
     }
 
+    /**
+     * Every block of one assistant turn, in order.
+     *
+     * Each model round contributes its work and then the prose it wrote. With no
+     * round boundaries, a stretch of rounds in which the model says nothing but
+     * thinks and calls tools stays one block of work, which the transcript can
+     * collapse into a single disclosure.
+     */
+    fun turnBlocks(messages: List<ChatMessage>): List<Block> {
+        val entries = mutableListOf<Entry>()
+        val rounds = roundEntries(messages)
+        for ((index, message) in messages.withIndex()) {
+            if (message.role != Role.ASSISTANT || message.toolCallId != null) continue
+            val list = rounds[message.id ?: "message-$index"].orEmpty()
+            if (list.isNotEmpty()) entries += list
+        }
+        return blocks(entries)
+    }
+
     /** Splits a timeline into prose and activity blocks, in the order the model produced them. */
     fun blocks(entries: List<Entry>): List<Block> = buildList {
         var activity = mutableListOf<Entry>()

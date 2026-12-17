@@ -270,12 +270,14 @@ internal fun MessageComposer(
     val muted = scheme.onSurfaceVariant.copy(alpha = if (dark) 0.78f else 0.9f)
     val idleFill = scheme.onSurfaceVariant.copy(alpha = 0.5f).compositeOver(panel)
     val glass = LocalHarnessGlass.current.mode != HarnessGlassMode.OFF
-    val boxShape = RoundedCornerShape(ComposerCorner)
+    // The composer's bar is a full pill, like the reference, not a rounded square.
+    val boxShape = RoundedCornerShape(percent = 50)
 
     Column(
         modifier.fillMaxWidth()
             .padding(
-                horizontal = if (desktopInput) 12.dp else if (desktop) 20.dp else 16.dp,
+                // The bar runs close to the screen edges, like the reference.
+                horizontal = if (desktopInput) 12.dp else if (desktop) 20.dp else 8.dp,
                 vertical = if (desktopInput) 6.dp else if (desktop) 12.dp
                 else 8.dp * com.kyrope.ahr.ui.theme.LocalChatLayout.current.density.scale,
             )
@@ -456,63 +458,57 @@ internal fun MessageComposer(
                 }
 
                 // The voice and send faces sit at the end of the prompt row.
-                Row(
-                    Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Spacer(Modifier.weight(1f))
-                    if (!isGroqActive) {
-                        ComposerVoiceButton(
-                            onClick = if (isGroq) ({ onStartGroqRecord(true) }) else onToggleInbuiltVoice,
-                            label = uiContext.getString(
-                                when {
-                                    isInbuiltListening -> R.string.ui_stop_voice_input
-                                    else -> R.string.settings_page_voice_title
-                                },
-                            ),
-                            active = isInbuiltListening,
-                            muted = muted,
-                        )
-                        Spacer(Modifier.width(2.dp))
+                if (!isGroqActive) {
+                    ComposerVoiceButton(
+                        onClick = if (isGroq) ({ onStartGroqRecord(true) }) else onToggleInbuiltVoice,
+                        label = uiContext.getString(
+                            when {
+                                isInbuiltListening -> R.string.ui_stop_voice_input
+                                else -> R.string.settings_page_voice_title
+                            },
+                        ),
+                        active = isInbuiltListening,
+                        muted = muted,
+                    )
+                    Spacer(Modifier.width(2.dp))
+                }
+                when {
+                    showQueueSend && onSendSteered != null -> QueueSendButton(
+                        enabled = sendAllowed,
+                        onSend = onSend,
+                        onSendSteered = onSendSteered,
+                    )
+
+                    showQueueSend || canSend -> ComposerActionButton(
+                        fill = if (sendAllowed) scheme.onSurface else idleFill,
+                        contentColor = scheme.surface,
+                        enabled = sendAllowed,
+                        onClick = { if (sendAllowed) { haptics.performHapticFeedback(HapticFeedbackType.Confirm); onSend() } },
+                        label = uiContext.getString(if (showQueueSend) R.string.ui_queue_message else R.string.ui_send_message),
+                        tag = if (showQueueSend) "composer-queue-send" else "composer-send",
+                    ) {
+                        Icon(painterResource(R.drawable.ic_chat_arrow_up), null, Modifier.size(20.dp), tint = scheme.surface)
                     }
-                    when {
-                        showQueueSend && onSendSteered != null -> QueueSendButton(
-                            enabled = sendAllowed,
-                            onSend = onSend,
-                            onSendSteered = onSendSteered,
-                        )
 
-                        showQueueSend || canSend -> ComposerActionButton(
-                            fill = if (sendAllowed) scheme.onSurface else idleFill,
-                            contentColor = scheme.surface,
-                            enabled = sendAllowed,
-                            onClick = { if (sendAllowed) { haptics.performHapticFeedback(HapticFeedbackType.Confirm); onSend() } },
-                            label = uiContext.getString(if (showQueueSend) R.string.ui_queue_message else R.string.ui_send_message),
-                            tag = if (showQueueSend) "composer-queue-send" else "composer-send",
-                        ) {
-                            Icon(painterResource(R.drawable.ic_chat_arrow_up), null, Modifier.size(20.dp), tint = scheme.surface)
-                        }
+                    showStopOnly -> ComposerActionButton(
+                        fill = scheme.error,
+                        contentColor = scheme.onError,
+                        onClick = { haptics.performHapticFeedback(HapticFeedbackType.Confirm); onStop() },
+                        label = uiContext.getString(R.string.settings_action_stop),
+                        tag = "composer-stop",
+                    ) {
+                        StopGlyph(color = scheme.onError, size = 18.dp)
+                    }
 
-                        showStopOnly -> ComposerActionButton(
-                            fill = scheme.error,
-                            contentColor = scheme.onError,
-                            onClick = { haptics.performHapticFeedback(HapticFeedbackType.Confirm); onStop() },
-                            label = uiContext.getString(R.string.settings_action_stop),
-                            tag = "composer-stop",
-                        ) {
-                            StopGlyph(color = scheme.onError, size = 18.dp)
-                        }
-
-                        else -> ComposerActionButton(
-                            fill = idleFill,
-                            contentColor = scheme.surface,
-                            enabled = false,
-                            onClick = {},
-                            label = uiContext.getString(R.string.ui_send_message),
-                            tag = "composer-send",
-                        ) {
-                            Icon(painterResource(R.drawable.ic_chat_arrow_up), null, Modifier.size(20.dp), tint = scheme.surface)
-                        }
+                    else -> ComposerActionButton(
+                        fill = idleFill,
+                        contentColor = scheme.surface,
+                        enabled = false,
+                        onClick = {},
+                        label = uiContext.getString(R.string.ui_send_message),
+                        tag = "composer-send",
+                    ) {
+                        Icon(painterResource(R.drawable.ic_chat_arrow_up), null, Modifier.size(20.dp), tint = scheme.surface)
                     }
                 }
             }

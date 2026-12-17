@@ -2079,20 +2079,22 @@ private fun ChatScreenContent(
                                 val conversationTurn = message.turnId?.let { chatTurns[it] }.orEmpty().ifEmpty { listOf(message) }
                                 val activityKey = message.turnId ?: messageKey
                                 // The turn reads like a conversation: the model's own words,
-                                // then the work behind them, then its words again.
+                                // then the work behind them, then its words again. The whole
+                                // turn is drawn once, so work in consecutive rounds becomes
+                                // one block rather than a stack of separate rows.
                                 val roundKey = message.id ?: messageKey
-                                if (renderedChatActivities.add("$activityKey-$roundKey")) {
-                                    val roundEntries = com.kyrope.ahr.core.ChatActivityPresentation
-                                        .roundEntries(conversationTurn, state.runningCalls)[roundKey].orEmpty()
-                                    com.kyrope.ahr.core.ChatActivityPresentation.roundBlocks(roundEntries).forEachIndexed { index, block ->
+                                if (renderedChatActivities.add(activityKey)) {
+                                    val turnBlocks = com.kyrope.ahr.core.ChatActivityPresentation
+                                        .turnBlocks(conversationTurn)
+                                    turnBlocks.forEachIndexed { index, block ->
                                         when (block) {
                                             is com.kyrope.ahr.core.ChatActivityPresentation.Block.Prose ->
-                                                chatProseItem("$roundKey-$index", block.text)
+                                                chatProseItem("$activityKey-$index", block.text)
                                             is com.kyrope.ahr.core.ChatActivityPresentation.Block.Activity ->
                                                 // A saved round is history; the work still in flight
                                                 // belongs to the live block below.
                                                 chatActivityItem(activityKey, conversationTurn, false, chatStreamCommitted,
-                                                    entries = block.entries, blockKey = "$roundKey-$index")
+                                                    entries = block.entries, blockKey = "$activityKey-$index")
                                         }
                                     }
                                 }
