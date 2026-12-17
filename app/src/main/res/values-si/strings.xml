@@ -882,10 +882,8 @@
     <string name="chat_quote_reply">"ප් රතිචාරය"</string>
     <string name="chat_quoted_text">"කියැවෙන්නේ Text"</string>
     <string name="chat_attachment_resolve">"කියවීම අවසන් කිරීමට ඇදවුම් සඳහා බලා සිටින්න, හෝ ඇදවුම් කළ නොහැකි ගොනු ඉවත් කරන්න."</string>
-    <string name="chat_attachment_model_unsupported">"මෙම ආදර්ශය රූප පිළිගන්නේ නැත. Image-capable ආදර්ශයක් තෝරා ගන්න හෝ රූපය ඉවත් කරන්න."</string>
     <string name="chat_attachment_too_large">"මෙම File එක වඩාත් 64 MB සීමාව සීමාව"</string>
     <string name="chat_attachment_text_too_large">"මෙම පෙළ ගොනුව චැට් කියවීමට ඉතා විශාලයි. කුඩා ගොනුවක් එකතු කරන්න හෝ කේතය භාවිතා කරන්න."</string>
-    <string name="chat_attachment_pdf_unreadable">"මේ PDF කිසිදු කියවිය හැකි පණිවිඩයක් නැත. පිටුව රූප එකතු කරන්න හෝ කේතය භාවිතා කරන්න."</string>
     <string name="chat_attachment_reading">"කියවීම..."</string>
     <string name="chat_attachment_too_large_title">"ඉතා විශාල"</string>
     <string name="chat_attachment_unsupported">"චැට් වල Support නොලැබේ"</string>

@@ -882,10 +882,8 @@
     <string name="chat_quote_reply">"Quote"</string>
     <string name="chat_quoted_text">"Sinipi na teksto"</string>
     <string name="chat_attachment_resolve">"Hintaying matapos ang pagbabasa ng mga attachment, o alisin ang mga file na hindi ma-attach."</string>
-    <string name="chat_attachment_model_unsupported">"Ang modelong ito ay hindi tumatanggap ng mga larawan. Pumili ng modelong may kakayahang larawan o alisin ang larawan."</string>
     <string name="chat_attachment_too_large">"Ang file na ito ay lumampas sa 64 MB na limitasyon sa attachment."</string>
     <string name="chat_attachment_text_too_large">"Ang text file na ito ay masyadong malaki upang mabasa sa Chat. Mag-attach ng mas maliit na file o gumamit ng Code."</string>
-    <string name="chat_attachment_pdf_unreadable">"Ang PDF na ito ay walang nababasang teksto. Maglakip ng mga larawan ng pahina o gumamit ng Code."</string>
     <string name="chat_attachment_reading">"Binabasa…"</string>
     <string name="chat_attachment_too_large_title">"Masyadong malaki"</string>
     <string name="chat_attachment_unsupported">"Hindi suportado sa Chat"</string>

@@ -883,10 +883,8 @@
     <string name="chat_quote_reply">"Citation"</string>
     <string name="chat_quoted_text">"Texte cité"</string>
     <string name="chat_attachment_resolve">"Attendez la fin de la lecture des pièces jointes ou supprimez les fichiers qui n\'ont pas pu être joints."</string>
-    <string name="chat_attachment_model_unsupported">"Ce modèle n\'accepte pas les images. Choisissez un modèle compatible avec l\'image ou supprimez l\'image."</string>
     <string name="chat_attachment_too_large">"Ce fichier dépasse la limite de 64 Mo de pièces jointes."</string>
     <string name="chat_attachment_text_too_large">"Ce fichier texte est trop volumineux pour être lu dans Chat. Joignez un fichier plus petit ou utilisez Code."</string>
-    <string name="chat_attachment_pdf_unreadable">"Ce PDF n\'a pas de texte lisible. Joignez des images de page ou utilisez Code."</string>
     <string name="chat_attachment_reading">"Lecture…"</string>
     <string name="chat_attachment_too_large_title">"Trop grand"</string>
     <string name="chat_attachment_unsupported">"Non pris en charge dans Chat"</string>

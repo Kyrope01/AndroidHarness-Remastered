@@ -881,10 +881,8 @@
     <string name="chat_quote_reply">"อ้าง"</string>
     <string name="chat_quoted_text">"ข้อความที่ยกมา"</string>
     <string name="chat_attachment_resolve">"รอให้ไฟล์แนบอ่านจบ หรือลบไฟล์ที่ไม่สามารถแนบได้"</string>
-    <string name="chat_attachment_model_unsupported">"โมเดลนี้ไม่รับภาพ เลือกรุ่นที่ใช้รูปภาพได้หรือลบรูปภาพออก"</string>
     <string name="chat_attachment_too_large">"ไฟล์นี้มีขนาดเกินขีดจำกัดไฟล์แนบ 64 MB"</string>
     <string name="chat_attachment_text_too_large">"ไฟล์ข้อความนี้มีขนาดใหญ่เกินกว่าจะอ่านใน Chat แนบไฟล์ที่มีขนาดเล็กกว่าหรือใช้ Code"</string>
-    <string name="chat_attachment_pdf_unreadable">"PDF นี้ไม่มีข้อความที่อ่านได้ แนบรูปภาพหน้าหรือใช้ Code"</string>
     <string name="chat_attachment_reading">"กำลังอ่าน..."</string>
     <string name="chat_attachment_too_large_title">"ใหญ่เกินไป"</string>
     <string name="chat_attachment_unsupported">"ไม่รองรับใน Chat"</string>

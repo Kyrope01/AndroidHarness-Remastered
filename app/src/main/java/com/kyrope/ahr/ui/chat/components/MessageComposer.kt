@@ -122,10 +122,10 @@ import com.kyrope.ahr.ui.theme.HarnessRoundedShape
  * a row of 32 dp faces under it. Each face sits in a 40 dp target so the row stays easy to hit.
  */
 private val ComposerCorner = HarnessCardCorner
-private val ComposerRow = 36.dp
-private val ComposerFace = 28.dp
+private val ComposerRow = 40.dp
+private val ComposerFace = 30.dp
 /** The send circle is a little smaller than the + target, like the reference. */
-private val ComposerSendFace = 32.dp
+private val ComposerSendFace = 36.dp
 
 /**
  * The message composer: a rounded box with the prompt on top and a row of controls under it.
@@ -325,7 +325,7 @@ internal fun MessageComposer(
             } else {
                 // One row: the + menu, the prompt, the voice face and the send face.
                 Row(
-                    Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
+                    Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = 5.dp, bottom = 5.dp),
                     verticalAlignment = if (inputLineCount > 1) Alignment.Top else Alignment.CenterVertically,
                 ) {
                     ComposerLeadingButton(
@@ -558,7 +558,7 @@ private fun ComposerActionButton(
         Box(
             Modifier.size(ComposerFace)
                 .graphicsLayer { scaleX = scale; scaleY = scale }
-                .clip(RoundedCornerShape(8.dp))
+                .clip(androidx.compose.foundation.shape.CircleShape)
                 .background(fill)
                 .indication(interactions, ripple(color = contentColor)),
             contentAlignment = Alignment.Center,
@@ -852,7 +852,7 @@ private fun SteerMenuItem(
             }
         },
         leadingIcon = {
-            Box(Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(container), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(36.dp).clip(androidx.compose.foundation.shape.CircleShape).background(container), contentAlignment = Alignment.Center) {
                 Icon(icon, null, Modifier.size(20.dp), tint = content)
             }
         },

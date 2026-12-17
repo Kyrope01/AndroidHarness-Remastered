@@ -882,10 +882,8 @@
     <string name="chat_quote_reply">"Zitieren"</string>
     <string name="chat_quoted_text">"Zitierter Text"</string>
     <string name="chat_attachment_resolve">"Warte, bis Anhänge fertig gelesen sind, oder entferne Dateien, die nicht angehängt werden konnten."</string>
-    <string name="chat_attachment_model_unsupported">"Dieses Modell akzeptiert keine Bilder. Wähle ein bildfähiges Modell oder entferne das Bild."</string>
     <string name="chat_attachment_too_large">"Diese Datei überschreitet das Anhanglimit von 64 MB."</string>
     <string name="chat_attachment_text_too_large">"Diese Textdatei ist zu groß, um in Chat gelesen zu werden. Hänge eine kleinere Datei an oder nutze Code."</string>
-    <string name="chat_attachment_pdf_unreadable">"Dieses PDF enthält keinen lesbaren Text. Hänge Seitenbilder an oder nutze Code."</string>
     <string name="chat_attachment_reading">"Wird gelesen…"</string>
     <string name="chat_attachment_too_large_title">"Zu groß"</string>
     <string name="chat_attachment_unsupported">"In Chat nicht unterstützt"</string>

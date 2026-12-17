@@ -81,8 +81,6 @@ private sealed interface TrayItem {
  * It has a fixed height and scrolls sideways, so adding a tenth photo never
  * pushes the text field around the way stacked rows did.
  *
- * [imageSupport] is the model's image capability (null when unknown). It only
- * matters in Chat, where a model that cannot see images blocks the send.
  */
 @Composable
 internal fun ComposerAttachmentTray(
@@ -90,9 +88,6 @@ internal fun ComposerAttachmentTray(
     files: List<FileAttachment>,
     imports: List<AttachmentImport>,
     imageDir: File,
-    imageSupport: Boolean?,
-    /** A model that cannot see images gets the text read from them instead of being blocked. */
-    imagesAsText: Boolean = false,
     onRemoveImage: (Int) -> Unit,
     onRemoveFile: (Int) -> Unit,
     onRemoveImport: (String) -> Unit,
@@ -114,13 +109,6 @@ internal fun ComposerAttachmentTray(
     LaunchedEffect(items.size) { if (items.isNotEmpty()) listState.animateScrollToItem(items.lastIndex) }
 
     val scheme = MaterialTheme.colorScheme
-    val photoBlocked = images.isNotEmpty() && imageSupport == false && !imagesAsText
-    val hint = when {
-        photoBlocked -> stringResource(R.string.chat_attachment_model_unsupported)
-        images.isNotEmpty() && imageSupport == false -> stringResource(R.string.chat_attachment_read_as_text)
-        images.isNotEmpty() && imageSupport == null -> stringResource(R.string.chat_attachment_image_unconfirmed_hint)
-        else -> null
-    }
 
     Column(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 2.dp)) {
         LazyRow(
@@ -135,7 +123,7 @@ internal fun ComposerAttachmentTray(
                     when (item) {
                         is TrayItem.Photo -> PhotoTile(
                             file = File(imageDir, item.name),
-                            blocked = photoBlocked,
+                            blocked = false,
                             onOpen = { onOpenImage(refs, item.index) },
                             onRemove = { onRemoveImage(item.index) },
                         )
@@ -148,16 +136,6 @@ internal fun ComposerAttachmentTray(
                     }
                 }
             }
-        }
-        if (hint != null) {
-            Text(
-                hint,
-                style = MaterialTheme.typography.labelSmall,
-                color = if (photoBlocked) scheme.error else scheme.onSurfaceVariant,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(start = horizontalPadding + 4.dp, end = horizontalPadding + 4.dp, top = 4.dp),
-            )
         }
     }
 }

@@ -14,7 +14,6 @@ object FileAttachments {
     const val INLINE_CHAR_LIMIT = 32_000
 
     /** Images are decoded in memory, so they keep a cap; workspace copies stream and have none. */
-    const val IMAGE_BYTE_LIMIT = 64L * 1024 * 1024
 
     data class Block(val name: String, val mime: String, val sizeLabel: String)
 

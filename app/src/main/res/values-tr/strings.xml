@@ -882,10 +882,8 @@
     <string name="chat_quote_reply">"Alıntı"</string>
     <string name="chat_quoted_text">"Alıntılanan metin"</string>
     <string name="chat_attachment_resolve">"Eklerin okunmasının bitmesini bekleyin veya eklenemeyen dosyaları kaldırın."</string>
-    <string name="chat_attachment_model_unsupported">"Bu model görselleri kabul etmiyor. Görüntü özellikli bir model seçin veya görüntüyü kaldırın."</string>
     <string name="chat_attachment_too_large">"Bu dosya 64 MB ek sınırını aşıyor."</string>
     <string name="chat_attachment_text_too_large">"Bu metin dosyası Chat\'de okunamayacak kadar büyük. Daha küçük bir dosya ekleyin veya Code kullanın."</string>
-    <string name="chat_attachment_pdf_unreadable">"Bu PDF\'nin okunabilir metni yok. Sayfa resimlerini ekleyin veya Code kullanın."</string>
     <string name="chat_attachment_reading">"Okunuyor…"</string>
     <string name="chat_attachment_too_large_title">"Çok büyük"</string>
     <string name="chat_attachment_unsupported">"Chat\'de desteklenmiyor"</string>

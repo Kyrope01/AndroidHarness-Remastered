@@ -882,10 +882,8 @@
     <string name="chat_quote_reply">"उद्धरण"</string>
     <string name="chat_quoted_text">"उद्धृत पाठ"</string>
     <string name="chat_attachment_resolve">"अनुलग्नकों के पढ़ने के पूरा होने तक प्रतीक्षा करें, या जो फ़ाइलें संलग्न नहीं की जा सकीं उन्हें हटा दें।"</string>
-    <string name="chat_attachment_model_unsupported">"यह मॉडल छवियाँ स्वीकार नहीं करता. एक छवि-सक्षम मॉडल चुनें या छवि हटा दें।"</string>
     <string name="chat_attachment_too_large">"यह फ़ाइल 64 एमबी अनुलग्नक सीमा से अधिक है।"</string>
     <string name="chat_attachment_text_too_large">"यह टेक्स्ट फ़ाइल Chat में पढ़ने के लिए बहुत बड़ी है। एक छोटी फ़ाइल संलग्न करें या Code का उपयोग करें।"</string>
-    <string name="chat_attachment_pdf_unreadable">"इस PDF में कोई पढ़ने योग्य पाठ नहीं है। पृष्ठ छवियाँ संलग्न करें या Code का उपयोग करें।"</string>
     <string name="chat_attachment_reading">"पढ़ रहा हूँ..."</string>
     <string name="chat_attachment_too_large_title">"बहुत बड़ा"</string>
     <string name="chat_attachment_unsupported">"Chat में असमर्थित"</string>

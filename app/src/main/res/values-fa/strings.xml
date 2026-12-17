@@ -882,10 +882,8 @@
     <string name="chat_quote_reply">"نقل قول"</string>
     <string name="chat_quoted_text">"متن نقل شده"</string>
     <string name="chat_attachment_resolve">"منتظر بمانید تا خواندن پیوست‌ها به پایان برسد یا فایل‌هایی را که نمی‌توان پیوست کرد حذف."</string>
-    <string name="chat_attachment_model_unsupported">"این مدل تصاویر را نمی پذیرد. مدلی با قابلیت تصویر انتخاب کنید یا تصویر را حذف."</string>
     <string name="chat_attachment_too_large">"این فایل از محدودیت ضمیمه 64 مگابایت بیشتر است."</string>
     <string name="chat_attachment_text_too_large">"این فایل متنی برای خواندن در گفتگوی بسیار بزرگ است. فایل کوچکتری را پیوست کنید یا از کد استفاده کنید."</string>
-    <string name="chat_attachment_pdf_unreadable">"این پی دی اف متن قابل خواندن ندارد. تصاویر صفحه را پیوست کنید یا از کد استفاده کنید."</string>
     <string name="chat_attachment_reading">"خواندن…"</string>
     <string name="chat_attachment_too_large_title">"خیلی بزرگه"</string>
     <string name="chat_attachment_unsupported">"در گفتگوی پشتیبانی نمی شود"</string>

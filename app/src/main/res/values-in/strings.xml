@@ -873,10 +873,8 @@
     <string name="chat_quote_reply">"Kutip"</string>
     <string name="chat_quoted_text">"Teks kutipan"</string>
     <string name="chat_attachment_resolve">"Tunggu lampiran selesai dibaca, atau hapus berkas yang tidak dapat dilampirkan."</string>
-    <string name="chat_attachment_model_unsupported">"Model ini tidak menerima gambar. Pilih model yang mendukung gambar atau hapus gambar."</string>
     <string name="chat_attachment_too_large">"Berkas ini melebihi batas lampiran 64 MB."</string>
     <string name="chat_attachment_text_too_large">"Berkas teks ini terlalu besar untuk dibaca di Chat. Lampirkan berkas lebih kecil atau gunakan Kode."</string>
-    <string name="chat_attachment_pdf_unreadable">"PDF ini tidak memiliki teks yang dapat dibaca. Lampirkan gambar halaman atau gunakan Kode."</string>
     <string name="chat_attachment_reading">"Membaca…"</string>
     <string name="chat_attachment_too_large_title">"Terlalu besar"</string>
     <string name="chat_attachment_unsupported">"Tidak didukung di Chat"</string>

@@ -841,7 +841,7 @@ class ChatExperienceDeviceTest {
         }
     }
 
-    @Test fun attachmentFailuresStayVisibleAndBlockSendingUntilRemoved(): Unit = runBlocking {
+    @Test fun everyFileIsAcceptedAndOnlyUnreadableOnesFail(): Unit = runBlocking {
         val sid = c.sessions.createSession("Attachment fixture", conversation = ConversationConfig(ConversationKind.CHAT))
         val store = ViewModelStore()
         val root = File(c.appContext.cacheDir, "shared/readiness-${System.nanoTime()}").apply { mkdirs() }
@@ -855,7 +855,7 @@ class ChatExperienceDeviceTest {
         try {
             val ready = File(root, "ready.txt").apply { writeText("A readable attachment") }
             val binary = File(root, "unsupported.bin").apply { writeBytes(byteArrayOf(0, 1, 2, 3)) }
-            val huge = File(root, "too-large.png").apply { java.io.RandomAccessFile(this, "rw").use { it.setLength(FileAttachments.IMAGE_BYTE_LIMIT + 1) } }
+            val big = File(root, "big.txt").apply { writeText("x".repeat(2 * 1024 * 1024)) }
             ActivityScenario.launch(ChatListTestActivity::class.java).use { scenario ->
                 scenario.onActivity { activity ->
                     vm = ChatViewModel(c, sid); store.put("attachments", vm)
@@ -868,7 +868,6 @@ class ChatExperienceDeviceTest {
                                     files = state.fileAttachments,
                                     imports = state.attachmentImports,
                                     imageDir = c.images.imagesDir,
-                                    imageSupport = true,
                                     onRemoveImage = vm::removeAttachment,
                                     onRemoveFile = vm::removeFileAttachment,
                                     onRemoveImport = vm::removeAttachmentImport,
@@ -883,18 +882,19 @@ class ChatExperienceDeviceTest {
                 // The tray shows a ready file as its name and size; only failures get a status line.
                 await(ready.name)
                 await(vm.state.value.fileAttachments.single().sizeLabel)
-                vm.attachFile(uri(binary)); waitFor { vm.state.value.attachmentImports.any { it.status == AttachmentImportStatus.UNSUPPORTED } }
-                assertFalse(vm.send("Do not send an unsupported attachment"))
-                val binaryText = File(root, "binary.txt").apply { writeBytes(byteArrayOf(0, 1, 2, 3)) }
-                vm.attachFile(uri(binaryText)); waitFor { vm.state.value.attachmentImports.any { it.name == binaryText.name && it.status == AttachmentImportStatus.UNSUPPORTED } }
+                // A file the app cannot read as text still lands in the uploads folder.
+                vm.attachFile(uri(binary)); waitFor { vm.state.value.fileAttachments.any { it.name == binary.name } && vm.state.value.attachmentImports.isEmpty() }
+                // A file bigger than any former limit is accepted as well.
+                vm.attachFile(uri(big)); waitFor { vm.state.value.fileAttachments.any { it.name == big.name } && vm.state.value.attachmentImports.isEmpty() }
+                // Only a file that cannot be read at all fails, and it blocks the send.
                 val missing = File(root, "missing.txt")
                 vm.attachFile(uri(missing)); waitFor { vm.state.value.attachmentImports.any { it.name == missing.name && it.status == AttachmentImportStatus.FAILED } }
-                vm.attachFile(uri(huge)); waitFor { vm.state.value.attachmentImports.any { it.status == AttachmentImportStatus.TOO_LARGE } }
+                assertFalse(vm.send("Do not send an unreadable attachment"))
                 assertTrue(c.sessions.messages(sid).isEmpty())
                 screenshot("chat-attachment-readiness-errors")
                 vm.state.value.attachmentImports.forEach { vm.removeAttachmentImport(it.id) }
                 assertNull(vm.attachmentBlockReason())
-                assertEquals("A readable attachment", vm.state.value.fileAttachments.single().inlineText)
+                assertEquals("A readable attachment", vm.state.value.fileAttachments.first { it.name == ready.name }.inlineText)
             }
         } finally {
             instrumentation.runOnMainSync { store.clear() }

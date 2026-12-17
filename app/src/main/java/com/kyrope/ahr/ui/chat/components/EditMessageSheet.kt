@@ -53,9 +53,6 @@ import java.io.File
 internal fun EditMessageSheet(
     draft: MessageEditDraft,
     imageDir: File,
-    /** The model's image capability in Chat (null when unknown); Code always passes true. */
-    imageSupport: Boolean?,
-    imagesAsText: Boolean,
     canResend: Boolean,
     onTextChange: (String) -> Unit,
     onPickImages: (List<Uri>) -> Unit,
@@ -98,8 +95,6 @@ internal fun EditMessageSheet(
                         files = files,
                         imports = draft.imports,
                         imageDir = imageDir,
-                        imageSupport = imageSupport,
-                        imagesAsText = imagesAsText,
                         onRemoveImage = onRemoveImage,
                         onRemoveFile = onRemoveFile,
                         onRemoveImport = onRemoveImport,

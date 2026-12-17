@@ -878,10 +878,8 @@
     <string name="chat_quote_reply">"اقتباس"</string>
     <string name="chat_quoted_text">"النص المقتبس"</string>
     <string name="chat_attachment_resolve">"انتظر انتهاء قراءة المرفقات، أو أزل الملفات التي تعذّر إرفاقها."</string>
-    <string name="chat_attachment_model_unsupported">"هذا النموذج لا يقبل الصور. اختر نموذجاً يدعم الصور أو أزل الصورة."</string>
     <string name="chat_attachment_too_large">"يتجاوز هذا الملف حد المرفقات البالغ 64 MB."</string>
     <string name="chat_attachment_text_too_large">"هذا الملف النصي أكبر من أن يُقرأ في المحادثة. أرفق ملفاً أصغر أو استخدم قسم الكود."</string>
-    <string name="chat_attachment_pdf_unreadable">"لا يتضمن PDF هذا نصاً قابلاً للقراءة. أرفق صور الصفحات أو استخدم قسم الكود."</string>
     <string name="chat_attachment_reading">"جارٍ القراءة…"</string>
     <string name="chat_attachment_too_large_title">"كبير جداً"</string>
     <string name="chat_attachment_unsupported">"غير مدعوم في المحادثة"</string>

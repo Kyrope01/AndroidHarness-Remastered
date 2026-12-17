@@ -881,10 +881,8 @@
     <string name="chat_quote_reply">"견적"</string>
     <string name="chat_quoted_text">"인용문"</string>
     <string name="chat_attachment_resolve">"첨부 파일 읽기가 완료될 때까지 기다리거나 첨부할 수 없는 파일을 제거하세요."</string>
-    <string name="chat_attachment_model_unsupported">"이 모델은 이미지를 허용하지 않습니다. 이미지 지원 모델을 선택하거나 이미지를 삭제하세요."</string>
     <string name="chat_attachment_too_large">"파일이 64MB 첨부 파일 제한을 초과했습니다."</string>
     <string name="chat_attachment_text_too_large">"이 텍스트 파일은 너무 커서 Chat에서 읽을 수 없습니다. 더 작은 파일을 첨부하거나 Code를 사용하세요."</string>
-    <string name="chat_attachment_pdf_unreadable">"이 PDF에는 읽을 수 있는 텍스트가 없습니다. 페이지 이미지를 첨부하거나 Code를 사용하세요."</string>
     <string name="chat_attachment_reading">"읽는 중…"</string>
     <string name="chat_attachment_too_large_title">"너무 큼"</string>
     <string name="chat_attachment_unsupported">"Chat에서는 지원되지 않습니다."</string>

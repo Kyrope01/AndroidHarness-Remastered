@@ -904,10 +904,8 @@
     <string name="chat_quote_reply">引用</string>
     <string name="chat_quoted_text">引用文本</string>
     <string name="chat_attachment_resolve">请等待附件读取完成，或移除无法附加的文件。</string>
-    <string name="chat_attachment_model_unsupported">此模型不接受图片。请选择支持图片的模型或移除图片。</string>
     <string name="chat_attachment_too_large">此文件超过 64 MB 的附件上限。</string>
     <string name="chat_attachment_text_too_large">此文本文件太大，无法在聊天中读取。请附加较小的文件或使用代码。</string>
-    <string name="chat_attachment_pdf_unreadable">此 PDF 没有可读文本。请附加页面图片或使用代码。</string>
     <string name="chat_attachment_reading">正在读取…</string>
     <string name="chat_attachment_too_large_title">文件过大</string>
     <string name="chat_attachment_unsupported">聊天模式不支持</string>

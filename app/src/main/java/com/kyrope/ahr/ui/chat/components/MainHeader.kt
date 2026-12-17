@@ -15,6 +15,15 @@ import com.kyrope.ahr.ui.common.localizedThinkingOption
 import androidx.compose.material.icons.filled.Add
 
 import androidx.compose.foundation.background
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.clickable
@@ -25,6 +34,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -52,6 +62,7 @@ import androidx.compose.material.icons.outlined.TravelExplore
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -93,6 +104,7 @@ import com.kyrope.ahr.ui.common.ExpressiveIconButton
 import com.kyrope.ahr.ui.common.TextButton
 import com.kyrope.ahr.ui.theme.HarnessCorner
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 
 /**
  * Phones keep the model and thinking controls together in one row.
@@ -199,7 +211,7 @@ internal fun MainHeader(
                     }
 
                     // Workspace files explorer for this chat's folder; switching lives inside it.
-                    ExpressiveIconButton(glassChrome = true, onClick = onOpenFiles) {
+                    HeaderCircleButton(onClick = onOpenFiles) {
                         Icon(
                             painterResource(R.drawable.ic_chat_folder),
                             modifier = Modifier.size(18.dp),
@@ -207,7 +219,7 @@ internal fun MainHeader(
                             tint = scheme.onSurfaceVariant,
                         )
                     }
-                    ExpressiveIconButton(glassChrome = true, onClick = onOpenGitHub, enabled = canOpenGitHub) {
+                    HeaderCircleButton(onClick = onOpenGitHub, enabled = canOpenGitHub) {
                         Icon(painterResource(R.drawable.ic_github), contentDescription = uiContext.getString(R.string.ui_open_github),
                             modifier = Modifier.size(18.dp))
                     }
@@ -215,7 +227,7 @@ internal fun MainHeader(
                     SearchDepthControl(searchDepth, customSearchCount, onSetSearchDepth, onSetCustomSearchCount, onSetResearch)
                     Spacer(Modifier.width(2.dp))
                     Box {
-                        ExpressiveIconButton(glassChrome = true, onClick = { menu = true }) {
+                        HeaderCircleButton(onClick = { menu = true }) {
                             Icon(painterResource(R.drawable.ic_chat_ellipsis_vertical), contentDescription = uiContext.getString(R.string.ui_more_options), modifier = Modifier.size(18.dp))
                         }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
@@ -386,7 +398,6 @@ internal fun MainHeader(
                 }
             }
         }
-        if (!glass) HorizontalDivider(color = scheme.outlineVariant.copy(alpha = 0.5f))
     }
 }
 
@@ -571,13 +582,30 @@ private fun SearchDepthControl(
     val selected = if (depth == com.kyrope.ahr.data.SearchDepth.CUSTOM)
         com.kyrope.ahr.data.SearchDepth.CUSTOM else com.kyrope.ahr.data.SearchDepth.AUTO
     val safeCount = com.kyrope.ahr.data.SearchDepth.clampCustomCount(customSearchCount)
-    // The setting is persisted, so it arrives a moment after the drag. The
-    // slider reads this local value while the finger is down, which keeps it
-    // under the finger instead of snapping back and animating forward.
-    var sliderValue by remember { mutableFloatStateOf(safeCount.toFloat()) }
+    // The finger owns the value while it is down. The setting is persisted, so the
+    // saved value arrives a moment later; believing it mid-drag is what made the
+    // thumb jump back and then glide forward on its own.
+    var sliderCount by remember { mutableIntStateOf(safeCount) }
     var dragging by remember { mutableStateOf(false) }
-    LaunchedEffect(safeCount) { if (!dragging) sliderValue = safeCount.toFloat() }
-    val shownCount = if (dragging) sliderValue.roundToInt() else safeCount
+    // The count the last write asked for, so a slow save cannot be mistaken for
+    // somebody else changing the setting.
+    var wanted by remember { mutableStateOf<Int?>(null) }
+    val latestSaved by rememberUpdatedState(safeCount)
+    LaunchedEffect(safeCount) {
+        if (dragging) return@LaunchedEffect
+        if (wanted == null || safeCount == wanted) {
+            wanted = null
+            sliderCount = safeCount
+            return@LaunchedEffect
+        }
+        // The save may still be in flight. Give it a moment before believing it.
+        delay(1_200)
+        if (!dragging) {
+            wanted = null
+            sliderCount = latestSaved
+        }
+    }
+    val shownCount = sliderCount
     val required = com.kyrope.ahr.data.SearchDepth.requiredCustomSearches(shownCount)
     val label = if (selected == com.kyrope.ahr.data.SearchDepth.CUSTOM)
         uiContext.getString(R.string.ui_custom) else uiContext.getString(R.string.ui_search_depth_auto_short)
@@ -618,29 +646,100 @@ private fun SearchDepthControl(
                     Text(uiContext.getString(R.string.ui_search_depth_searches_label), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                     Text("$shownCount", style = MaterialTheme.typography.labelLarge, color = scheme.primary)
                 }
-                Slider(
-                    value = sliderValue,
-                    onValueChange = { raw ->
-                        dragging = true
-                        val next = raw.roundToInt().coerceIn(
-                            com.kyrope.ahr.data.SearchDepth.CUSTOM_SEARCH_MIN,
-                            com.kyrope.ahr.data.SearchDepth.CUSTOM_SEARCH_MAX,
-                        )
-                        sliderValue = next.toFloat()
-                        onSetResearch(com.kyrope.ahr.data.SearchDepth.CUSTOM, next)
+                InstantSlider(
+                    value = shownCount,
+                    range = com.kyrope.ahr.data.SearchDepth.CUSTOM_SEARCH_MIN..com.kyrope.ahr.data.SearchDepth.CUSTOM_SEARCH_MAX,
+                    onValueChange = { next ->
+                        sliderCount = next
+                        if (wanted != next) {
+                            wanted = next
+                            onSetResearch(com.kyrope.ahr.data.SearchDepth.CUSTOM, next)
+                        }
                     },
-                    // The finger owns the value while it is down; the setting
-                    // only takes over once the drag is over.
-                    onValueChangeFinished = {
-                        dragging = false
-                        sliderValue = shownCount.toFloat()
-                    },
-                    valueRange = com.kyrope.ahr.data.SearchDepth.CUSTOM_SEARCH_MIN.toFloat()..com.kyrope.ahr.data.SearchDepth.CUSTOM_SEARCH_MAX.toFloat(),
-                    steps = com.kyrope.ahr.data.SearchDepth.CUSTOM_SEARCH_MAX - com.kyrope.ahr.data.SearchDepth.CUSTOM_SEARCH_MIN - 1,
+                    onDragStateChange = { dragging = it },
                 )
                 Text(uiContext.getString(R.string.ui_search_depth_requirement, required), style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
             }
         }
+    }
+}
+
+/**
+ * A slider that never eases.
+ *
+ * The thumb is drawn from the finger's own position, so it cannot snap back to a
+ * stale value or glide into place afterwards: the number under the thumb is the
+ * number that was written.
+ */
+@Composable
+private fun InstantSlider(
+    value: Int,
+    range: IntRange,
+    onValueChange: (Int) -> Unit,
+    onDragStateChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val density = LocalDensity.current
+    val thumbSize = 20.dp
+    val trackHeight = 4.dp
+    var widthPx by remember { mutableIntStateOf(0) }
+    val thumbPx = with(density) { thumbSize.toPx() }
+
+    fun valueAt(x: Float): Int {
+        val usable = (widthPx - thumbPx).coerceAtLeast(1f)
+        val fraction = ((x - thumbPx / 2f) / usable).coerceIn(0f, 1f)
+        return (range.first + fraction * (range.last - range.first)).roundToInt().coerceIn(range)
+    }
+
+    Box(
+        modifier
+            .fillMaxWidth()
+            .height(40.dp)
+            .onSizeChanged { widthPx = it.width }
+            .pointerInput(range, widthPx) {
+                // One gesture handles both the tap and the drag, so the thumb is
+                // always where the finger is and the drag always ends.
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    onDragStateChange(true)
+                    onValueChange(valueAt(down.position.x))
+                    var pointer = down.id
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        val change = event.changes.firstOrNull { it.id == pointer } ?: break
+                        if (!change.pressed) {
+                            change.consume()
+                            break
+                        }
+                        onValueChange(valueAt(change.position.x))
+                        change.consume()
+                    }
+                    onDragStateChange(false)
+                }
+            }
+            .semantics {
+                progressBarRangeInfo = ProgressBarRangeInfo(value.toFloat(), range.first.toFloat()..range.last.toFloat())
+                setProgress { target ->
+                    onValueChange(target.roundToInt().coerceIn(range))
+                    true
+                }
+            },
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        val span = (range.last - range.first).coerceAtLeast(1)
+        val fraction = ((value - range.first).toFloat() / span).coerceIn(0f, 1f)
+        Box(Modifier.fillMaxWidth().height(trackHeight).background(scheme.surfaceContainerHighest, CircleShape))
+        Box(Modifier.fillMaxWidth(fraction).height(trackHeight).background(scheme.primary, CircleShape))
+        val usable = (widthPx - thumbPx).coerceAtLeast(1f)
+        val center = usable * fraction + thumbPx / 2f
+        Box(
+            Modifier
+                .offset { IntOffset(center.roundToInt() - thumbPx.roundToInt() / 2, 0) }
+                .size(thumbSize)
+                .background(scheme.primary, CircleShape)
+                .border(2.dp, scheme.surface, CircleShape),
+        )
     }
 }
 

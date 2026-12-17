@@ -162,7 +162,7 @@ internal fun ProjectNavigationSidebar(
             run {
                 val turn by androidx.compose.animation.core.animateFloatAsState(if (toolsOpen) 180f else 0f,
                     androidx.compose.animation.core.spring(1f, 500f), label = "tools chevron")
-                val panelShape = RoundedCornerShape(16.dp)
+                val panelShape = RoundedCornerShape(20.dp)
                 Column(Modifier.fillMaxWidth().clip(panelShape).harnessGlass(scheme.surfaceContainer, panelShape)
                     .border(1.dp, scheme.outlineVariant.copy(alpha = .45f), panelShape)) {
                     Row(Modifier.fillMaxWidth().clickable { toolsOpen = !toolsOpen }
@@ -249,9 +249,9 @@ internal fun ProjectNavigationSidebar(
                     // One workspace per chat; this button manages the chat's workspace.
                     Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp)
                         .heightIn(min = 52.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .harnessGlass(scheme.surfaceContainerHigh, RoundedCornerShape(16.dp))
-                        .border(1.dp, scheme.outlineVariant.copy(alpha = .45f), RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape(percent = 50))
+                        .harnessGlass(scheme.surfaceContainerHigh, RoundedCornerShape(percent = 50))
+                        .border(1.dp, scheme.outlineVariant.copy(alpha = .45f), RoundedCornerShape(percent = 50))
                         .clickable { onWorkspaces() }
                         .semantics { contentDescription = uiContext.getString(R.string.ui_workspaces_for_this_chat) }
                         .padding(horizontal = 14.dp, vertical = 8.dp),
@@ -423,7 +423,7 @@ private fun SidebarChatRow(chat: SessionEntity, selected: Boolean, pinned: Boole
     // ran two animatables and rebuilt its shape on each scroll or selection.
     val rowColor = if (active) scheme.secondaryContainer
         else if (focused) scheme.surfaceContainerHigh else scheme.surface
-    val rowShape = RoundedCornerShape(14.dp)
+    val rowShape = RoundedCornerShape(percent = 50)
     Row(Modifier.fillMaxWidth().padding(start = if (indented) 30.dp else 10.dp, end = 10.dp, top = 2.dp, bottom = 2.dp)) {
         if (indented) Box(Modifier.width(1.dp).height(56.dp).background(scheme.outlineVariant))
         Row(Modifier.weight(1f).padding(start = if (indented) 5.dp else 0.dp)

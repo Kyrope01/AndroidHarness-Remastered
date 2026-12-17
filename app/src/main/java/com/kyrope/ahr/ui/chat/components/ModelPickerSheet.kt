@@ -427,7 +427,7 @@ private fun ModelRow(
     )
     Surface(color = containerColor,
         contentColor = if (selected) scheme.onSecondaryContainer else scheme.onSurface,
-        shape = RoundedCornerShape(13.dp), border = BorderStroke(1.dp, if (selected) scheme.primary.copy(alpha = .65f) else scheme.surface),
+        shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, if (selected) scheme.primary.copy(alpha = .65f) else scheme.surface),
         modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(horizontal = 8.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.weight(1f).heightIn(min = 72.dp).selectable(selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)

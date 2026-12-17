@@ -215,8 +215,13 @@ fun AppNav(container: AppContainer) {
         ?: currentEntry?.arguments?.getString("project")?.takeIf { it.isNotBlank() }
     val currentWorkspace by remember(workspaceSessionId, workspaceProjectId) { container.workspace.projectForTools(workspaceSessionId, workspaceProjectId) }
         .collectAsStateWithLifecycle(initialValue = null)
-    val chatWorkspaceSelection by remember(workspaceSessionId) { container.workspace.selectionForChat(workspaceSessionId) }
-        .collectAsStateWithLifecycle(initialValue = null)
+    // An unsent chat has no saved workspace yet, so the sidebar follows the pick made
+    // on the new-chat screen instead of the workspace the previous chat left behind.
+    val chatWorkspaceSelection by remember(workspaceSessionId, workspaceChatViewModel) {
+        val vm = workspaceChatViewModel
+        if (workspaceSessionId == null && vm != null) vm.startWorkspaceSelection
+        else container.workspace.selectionForChat(workspaceSessionId)
+    }.collectAsStateWithLifecycle(initialValue = null)
     val chatWorkspaceContext = workspaceSessionId != null || workspaceChatViewModel != null
     val workspaceSummary = if (chatWorkspaceContext) {
         val count = chatWorkspaceSelection?.grants?.size ?: 1
@@ -627,7 +632,14 @@ fun AppNav(container: AppContainer) {
                         openChat(null)
                     },
                     onOpenTerminal = { nav.navigate("terminal?session=${encode(vm.state.value.sessionId.orEmpty())}") },
-                    onOpenFiles = { nav.navigate("files?session=${encode(vm.state.value.sessionId.orEmpty())}") },
+                    onOpenFiles = {
+                        // The chat is created first, so the browser opens this chat's own
+                        // workspace instead of the previous chat's folder.
+                        scope.launch {
+                            val sid = vm.ensureChatSession()
+                            nav.navigate("files?session=${encode(sid)}")
+                        }
+                    },
                     onOpenSubagent = { callId ->
                         vm.state.value.sessionId?.let { sid ->
                             nav.navigate("subagent/${encode(sid)}/${encode(callId)}")
@@ -674,7 +686,14 @@ fun AppNav(container: AppContainer) {
                         openChat(null)
                     },
                     onOpenTerminal = { nav.navigate("terminal?session=${encode(vm.state.value.sessionId.orEmpty())}") },
-                    onOpenFiles = { nav.navigate("files?session=${encode(vm.state.value.sessionId.orEmpty())}") },
+                    onOpenFiles = {
+                        // The chat is created first, so the browser opens this chat's own
+                        // workspace instead of the previous chat's folder.
+                        scope.launch {
+                            val sid = vm.ensureChatSession()
+                            nav.navigate("files?session=${encode(sid)}")
+                        }
+                    },
                     onOpenSubagent = { callId ->
                         vm.state.value.sessionId?.let { sid ->
                             nav.navigate("subagent/${encode(sid)}/${encode(callId)}")

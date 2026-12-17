@@ -82,8 +82,9 @@ internal fun ExpressiveDropdownMenuItem(
     val interactions = remember { MutableInteractionSource() }
     DropdownMenuItem(
         text = text, onClick = onClick,
+        // The selected row is a rounded card, like every other surface in the app.
         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-            .expressivePressFeedback(interactions).clip(RoundedCornerShape(8.dp)).then(modifier),
+            .expressivePressFeedback(interactions).clip(RoundedCornerShape(14.dp)).then(modifier),
         leadingIcon = leadingIcon, trailingIcon = trailingIcon, enabled = enabled,
         contentPadding = contentPadding, interactionSource = interactions,
     )

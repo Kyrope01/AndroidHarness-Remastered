@@ -262,8 +262,7 @@ private fun ChatScreenContent(
     }
     // The new-chat screen offers the user's workspaces; picking one connects this chat to it.
     val startWorkspaces by remember { viewModel.workspaces }.collectAsStateWithLifecycle(initialValue = emptyList())
-    val startSelection by remember(state.sessionId) { viewModel.container.workspace.selectionForChat(state.sessionId) }
-        .collectAsStateWithLifecycle(initialValue = null)
+    val startSelection by viewModel.startWorkspaceSelection.collectAsStateWithLifecycle(initialValue = null)
     // The new-chat screen always offers the workspace, so the top row has the
     // Workspace and Choose Agent dropdowns.
     val showCodeWorkspacePicker = startWorkspaces.isNotEmpty()
@@ -1032,8 +1031,6 @@ private fun ChatScreenContent(
         com.kyrope.ahr.ui.chat.components.EditMessageSheet(
             draft = draft,
             imageDir = viewModel.container.images.imagesDir,
-            imageSupport = state.imageInputSupport(),
-            imagesAsText = state.readImageText,
             canResend = !state.busy && viewModel.editResendRequest() != null,
             onTextChange = viewModel::setEditText,
             onPickImages = { uris -> uris.forEach(viewModel::attachEditImage) },
@@ -2571,9 +2568,6 @@ private fun ChatScreenContent(
                             files = state.fileAttachments,
                             imports = state.attachmentImports,
                             imageDir = viewModel.container.images.imagesDir,
-                            // Code models fall back gracefully, so only Chat warns about image support.
-                            imageSupport = state.imageInputSupport(),
-                            imagesAsText = state.readImageText,
                             onRemoveImage = viewModel::removeAttachment,
                             onRemoveFile = viewModel::removeFileAttachment,
                             onRemoveImport = viewModel::removeAttachmentImport,

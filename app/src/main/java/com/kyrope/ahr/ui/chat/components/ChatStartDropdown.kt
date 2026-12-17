@@ -73,7 +73,8 @@ internal fun ChatStartDropdownItem(title: String, description: String, selected:
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         } },
         leadingIcon = { if (selected) Icon(Icons.Filled.Check, null) else Spacer(Modifier.size(24.dp)) },
-        modifier = Modifier.background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent, RoundedCornerShape(16.dp))
+        // The selected row is a rounded card, like every other surface in the app.
+        modifier = Modifier.background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent, RoundedCornerShape(14.dp))
             .semantics { this.selected = selected },
         onClick = onClick,
     )

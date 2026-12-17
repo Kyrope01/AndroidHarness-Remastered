@@ -881,10 +881,8 @@
     <string name="chat_quote_reply">"Trích dẫn"</string>
     <string name="chat_quoted_text">"Văn bản được trích dẫn"</string>
     <string name="chat_attachment_resolve">"Đợi tệp đính kèm đọc xong hoặc xóa các tệp không thể đính kèm."</string>
-    <string name="chat_attachment_model_unsupported">"Mô hình này không chấp nhận hình ảnh. Chọn một mô hình có khả năng hiển thị hình ảnh hoặc xóa hình ảnh."</string>
     <string name="chat_attachment_too_large">"Tệp này vượt quá giới hạn tệp đính kèm 64 MB."</string>
     <string name="chat_attachment_text_too_large">"Tệp văn bản này quá lớn để đọc trong Chat. Đính kèm tệp nhỏ hơn hoặc sử dụng Code."</string>
-    <string name="chat_attachment_pdf_unreadable">"PDF này không có văn bản có thể đọc được. Đính kèm hình ảnh trang hoặc sử dụng Code."</string>
     <string name="chat_attachment_reading">"Đang đọc…"</string>
     <string name="chat_attachment_too_large_title">"Quá lớn"</string>
     <string name="chat_attachment_unsupported">"Không được hỗ trợ trong Chat"</string>

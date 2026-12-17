@@ -881,10 +881,8 @@
     <string name="chat_quote_reply">"sebut harga"</string>
     <string name="chat_quoted_text">"Teks yang dipetik"</string>
     <string name="chat_attachment_resolve">"Tunggu sehingga lampiran selesai membaca, atau alih keluar fail yang tidak boleh dilampirkan."</string>
-    <string name="chat_attachment_model_unsupported">"Model ini tidak menerima imej. Pilih model berkeupayaan imej atau alih keluar imej."</string>
     <string name="chat_attachment_too_large">"Fail ini melebihi had lampiran 64 MB."</string>
     <string name="chat_attachment_text_too_large">"Fail teks ini terlalu besar untuk dibaca dalam Chat. Lampirkan fail yang lebih kecil atau gunakan Code."</string>
-    <string name="chat_attachment_pdf_unreadable">"PDF ini tidak mempunyai teks yang boleh dibaca. Lampirkan imej halaman atau gunakan Code."</string>
     <string name="chat_attachment_reading">"Membaca…"</string>
     <string name="chat_attachment_too_large_title">"Terlalu besar"</string>
     <string name="chat_attachment_unsupported">"Tidak disokong dalam Chat"</string>

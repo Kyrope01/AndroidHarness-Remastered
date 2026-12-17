@@ -209,7 +209,7 @@ class AppSettingsToolsTest {
 
     @Test fun aNewPaletteAppliesWithoutAFalseErrorAboutColorPalette() {
         val state = defaults.copy(customPalettes = listOf(CustomThemePalette("p1", "Lagoon", 0xFF00897B)), activeCustomPaletteId = "p1")
-        val plan = tool(state).plan(args("""{"changes":[{"key":"theme_mode","value":"DARK"},{"key":"color_palette","value":"Test Sunset"}],
+        val plan = tool(state).plan(args("""{"changes":[{"key":"theme_mode","value":"AMOLED"},{"key":"color_palette","value":"Test Sunset"}],
             "create_palette":{"name":"Test Sunset","primary":"#FF7043"}}"""), state)
         assertTrue(plan.errors.toString(), plan.errors.isEmpty())
         assertNotNull(plan.palette)

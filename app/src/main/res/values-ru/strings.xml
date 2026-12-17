@@ -876,10 +876,8 @@
     <string name="chat_quote_reply">"Цитировать"</string>
     <string name="chat_quoted_text">"Цитата"</string>
     <string name="chat_attachment_resolve">"Дождитесь чтения вложений или уберите файлы, которые не удалось прикрепить."</string>
-    <string name="chat_attachment_model_unsupported">"Эта модель не принимает изображения. Выберите модель с их поддержкой или уберите изображение."</string>
     <string name="chat_attachment_too_large">"Размер файла превышает лимит вложения 64 МБ."</string>
     <string name="chat_attachment_text_too_large">"Этот текстовый файл слишком велик для чата. Прикрепите файл поменьше или используйте раздел «Код»."</string>
-    <string name="chat_attachment_pdf_unreadable">"В этом PDF нет читаемого текста. Прикрепите изображения страниц или используйте раздел «Код»."</string>
     <string name="chat_attachment_reading">"Чтение…"</string>
     <string name="chat_attachment_too_large_title">"Слишком большой файл"</string>
     <string name="chat_attachment_unsupported">"Не поддерживается в чате"</string>

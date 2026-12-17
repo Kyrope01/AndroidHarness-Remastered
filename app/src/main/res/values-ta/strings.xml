@@ -882,10 +882,8 @@
     <string name="chat_quote_reply">"மேற்கோள்"</string>
     <string name="chat_quoted_text">"மேற்கோள் உரை"</string>
     <string name="chat_attachment_resolve">"இணைப்புகளைப் படித்து முடிக்கும் வரை காத்திருக்கவும் அல்லது இணைக்க முடியாத கோப்புகளை அகற்றவும்."</string>
-    <string name="chat_attachment_model_unsupported">"இந்த மாதிரி படங்களை ஏற்காது. படத்திறன் கொண்ட மாதிரியைத் தேர்வு செய்யவும் அல்லது படத்தை அகற்றவும்."</string>
     <string name="chat_attachment_too_large">"இந்தக் கோப்பு 64 MB இணைப்பு வரம்பை மீறுகிறது."</string>
     <string name="chat_attachment_text_too_large">"இந்த உரை கோப்பு Chat இல் படிக்க முடியாத அளவுக்கு பெரிதாக உள்ளது. சிறிய கோப்பை இணைக்கவும் அல்லது Code ஐப் பயன்படுத்தவும்."</string>
-    <string name="chat_attachment_pdf_unreadable">"இந்த PDF இல் படிக்கக்கூடிய உரை இல்லை. பக்கப் படங்களை இணைக்கவும் அல்லது Code ஐப் பயன்படுத்தவும்."</string>
     <string name="chat_attachment_reading">"படிக்கிறது…"</string>
     <string name="chat_attachment_too_large_title">"மிகப் பெரியது"</string>
     <string name="chat_attachment_unsupported">"Chat இல் ஆதரிக்கப்படவில்லை"</string>

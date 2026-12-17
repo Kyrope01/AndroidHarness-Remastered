@@ -882,10 +882,8 @@
     <string name="chat_quote_reply">"উদ্ধৃতি"</string>
     <string name="chat_quoted_text">"উদ্ধৃত টেক্সট"</string>
     <string name="chat_attachment_resolve">"সংযুক্তিগুলি পড়া শেষ হওয়ার জন্য অপেক্ষা করুন, বা সংযুক্ত করা যায়নি এমন ফাইলগুলি সরান৷"</string>
-    <string name="chat_attachment_model_unsupported">"এই মডেল ছবি গ্রহণ করে না. একটি চিত্র-সক্ষম মডেল চয়ন করুন বা ছবিটি সরান৷"</string>
     <string name="chat_attachment_too_large">"এই ফাইলটি 64 MB সংযুক্তি সীমা অতিক্রম করেছে৷"</string>
     <string name="chat_attachment_text_too_large">"Chat-এ পড়ার জন্য এই টেক্সট ফাইলটি খুব বড়। একটি ছোট ফাইল সংযুক্ত করুন বা Code ব্যবহার করুন৷"</string>
-    <string name="chat_attachment_pdf_unreadable">"এই PDF কোন পাঠযোগ্য পাঠ্য নেই. পৃষ্ঠার ছবি সংযুক্ত করুন বা Code ব্যবহার করুন।"</string>
     <string name="chat_attachment_reading">"পড়া হচ্ছে..."</string>
     <string name="chat_attachment_too_large_title">"অনেক বড়"</string>
     <string name="chat_attachment_unsupported">"Chat-এ অসমর্থিত"</string>

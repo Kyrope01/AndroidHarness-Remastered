@@ -316,12 +316,26 @@ class ChatViewModel(
 
     private var sessionId: String? = initialSessionId
     private val sessionIdFlow = MutableStateFlow(initialSessionId)
+    /** The workspace this chat picked before its first message. Null until the user chooses one. */
+    private val pendingStartWorkspaceIdFlow = MutableStateFlow<String?>(null)
     private val messageWindowStart = MutableStateFlow<MessagePosition?>(null)
     private val historyPaging = Mutex()
-    val activeWorkspace = sessionIdFlow.flatMapLatest { c.workspace.projectForChat(it) }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    /**
+     * The workspace this chat works in. An unsent chat has no workspace of its own yet,
+     * so it shows only what this chat picked, never the one a previous chat left behind.
+     */
+    val activeWorkspace = sessionIdFlow.flatMapLatest { sid ->
+        if (sid == null) combine(pendingStartWorkspaceIdFlow, c.workspace.projects) { id, list ->
+            id?.let { wanted -> list.firstOrNull { it.id == wanted } }
+        } else c.workspace.projectForChat(sid)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
     val workspaceSelection = sessionIdFlow.flatMapLatest { c.workspace.selectionForChat(it) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    /** The workspace the start-of-chat picker shows as chosen. */
+    val startWorkspaceSelection = sessionIdFlow.flatMapLatest { sid ->
+        if (sid == null) pendingStartWorkspaceIdFlow.map { id -> id?.let { com.kyrope.ahr.workspace.ChatWorkspaceSelection.single(it) } }
+        else c.workspace.selectionForChat(sid)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
     val workspaceFs = sessionIdFlow.flatMapLatest { c.workspace.forChat(it) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
     private val webPreviewRefresh = MutableStateFlow(0L)
@@ -330,12 +344,10 @@ class ChatViewModel(
     }.distinctUntilChanged(), webPreviewRefresh).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
     fun refreshWebPreviewSources() { webPreviewRefresh.update { it + 1 } }
     private val sessionCreation = Mutex()
-    /** Set when the user picked a workspace on the new-chat screen before the chat row exists. */
-    private var pendingStartWorkspaceId: String? = null
 
     private suspend fun ensureSession(title: String = c.appContext.getString(R.string.settings_telegram_new_chat)): String = sessionCreation.withLock {
-        sessionId ?: c.sessions.createSession(title, pendingStartWorkspaceId, _state.value.conversation).also { sid ->
-            pendingStartWorkspaceId = null
+        sessionId ?: c.sessions.createSession(title, pendingStartWorkspaceIdFlow.value, _state.value.conversation).also { sid ->
+            pendingStartWorkspaceIdFlow.value = null
             c.chatModels.initialize(sid)
             sessionId = sid
             sessionIdFlow.value = sid
@@ -345,6 +357,13 @@ class ChatViewModel(
     }
 
     private suspend fun chatWorkspace() = c.workspace.forSession(ensureSession())
+
+    /**
+     * Makes sure this chat exists so its files can be browsed before the first
+     * message is sent. Without it the file browser falls back to whatever
+     * workspace was active before, which is the previous chat's folder.
+     */
+    suspend fun ensureChatSession(): String = ensureSession()
     private var configuredSkills: Pair<String, com.kyrope.ahr.skills.SkillStore>? = null
     private fun chatSkills(): com.kyrope.ahr.skills.SkillStore {
         val fs = workspaceFs.value ?: return c.skills.forProject(null)
@@ -516,7 +535,12 @@ class ChatViewModel(
         viewModelScope.launch {
             activeWorkspace.collect { project ->
                 mentionCacheKey = null
-                _state.update { it.copy(workspaceName = project?.name ?: "Workspace unavailable", mentionFiles = emptyList()) }
+                _state.update {
+                    it.copy(
+                        workspaceName = project?.name ?: if (sessionId == null) "" else "Workspace unavailable",
+                        mentionFiles = emptyList(),
+                    )
+                }
             }
         }
         viewModelScope.launch {
@@ -1581,8 +1605,6 @@ class ChatViewModel(
         val state = _state.value
         val draft = state.editDraft ?: return null
         if (draft.imports.isNotEmpty()) return c.appContext.getString(R.string.chat_attachment_resolve)
-        if (draft.images.isNotEmpty() && state.imageInputSupport() == false && !state.readImageText)
-            return c.appContext.getString(R.string.chat_attachment_model_unsupported)
         return null
     }
 
@@ -1622,8 +1644,6 @@ class ChatViewModel(
     fun attachmentBlockReason(): String? {
         val state = _state.value
         if (state.attachmentImports.isNotEmpty()) return c.appContext.getString(R.string.chat_attachment_resolve)
-        if (state.attachments.isNotEmpty() && state.imageInputSupport() == false && !state.readImageText)
-            return c.appContext.getString(R.string.chat_attachment_model_unsupported)
         return null
     }
 
@@ -1644,8 +1664,6 @@ class ChatViewModel(
                 updateImports(target) { list -> list.map { item -> if (item.id == id) item.copy(name = name) else item } }
                 val size = querySize(resolver, uri)
                 if (imageOnly || mime.startsWith("image/")) {
-                    if (size != null && size > FileAttachments.IMAGE_BYTE_LIMIT) throw AttachmentProblem(
-                        AttachmentImportStatus.TOO_LARGE, c.appContext.getString(R.string.chat_attachment_too_large))
                     val keepOriginal = false
                     val stored = c.images.import(uri, keepOriginal = keepOriginal) ?: throw IllegalStateException(c.appContext.getString(R.string.ui_could_not_load_that_image))
                     // Code mode also keeps the untouched original in the workspace, so shell tools
@@ -1673,10 +1691,6 @@ class ChatViewModel(
                     if (!active()) return@launch
                     // Frames are images: a chat whose model cannot take them fails at the
                     // provider, so refuse here with the same reason photos give.
-                    if (_state.value.imageInputSupport() == false && !_state.value.readImageText) {
-                        throw AttachmentProblem(AttachmentImportStatus.UNSUPPORTED,
-                            c.appContext.getString(R.string.chat_attachment_model_unsupported))
-                    }
                     attachVideoFrames(uri, name, id, target)
                 } else {
                     val pdf = FileAttachments.isPdf(name, mime)
@@ -1706,10 +1720,11 @@ class ChatViewModel(
                                 }
                             }
                         }
-                    } else if (pdf) {
-                        throw AttachmentProblem(AttachmentImportStatus.UNSUPPORTED,
-                            c.appContext.getString(R.string.chat_attachment_pdf_unreadable))
-                    } else copyAttachmentToWorkspace(resolver, uri, name, mime, size, id, target)
+                    } else {
+                        // A file the app cannot read as text still goes into the uploads
+                        // folder, so the model can open it with its own tools.
+                        copyAttachmentToWorkspace(resolver, uri, name, mime, size, id, target)
+                    }
                 }
                 updateImports(target) { list -> list.filterNot { it.id == id } }
             } catch (e: kotlinx.coroutines.CancellationException) { throw e }
@@ -2881,7 +2896,7 @@ class ChatViewModel(
         viewModelScope.launch {
             try {
                 val sid = sessionId
-                if (sid != null) c.runManager.assignWorkspace(sid, projectId) else pendingStartWorkspaceId = projectId
+                if (sid != null) c.runManager.assignWorkspace(sid, projectId) else pendingStartWorkspaceIdFlow.value = projectId
                 c.workspace.setActiveProject(projectId)
             } catch (e: kotlinx.coroutines.CancellationException) { throw e }
             catch (e: Exception) { _state.update { it.copy(error = e.message) } }
