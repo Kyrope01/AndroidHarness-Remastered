@@ -35,6 +35,8 @@ data class SessionEntity(
     val modelSelectionJson: String? = null,
     val workspaceSelectionJson: String? = null,
     val conversationJson: String? = null,
+    /** This chat was made in the assistant overlay, so it belongs to that collection. */
+    val isAssistant: Boolean = false,
 )
 
 @kotlinx.serialization.Serializable
@@ -309,6 +311,10 @@ interface HarnessDao {
     // sessions
     @Query("SELECT * FROM sessions ORDER BY updatedAt DESC")
     fun sessionsFlow(): Flow<List<SessionEntity>>
+
+    /** The chats that were made in the assistant overlay. */
+    @Query("SELECT * FROM sessions WHERE isAssistant = 1 ORDER BY updatedAt DESC")
+    fun assistantSessionsFlow(): Flow<List<SessionEntity>>
 
     @Query("SELECT * FROM sessions WHERE id = :id")
     suspend fun session(id: String): SessionEntity?
@@ -940,13 +946,19 @@ interface HarnessDao {
         ChatAnswerVersionEntity::class,
         SavedAnswerEntity::class,
     ],
-    version = 32,
+    version = 33,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun dao(): HarnessDao
 
     companion object {
+        val MIGRATION_32_33 = object : androidx.room.migration.Migration(32, 33) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                // The assistant's own chats are kept apart from the app's.
+                db.execSQL("ALTER TABLE sessions ADD COLUMN isAssistant INTEGER NOT NULL DEFAULT 0")
+            }
+        }
         val MIGRATION_31_32 = object : androidx.room.migration.Migration(31, 32) {
             override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
                 // Project grouping is gone. Each chat keeps its own workspaceSelectionJson.

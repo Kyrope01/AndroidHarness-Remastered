@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sidebar_assistant_chats">Chats del asistente</string>
+    <string name="sidebar_assistant_chats_description">Los chats hechos en el asistente</string>
+    <string name="sidebar_no_assistant_chats">Todavía no hay chats del asistente</string>
+    <string name="assistant_chats_title">Chats del asistente</string>
+    <string name="assistant_chats_empty">Todavía no hay chats del asistente. Pregúntale algo al asistente y aparecerá aquí.</string>
+</resources>

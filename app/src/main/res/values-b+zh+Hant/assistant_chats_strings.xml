@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sidebar_assistant_chats">助理對話</string>
+    <string name="sidebar_assistant_chats_description">在助理中進行的對話</string>
+    <string name="sidebar_no_assistant_chats">還沒有助理對話</string>
+    <string name="assistant_chats_title">助理對話</string>
+    <string name="assistant_chats_empty">還沒有助理對話。向助理問些什麼，它就會出現在這裡。</string>
+</resources>

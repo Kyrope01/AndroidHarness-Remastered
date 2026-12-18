@@ -378,7 +378,9 @@ internal class AssistantController(private val context: Context, private val c: 
 
         val first = session.value == null
         val sid = session.value ?: withContext(Dispatchers.IO) {
-            c.sessions.createSession(text.take(48), null, ConversationConfig())
+            // The assistant's chats are marked, so they can be told apart from
+            // the app's own and gathered in one place.
+            c.sessions.createSession(text.take(48), null, ConversationConfig(), assistant = true)
                 .also { c.chatModels.initialize(it) }
                 .also { sid ->
                     // With a model per chat, the chat opened from "Continue in app" keeps the assistant's model.

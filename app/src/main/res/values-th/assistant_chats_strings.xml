@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sidebar_assistant_chats">แชทกับผู้ช่วย</string>
+    <string name="sidebar_assistant_chats_description">แชทที่เกิดขึ้นในผู้ช่วย</string>
+    <string name="sidebar_no_assistant_chats">ยังไม่มีแชทกับผู้ช่วย</string>
+    <string name="assistant_chats_title">แชทกับผู้ช่วย</string>
+    <string name="assistant_chats_empty">ยังไม่มีแชทกับผู้ช่วย ถามผู้ช่วยบางอย่าง แล้วแชทจะปรากฏที่นี่</string>
+</resources>

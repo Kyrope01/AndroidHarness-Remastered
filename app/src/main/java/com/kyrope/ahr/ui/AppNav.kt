@@ -112,6 +112,8 @@ fun AppNav(container: AppContainer) {
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
     val sessions by container.sessions.sessions.collectAsStateWithLifecycle(initialValue = emptyList())
+    // The chats made in the assistant overlay, kept apart from the app's own.
+    val assistantChats by container.sessions.assistantSessions.collectAsStateWithLifecycle(initialValue = emptyList())
     // Nullable gate: the synthetic AppSettings() default (onboardingDone=false)
     // used to pass for one frame as a real emission and flash the setup screen
     // for fully-onboarded users. Null = DataStore hasn't spoken yet.
@@ -333,7 +335,12 @@ fun AppNav(container: AppContainer) {
         }
     }
     androidx.compose.runtime.LaunchedEffect(Unit) {
-        container.pendingSessionId.collect { sid -> nav.navigateToConversation("chat/$sid") }
+        container.pendingSessionId.collect { sid ->
+            if (sid == null) return@collect
+            nav.navigateToConversation("chat/$sid")
+            // The id is taken once, so the chat is not opened again on the next composition.
+            container.pendingSessionId.value = null
+        }
     }
     // Pull new chats and retry failed uploads whenever the app opens.
     androidx.compose.runtime.LaunchedEffect(container) {
@@ -454,6 +461,7 @@ fun AppNav(container: AppContainer) {
             onSelectedChatsAction = ::selectedChatAction, selectionBusy = batchBusy,
             savedAnswers = savedAnswerRows.filter { row -> sessions.any { it.id == row.sessionId } },
             onOpenSavedAnswer = { viewingSavedAnswer = it },
+            assistantChats = assistantChats,
             onBuild = { navigateFromSidebar { nav.navigate("build-test?session=${encode(workspaceSessionId.orEmpty())}&project=${encode(workspaceProjectId.orEmpty())}") } },
             onTerminal = { navigateFromSidebar { nav.navigate("terminal?session=${encode(workspaceSessionId.orEmpty())}&project=${encode(workspaceProjectId.orEmpty())}") } },
             onAutomation = { navigateFromSidebar { nav.navigate("automation") { launchSingleTop = true } } },

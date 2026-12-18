@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sidebar_assistant_chats">Perbualan pembantu</string>
+    <string name="sidebar_assistant_chats_description">Perbualan yang dibuat dalam pembantu</string>
+    <string name="sidebar_no_assistant_chats">Tiada perbualan pembantu lagi</string>
+    <string name="assistant_chats_title">Perbualan pembantu</string>
+    <string name="assistant_chats_empty">Tiada perbualan pembantu lagi. Tanya pembantu sesuatu dan ia akan muncul di sini.</string>
+</resources>

@@ -231,7 +231,8 @@ class SessionRepository(
         db.dao().setModelSelection(id, ChatModelSelection.encode(selection))
     }
 
-    suspend fun createSession(title: String, projectId: String? = null, conversation: ConversationConfig = ConversationConfig()): String {
+    suspend fun createSession(title: String, projectId: String? = null, conversation: ConversationConfig = ConversationConfig(),
+        assistant: Boolean = false): String {
         if (projectId != null) requireNotNull(db.dao().project(projectId)) { "This project is no longer available." }
         val id = UUID.randomUUID().toString()
         // A new chat gets its own private workspace unless the caller explicitly connects one.
@@ -242,7 +243,7 @@ class SessionRepository(
             conversation.agent?.validated()
             val model = conversation.agent?.model?.let { ChatModelSelection(active = it, thinking = conversation.agent.thinking, customThinkingLevels = conversation.agent.customThinkingLevels) }
             db.dao().insertSession(SessionEntity(id, title, now, now, projectId = ownedId ?: projectId, conversationJson = ConversationConfig.encode(conversation),
-                modelSelectionJson = model?.let(ChatModelSelection::encode)))
+                modelSelectionJson = model?.let(ChatModelSelection::encode), isAssistant = assistant))
             id
         }
         } catch (e: Exception) {
@@ -255,6 +256,9 @@ class SessionRepository(
         requireNotNull(db.dao().session(id)) { "This conversation is no longer available." }
         db.dao().setConversation(id, ConversationConfig.encode(config))
     }
+
+    /** The chats that were made in the assistant overlay, newest first. */
+    val assistantSessions: Flow<List<SessionEntity>> = db.dao().assistantSessionsFlow()
 
     /** Create an assigned chat without changing the default or any other chat. */
     suspend fun createProjectSession(projectId: String): String = db.withTransaction {

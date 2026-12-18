@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sidebar_assistant_chats">助手对话</string>
+    <string name="sidebar_assistant_chats_description">在助手中进行的对话</string>
+    <string name="sidebar_no_assistant_chats">还没有助手对话</string>
+    <string name="assistant_chats_title">助手对话</string>
+    <string name="assistant_chats_empty">还没有助手对话。向助手问点什么，它就会出现在这里。</string>
+</resources>

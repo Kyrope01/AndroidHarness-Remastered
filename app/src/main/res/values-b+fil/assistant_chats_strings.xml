@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sidebar_assistant_chats">Mga chat ng assistant</string>
+    <string name="sidebar_assistant_chats_description">Ang mga chat na ginawa sa assistant</string>
+    <string name="sidebar_no_assistant_chats">Wala pang chat ng assistant</string>
+    <string name="assistant_chats_title">Mga chat ng assistant</string>
+    <string name="assistant_chats_empty">Wala pang chat ng assistant. Magtanong sa assistant at lalabas dito.</string>
+</resources>

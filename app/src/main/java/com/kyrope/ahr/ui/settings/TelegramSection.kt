@@ -71,7 +71,7 @@ import com.kyrope.ahr.ui.common.TextButton
     val models by remember(setup.sessionId) { container.chatModels.observe(setup.sessionId) }.collectAsStateWithLifecycle(initialValue = null)
     TelegramSettingsContent(manager, projects.map { TelegramChoiceItem(it.id, it.name) },
         sessions.filter { it.projectId == setup.projectId }.map { TelegramChoiceItem(it.id, it.title.ifBlank { uiContext.getString(R.string.ui_untitled_chat) }) }, models,
-        onOpenChat = { setup.sessionId?.let { container.pendingSessionId.tryEmit(it) } },
+        onOpenChat = { setup.sessionId?.let { container.pendingSessionId.value = it } },
         onPermissions = { container.pendingSettingsScroll.value = "agent" })
 }
 

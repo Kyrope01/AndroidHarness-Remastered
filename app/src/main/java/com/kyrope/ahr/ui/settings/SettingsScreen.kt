@@ -234,7 +234,7 @@ private fun SettingsScreenContent(
                 try {
                     val id = container.startChatAgent(profile)
                     showChatAgents = false
-                    container.pendingSessionId.emit(id)
+                    container.pendingSessionId.value = id
                 } catch (e: kotlinx.coroutines.CancellationException) { throw e }
                 catch (e: Exception) { android.widget.Toast.makeText(uiContext, e.message, android.widget.Toast.LENGTH_LONG).show() }
                 finally { startingChatAgent = false }

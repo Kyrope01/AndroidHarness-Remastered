@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sidebar_assistant_chats">محادثات المساعد</string>
+    <string name="sidebar_assistant_chats_description">المحادثات التي أُجريت في المساعد</string>
+    <string name="sidebar_no_assistant_chats">لا توجد محادثات للمساعد بعد</string>
+    <string name="assistant_chats_title">محادثات المساعد</string>
+    <string name="assistant_chats_empty">لا توجد محادثات للمساعد بعد. اسأل المساعد شيئًا وستجدها هنا.</string>
+</resources>

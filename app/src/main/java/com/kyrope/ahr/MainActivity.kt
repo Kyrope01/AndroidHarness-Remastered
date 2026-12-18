@@ -301,7 +301,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
         // AppNav observes this to deep-link into the session's chat.
-        container.pendingSessionId.tryEmit(sessionId)
+        container.pendingSessionId.value = sessionId
     }
 
     /** Completes the MCP OAuth browser round-trip (androidharness://mcp/oauth?code=…). */

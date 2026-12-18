@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sidebar_assistant_chats">உதவியாளர் செய்திகள்</string>
+    <string name="sidebar_assistant_chats_description">உதவியாளரில் நடைபெற்ற செய்திகள்</string>
+    <string name="sidebar_no_assistant_chats">இன்னும் உதவியாளர் செய்திகள் இல்லை</string>
+    <string name="assistant_chats_title">உதவியாளர் செய்திகள்</string>
+    <string name="assistant_chats_empty">இன்னும் உதவியாளர் செய்திகள் இல்லை. உதவியாளரிடம் ஏதாவது கேளுங்கள், அது இங்கே தோன்றும்.</string>
+</resources>

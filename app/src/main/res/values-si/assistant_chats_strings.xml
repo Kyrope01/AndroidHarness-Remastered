@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sidebar_assistant_chats">අසිස්ටන්ට සමාකාරණ</string>
+    <string name="sidebar_assistant_chats_description">අසිස්ටන්ට තුළ සිදුකරන ලද රතානගාරෝ</string>
+    <string name="sidebar_no_assistant_chats">අසිස්ටන්ට රතානගාරෝ නොමැති අවස්ථාවක්</string>
+    <string name="assistant_chats_title">අසිස්ටන්ට රතානගාරෝ</string>
+    <string name="assistant_chats_empty">අසිස්ටන්ට රතානගාරෝ නොමැති අවස්ථාවක්. අසිස්ටන්ට යමක් අසන්න, එය මෙහි දිස්වේ.</string>
+</resources>

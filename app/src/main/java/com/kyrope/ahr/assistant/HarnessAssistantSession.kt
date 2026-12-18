@@ -120,7 +120,7 @@ internal class HarnessAssistantSession(context: Context) : VoiceInteractionSessi
         setContent {
             CompositionLocalProvider(LocalDialogHost provides dialogs) {
                 AssistantPanelRoot(container, controller, showCount.intValue, visible.value, onDismiss = ::hide,
-                    onContinue = ::continueInApp, onOpenUrl = ::openUrl)
+                    onContinue = ::continueInApp, onOpenUrl = ::openUrl, onOpenChat = ::openChat)
             }
         }
     }
@@ -183,10 +183,14 @@ internal class HarnessAssistantSession(context: Context) : VoiceInteractionSessi
     }
 
     private fun continueInApp() {
-        val sid = controller.state.value.sessionId
+        openChat(controller.state.value.sessionId)
+    }
+
+    /** Opens a chat in the app, so an assistant conversation can be continued there. */
+    private fun openChat(sessionId: String?) {
         val intent = Intent(context, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-            .apply { if (sid != null) putExtra(AgentService.EXTRA_SESSION_ID, sid) }
+            .apply { if (sessionId != null) putExtra(AgentService.EXTRA_SESSION_ID, sessionId) }
         // The visible panel lets this app start an activity; the assistant stack is only a fallback.
         val opened = runCatching { context.startActivity(intent) }.isSuccess ||
             runCatching { startAssistantActivity(intent) }.isSuccess

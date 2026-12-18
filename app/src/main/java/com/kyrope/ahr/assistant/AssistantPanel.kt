@@ -57,6 +57,7 @@ import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Keyboard
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Refresh
@@ -216,6 +217,8 @@ internal fun AssistantPanelRoot(
     onDismiss: () -> Unit,
     onContinue: () -> Unit,
     onOpenUrl: (String) -> Unit,
+    /** Opens an assistant chat in the app, by its session id. */
+    onOpenChat: (String) -> Unit = {},
 ) {
     val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = null)
     val s = settings ?: return
@@ -233,7 +236,9 @@ internal fun AssistantPanelRoot(
         val state by controller.state.collectAsStateWithLifecycle()
         val tts by container.tts.state.collectAsStateWithLifecycle()
         val voice = rememberVoiceInputController(container)
-        AssistantPanel(state, s, tts, voice, controller, showKey, visible, onDismiss, onContinue, onOpenUrl)
+        val assistantChats by container.sessions.assistantSessions.collectAsStateWithLifecycle(initialValue = emptyList())
+        AssistantPanel(state, s, tts, voice, controller, showKey, visible, onDismiss, onContinue, onOpenUrl,
+            assistantChats = assistantChats, onOpenChat = onOpenChat)
     }
 }
 
@@ -319,6 +324,8 @@ private fun AssistantPanel(
     onDismiss: () -> Unit,
     onContinue: () -> Unit,
     onOpenUrl: (String) -> Unit,
+    assistantChats: List<com.kyrope.ahr.data.db.SessionEntity>,
+    onOpenChat: (String) -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
     val density = LocalDensity.current
@@ -343,6 +350,8 @@ private fun AssistantPanel(
     var following by remember(showKey) { mutableStateOf(true) }
     // When the latest question was sent, so its bubble rises in once, even when the saved copy replaces it.
     var sentAt by remember(showKey) { mutableLongStateOf(0L) }
+    // The assistant's own chats, so an earlier question can be picked up again.
+    var showChats by remember { mutableStateOf(false) }
 
     fun send(text: String, spoken: Boolean = false, withScreen: Boolean = false): Boolean {
         val sent = controller.send(text, spoken, withScreen) != null
@@ -400,6 +409,15 @@ private fun AssistantPanel(
             onDismiss()
             leaving = false
         }
+    }
+
+    if (showChats) {
+        AssistantChatsSheet(
+            chats = assistantChats,
+            currentSessionId = state.sessionId,
+            onPick = { sid -> showChats = false; onOpenChat(sid) },
+            onDismiss = { showChats = false },
+        )
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -638,6 +656,7 @@ private fun AssistantPanel(
                         InputRow(
                             state = state, draft = draft, onDraft = { draft = it }, voiceMode = voiceMode, voice = voice,
                             focus = focus,
+                            showChats = assistantChats.isNotEmpty(), onShowChats = { showChats = true },
                             onFocused = { engaged = true },
                             // The keyboard steps aside after sending so the answer has the room.
                             onSend = { if (send(draft)) { draft = ""; keyboard?.hide() } },
@@ -667,6 +686,15 @@ private fun AssistantPanel(
                     borderRadius = corner,
                 ) { panel() }
             }
+        }
+        // The assistant's own chats, over the panel.
+        if (showChats) {
+            AssistantChatsSheet(
+                chats = assistantChats,
+                currentSessionId = state.sessionId,
+                onPick = { sid -> showChats = false; onOpenChat(sid) },
+                onDismiss = { showChats = false },
+            )
         }
     }
 }
@@ -732,6 +760,9 @@ private fun InputRow(
     voiceMode: Boolean,
     voice: PanelVoice,
     focus: FocusRequester,
+    /** The assistant's own chats are reachable from here, as a history button. */
+    showChats: Boolean,
+    onShowChats: () -> Unit,
     onFocused: () -> Unit,
     onSend: () -> Unit,
     onStop: () -> Unit,
@@ -794,6 +825,18 @@ private fun InputRow(
                         shape = HarnessRoundedShape,
                     ) {
                         Icon(Icons.Rounded.Close, contentDescription = null, tint = muted, modifier = Modifier.size(20.dp))
+                    }
+                    // The assistant's chats, like a history button beside the composer.
+                    if (showChats) {
+                        FaceButton(
+                            onClick = onShowChats,
+                            label = stringResource(R.string.assistant_chats_title),
+                            container = Color.Transparent,
+                            ripple = muted,
+                            shape = HarnessRoundedShape,
+                        ) {
+                            Icon(Icons.Rounded.History, contentDescription = null, tint = muted, modifier = Modifier.size(20.dp))
+                        }
                     }
                     Spacer(Modifier.weight(1f))
                     if (voiceMode && !state.busy) {

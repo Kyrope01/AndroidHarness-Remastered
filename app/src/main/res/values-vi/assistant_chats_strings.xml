@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sidebar_assistant_chats">Trò chuyện với trợ lý</string>
+    <string name="sidebar_assistant_chats_description">Những cuộc trò chuyện trong trợ lý</string>
+    <string name="sidebar_no_assistant_chats">Chưa có trò chuyện với trợ lý nào</string>
+    <string name="assistant_chats_title">Trò chuyện với trợ lý</string>
+    <string name="assistant_chats_empty">Chưa có trò chuyện với trợ lý nào. Hỏi trợ lý một câu và nó sẽ xuất hiện ở đây.</string>
+</resources>

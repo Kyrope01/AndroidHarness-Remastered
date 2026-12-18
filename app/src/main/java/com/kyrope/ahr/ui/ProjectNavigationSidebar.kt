@@ -116,6 +116,8 @@ internal fun ProjectNavigationSidebar(
     selectionBusy: Boolean = false,
     savedAnswers: List<SavedAnswerRow> = emptyList(),
     onOpenSavedAnswer: (SavedAnswerRow) -> Unit = {},
+    /** The chats made in the assistant overlay, kept in their own shelf. */
+    assistantChats: List<SessionEntity> = emptyList(),
     opened: Boolean = true,
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
@@ -123,8 +125,11 @@ internal fun ProjectNavigationSidebar(
     val glass = LocalHarnessGlass.current.mode != HarnessGlassMode.OFF
     var showArchived by rememberSaveable { mutableStateOf(false) }
     var showSaved by rememberSaveable { mutableStateOf(false) }
+    var showAssistant by rememberSaveable { mutableStateOf(false) }
     // The Saved button only exists while something is saved, so leave its list rather than strand an empty one.
     LaunchedEffect(savedAnswers.isEmpty()) { if (savedAnswers.isEmpty()) showSaved = false }
+    // The same goes for the assistant's shelf: no chats, no shelf.
+    LaunchedEffect(assistantChats.isEmpty()) { if (assistantChats.isEmpty()) showAssistant = false }
     var toolsOpen by rememberSaveable { mutableStateOf(false) }
     val density = LocalDensity.current
     var footerHeight by remember { mutableStateOf(0.dp) }
@@ -140,6 +145,7 @@ internal fun ProjectNavigationSidebar(
         query.isNotBlank() -> (matching.map { it.id } + messageHits.map { it.sessionId }).toSet() intersect sessions.mapTo(mutableSetOf()) { it.id }
         showSaved -> emptySet()
         showArchived -> grouped.archived.mapTo(mutableSetOf()) { it.id }
+        showAssistant -> assistantChats.mapTo(mutableSetOf()) { it.id }
         else -> sessions.filter { it.id !in archived }.mapTo(mutableSetOf()) { it.id }
     }
     fun toggle(id: String) { if (!selectionBusy) onSelectedChatsChange(if (id in selection) selection - id else selection + id) }
@@ -307,8 +313,10 @@ internal fun ProjectNavigationSidebar(
                         })
                     SidebarCollectionButtons(
                         savedCount = savedAnswers.size, showSaved = showSaved, showArchived = showArchived,
-                        onToggleSaved = { onQueryChange(""); showArchived = false; showSaved = !showSaved },
-                        onToggleArchived = { onQueryChange(""); showSaved = false; showArchived = !showArchived },
+                        onToggleSaved = { onQueryChange(""); showArchived = false; showAssistant = false; showSaved = !showSaved },
+                        onToggleArchived = { onQueryChange(""); showSaved = false; showAssistant = false; showArchived = !showArchived },
+                        assistantCount = assistantChats.size, showAssistant = showAssistant,
+                        onToggleAssistant = { onQueryChange(""); showSaved = false; showArchived = false; showAssistant = !showAssistant },
                     )
                     // The Archived toggle above is the only way into the archive, so the
                     // drawer has no second, stray archive button here.
@@ -355,6 +363,12 @@ internal fun ProjectNavigationSidebar(
                         items(grouped.archived, key = { "archive:${it.id}" }) { Chat(it, showProject = true) }
                         if (grouped.archived.isEmpty()) item {
                             Text(uiContext.getString(R.string.ui_no_archived_chats), Modifier.padding(20.dp), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+                        }
+                    } else if (showAssistant) {
+                        item { SidebarSectionHeader(uiContext.getString(R.string.sidebar_assistant_chats), true, null) }
+                        items(assistantChats, key = { "assistant:${it.id}" }) { Chat(it, showProject = true) }
+                        if (assistantChats.isEmpty()) item {
+                            Text(uiContext.getString(R.string.sidebar_no_assistant_chats), Modifier.padding(20.dp), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
                         }
                     } else {
                         if (grouped.pinned.isNotEmpty()) {

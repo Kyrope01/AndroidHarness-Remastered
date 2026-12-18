@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sidebar_assistant_chats">सहायक चैट</string>
+    <string name="sidebar_assistant_chats_description">सहायक में की गई चैट</string>
+    <string name="sidebar_no_assistant_chats">अभी तक कोई सहायक चैट नहीं</string>
+    <string name="assistant_chats_title">सहायक चैट</string>
+    <string name="assistant_chats_empty">अभी तक कोई सहायक चैट नहीं। सहायक से कुछ पूछें और वह यहाँ दिखेगी।</string>
+</resources>

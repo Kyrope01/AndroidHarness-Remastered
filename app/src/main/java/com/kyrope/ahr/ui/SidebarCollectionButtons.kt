@@ -26,8 +26,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.SmartToy
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
@@ -69,6 +71,10 @@ internal fun SidebarCollectionButtons(
     showArchived: Boolean,
     onToggleSaved: () -> Unit,
     onToggleArchived: () -> Unit,
+    /** The chats made in the assistant overlay; the button only exists once there are some. */
+    assistantCount: Int = 0,
+    showAssistant: Boolean = false,
+    onToggleAssistant: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -114,6 +120,30 @@ internal fun SidebarCollectionButtons(
                 checkedContainer = scheme.secondary, checkedContent = scheme.onSecondaryContainer,
                 checkedOutline = scheme.secondary,
             )
+            // The assistant's own chats sit beside the archive, in the same shape
+            // and the same colours, and only appear once there are some.
+            AnimatedVisibility(
+                visible = assistantCount > 0,
+                enter = fadeIn(expressiveEffectsSpec()) +
+                    expandHorizontally(expressiveSpatialSpec<IntSize>(), expandFrom = Alignment.Start) +
+                    scaleIn(expressiveSpatialSpec<Float>(), initialScale = .96f),
+                exit = fadeOut(expressiveEffectsSpec()) +
+                    shrinkHorizontally(expressiveSpatialSpec<IntSize>(), shrinkTowards = Alignment.Start) +
+                    scaleOut(expressiveSpatialSpec<Float>(), targetScale = .96f),
+            ) {
+                CollectionToggle(
+                    checked = showAssistant,
+                    onCheckedChange = { onToggleAssistant() },
+                    label = context.getString(R.string.sidebar_assistant_chats),
+                    description = context.getString(R.string.sidebar_assistant_chats_description),
+                    icon = Icons.Outlined.SmartToy,
+                    checkedIcon = Icons.Filled.SmartToy,
+                    count = assistantCount,
+                    container = scheme.primaryContainer, content = scheme.onPrimaryContainer,
+                    checkedContainer = scheme.primary, checkedContent = scheme.onPrimary,
+                    checkedOutline = scheme.primary,
+                )
+            }
         }
     }
 }

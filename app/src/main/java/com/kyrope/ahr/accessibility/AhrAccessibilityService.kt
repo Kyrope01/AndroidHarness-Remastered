@@ -2,9 +2,12 @@ package com.kyrope.ahr.accessibility
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Path
 import android.graphics.Rect
 import android.os.Bundle
@@ -127,13 +130,26 @@ class AhrAccessibilityService : AccessibilityService() {
     fun snapshot(): ScreenSnapshot? {
         val root = rootInActiveWindow ?: return null
         val elements = mutableListOf<ScreenElement>()
+        val nodes = mutableListOf<AccessibilityNodeInfo>()
         val windowTitle = windows.firstOrNull { it.isActive }?.title?.toString()?.takeIf { it.isNotBlank() }
-        collect(root, elements, depth = 0)
+        collect(root, elements, nodes, depth = 0)
+        // The nodes travel with the snapshot, so the index the model read still
+        // names the same element when it acts on it a moment later.
+        lastNodes = nodes
         return ScreenSnapshot(root.packageName?.toString().orEmpty(), elements, windowTitle)
     }
 
+    /** The nodes of the last snapshot, in the order the model saw them. */
+    @Volatile
+    private var lastNodes: List<AccessibilityNodeInfo> = emptyList()
+
     /** Walks the tree, keeping the nodes a person could act on. */
-    private fun collect(node: AccessibilityNodeInfo, out: MutableList<ScreenElement>, depth: Int) {
+    private fun collect(
+        node: AccessibilityNodeInfo,
+        out: MutableList<ScreenElement>,
+        nodes: MutableList<AccessibilityNodeInfo>,
+        depth: Int,
+    ) {
         if (out.size >= MAX_ELEMENTS || depth > MAX_DEPTH) return
         val text = node.text?.toString().orEmpty().trim()
         val description = node.contentDescription?.toString().orEmpty().trim()
@@ -160,16 +176,24 @@ class AhrAccessibilityService : AccessibilityService() {
                 bounds = rect,
                 depth = depth,
             )
+            nodes += node
         }
         for (i in 0 until node.childCount) {
             val child = node.getChild(i) ?: continue
-            collect(child, out, depth + 1)
-            child.recycle()
+            collect(child, out, nodes, depth + 1)
         }
     }
 
-    /** The node behind an index from the last snapshot. */
+    /**
+     * The node behind an index from the last snapshot.
+     *
+     * The snapshot's own node is used, so the element the model read is the one
+     * it acts on. If the screen moved on, the tree is walked again for the same
+     * index.
+     */
     fun nodeAt(index: Int): AccessibilityNodeInfo? {
+        if (index < 0) return null
+        lastNodes.getOrNull(index)?.let { return it }
         val root = rootInActiveWindow ?: return null
         val target = mutableListOf<AccessibilityNodeInfo>()
         collectNodes(root, target, depth = 0)
@@ -190,23 +214,34 @@ class AhrAccessibilityService : AccessibilityService() {
         }
     }
 
-    /** Finds the first node whose text or description matches, case-insensitively. */
+    /**
+     * The element whose label matches, case-insensitively.
+     *
+     * A button usually sits inside a container that carries the same words, so
+     * the match that can actually be tapped or typed into wins over the outer
+     * one. Among equals the smallest wins, because that is the control itself
+     * rather than the panel around it.
+     */
     fun findByText(text: String): AccessibilityNodeInfo? {
         val root = rootInActiveWindow ?: return null
         val wanted = text.trim()
         if (wanted.isEmpty()) return null
-        return find(root, wanted)
+        val matches = mutableListOf<AccessibilityNodeInfo>()
+        findAll(root, wanted, matches, depth = 0)
+        if (matches.isEmpty()) return null
+        val actionable = matches.filter { it.isClickable || it.isEditable }
+        val pool = actionable.ifEmpty { matches }
+        return pool.minByOrNull { boundsOf(it).width().toLong() * boundsOf(it).height().toLong() }
     }
 
-    private fun find(node: AccessibilityNodeInfo, wanted: String): AccessibilityNodeInfo? {
+    private fun findAll(node: AccessibilityNodeInfo, wanted: String, out: MutableList<AccessibilityNodeInfo>, depth: Int) {
+        if (out.size >= MAX_ELEMENTS || depth > MAX_DEPTH) return
         val label = node.text?.toString().orEmpty().trim().ifEmpty { node.contentDescription?.toString().orEmpty().trim() }
-        if (label.equals(wanted, ignoreCase = true) || label.contains(wanted, ignoreCase = true)) return node
+        if (label.equals(wanted, ignoreCase = true) || label.contains(wanted, ignoreCase = true)) out += node
         for (i in 0 until node.childCount) {
             val child = node.getChild(i) ?: continue
-            val found = find(child, wanted)
-            if (found != null) return found
+            findAll(child, wanted, out, depth + 1)
         }
-        return null
     }
 
     /** The node that currently holds the keyboard focus. */
@@ -228,16 +263,36 @@ class AhrAccessibilityService : AccessibilityService() {
     /** The node's rectangle on the screen. */
     fun boundsOf(node: AccessibilityNodeInfo): Rect = Rect().also { node.getBoundsInScreen(it) }
 
-    /** Taps a node, or a point on the screen when the element has no action. */
+    /**
+     * Taps a node, or a point on the screen when the element has no action.
+     *
+     * A row that holds a button is not itself tappable, so the button inside it
+     * is looked for first; a blind tap on the row's middle would land on
+     * whatever happens to sit there.
+     */
     fun tap(node: AccessibilityNodeInfo?, x: Int? = null, y: Int? = null): Boolean {
         if (node != null) {
             node.performAction(AccessibilityNodeInfo.ACTION_FOCUS)
             if (node.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true
+            clickableChild(node)?.let { child ->
+                if (child.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true
+            }
         }
         val bounds = node?.let { boundsOf(it) }
         val px = x ?: bounds?.centerX() ?: return false
         val py = y ?: bounds?.centerY() ?: return false
         return tapPoint(px, py)
+    }
+
+    /** The first tappable element inside a node, when the node itself is not one. */
+    private fun clickableChild(node: AccessibilityNodeInfo): AccessibilityNodeInfo? {
+        for (i in 0 until node.childCount) {
+            val child = node.getChild(i) ?: continue
+            if (child.isClickable && child.isEnabled) return child
+            val deeper = clickableChild(child)
+            if (deeper != null) return deeper
+        }
+        return null
     }
 
     /** A long press at a point, for controls that only react to a held touch. */
@@ -258,12 +313,31 @@ class AhrAccessibilityService : AccessibilityService() {
         return dispatchGesture(gesture, null, null)
     }
 
-    /** Writes text into a field, replacing what was there. */
+    /**
+     * Writes text into a field, replacing what was there.
+     *
+     * Most fields take the text directly. The ones that do not, such as some
+     * web and custom inputs, are given the text through the clipboard instead.
+     */
     fun typeInto(node: AccessibilityNodeInfo?, text: String): Boolean {
         if (node == null) return false
         node.performAction(AccessibilityNodeInfo.ACTION_FOCUS)
         val args = Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text) }
-        return node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
+        if (node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)) return true
+        return pasteInto(node, text)
+    }
+
+    /** Pastes text through the clipboard, for fields that refuse a direct set. */
+    private fun pasteInto(node: AccessibilityNodeInfo, text: String): Boolean {
+        val manager = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return false
+        val clip = ClipData.newPlainText("AHR", text)
+        return try {
+            manager.setPrimaryClip(clip)
+            node.performAction(AccessibilityNodeInfo.ACTION_PASTE)
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not paste into the field", e)
+            false
+        }
     }
 
     /** Empties a field. */
@@ -274,11 +348,23 @@ class AhrAccessibilityService : AccessibilityService() {
         return node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
     }
 
-    /** Scrolls a scrollable element up or down. */
+    /**
+     * Scrolls a scrollable element up or down.
+     *
+     * The element may be a row inside a list, so a scrollable ancestor is used
+     * when the element itself does not scroll.
+     */
     fun scroll(node: AccessibilityNodeInfo?, forward: Boolean): Boolean {
         if (node == null) return false
         val action = if (forward) AccessibilityNodeInfo.ACTION_SCROLL_FORWARD else AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
-        return node.performAction(action)
+        var current: AccessibilityNodeInfo? = node
+        var depth = 0
+        while (current != null && depth < MAX_DEPTH) {
+            if (current.isScrollable && current.performAction(action)) return true
+            current = current.parent
+            depth++
+        }
+        return false
     }
 
     /** A system-wide action such as Back, Home or Recents. */
@@ -295,6 +381,24 @@ class AhrAccessibilityService : AccessibilityService() {
             Log.w(TAG, "Could not launch $packageName", e)
             false
         }
+    }
+
+    /** The package name of an app whose name matches, when it is on the phone. */
+    fun packageForName(name: String): String? {
+        val wanted = name.trim()
+        if (wanted.isEmpty()) return null
+        val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val resolved = runCatching {
+            packageManager.queryIntentActivities(intent, PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_ALL.toLong()))
+        }.getOrNull().orEmpty()
+        val match = resolved.mapNotNull { info ->
+            val pkg = info.activityInfo?.packageName ?: return@mapNotNull null
+            val label = runCatching { info.loadLabel(packageManager).toString() }.getOrNull().orEmpty()
+            pkg to label
+        }.firstOrNull { (pkg, label) ->
+            label.equals(wanted, ignoreCase = true) || pkg.equals(wanted, ignoreCase = true)
+        }
+        return match?.first
     }
 
     companion object {

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sidebar_assistant_chats">アシスタントとの会話</string>
+    <string name="sidebar_assistant_chats_description">アシスタントで行った会話</string>
+    <string name="sidebar_no_assistant_chats">まだアシスタントとの会話はありません</string>
+    <string name="assistant_chats_title">アシスタントとの会話</string>
+    <string name="assistant_chats_empty">まだアシスタントとの会話はありません。アシスタントに質問するとここに現れます。</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sidebar_assistant_chats">Чаты с ассистентом</string>
+    <string name="sidebar_assistant_chats_description">Чаты, начатые в ассистенте</string>
+    <string name="sidebar_no_assistant_chats">Чатов с ассистентом пока нет</string>
+    <string name="assistant_chats_title">Чаты с ассистентом</string>
+    <string name="assistant_chats_empty">Чатов с ассистентом пока нет. Спросите ассистента о чём-нибудь, и чат появится здесь.</string>
+</resources>

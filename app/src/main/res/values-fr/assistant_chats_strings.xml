@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sidebar_assistant_chats">Discussions de l\'assistant</string>
+    <string name="sidebar_assistant_chats_description">Les discussions faites dans l\'assistant</string>
+    <string name="sidebar_no_assistant_chats">Aucune discussion de l\'assistant pour l\'instant</string>
+    <string name="assistant_chats_title">Discussions de l\'assistant</string>
+    <string name="assistant_chats_empty">Aucune discussion de l\'assistant pour l\'instant. Posez une question à l\'assistant et elle apparaîtra ici.</string>
+</resources>

@@ -177,8 +177,8 @@ class DeviceUiControlTool : Tool {
                     "shown on the screen."
             ),
             "text" to Schema.string(
-                "For 'type': the text to type. For 'press': the system action. For 'launch': the app's package " +
-                    "name, as listed by device_ui_read."
+                "For 'type': the text to type. For 'press': the system action. For 'launch': the app's name or its " +
+                    "package name, as listed by device_ui_read."
             ),
             "direction" to Schema.string("For 'scroll': 'forward' (down the page) or 'backward' (up the page)."),
             "x" to Schema.integer("For 'tap' and 'long_press': the screen x, when no element is given."),
@@ -246,6 +246,8 @@ class DeviceUiControlTool : Tool {
                     service.nodeAt(it.index)
                 }
                 if (node == null) throw ToolFailure("There is nothing on this screen that can be scrolled.")
+                // A row inside a list scrolls through its ancestor, so the element
+                // itself does not have to be the scrollable one.
                 if (!service.scroll(node, forward)) throw ToolFailure("The screen did not scroll.")
                 ToolResult(true, after("Scrolled ${if (forward) "down" else "up"}.", service))
             }
@@ -267,12 +269,17 @@ class DeviceUiControlTool : Tool {
                 ToolResult(true, after("Sent $key.", service))
             }
             "launch", "open_app", "start_app" -> {
-                val pkg = DeviceUi.string(args, "text")
-                    ?: throw ToolFailure("Missing required argument: text: the app's package name.")
+                val wanted = DeviceUi.string(args, "text")
+                    ?: throw ToolFailure("Missing required argument: text: the app's name or package name.")
+                // The model's "Chrome" is the app's name; the system wants the package.
+                val pkg = service.packageForName(wanted) ?: wanted
                 if (!service.launch(pkg)) {
-                    throw ToolFailure("\"$pkg\" could not be started. Use device_ui_read with action \"apps\" for the exact package names.")
+                    throw ToolFailure(
+                        "\"$wanted\" could not be started. Use device_ui_read with action \"apps\" for the apps on " +
+                            "this phone and their exact package names."
+                    )
                 }
-                ToolResult(true, after("Started $pkg.", service, wait = true))
+                ToolResult(true, after("Started $wanted.", service, wait = true))
             }
             else -> throw ToolFailure("Unknown action \"$action\". Use tap, long_press, type, clear, scroll, press or launch.")
         }
