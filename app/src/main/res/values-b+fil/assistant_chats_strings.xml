@@ -5,4 +5,5 @@
     <string name="sidebar_no_assistant_chats">Wala pang chat ng assistant</string>
     <string name="assistant_chats_title">Mga chat ng assistant</string>
     <string name="assistant_chats_empty">Wala pang chat ng assistant. Magtanong sa assistant at lalabas dito.</string>
+    <string name="sidebar_assistant_short">Assistant</string>
 </resources>

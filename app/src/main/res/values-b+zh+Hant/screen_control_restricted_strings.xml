@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_screen_control_restricted">Android 正在封鎖此應用程式的螢幕控制。</string>
+    <string name="settings_screen_control_restricted_steps">Android 不允許非由它安裝的應用程式開啟無障礙服務，直到你允許受限設定。在手機的應用程式清單中開啟 AHR，點擊右上角的三點，開啟「允許受限設定」，再回來開啟螢幕控制。下列指令可從電腦完成。</string>
+    <string name="settings_screen_control_open_app_info">開啟應用程式資訊</string>
+    <string name="settings_screen_control_why_blocked">為什麼被封鎖？</string>
+    <string name="settings_screen_control_copy_commands">複製指令</string>
+    <string name="settings_screen_control_commands_hint">在已連接手機的電腦上，以下兩個指令可開啟它：</string>
+    <string name="settings_screen_control_not_on">螢幕控制仍是關閉的。請在 Android 的無障礙清單中開啟 AHR 的螢幕控制。</string>
+    <string name="settings_screen_control_not_running">Android 已開啟螢幕控制，但它沒有在執行。請在無障礙清單中將它關閉再重新開啟。</string>
+</resources>

@@ -5,4 +5,5 @@
     <string name="sidebar_no_assistant_chats">এখনও কোনো সহকারী চ্যাট নেই</string>
     <string name="assistant_chats_title">সহকারীর চ্যাট</string>
     <string name="assistant_chats_empty">এখনও কোনো সহকারী চ্যাট নেই। সহকারীকে কিছু জিজ্ঞাসা করলে সেটি এখানে থাকবে।</string>
+    <string name="sidebar_assistant_short">সহকারী</string>
 </resources>

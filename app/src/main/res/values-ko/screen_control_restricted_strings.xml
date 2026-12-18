@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_screen_control_restricted">Android가 이 앱의 화면 제어를 차단하고 있습니다.</string>
+    <string name="settings_screen_control_restricted_steps">Android는 직접 설치하지 않은 앱이 접근성 서비스를 켜게 하지 않습니다. 제한된 설정을 허용해야 합니다. 휴대폰의 앱 목록에서 AHR를 열고 위의 점 세 개를 눌러 \"제한된 설정 허용\"을 켜고, 돌아와 화면 제어를 켜세요. 아래 명령은 컴퓨터에서 같은 작업을 합니다.</string>
+    <string name="settings_screen_control_open_app_info">앱 정보 열기</string>
+    <string name="settings_screen_control_why_blocked">왜 차단되었나요?</string>
+    <string name="settings_screen_control_copy_commands">명령 복사</string>
+    <string name="settings_screen_control_commands_hint">전화에 연결된 컴퓨터에서 다음 두 명령으로 켤 수 있습니다:</string>
+    <string name="settings_screen_control_not_on">화면 제어가 아직 꺼져 있습니다. Android의 접근성 목록에서 AHR 화면 제어를 켜세요.</string>
+    <string name="settings_screen_control_not_running">Android에서 화면 제어가 켜져 있지만 실행되지 않습니다. 접근성 목록에서 껐다 켜 보세요.</string>
+</resources>

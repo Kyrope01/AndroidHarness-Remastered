@@ -22,9 +22,15 @@ class AssistantCheckTest {
         assertEquals(AssistantAvailability.OTHER_PROFILE, AssistantCheck.availability(facts(mainProfile = false, roleAvailable = false)))
     }
 
-    @Test fun `missing feature or role means the phone does not allow it`() {
-        assertEquals(AssistantAvailability.UNSUPPORTED, AssistantCheck.availability(facts(voiceFeature = false)))
+    @Test fun `a phone without the role does not allow it`() {
         assertEquals(AssistantAvailability.UNSUPPORTED, AssistantCheck.availability(facts(roleAvailable = false)))
+    }
+
+    @Test fun `a phone without a system voice recognizer can still be the assistant`() {
+        // AHR brings its own voice input, so a small phone that ships without
+        // Google's voice services can still hand the role over.
+        assertEquals(AssistantAvailability.PICK, AssistantCheck.availability(facts(voiceFeature = false)))
+        assertEquals(AssistantAvailability.PICK_SAMSUNG, AssistantCheck.availability(facts(voiceFeature = false, manufacturer = "samsung")))
     }
 
     @Test fun `phones without roles are judged by the feature alone`() {
@@ -38,7 +44,7 @@ class AssistantCheckTest {
 
     @Test fun `report names the phone, the result and every check`() {
         val report = AssistantCheck.report(facts(roleAvailable = null, voiceFeature = false), "4.0")
-        listOf("App version: 4.0", "Phone: vivo X1", "Android: 15 (API 35)", "Result: unsupported",
+        listOf("App version: 4.0", "Phone: vivo X1", "Android: 15 (API 35)", "Result: pick",
             "Voice assistant feature: no", "Assistant role available: not on this Android version", "Main profile: yes")
             .forEach { assertTrue(it, report.contains(it)) }
     }

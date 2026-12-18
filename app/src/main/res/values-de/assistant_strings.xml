@@ -54,7 +54,7 @@
     <string name="settings_read_image_text">"Text in Bildern lesen"</string>
     <string name="settings_read_image_text_desc">"Bei Modellen, die keine Bilder sehen können, wird der Text in deinen Bildern und Screenshots auf diesem Telefon gelesen und stattdessen gesendet. Funktioniert offline."</string>
     <string name="chat_attachment_read_as_text">"Dieses Modell kann keine Bilder sehen, daher wird nur der Text daraus gesendet."</string>
-    <string name="assistant_check_unsupported">"Dieses Telefon erlaubt anderen Apps nicht, die digitale Assistenz zu sein. Das ist eine Grenze des Telefons, nicht von AHR. Du kannst trotzdem über die App nach deinem Bildschirm fragen."</string>
+    <string name="assistant_check_unsupported">Dieses Telefon bietet die Assistenzrolle nicht an, daher kann keine andere App seine digitale Assistentin sein. Das ist eine Grenze des Telefons, nicht von AHR. Du kannst deinen Bildschirm trotzdem fragen, indem du die App öffnest.</string>
     <string name="assistant_check_profile">"AHR ist in einem Arbeitsprofil, Secure Folder, privaten Bereich oder zweiten Bereich installiert. Nur Apps im Hauptprofil können Assistenz sein, installiere es also dort."</string>
     <string name="assistant_check_samsung">"Auf Samsung: Einstellungen, dann Apps, dann Standard-Apps wählen, dann Digitale Assistenz-App."</string>
     <string name="assistant_check_generic">"Nicht gefunden? Öffne die Einstellungen und suche nach digitale Assistenz oder Assist. Es ist eine andere Liste als Spracheingabe."</string>

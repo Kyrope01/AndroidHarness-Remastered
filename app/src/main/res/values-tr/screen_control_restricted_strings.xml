@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_screen_control_restricted">Android bu uygulamanın ekran denetimini engelliyor.</string>
+    <string name="settings_screen_control_restricted_steps">Android, kendisinin kurmadığı bir uygulamanın, sınırlı ayarlara izin verilene kadar erişilebilirlik hizmeti başlatmasına izin vermez. Telefonun uygulama listesinde AHR\'yi açın, üstteki üç noktaya dokunun, \"Sınırlı ayarlara izin ver\" seçeneğini açın, sonra geri dönüp ekran denetimini açın. Aşağıdaki komutlar bunu bir bilgisayardan yapar.</string>
+    <string name="settings_screen_control_open_app_info">Uygulama bilgilerini aç</string>
+    <string name="settings_screen_control_why_blocked">Neden engellendi?</string>
+    <string name="settings_screen_control_copy_commands">Komutları kopyala</string>
+    <string name="settings_screen_control_commands_hint">Telefon bağlı bir bilgisayardan bu iki komut etkinleştirir:</string>
+    <string name="settings_screen_control_not_on">Ekran denetimi hâlâ kapalı. Android\'un erişilebilirlik listesinde AHR ekran denetimini açın.</string>
+    <string name="settings_screen_control_not_running">Android ekran denetimini açtı, ancak çalışmıyor. Erişilebilirlik listesinde kapatıp yeniden açın.</string>
+</resources>

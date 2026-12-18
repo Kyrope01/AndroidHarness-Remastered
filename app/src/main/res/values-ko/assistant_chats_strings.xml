@@ -5,4 +5,5 @@
     <string name="sidebar_no_assistant_chats">아직 어시스턴트 대화가 없습니다</string>
     <string name="assistant_chats_title">어시스턴트 대화</string>
     <string name="assistant_chats_empty">아직 어시스턴트 대화가 없습니다. 어시스턴트에게 질문하면 여기에 나타납니다.</string>
+    <string name="sidebar_assistant_short">어시스턴트</string>
 </resources>

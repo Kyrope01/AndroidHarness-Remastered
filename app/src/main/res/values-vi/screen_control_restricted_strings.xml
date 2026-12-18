@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_screen_control_restricted">Android đang chặn điều khiển màn hình cho ứng dụng này.</string>
+    <string name="settings_screen_control_restricted_steps">Android không cho phép một ứng dụng mà nó không tự cài đặt bật dịch vụ trợ năng cho đến khi bạn cho phép cài đặt bị hạn chế. Mở AHR trong danh sách ứng dụng của điện thoại, chạm vào ba chấm ở trên, bật \"Cho phép cài đặt bị hạn chế\", rồi quay lại bật điều khiển màn hình. Các lệnh dưới đây làm việc này từ máy tính.</string>
+    <string name="settings_screen_control_open_app_info">Mở thông tin ứng dụng</string>
+    <string name="settings_screen_control_why_blocked">Tại sao bị chặn?</string>
+    <string name="settings_screen_control_copy_commands">Sao chép các lệnh</string>
+    <string name="settings_screen_control_commands_hint">Từ máy tính đã nối với điện thoại, hai lệnh này bật nó lên:</string>
+    <string name="settings_screen_control_not_on">Điều khiển màn hình vẫn đang tắt. Bật điều khiển màn hình của AHR trong danh sách trợ năng của Android.</string>
+    <string name="settings_screen_control_not_running">Android đã bật điều khiển màn hình, nhưng nó không chạy. Tắt rồi bật lại trong danh sách trợ năng.</string>
+</resources>

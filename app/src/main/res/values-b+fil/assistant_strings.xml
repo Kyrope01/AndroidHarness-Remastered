@@ -54,7 +54,7 @@
     <string name="settings_read_image_text">"Basahin ang text sa mga larawan"</string>
     <string name="settings_read_image_text_desc">"Para sa mga model na hindi nakakakita ng larawan, binabasa sa teleponong ito ang text sa mga litrato at screenshot mo at ipinapadala iyon sa halip. Gumagana offline."</string>
     <string name="chat_attachment_read_as_text">"Hindi nakakakita ng larawan ang model na ito, kaya text lang sa mga ito ang ipinapadala."</string>
-    <string name="assistant_check_unsupported">"Hindi pinapayagan ng teleponong ito ang ibang app na maging digital assistant. Limitasyon ito ng telepono, hindi ng AHR. Maaari ka pa ring magtanong tungkol sa screen mo sa pamamagitan ng pagbukas ng app."</string>
+    <string name="assistant_check_unsupported">Hindi nag-aalok ng role ng assistant ang telepon na ito, kaya walang ibang app na makagagawang digital assistant nito. Ito ay limit ng telepono, hindi ng AHR. Maaari mo pa ring magtanong tungkol sa iyong screen sa pagbubukas ng app.</string>
     <string name="assistant_check_profile">"Naka-install ang AHR sa work profile, Secure Folder, private space o second space. Ang mga app lang sa main profile mo ang puwedeng maging assistant, kaya i-install doon."</string>
     <string name="assistant_check_samsung">"Sa Samsung: Mga setting, pagkatapos Apps, pagkatapos Pumili ng default apps, pagkatapos Digital assistant app."</string>
     <string name="assistant_check_generic">"Hindi mahanap? Buksan ang Mga setting at hanapin ang digital assistant o assist. Ibang listahan ito kaysa sa voice input."</string>

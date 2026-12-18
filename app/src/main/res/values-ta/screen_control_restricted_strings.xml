@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_screen_control_restricted">Android இந்தப் பயன்பாட்டின் திரைக் கட்டுப்பாட்டைத் தடுக்கிறது.</string>
+    <string name="settings_screen_control_restricted_steps">Android தான் நிறுவியில்லாத பயன்பாட்டு அணுகல்தன்மை சேவையைச் செயல்படுத்த அனுமதிக்காது, கட்டுப்பட்ட அமைப்புகளை அனுமதிப்பும் வரை. தொலைபேசியின் பயன்பாட்டு பட்டியலில் AHR-ஐத் திறந்து, மேலே உள்ள மூன்று புள்ளிகளைத் தட்டச்சு செய்து, \"கட்டுப்பட்ட அமைப்புகளை அனுமதி\" என்பதை இயக்கவும், பின்னர் திரைக் கட்டுப்பாட்டை மீண்டும் இயக்கவும். கீழ்க்கண்ட கட்டளைகள் கணினியிலிருந்து இதைச் செய்கின்றன.</string>
+    <string name="settings_screen_control_open_app_info">பயன்பாட்டு விவரங்களைத் திற</string>
+    <string name="settings_screen_control_why_blocked">ஏன் தடுக்கப்பட்டது?</string>
+    <string name="settings_screen_control_copy_commands">கட்டளைகளை நகலெடு</string>
+    <string name="settings_screen_control_commands_hint">தொலைபேசி இணைக்கப்பட்ட கணினியிலிருந்து, இந்த இரண்டு கட்டளைகள் அதை இயக்கும்:</string>
+    <string name="settings_screen_control_not_on">திரைக் கட்டுப்பாடு இன்னும் அணைக்கப்பட்டுள்ளது. Android அணுகல்தன்மை பட்டியலில் AHR திரைக் கட்டுப்பாட்டை இயக்கவும்.</string>
+    <string name="settings_screen_control_not_running">Android திரைக் கட்டுப்பாட்டை இயக்கியிருந்தாலும் அது இயங்கவில்லை. அணுகல்தன்மை பட்டியலில் அதை அணைத்து மீண்டும் இயக்கவும்.</string>
+</resources>

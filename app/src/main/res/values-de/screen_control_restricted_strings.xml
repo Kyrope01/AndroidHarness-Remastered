@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_screen_control_restricted">Android blockiert die Bildschirmsteuerung für diese App.</string>
+    <string name="settings_screen_control_restricted_steps">Android lässt eine App, die es nicht selbst installiert hat, keinen Bedienungshilfendienst starten, bis du eingeschränkte Einstellungen erlaubst. Öffne AHR in der App-Liste des Telefons, tippe oben auf die drei Punkte, schalte „Eingeschränkte Einstellungen erlauben“ ein und aktiviere dann die Bildschirmsteuerung. Die Befehle unten erledigen das vom Rechner aus.</string>
+    <string name="settings_screen_control_open_app_info">App-Info öffnen</string>
+    <string name="settings_screen_control_why_blocked">Warum ist es blockiert?</string>
+    <string name="settings_screen_control_copy_commands">Befehle kopieren</string>
+    <string name="settings_screen_control_commands_hint">Diese zwei Befehle schalten es von einem Computer aus ein, mit dem das Telefon verbunden ist:</string>
+    <string name="settings_screen_control_not_on">Die Bildschirmsteuerung ist noch aus. Aktiviere die Bildschirmsteuerung von AHR in Androids Liste der Bedienungshilfen.</string>
+    <string name="settings_screen_control_not_running">Android hat die Bildschirmsteuerung eingeschaltet, aber sie läuft nicht. Schalte sie in der Liste der Bedienungshilfen aus und wieder ein.</string>
+</resources>

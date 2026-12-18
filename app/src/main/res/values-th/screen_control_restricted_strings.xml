@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_screen_control_restricted">Android บล็อกการควบคุมหน้าจอของแอปนี้</string>
+    <string name="settings_screen_control_restricted_steps">Android ไม่อนุญาตให้แอปที่ไม่ได้ติดตั้งเองเปิดใช้บริการการเข้าถึง จนกว่าคุณจะอนุญาตการตั้งค่าแบบจำกัด เปิด AHR ในรายการแอปของโทรศัพท์ แตะสามจุดด้านบน เปิด \"Allow restricted settings\" แล้วกลับมาเปิดการควบคุมหน้าจอ คำสั่งด้านล่างทำสิ่งนี้จากคอมพิวเตอร์</string>
+    <string name="settings_screen_control_open_app_info">เปิดข้อมูลแอป</string>
+    <string name="settings_screen_control_why_blocked">ทำไมถูกบล็อก?</string>
+    <string name="settings_screen_control_copy_commands">คัดลอกคำสั่ง</string>
+    <string name="settings_screen_control_commands_hint">จากคอมพิวเตอร์ที่เชื่อมต่อโทรศัพท์ คำสั่งสองบรรทัดนี้จะเปิดใช้งาน:</string>
+    <string name="settings_screen_control_not_on">การควบคุมหน้าจอยังปิดอยู่ เปิดการควบคุมหน้าจอของ AHR ในรายการการเข้าถึงของ Android</string>
+    <string name="settings_screen_control_not_running">Android เปิดการควบคุมหน้าจออยู่ แต่มันไม่ทำงาน ปิดแล้วเปิดอีกครั้งในรายการการเข้าถึง</string>
+</resources>

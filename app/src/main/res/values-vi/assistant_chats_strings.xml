@@ -5,4 +5,5 @@
     <string name="sidebar_no_assistant_chats">Chưa có trò chuyện với trợ lý nào</string>
     <string name="assistant_chats_title">Trò chuyện với trợ lý</string>
     <string name="assistant_chats_empty">Chưa có trò chuyện với trợ lý nào. Hỏi trợ lý một câu và nó sẽ xuất hiện ở đây.</string>
+    <string name="sidebar_assistant_short">Trợ lý</string>
 </resources>

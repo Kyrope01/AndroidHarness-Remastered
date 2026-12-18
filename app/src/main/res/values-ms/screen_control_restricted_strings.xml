@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_screen_control_restricted">Android menyekat kawalan skrin untuk aplikasi ini.</string>
+    <string name="settings_screen_control_restricted_steps">Android tidak membenarkan aplikasi yang tidakepasangnya sendiri untuk mengaktifkan perkhidmatan kebolehcapaian sehingga anda mengizinkan tetapan terhad. Buka AHR dalam senarai aplikasi telefon, ketik tiga titik di atas, hidupkan \"Benarkan tetapan terhad\", kemudian kembali dan hidupkan kawalan skrin. Arahan di bawah berbuatkannya dari komputer.</string>
+    <string name="settings_screen_control_open_app_info">Buka maklumat aplikasi</string>
+    <string name="settings_screen_control_why_blocked">Mengapa ia disekat?</string>
+    <string name="settings_screen_control_copy_commands">Salin arahan</string>
+    <string name="settings_screen_control_commands_hint">Daripada komputer yang bersambung dengan telefon, dua arahan ini akan mengaktifkannya:</string>
+    <string name="settings_screen_control_not_on">Kawalan skrin masih mati. Buka skrin AHR dalam senarai kebolehcapaian Android.</string>
+    <string name="settings_screen_control_not_running">Android telah menghidupkan kawalan skrin, tetapi ia tidak berjalan. Matikan dan hidupkan semula dalam senarai kebolehcapaian.</string>
+</resources>

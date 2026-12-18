@@ -5,4 +5,5 @@
     <string name="sidebar_no_assistant_chats">Aucune discussion de l\'assistant pour l\'instant</string>
     <string name="assistant_chats_title">Discussions de l\'assistant</string>
     <string name="assistant_chats_empty">Aucune discussion de l\'assistant pour l\'instant. Posez une question à l\'assistant et elle apparaîtra ici.</string>
+    <string name="sidebar_assistant_short">Assistant</string>
 </resources>

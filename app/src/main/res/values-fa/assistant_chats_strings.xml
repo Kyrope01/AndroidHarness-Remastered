@@ -5,4 +5,5 @@
     <string name="sidebar_no_assistant_chats">هنوز گفتگویی در دستیار نیست</string>
     <string name="assistant_chats_title">گفتگوهای دستیار</string>
     <string name="assistant_chats_empty">هنوز گفتگویی در دستیار نیست. از دستیار چیزی بپرسید تا اینجا ظاهر شود.</string>
+    <string name="sidebar_assistant_short">دستیار</string>
 </resources>

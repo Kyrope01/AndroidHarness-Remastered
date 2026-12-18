@@ -5,4 +5,5 @@
     <string name="sidebar_no_assistant_chats">Henüz asistan sohbeti yok</string>
     <string name="assistant_chats_title">Asistan sohbetleri</string>
     <string name="assistant_chats_empty">Henüz asistan sohbeti yok. Asistana bir şey sorun, burada görünsün.</string>
+    <string name="sidebar_assistant_short">Asistan</string>
 </resources>

@@ -5,4 +5,5 @@
     <string name="sidebar_no_assistant_chats">Tiada perbualan pembantu lagi</string>
     <string name="assistant_chats_title">Perbualan pembantu</string>
     <string name="assistant_chats_empty">Tiada perbualan pembantu lagi. Tanya pembantu sesuatu dan ia akan muncul di sini.</string>
+    <string name="sidebar_assistant_short">Pembantu</string>
 </resources>

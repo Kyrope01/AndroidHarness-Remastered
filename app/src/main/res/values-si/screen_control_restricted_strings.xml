@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_screen_control_restricted">Android මෙම යෙදුමේ තිර පාලනය අවහුම් කර ඇත.</string>
+    <string name="settings_screen_control_restricted_steps">Android එය එකතු නොකළ යෙදුමක් ප්‍රයෝජනතා සේවාවක් ක්‍රියාත්මක කිරීමට ඉඩ නොදෙයි, ඔබ සීමා කළ සැකසුම් අවසර දී ඇති තුරක්. දුරකථනයේ යෙදුම් ලැයිස්තුවෙන් AHR විවෘත කර, ඉහළ තුන කොටස් තෝරා \"සීමා කළ සැකසුම් අවසර දෙන්න\" කරන්න, ඉන්පසු තිර පාලනය නැවත කරන්න. පහළ විධාන මෙය පරිගණකයෙන් කරයි.</string>
+    <string name="settings_screen_control_open_app_info">යෙදුම් තොරතුරු විවෘත කරන්න</string>
+    <string name="settings_screen_control_why_blocked">ඇයි අවහුම් කරන්නේ?</string>
+    <string name="settings_screen_control_copy_commands">විධාන පිටපත් කරන්න</string>
+    <string name="settings_screen_control_commands_hint">දුරකථනය සම්බන්ධ කර ඇති පරිගණකයෙන්, මෙම විධාන දෙක එය සක්‍රිය කරයි:</string>
+    <string name="settings_screen_control_not_on">තිර පාලනය තවමත් අක්‍රියයි. Android එකේ ප්‍රයෝජනතා ලැයිස්තුවෙන් AHR එකේ තිර පාලනය සක්‍රිය කරන්න.</string>
+    <string name="settings_screen_control_not_running">Android තිර පාලනය ක්‍රියත්මක කර ඇත, නමුත් එය ධාවනය නොකරයි. ප්‍රයෝජනතා ලැයිස්තුවෙන් එය අක්‍රිය කර නැවත ක්‍රියත්මක කරන්න.</string>
+</resources>

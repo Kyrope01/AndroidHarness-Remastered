@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_screen_control_restricted">O Android está bloqueando o controle de tela deste app.</string>
+    <string name="settings_screen_control_restricted_steps">O Android não deixa um app que ele não instalou ativar um serviço de acessibilidade até você permitir as configurações restritas. Abra o AHR na lista de apps do telefone, toque nos três pontos no topo, ative \"Permitir configurações restritas\" e volte para ativar o controle de tela. Os comandos abaixo fazem isso por um computador.</string>
+    <string name="settings_screen_control_open_app_info">Abrir informações do app</string>
+    <string name="settings_screen_control_why_blocked">Por que está bloqueado?</string>
+    <string name="settings_screen_control_copy_commands">Copiar os comandos</string>
+    <string name="settings_screen_control_commands_hint">Em um computador com o telefone conectado, estes dois comandos o ativam:</string>
+    <string name="settings_screen_control_not_on">O controle de tela continua desligado. Ative o controle de tela do AHR na lista de acessibilidade do Android.</string>
+    <string name="settings_screen_control_not_running">O Android ativou o controle de tela, mas ele não está funcionando. Desative e ative de novo na lista de acessibilidade.</string>
+</resources>

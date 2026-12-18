@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_screen_control_restricted">Pinababagan ng Android ang screen control para sa app na ito.</string>
+    <string name="settings_screen_control_restricted_steps">Hindi pinapayagan ng Android ang isang app na hindi nito ang nag-install na magbukas ng accessibility service hangga\'t hindi mo pinapayagan ang restricted settings. Buksan ang AHR sa listahan ng mga app ng telepono, pindutin ang tatlong tuldok sa itaas, i-on ang \"Allow restricted settings\", pagkatapos ay bumalik at i-on ang screen control. Ang mga command sa ibaba ay ginagawa ito mula sa isang computer.</string>
+    <string name="settings_screen_control_open_app_info">Buksan ang app info</string>
+    <string name="settings_screen_control_why_blocked">Bakit ito naka-block?</string>
+    <string name="settings_screen_control_copy_commands">Kopyahin ang mga command</string>
+    <string name="settings_screen_control_commands_hint">Mula sa isang computer na nakakonekta sa telepono, ang dalawang utos na ito ang nag-e-enable nito:</string>
+    <string name="settings_screen_control_not_on">Naka-off pa ang screen control. Buksan ang screen control ng AHR sa listahan ng accessibility ng Android.</string>
+    <string name="settings_screen_control_not_running">Naka-on ang screen control sa Android, ngunit hindi ito tumatakbo. I-off ito at i-on muli sa listahan ng accessibility.</string>
+</resources>

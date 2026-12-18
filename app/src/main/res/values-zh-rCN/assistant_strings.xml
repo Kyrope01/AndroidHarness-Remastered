@@ -54,7 +54,7 @@
     <string name="settings_read_image_text">"读取图片中的文字"</string>
     <string name="settings_read_image_text_desc">"对于无法看到图片的模型，会在此手机上读取图片和截图中的文字并改为发送文字。可离线使用。"</string>
     <string name="chat_attachment_read_as_text">"此模型无法看到图片，因此只发送其中的文字。"</string>
-    <string name="assistant_check_unsupported">"此手机不允许其他应用充当数字助手。这是手机的限制，不是 AHR 的问题。你仍可打开应用询问屏幕内容。"</string>
+    <string name="assistant_check_unsupported">这台手机不提供助理角色，因此没有其他应用能成为它的数字助理。这是手机的限制，不是 AHR 的问题。你仍可打开应用询问屏幕上的内容。</string>
     <string name="assistant_check_profile">"AHR 安装在工作资料、安全文件夹、私密空间或第二空间中。只有主资料中的应用才能充当助手，请安装到主资料。"</string>
     <string name="assistant_check_samsung">"在三星上：设置，然后应用，然后选择默认应用，然后数字助手应用。"</string>
     <string name="assistant_check_generic">"找不到？打开设置并搜索数字助手或辅助。它与语音输入是不同的列表。"</string>

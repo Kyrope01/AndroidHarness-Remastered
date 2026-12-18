@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_screen_control_restricted">Android memblokir kontrol layar untuk aplikasi ini.</string>
+    <string name="settings_screen_control_restricted_steps">Android tidak membiarkan aplikasi yang tidakapasangnya sendiri mengaktifkan layanan aksesibilitas sampai Anda mengizinkan pengaturan terbatas. Buka AHR di daftar aplikasi ponsel, ketuk tiga titik di atas, aktifkan \"Allow restricted settings\", lalu kembali dan aktifkan kontrol layar. Perintah di bawah melakukannya dari komputer.</string>
+    <string name="settings_screen_control_open_app_info">Buka info aplikasi</string>
+    <string name="settings_screen_control_why_blocked">Kenapa diblokir?</string>
+    <string name="settings_screen_control_copy_commands">Salin perintahnya</string>
+    <string name="settings_screen_control_commands_hint">Dari komputer yang terhubung ke ponsel, dua perintah ini menyalakannya:</string>
+    <string name="settings_screen_control_not_on">Kontrol layar masih mati. Aktifkan kontrol layar AHR di daftar aksesibilitas Android.</string>
+    <string name="settings_screen_control_not_running">Android mengaktifkan kontrol layar, tetapi tidak berjalan. Matikan lalu hidupkan lagi di daftar aksesibilitas.</string>
+</resources>

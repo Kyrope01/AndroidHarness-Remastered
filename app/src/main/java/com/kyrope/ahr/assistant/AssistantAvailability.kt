@@ -9,7 +9,7 @@ import android.os.Process
 /** What the phone says about letting AHR be its digital assistant. */
 data class AssistantFacts(
     val active: Boolean,
-    /** Android starts its voice assistant service only when the phone declares this feature. */
+    /** Whether the phone declares a system voice recognizer. AHR does not need one, but it tells. */
     val voiceFeature: Boolean,
     /** Whether the assistant role can be held on this phone; null before Android 10, which has no roles. */
     val roleAvailable: Boolean?,
@@ -63,7 +63,11 @@ object AssistantCheck {
         facts.active -> AssistantAvailability.ACTIVE
         // A profile cannot hold the role either, so this explains more than "unsupported" would.
         !facts.mainProfile -> AssistantAvailability.OTHER_PROFILE
-        !facts.voiceFeature || facts.roleAvailable == false -> AssistantAvailability.UNSUPPORTED
+        // Only the role decides. A phone without a system voice recognizer can
+        // still be the assistant: AHR brings its own voice input, and a small
+        // phone that ships without Google's voice services says nothing about
+        // whether the assistant framework is there.
+        facts.roleAvailable == false -> AssistantAvailability.UNSUPPORTED
         facts.manufacturer.equals("samsung", ignoreCase = true) -> AssistantAvailability.PICK_SAMSUNG
         else -> AssistantAvailability.PICK
     }

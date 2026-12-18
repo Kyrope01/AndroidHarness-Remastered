@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_screen_control_restricted">Android блокирует управление экраном для этого приложения.</string>
+    <string name="settings_screen_control_restricted_steps">Android не позволяет приложению, которое он не устанавливал, включить службу доступности, пока вы не разрешите ограниченные настройки. Откройте AHR в списке приложений телефона, нажмите три точки сверху, включите «Разрешить ограниченные настройки», затем вернитесь и включите управление экраном. Команды ниже сделают это с компьютера.</string>
+    <string name="settings_screen_control_open_app_info">Открыть сведения о приложении</string>
+    <string name="settings_screen_control_why_blocked">Почему заблокировано?</string>
+    <string name="settings_screen_control_copy_commands">Копировать команды</string>
+    <string name="settings_screen_control_commands_hint">С компьютера, к которому подключён телефон, эти две команды включают его:</string>
+    <string name="settings_screen_control_not_on">Управление экраном всё ещё выключено. Включите управление экраном AHR в списке специальных возможностей Android.</string>
+    <string name="settings_screen_control_not_running">Android включил управление экраном, но оно не работает. Выключите и включите его снова в списке специальных возможностей.</string>
+</resources>

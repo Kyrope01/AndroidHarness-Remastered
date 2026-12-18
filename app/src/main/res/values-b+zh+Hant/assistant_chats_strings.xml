@@ -5,4 +5,5 @@
     <string name="sidebar_no_assistant_chats">還沒有助理對話</string>
     <string name="assistant_chats_title">助理對話</string>
     <string name="assistant_chats_empty">還沒有助理對話。向助理問些什麼，它就會出現在這裡。</string>
+    <string name="sidebar_assistant_short">助理</string>
 </resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_screen_control_restricted">أندرويد يمنع التحكم بالشاشة لهذا التطبيق.</string>
+    <string name="settings_screen_control_restricted_steps">لا يسمح أندرويد لتطبيق لم يثبّته بتشغيل خدمة إمكانية الوصول حتى تسمح بالإعدادات المقيدة. افتح AHR في قائمة تطبيقات الهاتف، اضغط النقاط الثلاث في الأعلى، فعّل «السماح بالإعدادات المقيدة»، ثم عد وفعّل التحكم بالشاشة. الأوامر أدناه تفعل ذلك من حاسوب.</string>
+    <string name="settings_screen_control_open_app_info">فتح معلومات التطبيق</string>
+    <string name="settings_screen_control_why_blocked">لماذا هو محظور؟</string>
+    <string name="settings_screen_control_copy_commands">نسخ الأوامر</string>
+    <string name="settings_screen_control_commands_hint">من حاسوب متصل بالهاتف، يفعّل هذان الأمران الخدمة:</string>
+    <string name="settings_screen_control_not_on">التحكم بالشاشة ما زال معطّلًا. فعّل التحكم بالشاشة في AHR من قائمة إمكانية الوصول في أندرويد.</string>
+    <string name="settings_screen_control_not_running">مفعّل التحكم بالشاشة في أندرويد، لكنه لا يعمل. أطفئه ثم شغّله مرة أخرى من قائمة إمكانية الوصول.</string>
+</resources>

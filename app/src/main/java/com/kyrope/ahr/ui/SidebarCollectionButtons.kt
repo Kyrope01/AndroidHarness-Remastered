@@ -86,6 +86,18 @@ internal fun SidebarCollectionButtons(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            CollectionToggle(
+                checked = showArchived,
+                onCheckedChange = { onToggleArchived() },
+                label = context.getString(R.string.ui_archived),
+                description = context.getString(R.string.ui_archived_chats),
+                icon = Icons.Outlined.Archive,
+                checkedIcon = Icons.Filled.Archive,
+                count = null,
+                container = scheme.secondaryContainer, content = scheme.onSecondaryContainer,
+                checkedContainer = scheme.secondary, checkedContent = scheme.onSecondaryContainer,
+                checkedOutline = scheme.secondary,
+            )
             AnimatedVisibility(
                 visible = savedCount > 0,
                 enter = fadeIn(expressiveEffectsSpec()) +
@@ -108,25 +120,14 @@ internal fun SidebarCollectionButtons(
                     checkedOutline = scheme.tertiary,
                 )
             }
-            CollectionToggle(
-                checked = showArchived,
-                onCheckedChange = { onToggleArchived() },
-                label = context.getString(R.string.ui_archived),
-                description = context.getString(R.string.ui_archived_chats),
-                icon = Icons.Outlined.Archive,
-                checkedIcon = Icons.Filled.Archive,
-                count = null,
-                container = scheme.secondaryContainer, content = scheme.onSecondaryContainer,
-                checkedContainer = scheme.secondary, checkedContent = scheme.onSecondaryContainer,
-                checkedOutline = scheme.secondary,
-            )
-            // The assistant's own chats sit beside the archive, in the same shape
-            // and the same colours. The shelf is always there, so a chat can be
-            // filed into it even while it is empty.
+            // The assistant's own chats sit directly beside the archive, in the
+            // same shape and the same colours. The shelf is always there, so a
+            // chat can be filed into it even while it is empty.
             CollectionToggle(
                 checked = showAssistant,
                 onCheckedChange = { onToggleAssistant() },
-                label = context.getString(R.string.sidebar_assistant_chats),
+                // A short label, so the two pills share one row in a narrow drawer.
+                label = context.getString(R.string.sidebar_assistant_short),
                 description = context.getString(R.string.sidebar_assistant_chats_description),
                 icon = Icons.Outlined.SmartToy,
                 checkedIcon = Icons.Filled.SmartToy,

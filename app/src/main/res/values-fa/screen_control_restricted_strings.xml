@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_screen_control_restricted">اندروید کنترل صفحه را برای این برنامه مسدود کرده است.</string>
+    <string name="settings_screen_control_restricted_steps">اندروید اجازه نمی‌دهد برنامه‌ای که خودش نصب نکرده سرویس دسترس‌پذیری را روشن کند، مگر اینکه تنظیمات محدود را مجاز کنید. AHR را در فهرست برنامه‌های گوشی باز کنید، روی سه نقطه بالا بزنید، «اجازه تنظیمات محدود» را روشن کنید و سپس کنترل صفحه را فعال کنید. دستورهای پایین این کار را از رایانه انجام می‌دهد.</string>
+    <string name="settings_screen_control_open_app_info">باز کردن اطلاعات برنامه</string>
+    <string name="settings_screen_control_why_blocked">چرا مسدود شده است؟</string>
+    <string name="settings_screen_control_copy_commands">کپی دستورها</string>
+    <string name="settings_screen_control_commands_hint">از یک رایانه با گوشی متصل، این دو دستور آن را روشن می‌کنند:</string>
+    <string name="settings_screen_control_not_on">کنترل صفحه هنوز خاموش است. کنترل صفحه AHR را در فهرست دسترسی‌پذیری اندروید روشن کنید.</string>
+    <string name="settings_screen_control_not_running">اندروید کنترل صفحه را روشن کرده، اما اجرا نمی‌شود. آن را در فهرست دسترسی‌پذیری خاموش و دوباره روشن کنید.</string>
+</resources>

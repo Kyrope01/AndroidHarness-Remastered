@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_screen_control_restricted">অ্যান্ড্রয়েড এই অ্যাপের স্ক্রিন কন্ট্রোল আটকে রেখেছে।</string>
+    <string name="settings_screen_control_restricted_steps">অ্যান্ড্রয়েড যে অ্যাপ নিজে ইনস্টল করেনি তাকে restricted settings অনুমতি না দেওয়া পর্যন্ত accessibility service চালু করতে দেয় না। ফোনের অ্যাপ তালিকায় AHR খুলুন, উপরের তিনটি ডটে চাপুন, \"Allow restricted settings\" চালু করুন, তারপর ফিরে এসে স্ক্রিন কন্ট্রোল চালু করুন। নিচের কমান্ডগুলো কম্পিউটার থেকে এটি করে।</string>
+    <string name="settings_screen_control_open_app_info">অ্যাপ তথ্য খুলুন</string>
+    <string name="settings_screen_control_why_blocked">কেন এটি আটকে আছে?</string>
+    <string name="settings_screen_control_copy_commands">কমান্ডগুলো কপি করুন</string>
+    <string name="settings_screen_control_commands_hint">ফোনটি সংযুক্ত অবস্থায় কম্পিউটার থেকে, এই দুটি কমান্ড এটি চালু করে:</string>
+    <string name="settings_screen_control_not_on">স্ক্রিন কন্ট্রোল এখনও বন্ধ আছে। অ্যান্ড্রয়েডের অ্যাক্সেসিবিলিটি তালিকায় AHR-এর স্ক্রিন কন্ট্রোল চালু করুন।</string>
+    <string name="settings_screen_control_not_running">অ্যান্ড্রয়েডে স্ক্রিন কন্ট্রোল চালু আছে, কিন্তু সেটি চলছে না। অ্যাক্সেসিবিলিটি তালিকায় সেটি বন্ধ করে আবার চালু করুন।</string>
+</resources>

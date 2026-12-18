@@ -5,4 +5,5 @@
     <string name="sidebar_no_assistant_chats">Noch keine Assistant-Chats</string>
     <string name="assistant_chats_title">Assistant-Chats</string>
     <string name="assistant_chats_empty">Noch keine Assistant-Chats. Frag den Assistant etwas, und es erscheint hier.</string>
+    <string name="sidebar_assistant_short">Assistant</string>
 </resources>

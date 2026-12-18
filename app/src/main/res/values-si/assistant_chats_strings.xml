@@ -5,4 +5,5 @@
     <string name="sidebar_no_assistant_chats">අසිස්ටන්ට රතානගාරෝ නොමැති අවස්ථාවක්</string>
     <string name="assistant_chats_title">අසිස්ටන්ට රතානගාරෝ</string>
     <string name="assistant_chats_empty">අසිස්ටන්ට රතානගාරෝ නොමැති අවස්ථාවක්. අසිස්ටන්ට යමක් අසන්න, එය මෙහි දිස්වේ.</string>
+    <string name="sidebar_assistant_short">අසිස්ටන්ට</string>
 </resources>

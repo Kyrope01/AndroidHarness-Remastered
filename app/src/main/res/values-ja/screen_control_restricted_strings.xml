@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_screen_control_restricted">Android がこのアプリの画面操作をブロックしています。</string>
+    <string name="settings_screen_control_restricted_steps">Android は、Google Play 以外からインストールされたアプリに、制限付き設定の許可がない間はアクセシビリティサービスを有効にできません。装着したアプリのリストで AHR を開き、上の三点メニューから「制限付き設定を許可」を有効にして、戻って画面操作を有効にしてください。下のコマンドは电脑から同じことをします。</string>
+    <string name="settings_screen_control_open_app_info">アプリ情報を開く</string>
+    <string name="settings_screen_control_why_blocked">なぜブロックされているのですか？</string>
+    <string name="settings_screen_control_copy_commands">コマンドをコピー</string>
+    <string name="settings_screen_control_commands_hint">電話接続したパソコンから、次の2つのコマンドで有効にできます:</string>
+    <string name="settings_screen_control_not_on">画面操作はまだ無効です。Android のユーザー補助のリストで AHR の画面操作を有効にしてください。</string>
+    <string name="settings_screen_control_not_running">Android では画面操作が有効になっていますが、動いていません。ユーザー補助のリストで無効にしてから有効にしてください。</string>
+</resources>
