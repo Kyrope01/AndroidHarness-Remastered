@@ -809,6 +809,7 @@ private fun TerminalSection(
     }
     }
     SettingsGroupHeading(R.string.settings_device_tools)
+    ScreenControlCard()
     SettingsAnchor(R.string.settings_anchor_app_shell) {
     SettingsDisclosure(Icons.Rounded.Terminal, stringResource(R.string.settings_search_linux_title),
         stringResource(if (appShellOk) R.string.ui_installed else R.string.settings_linux_optional),

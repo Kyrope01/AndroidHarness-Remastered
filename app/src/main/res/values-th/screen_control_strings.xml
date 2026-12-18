@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_accessibility_service_label">การควบคุมหน้าจอของ AHR</string>
+    <string name="settings_accessibility_service_description">ให้ผู้ช่วยอ่านหน้าจอและทำงานกับหน้าจอได้ เช่น แตะ พิมพ์ เลื่อน และเปิดแอป คุณเปิดใช้งานในการตั้งค่าการเข้าถึงของ Android</string>
+    <string name="settings_screen_control_title">การควบคุมหน้าจอ</string>
+    <string name="settings_screen_control_summary">อ่านและควบคุมหน้าจอโดยไม่ต้องใช้ root หรือ Shizuku</string>
+    <string name="settings_screen_control_explanation">ผู้ช่วยเห็นว่ามีอะไรอยู่บนหน้าจอ และสามารถแตะ พิมพ์ เลื่อน และเปิดแอปได้ สิ่งนี้ใช้บริการการเข้าถึงของ Android จึงไม่ต้องใช้ root หรือ Shizuku Android จะแสดงสิทธิ์นี้ และคุณปิดได้ที่นั่นได้ทุกเมื่อ</string>
+    <string name="settings_screen_control_on">การควบคุมหน้าจอเปิดอยู่ ผู้ช่วยอ่านหน้าจอและทำงานกับหน้าจอได้</string>
+    <string name="settings_screen_control_off">การควบคุมหน้าจอปิดอยู่ ผู้ช่วยจึงยังมองเห็นหรือแตะหน้าจอไม่ได้</string>
+    <string name="settings_screen_control_open_settings">เปิดการตั้งค่าการเข้าถึงของ Android</string>
+    <string name="settings_screen_control_check">ตรวจสอบอีกครั้ง</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_accessibility_service_label">AHR स्क्रीन नियंत्रण</string>
+    <string name="settings_accessibility_service_description">सहायक को स्क्रीन पढ़ने और उस पर काम करने देता है: टैप करना, टाइप करना, स्क्रॉल करना और ऐप खोलना। आप इसे Android की एक्सेसिबिलिटी सेटिंग्स में चालू करते हैं।</string>
+    <string name="settings_screen_control_title">स्क्रीन नियंत्रण</string>
+    <string name="settings_screen_control_summary">root या Shizuku के बिना स्क्रीन पढ़ें और नियंत्रित करें</string>
+    <string name="settings_screen_control_explanation">सहायक देख सकता है कि स्क्रीन पर क्या है और उसे टैप कर सकता है, उसमें टाइप कर सकता है, स्क्रॉल कर सकता है और ऐप खोल सकता है। यह Android की एक्सेसिबिलिटी सेवा का उपयोग करता है, इसलिए न root चाहिए न Shizuku। Android यह अनुमति दिखाता है और आप उसे वहीं कभी भी बंद कर सकते हैं।</string>
+    <string name="settings_screen_control_on">स्क्रीन नियंत्रण चालू है। सहायक स्क्रीन पढ़ सकता है और उस पर काम कर सकता है।</string>
+    <string name="settings_screen_control_off">स्क्रीन नियंत्रण बंद है, इसलिए सहायक अभी स्क्रीन नहीं देख या छू सकता।</string>
+    <string name="settings_screen_control_open_settings">Android की एक्सेसिबिलिटी सेटिंग्स खोलें</string>
+    <string name="settings_screen_control_check">फिर जाँचें</string>
+</resources>

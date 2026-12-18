@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_accessibility_service_label">AHR 屏幕控制</string>
+    <string name="settings_accessibility_service_description">让助手读取屏幕并在其上操作：点击、输入、滚动和打开应用。由你在 Android 的辅助功能设置中开启。</string>
+    <string name="settings_screen_control_title">屏幕控制</string>
+    <string name="settings_screen_control_summary">无需 root 或 Shizuku 即可读取并操作屏幕</string>
+    <string name="settings_screen_control_explanation">助手能看到屏幕上的内容，并能在上面点击、输入、滚动和打开应用。它使用的是 Android 的辅助功能服务，因此既不需要 root 也不需要 Shizuku。Android 会显示这项权限，你也可以随时在那里将其关闭。</string>
+    <string name="settings_screen_control_on">屏幕控制已开启。助手可以读取屏幕并在其上操作。</string>
+    <string name="settings_screen_control_off">屏幕控制已关闭，所以助手还看不到也碰不到屏幕。</string>
+    <string name="settings_screen_control_open_settings">打开 Android 辅助功能设置</string>
+    <string name="settings_screen_control_check">重新检查</string>
+</resources>

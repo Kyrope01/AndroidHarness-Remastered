@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_accessibility_service_label">Kawalan skrin AHR</string>
+    <string name="settings_accessibility_service_description">Membolehkan pembantu membaca skrin dan bertindak kepadanya: ketik pada skrin, taip teks, skrol dan buka aplikasi. Anda mengaktifkannya dalam tetapan kebolehcapaian Android.</string>
+    <string name="settings_screen_control_title">Kawalan skrin</string>
+    <string name="settings_screen_control_summary">Baca dan kendalikan skrin tanpa root atau Shizuku</string>
+    <string name="settings_screen_control_explanation">Pembantu melihat apa yang ada pada skrin dan boleh ketik padanya, taip teks, skrol dan buka aplikasi. Ia menggunakan perkhidmatan kebolehcapaian Android, jadi tiada root atau Shizuku diperlukan. Android memaparkan kebenaran ini dan anda boleh mematikannya di situ pada bila-bila masa.</string>
+    <string name="settings_screen_control_on">Kawalan skrin hidup. Pembantu boleh membaca skrin dan bertindak kepadanya.</string>
+    <string name="settings_screen_control_off">Kawalan skrin mati, jadi pembantu belum boleh melihat atau menyentuh skrin.</string>
+    <string name="settings_screen_control_open_settings">Buka tetapan kebolehcapaian Android</string>
+    <string name="settings_screen_control_check">Semak semula</string>
+</resources>

@@ -385,6 +385,7 @@ class AppContainer(val appContext: Context) {
         sessionMessages = { sessions.messages(it) },
         appSettings = settings,
         plugins = pluginManager,
+        appContext = appContext,
         // Declared below; resolved on each call, after construction.
         automations = com.kyrope.ahr.tools.AutomationToolHost(
             target = { sid ->
@@ -474,6 +475,7 @@ class AppContainer(val appContext: Context) {
         imageText = imageText,
         imageTextEnabled = { settings.settings.first().readImageText },
         chatFiles = chatFiles,
+        screenControlState = { com.kyrope.ahr.accessibility.AccessibilityBridge.state(appContext) },
     )
     val runManager = com.kyrope.ahr.agent.RunManager(
         context = appContext,

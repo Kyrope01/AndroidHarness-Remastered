@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_accessibility_service_label">Kontrol layar AHR</string>
+    <string name="settings_accessibility_service_description">Memudigten asisten membaca layar dan bertindak di atasnya: mengetuk, mengetik, menggulir, dan membuka aplikasi. Anda menyalakannya di setelan aksesibilitas Android.</string>
+    <string name="settings_screen_control_title">Kontrol layar</string>
+    <string name="settings_screen_control_summary">Baca dan kendalikan layar tanpa root atau Shizuku</string>
+    <string name="settings_screen_control_explanation">Asisten melihat apa yang ada di layar dan bisa mengetuknya, mengetik di dalamnya, menggulir, dan membuka aplikasi. Ini memakai layanan aksesibilitas Android, jadi tidak perlu root maupun Shizuku. Android menampilkan izin tersebut dan Anda bisa menonaktifkannya di sana kapan saja.</string>
+    <string name="settings_screen_control_on">Kontrol layar aktif. Asisten dapat membaca layar dan bertindak di atasnya.</string>
+    <string name="settings_screen_control_off">Kontrol layar mati, jadi asisten belum bisa melihat atau menyentuh layar.</string>
+    <string name="settings_screen_control_open_settings">Buka setelan aksesibilitas Android</string>
+    <string name="settings_screen_control_check">Periksa lagi</string>
+</resources>

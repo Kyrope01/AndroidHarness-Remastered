@@ -311,6 +311,9 @@ class AgentEngine(
     private val imageTextEnabled: suspend () -> Boolean = { false },
     /** The chat's own files: the uploads the user attached and the rolling context buffer. */
     private val chatFiles: com.kyrope.ahr.workspace.ChatFiles? = null,
+    /** Whether the phone's screen can be read and acted on right now. */
+    private val screenControlState: () -> com.kyrope.ahr.accessibility.AccessibilityState =
+        { com.kyrope.ahr.accessibility.AccessibilityState.Off },
     private val resolveConfiguration: suspend (WorkspaceFs) -> com.kyrope.ahr.config.HarnessConfig = { com.kyrope.ahr.config.HarnessConfigLoader().load(it) },
     private val pluginHooks: com.kyrope.ahr.config.PluginHooks? = null,
     /** Remembers a provider|model whose server delivered a whole file write in one chunk. */
@@ -2983,7 +2986,33 @@ How the environment behaves:
                 if (!linuxEnv.storageAccessGranted) append("Storage access is optional and the user has not granted it. Shared storage (/sdcard, /storage/emulated/0: Download, Documents, DCIM and other device folders) is blocked for file tools and for commands that run as the app user; the app asks the user when a call is blocked. The app workspace and folders the user picked keep working. Do not probe shared storage or route around a block.\n")
                 append("Use the active command's PREFIX, JAVA_HOME and HARNESS_SCRATCH; the harness sets PATH and library loading for the execution tier. Never borrow another app/package's prefix or invoke linker/su/sudo workarounds. Use pkg_search/pkg_install instead of apt/pkg directly.\n")
             }
+            append(screenControlNote())
             append(HarnessEnvironmentPrompt.toolIndex(tools))
+        }
+    }
+
+    /**
+     * What the phone can be asked to do, and whether the route exists.
+     *
+     * The note only says what is there; the user decides what happens next.
+     */
+    private fun screenControlNote(): String {
+        val state = screenControlState()
+        val on = state != com.kyrope.ahr.accessibility.AccessibilityState.Off
+        return buildString {
+            append("\n## Screen control\n")
+            if (on) {
+                append("The phone's screen can be read and acted on without root or Shizuku, through the app's " +
+                    "accessibility service: device_ui_read lists the elements on the screen, the apps that can be " +
+                    "started, and waits for text to appear; device_ui taps an element, types into a field, clears it, " +
+                    "scrolls, sends a system action and starts an app. Read the screen before acting on it, so the " +
+                    "action lands on the element that was meant.\n")
+            } else {
+                append("The phone's screen can be read and acted on without root or Shizuku, through the app's " +
+                    "accessibility service. It is currently off, so device_ui_read and device_ui cannot act yet; " +
+                    "the user turns it on in Settings > Device tools > Screen control. Read-only work on the phone " +
+                    "through the privileged shell is a separate route and may also be unavailable.\n")
+            }
         }
     }
 

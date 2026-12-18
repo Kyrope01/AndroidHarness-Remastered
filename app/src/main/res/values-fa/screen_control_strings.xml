@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_accessibility_service_label">کنترل صفحه AHR</string>
+    <string name="settings_accessibility_service_description">به دستیار اجازه می‌دهد صفحه را بخواند و روی آن کار کند: لمس کردن، تایپ کردن، اسکرول کردن و باز کردن برنامه‌ها. خودتان آن را در تنظیمات دسترسی‌پذیری اندروید روشن می‌کنید.</string>
+    <string name="settings_screen_control_title">کنترل صفحه</string>
+    <string name="settings_screen_control_summary">خواندن و کنترل صفحه بدون root یا Shizuku</string>
+    <string name="settings_screen_control_explanation">دستیار می‌بیند روی صفحه چه هست و می‌تواند آن را لمس کند، در آن تایپ کند، اسکرول کند و برنامه‌ها را باز کند. این کار از سرویس دسترسی‌پذیری اندروید استفاده می‌کند، پس به root یا Shizuku نیازی ندارد. اندروید این اجازه را نشان می‌دهد و هر زمان می‌توانید همان‌جا آن را خاموش کنید.</string>
+    <string name="settings_screen_control_on">کنترل صفحه روشن است. دستیار می‌تواند صفحه را بخواند و روی آن کار کند.</string>
+    <string name="settings_screen_control_off">کنترل صفحه خاموش است، پس دستیار هنوز صفحه را نمی‌بیند و لمس نمی‌کند.</string>
+    <string name="settings_screen_control_open_settings">باز کردن تنظیمات دسترسی‌پذیری اندروید</string>
+    <string name="settings_screen_control_check">بررسی دوباره</string>
+</resources>

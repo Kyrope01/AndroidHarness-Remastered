@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_accessibility_service_label">AHR স্ক্রিন কন্ট্রোল</string>
+    <string name="settings_accessibility_service_description">সহকারীকে স্ক্রিন পড়তে এবং স্ক্রিনে কাজ করতে দেয়: ট্যাপ করা, টাইপ করা, স্ক্রল করা এবং অ্যাপ চালু করা। অ্যান্ড্রয়েডের অ্যাক্সেসিবিলিটি সেটিংসে আপনি এটি চালু করেন।</string>
+    <string name="settings_screen_control_title">স্ক্রিন কন্ট্রোল</string>
+    <string name="settings_screen_control_summary">root বা Shizuku ছাড়াই স্ক্রিন পড়া ও নিয়ন্ত্রণ করা</string>
+    <string name="settings_screen_control_explanation">স্ক্রিনে কী আছে তা সহকারী দেখতে পারে এবং সেখানে ট্যাপ করতে, টাইপ করতে, স্ক্রল করতে ও অ্যাপ চালু করতে পারে। এটি অ্যান্ড্রয়েডের অ্যাক্সেসিবিলিটি সার্ভিস ব্যবহার করে, তাই root বা Shizuku লাগে না। অ্যান্ড্রয়েড অনুমতিটি দেখায় এবং যেকোনো সময় সেখান থেকেই বন্ধ করা যায়।</string>
+    <string name="settings_screen_control_on">স্ক্রিন কন্ট্রোল চালু আছে। সহকারী স্ক্রিন পড়তে এবং সেখানে কাজ করতে পারে।</string>
+    <string name="settings_screen_control_off">স্ক্রিন কন্ট্রোল বন্ধ আছে, তাই সহকারী এখনও স্ক্রিন দেখতে বা ছুঁতে পারে না।</string>
+    <string name="settings_screen_control_open_settings">অ্যান্ড্রয়েডের অ্যাক্সেসিবিলিটি সেটিংস খুলুন</string>
+    <string name="settings_screen_control_check">আবার দেখুন</string>
+</resources>

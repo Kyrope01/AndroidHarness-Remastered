@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_accessibility_service_label">AHR திரையைக் கட்டுப்படுத்துதல்</string>
+    <string name="settings_accessibility_service_description">உதவியாளர் திரையைப் படித்து அதில் செயல்பட உதவுகிறது: தட்டசெய்தல், தட்டச்சு செய்தல், ஸ்க்ரோல் செய்தல் மற்றும் செயலிகளைத் திறத்தல். நீங்கள் Android அணுகல்தன்மை அமைப்புகளில் இதை இயக்குகிறீர்கள்.</string>
+    <string name="settings_screen_control_title">திரைக் கட்டுப்பாடு</string>
+    <string name="settings_screen_control_summary">root அல்லது Shizuku இல்லாமல் திரையைப் படித்து கட்டுப்படுத்துதல்</string>
+    <string name="settings_screen_control_explanation">திரையில் என்ன உள்ளது என்பதை உதவியாளர் பார்க்கலாம், அதைத் தட்டசெய்யலாம், அதில் தட்டச்சு செய்யலாம், ஸ்க்ரோல் செய்யலாம் மற்றும் செயலிகளைத் திறக்கலாம். இது Android அணுகல்தன்மை சேவையைப் பயன்படுத்துவதால் root அல்லது Shizuku தேவையில்லை. Android அந்த அனுமதியைக் காட்டுகிறது, அங்கேயே நீங்கள் எப்போது வேண்டுமானாலும் அதை அணைக்கலாம்.</string>
+    <string name="settings_screen_control_on">திரைக் கட்டுப்பாடு இயக்கத்தில் உள்ளது. உதவியாளர் திரையைப் படித்து அதில் செயல்படலாம்.</string>
+    <string name="settings_screen_control_off">திரைக் கட்டுப்பாடு அணைக்கப்பட்டுள்ளது, எனவே உதவியாளர் இன்னும் திரையைப் பார்க்கவோ தொடவோ முடியாது.</string>
+    <string name="settings_screen_control_open_settings">Android அணுகல்தன்மை அமைப்புகளைத் திற</string>
+    <string name="settings_screen_control_check">மீண்டும் சரிபார்க்கவும்</string>
+</resources>

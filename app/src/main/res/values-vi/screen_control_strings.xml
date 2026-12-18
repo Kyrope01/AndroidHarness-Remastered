@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_accessibility_service_label">Điều khiển màn hình AHR</string>
+    <string name="settings_accessibility_service_description">Cho phép trợ lý đọc màn hình và thao tác trên đó: chạm, nhập văn bản, cuộn và mở ứng dụng. Bạn bật trong cài đặt trợ năng của Android.</string>
+    <string name="settings_screen_control_title">Điều khiển màn hình</string>
+    <string name="settings_screen_control_summary">Đọc và điều khiển màn hình mà không cần root hay Shizuku</string>
+    <string name="settings_screen_control_explanation">Trợ lý nhìn thấy những gì trên màn hình và có thể chạm vào đó, nhập văn bản, cuộn và mở ứng dụng. Tính năng này dùng dịch vụ trợ năng của Android nên không cần root cũng không cần Shizuku. Android hiển thị quyền này và bạn có thể tắt nó ngay tại đó bất cứ lúc nào.</string>
+    <string name="settings_screen_control_on">Điều khiển màn hình đang bật. Trợ lý có thể đọc màn hình và thao tác trên đó.</string>
+    <string name="settings_screen_control_off">Điều khiển màn hình đang tắt, nên trợ lý chưa thể nhìn thấy hay chạm vào màn hình.</string>
+    <string name="settings_screen_control_open_settings">Mở cài đặt trợ năng của Android</string>
+    <string name="settings_screen_control_check">Kiểm tra lại</string>
+</resources>

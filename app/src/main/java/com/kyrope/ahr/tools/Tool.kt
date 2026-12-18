@@ -1,5 +1,6 @@
 package com.kyrope.ahr.tools
 
+import android.content.Context
 import com.kyrope.ahr.workspace.WorkspaceFs
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.JsonObject
@@ -104,6 +105,8 @@ class ToolRegistry(private val tools: List<Tool>) {
             appSettings: com.kyrope.ahr.data.SettingsRepository? = null,
             automations: AutomationToolHost? = null,
             plugins: com.kyrope.ahr.plugins.PluginManager? = null,
+            /** The app context, for tools that read the phone's own package list. */
+            appContext: Context? = null,
         ): ToolRegistry {
             val baseTools = mutableListOf<Tool>(
                 ListDirTool(),
@@ -149,6 +152,10 @@ class ToolRegistry(private val tools: List<Tool>) {
                 AskUserTool(),
                 StorageAccessTool { shellRouter.isAllFilesAccess() },
                 VisualGuideTool(),
+                // Screen control: the assistant reads and acts on the phone without
+                // root or Shizuku, through the app's accessibility service.
+                DeviceUiReadTool(appContext),
+                DeviceUiControlTool(),
                 TaskTool(),
                 MemoryWriteTool(),
                 MemoryReadTool(),

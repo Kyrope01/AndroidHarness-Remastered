@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_accessibility_service_label">AHR 螢幕控制</string>
+    <string name="settings_accessibility_service_description">讓助理讀取螢幕並在上面操作：點按、輸入、捲動與開啟應用程式。由你在 Android 的無障礙設定中開啟。</string>
+    <string name="settings_screen_control_title">螢幕控制</string>
+    <string name="settings_screen_control_summary">不需要 root 或 Shizuku 也能讀取並操作螢幕</string>
+    <string name="settings_screen_control_explanation">助理可以看到螢幕上的內容，並在上面點按、輸入、捲動及開啟應用程式。這使用 Android 的無障礙服務，因此不需要 root 也不需要 Shizuku。Android 會顯示這項權限，你也可以隨時在那裡關閉它。</string>
+    <string name="settings_screen_control_on">螢幕控制已開啟。助理可以讀取螢幕並在上面操作。</string>
+    <string name="settings_screen_control_off">螢幕控制已關閉，所以助理還看不到也碰不到螢幕。</string>
+    <string name="settings_screen_control_open_settings">開啟 Android 無障礙設定</string>
+    <string name="settings_screen_control_check">重新檢查</string>
+</resources>

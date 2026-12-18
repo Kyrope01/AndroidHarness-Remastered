@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_accessibility_service_label">Controle de tela do AHR</string>
+    <string name="settings_accessibility_service_description">Permite que o assistente leia a tela e atue nela: tocar, digitar, rolar e abrir aplicativos. Você ativa nas configurações de acessibilidade do Android.</string>
+    <string name="settings_screen_control_title">Controle de tela</string>
+    <string name="settings_screen_control_summary">Ler e controlar a tela sem root nem Shizuku</string>
+    <string name="settings_screen_control_explanation">O assistente vê o que há na tela e pode tocá-la, digitar nela, rolá-la e abrir aplicativos. Isso usa o serviço de acessibilidade do Android, então não precisa de root nem de Shizuku. O Android mostra a permissão e você pode desativá-la lá a qualquer momento.</string>
+    <string name="settings_screen_control_on">O controle de tela está ligado. O assistente pode ler a tela e agir nela.</string>
+    <string name="settings_screen_control_off">O controle de tela está desligado, então o assistente ainda não consegue ver nem tocar na tela.</string>
+    <string name="settings_screen_control_open_settings">Abrir as configurações de acessibilidade do Android</string>
+    <string name="settings_screen_control_check">Verificar novamente</string>
+</resources>

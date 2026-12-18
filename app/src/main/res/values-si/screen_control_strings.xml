@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_accessibility_service_label">AHR තිර පාලනය</string>
+    <string name="settings_accessibility_service_description">සහඑයාට තිරය කියවීමට සහ එය මත ක්‍රියා කිරීමට ඉඩ දෙයි: තට්ටු කිරීම, ලියීම, පහළට ගැනීම සහ යෙදුම් විවෘත කිරීම. ඔබ Android එකේ ප්‍රයෝජනතා සැකසුම්වලින් මෙය සක්‍රිය කරයි.</string>
+    <string name="settings_screen_control_title">තිර පාලනය</string>
+    <string name="settings_screen_control_summary">root හෝ Shizuku නොමැතිව තිරය කියවීම සහ පාලනය කිරීම</string>
+    <string name="settings_screen_control_explanation">තිරයේ ඇති දේ සහඑයාට පෙනෙන අතර ඒය තට්ටු කිරීම, එයට ලියීම, පහළට ගැනීම සහ යෙදුම් විවෘත කිරීම කළ හැක. මෙය Android එකේ ප්‍රයෝජනතා සේවාව භාවිත කරන බැවින් root හෝ Shizuku අවශ්‍ය නොවේ. Android එක මෙම අනුමැතිතාව පෙන්වයි, සහ ඔබට ඕනෑම විට එහිදී එය නවත්වන්න පුළුවන්.</string>
+    <string name="settings_screen_control_on">තිර පාලනය සක්‍රියයි. සහඑයාට තිරය කියවීමට සහ එය මත ක්‍රියා කිරීමට හැක.</string>
+    <string name="settings_screen_control_off">තිර පාලනය අක්‍රියයි, එබැවින් සහඑයාට තවමත් තිරය දකින්න හෝ ස්පර්ශ කිරීමට නොහැක.</string>
+    <string name="settings_screen_control_open_settings">Android එකේ ප්‍රයෝජනතා සැකසුම් විවෘත කරන්න</string>
+    <string name="settings_screen_control_check">නැවත පරීක්ෂා කරන්න</string>
+</resources>

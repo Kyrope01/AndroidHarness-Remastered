@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_accessibility_service_label">التحكم بالشاشة في AHR</string>
+    <string name="settings_accessibility_service_description">يتيح للمساعد قراءة الشاشة والتصرف عليها: اللمس والكتابة والتمرير وتشغيل التطبيقات. تفعّله بنفسك في إعدادات إمكانية الوصول في Android.</string>
+    <string name="settings_screen_control_title">التحكم بالشاشة</string>
+    <string name="settings_screen_control_summary">قراءة الشاشة والتحكم بها دون root أو Shizuku</string>
+    <string name="settings_screen_control_explanation">يمكن للمساعد رؤية ما على الشاشة والنقر عليه والكتابة فيه والتمرير فيه وتشغيل التطبيقات. يستخدم هذا خدمة إمكانية الوصول في Android، لذا لا يحتاج إلى root ولا إلى Shizuku. يعرض Android الإذن ويمكنك إيقافه من هناك في أي وقت.</string>
+    <string name="settings_screen_control_on">التحكم بالشاشة مفعّل. يمكن للمساعد قراءة الشاشة والتصرف عليها.</string>
+    <string name="settings_screen_control_off">التحكم بالشاشة معطّل، لذا لا يستطيع المساعد رؤية الشاشة أو لمسها بعد.</string>
+    <string name="settings_screen_control_open_settings">فتح إعدادات إمكانية الوصول في Android</string>
+    <string name="settings_screen_control_check">تحقق مرة أخرى</string>
+</resources>

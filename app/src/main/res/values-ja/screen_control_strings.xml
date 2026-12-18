@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_accessibility_service_label">AHR 画面操作</string>
+    <string name="settings_accessibility_service_description">アシスタントが画面を読み取り、操作できるようにします。タップ、入力、スクロール、アプリの起動に対応しています。Android のユーザー補助設定で有効にします。</string>
+    <string name="settings_screen_control_title">画面操作</string>
+    <string name="settings_screen_control_summary">root や Shizuku なしで画面を読み取り、操作</string>
+    <string name="settings_screen_control_explanation">アシスタントは画面の内容を確認し、タップ、入力、スクロール、アプリの起動ができます。Android のユーザー補助サービスを使うため、root も Shizuku も不要です。Android が権限を表示するので、いつでもそこで無効にできます。</string>
+    <string name="settings_screen_control_on">画面操作は有効です。アシスタントは画面を読み取り、操作できます。</string>
+    <string name="settings_screen_control_off">画面操作が無効なので、アシスタントはまだ画面を見たり触ったりできません。</string>
+    <string name="settings_screen_control_open_settings">Android のユーザー補助設定を開く</string>
+    <string name="settings_screen_control_check">再確認</string>
+</resources>

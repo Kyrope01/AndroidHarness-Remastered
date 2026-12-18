@@ -461,6 +461,8 @@ internal val settingsControlEntries: List<SettingsSearchEntry> = listOfNotNull(
     ),
 
     // Environment
+    control(SettingsPage.ENVIRONMENT, R.string.settings_screen_control_title, R.string.settings_screen_control_summary,
+        "screen control accessibility tap type scroll launch app drive phone without root shizuku"),
     control(SettingsPage.ENVIRONMENT, R.string.settings_device_advanced, R.string.settings_device_advanced_summary,
         "advanced device access root device owner dhizuku privileged"),
     control(SettingsPage.ENVIRONMENT, R.string.settings_root_title, R.string.settings_device_advanced_summary,

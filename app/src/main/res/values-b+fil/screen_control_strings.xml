@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_accessibility_service_label">Kontrol ng screen ng AHR</string>
+    <string name="settings_accessibility_service_description">Pinapayagan ang assistant na basahin ang screen at kumilos dito: pindutin, mag-type, mag-scroll at magbukas ng app. Iginagalaw mo ito sa mga accessibility setting ng Android.</string>
+    <string name="settings_screen_control_title">Kontrol ng screen</string>
+    <string name="settings_screen_control_summary">Basahin at manipulahin ang screen nang walang root o Shizuku</string>
+    <string name="settings_screen_control_explanation">Nakikita ng assistant kung ano ang nasa screen at pwedeng pindutin ito, mag-type dito, mag-scroll at magbukas ng app. Gumagamit ito ng accessibility service ng Android, kaya walang kailangan ng root o Shizuku. Ipinapakita ng Android ang pahintulot at maaari mo itong i-off saan man dito.</string>
+    <string name="settings_screen_control_on">Naka-on ang kontrol ng screen. Nakikita ng assistant ang screen at kumikilos dito.</string>
+    <string name="settings_screen_control_off">Naka-off ang kontrol ng screen, kaya hindi pa nakikita o nahahawakan ng assistant ang screen.</string>
+    <string name="settings_screen_control_open_settings">Buksan ang mga accessibility setting ng Android</string>
+    <string name="settings_screen_control_check">Suriing muli</string>
+</resources>

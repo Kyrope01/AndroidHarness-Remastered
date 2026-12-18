@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_accessibility_service_label">Contrôle de l\'écran AHR</string>
+    <string name="settings_accessibility_service_description">Permet à l\'assistant de lire l\'écran et d\'y agir : toucher, saisir du texte, faire défiler et lancer des applications. Vous l\'activez dans les paramètres d\'accessibilité d\'Android.</string>
+    <string name="settings_screen_control_title">Contrôle de l\'écran</string>
+    <string name="settings_screen_control_summary">Lire et piloter l\'écran sans root ni Shizuku</string>
+    <string name="settings_screen_control_explanation">L\'assistant voit ce qui se trouve à l\'écran et peut y toucher, y saisir du texte, y faire défiler et lancer des applications. Cela utilise le service d\'accessibilité d\'Android, donc aucun root ni Shizuku n\'est nécessaire. Android affiche l\'autorisation et vous pouvez la désactiver à tout moment depuis là.</string>
+    <string name="settings_screen_control_on">Le contrôle de l\'écran est activé. L\'assistant peut lire l\'écran et y agir.</string>
+    <string name="settings_screen_control_off">Le contrôle de l\'écran est désactivé, l\'assistant ne peut donc pas encore voir ni toucher l\'écran.</string>
+    <string name="settings_screen_control_open_settings">Ouvrir les paramètres d\'accessibilité d\'Android</string>
+    <string name="settings_screen_control_check">Vérifier à nouveau</string>
+</resources>

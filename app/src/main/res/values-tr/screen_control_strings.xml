@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_accessibility_service_label">AHR ekran denetimi</string>
+    <string name="settings_accessibility_service_description">Asistanın ekranı okumasını ve üzerinde işlem yapmasını sağlar: dokunma, yazma, kaydırma ve uygulama açma. Android\'in erişilebilirlik ayarlarından siz açarsınız.</string>
+    <string name="settings_screen_control_title">Ekran denetimi</string>
+    <string name="settings_screen_control_summary">root veya Shizuku olmadan ekranı okuyup denetlemek</string>
+    <string name="settings_screen_control_explanation">Asistan ekranda ne olduğunu görür ve üzerine dokunabilir, yazabilir, kaydırabilir ve uygulama açabilir. Bu, Android\'in erişilebilirlik hizmetini kullanır, bu yüzden root ya da Shizuku gerekmez. Android bu izni gösterir ve istediğiniz zaman oradan kapatabilirsiniz.</string>
+    <string name="settings_screen_control_on">Ekran denetimi açık. Asistan ekranı okuyabilir ve üzerinde işlem yapabilir.</string>
+    <string name="settings_screen_control_off">Ekran denetimi kapalı, bu yüzden asistan henüz ekranı göremez veya dokunamaz.</string>
+    <string name="settings_screen_control_open_settings">Android erişilebilirlik ayarlarını aç</string>
+    <string name="settings_screen_control_check">Yeniden kontrol et</string>
+</resources>

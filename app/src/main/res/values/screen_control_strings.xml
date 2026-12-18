@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_accessibility_service_label">AHR screen control</string>
+    <string name="settings_accessibility_service_description">Lets the assistant read the screen and act on it: tap, type, scroll and start apps. Turned on by you in Android\'s accessibility settings.</string>
+    <string name="settings_screen_control_title">Screen control</string>
+    <string name="settings_screen_control_summary">Read and drive the screen without root or Shizuku</string>
+    <string name="settings_screen_control_explanation">The assistant can see what is on the screen and tap it, type into it, scroll it and start apps. This uses Android\'s accessibility service, so it needs no root and no Shizuku. Android shows the permission and you can turn it off again there at any time.</string>
+    <string name="settings_screen_control_on">Screen control is on. The assistant can read the screen and act on it.</string>
+    <string name="settings_screen_control_off">Screen control is off, so the assistant cannot see or touch the screen yet.</string>
+    <string name="settings_screen_control_open_settings">Open Android accessibility settings</string>
+    <string name="settings_screen_control_check">Check again</string>
+</resources>

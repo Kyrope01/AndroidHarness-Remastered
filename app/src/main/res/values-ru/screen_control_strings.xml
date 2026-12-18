@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_accessibility_service_label">Управление экраном AHR</string>
+    <string name="settings_accessibility_service_description">Позволяет ассистенту читать экран и действовать на нём: нажимать, вводить текст, прокручивать и запускать приложения. Вы включаете его в настройках специальных возможностей Android.</string>
+    <string name="settings_screen_control_title">Управление экраном</string>
+    <string name="settings_screen_control_summary">Читать и управлять экраном без root и Shizuku</string>
+    <string name="settings_screen_control_explanation">Ассистент видит, что находится на экране, и может нажимать по нему, вводить текст, прокручивать и запускать приложения. Для этого используется служба специальных возможностей Android, поэтому root и Shizuku не нужны. Android показывает это разрешение, и вы можете отключить его там в любой момент.</string>
+    <string name="settings_screen_control_on">Управление экраном включено. Ассистент может читать экран и действовать на нём.</string>
+    <string name="settings_screen_control_off">Управление экраном выключено, поэтому ассистент пока не видит экран и не может его касаться.</string>
+    <string name="settings_screen_control_open_settings">Открыть настройки специальных возможностей Android</string>
+    <string name="settings_screen_control_check">Проверить снова</string>
+</resources>

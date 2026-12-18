@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_accessibility_service_label">AHR-Bildschirmsteuerung</string>
+    <string name="settings_accessibility_service_description">Lässt den Assistenten den Bildschirm lesen und darauf arbeiten: tippen, Text eingeben, scrollen und Apps starten. Du schaltest sie in Androids Bedienungshilfen-Einstellungen ein.</string>
+    <string name="settings_screen_control_title">Bildschirmsteuerung</string>
+    <string name="settings_screen_control_summary">Bildschirm ohne Root oder Shizuku lesen und steuern</string>
+    <string name="settings_screen_control_explanation">Der Assistent sieht, was auf dem Bildschirm steht, und kann darauf tippen, Text eingeben, scrollen und Apps starten. Das nutzt Androids Bedienungshilfendienst und braucht daher weder Root noch Shizuku. Android zeigt die Berechtigung an, und du kannst sie dort jederzeit wieder deaktivieren.</string>
+    <string name="settings_screen_control_on">Die Bildschirmsteuerung ist an. Der Assistent kann den Bildschirm lesen und darauf arbeiten.</string>
+    <string name="settings_screen_control_off">Die Bildschirmsteuerung ist aus, daher kann der Assistent den Bildschirm noch nicht sehen oder berühren.</string>
+    <string name="settings_screen_control_open_settings">Androids Bedienungshilfen-Einstellungen öffnen</string>
+    <string name="settings_screen_control_check">Erneut prüfen</string>
+</resources>
