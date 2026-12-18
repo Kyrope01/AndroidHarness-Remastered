@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sidebar_add_to_assistant_chats">アシスタントとの会話に追加</string>
+    <string name="sidebar_remove_from_assistant_chats">アシスタントとの会話から削除</string>
+    <string name="sidebar_added_to_assistant_chats">アシスタントとの会話に追加しました</string>
+    <string name="sidebar_removed_from_assistant_chats">アシスタントとの会話から削除しました</string>
+</resources>

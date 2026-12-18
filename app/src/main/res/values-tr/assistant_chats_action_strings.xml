@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sidebar_add_to_assistant_chats">Asistan sohbetlerine ekle</string>
+    <string name="sidebar_remove_from_assistant_chats">Asistan sohbetlerinden kaldır</string>
+    <string name="sidebar_added_to_assistant_chats">Asistan sohbetlerine eklendi</string>
+    <string name="sidebar_removed_from_assistant_chats">Asistan sohbetlerinden kaldırıldı</string>
+</resources>

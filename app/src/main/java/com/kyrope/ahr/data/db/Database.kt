@@ -316,6 +316,10 @@ interface HarnessDao {
     @Query("SELECT * FROM sessions WHERE isAssistant = 1 ORDER BY updatedAt DESC")
     fun assistantSessionsFlow(): Flow<List<SessionEntity>>
 
+    /** Files a chat into the assistant's shelf, or takes it out again. */
+    @Query("UPDATE sessions SET isAssistant = :assistant WHERE id = :id")
+    suspend fun setSessionAssistant(id: String, assistant: Boolean)
+
     @Query("SELECT * FROM sessions WHERE id = :id")
     suspend fun session(id: String): SessionEntity?
 

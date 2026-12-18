@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sidebar_add_to_assistant_chats">Tambahkan ke obrolan asisten</string>
+    <string name="sidebar_remove_from_assistant_chats">Hapus dari obrolan asisten</string>
+    <string name="sidebar_added_to_assistant_chats">Ditambahkan ke obrolan asisten</string>
+    <string name="sidebar_removed_from_assistant_chats">Dihapus dari obrolan asisten</string>
+</resources>

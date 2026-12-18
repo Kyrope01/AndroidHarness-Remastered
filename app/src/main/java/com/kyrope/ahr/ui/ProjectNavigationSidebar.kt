@@ -67,7 +67,7 @@ import com.kyrope.ahr.ui.common.TextButton
 import com.kyrope.ahr.ui.theme.HarnessControlShape
 import com.kyrope.ahr.ui.theme.HarnessRoundedShape
 
-internal enum class SidebarChatAction { SELECT, RENAME, PIN, ARCHIVE, DETAILS, DELETE }
+internal enum class SidebarChatAction { SELECT, RENAME, PIN, ARCHIVE, ASSISTANT, DETAILS, DELETE }
 internal enum class SidebarActivity { WORKING, NEEDS_YOU }
 
 internal fun sidebarActivity(running: Boolean, pendingPlan: String?, live: RunManager.LiveRunState? = null): SidebarActivity? = when {
@@ -118,6 +118,8 @@ internal fun ProjectNavigationSidebar(
     onOpenSavedAnswer: (SavedAnswerRow) -> Unit = {},
     /** The chats made in the assistant overlay, kept in their own shelf. */
     assistantChats: List<SessionEntity> = emptyList(),
+    /** Files a chat into the assistant's shelf, or takes it out again. */
+    onToggleAssistantChat: (SessionEntity) -> Unit = {},
     opened: Boolean = true,
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
@@ -477,6 +479,8 @@ private fun SidebarChatRow(chat: SessionEntity, selected: Boolean, pinned: Boole
                     }
                 }
                 if (pinned) Icon(Icons.Outlined.PushPin, uiContext.getString(R.string.ui_pinned), Modifier.size(13.dp), tint = scheme.onSurfaceVariant)
+                if (chat.isAssistant) Icon(Icons.Outlined.SmartToy, uiContext.getString(R.string.sidebar_assistant_chats),
+                    Modifier.size(13.dp), tint = scheme.primary)
             }
             if (!selecting) Box {
                 ExpressiveIconButton(onClick = { menu = true }, modifier = Modifier.pointerHoverIcon(PointerIcon.Hand)) {
@@ -488,6 +492,8 @@ private fun SidebarChatRow(chat: SessionEntity, selected: Boolean, pinned: Boole
                         Triple(SidebarChatAction.PIN, if (pinned) uiContext.getString(R.string.ui_unpin) else uiContext.getString(R.string.ui_pin), Icons.Outlined.PushPin),
                         Triple(SidebarChatAction.DETAILS, uiContext.getString(R.string.ui_chat_details), Icons.Outlined.Info),
                         Triple(SidebarChatAction.ARCHIVE, if (archived) uiContext.getString(R.string.ui_unarchive) else uiContext.getString(R.string.ui_archive), Icons.Outlined.Archive),
+                        Triple(SidebarChatAction.ASSISTANT, if (chat.isAssistant) uiContext.getString(R.string.sidebar_remove_from_assistant_chats)
+                            else uiContext.getString(R.string.sidebar_add_to_assistant_chats), Icons.Outlined.SmartToy),
                         Triple(SidebarChatAction.DELETE, uiContext.getString(R.string.settings_action_delete), Icons.Outlined.DeleteOutline)).forEach { (action, label, icon) ->
                         DropdownMenuItem(text = { Text(label, color = if (action == SidebarChatAction.DELETE) scheme.error else scheme.onSurface) },
                             leadingIcon = { Icon(icon, null, tint = if (action == SidebarChatAction.DELETE) scheme.error else scheme.onSurfaceVariant) },

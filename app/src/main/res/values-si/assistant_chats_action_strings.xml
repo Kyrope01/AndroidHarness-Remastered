@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sidebar_add_to_assistant_chats">අසිස්ටන්ට රතානගාරෝ වෙත එකතු කරන්න</string>
+    <string name="sidebar_remove_from_assistant_chats">අසිස්ටන්ට රතානගාරෝ සිට ඉවත් කරන්න</string>
+    <string name="sidebar_added_to_assistant_chats">අසිස්ටන්ට රතානගාරෝ වෙත එකතු කරන ලදී</string>
+    <string name="sidebar_removed_from_assistant_chats">අසිස්ටන්ට රතානගාරෝ සිට ඉවත් කරන ලදී</string>
+</resources>

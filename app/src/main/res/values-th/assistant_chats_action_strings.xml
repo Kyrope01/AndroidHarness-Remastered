@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sidebar_add_to_assistant_chats">เพิ่มในแชทกับผู้ช่วย</string>
+    <string name="sidebar_remove_from_assistant_chats">นำออกจากแชทกับผู้ช่วย</string>
+    <string name="sidebar_added_to_assistant_chats">เพิ่มในแชทกับผู้ช่วยแล้ว</string>
+    <string name="sidebar_removed_from_assistant_chats">นำออกจากแชทกับผู้ช่วยแล้ว</string>
+</resources>

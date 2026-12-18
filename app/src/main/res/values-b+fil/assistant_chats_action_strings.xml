@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sidebar_add_to_assistant_chats">Idagdag sa mga chat ng assistant</string>
+    <string name="sidebar_remove_from_assistant_chats">Alisin sa mga chat ng assistant</string>
+    <string name="sidebar_added_to_assistant_chats">Naidagdag sa mga chat ng assistant</string>
+    <string name="sidebar_removed_from_assistant_chats">Inalis sa mga chat ng assistant</string>
+</resources>

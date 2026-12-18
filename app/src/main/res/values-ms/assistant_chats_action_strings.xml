@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sidebar_add_to_assistant_chats">Tambah ke perbualan pembantu</string>
+    <string name="sidebar_remove_from_assistant_chats">Buang daripada perbualan pembantu</string>
+    <string name="sidebar_added_to_assistant_chats">Ditambah ke perbualan pembantu</string>
+    <string name="sidebar_removed_from_assistant_chats">Dibuang daripada perbualan pembantu</string>
+</resources>

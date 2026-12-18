@@ -260,6 +260,12 @@ class SessionRepository(
     /** The chats that were made in the assistant overlay, newest first. */
     val assistantSessions: Flow<List<SessionEntity>> = db.dao().assistantSessionsFlow()
 
+    /** Files a chat into the assistant's shelf, or takes it out again. */
+    suspend fun setAssistantChat(id: String, assistant: Boolean) = db.withTransaction {
+        requireNotNull(db.dao().session(id)) { "This conversation is no longer available." }
+        db.dao().setSessionAssistant(id, assistant)
+    }
+
     /** Create an assigned chat without changing the default or any other chat. */
     suspend fun createProjectSession(projectId: String): String = db.withTransaction {
         requireNotNull(db.dao().project(projectId)) { "This project is no longer available." }

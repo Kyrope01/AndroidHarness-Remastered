@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sidebar_add_to_assistant_chats">加入助手对话</string>
+    <string name="sidebar_remove_from_assistant_chats">从助手对话移除</string>
+    <string name="sidebar_added_to_assistant_chats">已加入助手对话</string>
+    <string name="sidebar_removed_from_assistant_chats">已从助手对话移除</string>
+</resources>

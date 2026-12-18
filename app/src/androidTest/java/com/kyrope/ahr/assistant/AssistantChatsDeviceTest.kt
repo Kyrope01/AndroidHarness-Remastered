@@ -30,6 +30,11 @@ class AssistantChatsDeviceTest {
             assertEquals(2, db.dao().sessionsFlow().first().size)
             assertFalse(db.dao().session("plain")!!.isAssistant)
             assertTrue(db.dao().session("assistant")!!.isAssistant)
+            // A chat can be filed into the shelf, and taken out again.
+            db.dao().setSessionAssistant("plain", true)
+            assertEquals(listOf("assistant", "plain"), db.dao().assistantSessionsFlow().first().map { it.id })
+            db.dao().setSessionAssistant("plain", false)
+            assertEquals(listOf("assistant"), db.dao().assistantSessionsFlow().first().map { it.id })
         } finally { db.close() }
     }
 

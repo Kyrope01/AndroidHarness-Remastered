@@ -121,29 +121,20 @@ internal fun SidebarCollectionButtons(
                 checkedOutline = scheme.secondary,
             )
             // The assistant's own chats sit beside the archive, in the same shape
-            // and the same colours, and only appear once there are some.
-            AnimatedVisibility(
-                visible = assistantCount > 0,
-                enter = fadeIn(expressiveEffectsSpec()) +
-                    expandHorizontally(expressiveSpatialSpec<IntSize>(), expandFrom = Alignment.Start) +
-                    scaleIn(expressiveSpatialSpec<Float>(), initialScale = .96f),
-                exit = fadeOut(expressiveEffectsSpec()) +
-                    shrinkHorizontally(expressiveSpatialSpec<IntSize>(), shrinkTowards = Alignment.Start) +
-                    scaleOut(expressiveSpatialSpec<Float>(), targetScale = .96f),
-            ) {
-                CollectionToggle(
-                    checked = showAssistant,
-                    onCheckedChange = { onToggleAssistant() },
-                    label = context.getString(R.string.sidebar_assistant_chats),
-                    description = context.getString(R.string.sidebar_assistant_chats_description),
-                    icon = Icons.Outlined.SmartToy,
-                    checkedIcon = Icons.Filled.SmartToy,
-                    count = assistantCount,
-                    container = scheme.primaryContainer, content = scheme.onPrimaryContainer,
-                    checkedContainer = scheme.primary, checkedContent = scheme.onPrimary,
-                    checkedOutline = scheme.primary,
-                )
-            }
+            // and the same colours. The shelf is always there, so a chat can be
+            // filed into it even while it is empty.
+            CollectionToggle(
+                checked = showAssistant,
+                onCheckedChange = { onToggleAssistant() },
+                label = context.getString(R.string.sidebar_assistant_chats),
+                description = context.getString(R.string.sidebar_assistant_chats_description),
+                icon = Icons.Outlined.SmartToy,
+                checkedIcon = Icons.Filled.SmartToy,
+                count = assistantCount,
+                container = scheme.primaryContainer, content = scheme.onPrimaryContainer,
+                checkedContainer = scheme.primary, checkedContent = scheme.onPrimary,
+                checkedOutline = scheme.primary,
+            )
         }
     }
 }

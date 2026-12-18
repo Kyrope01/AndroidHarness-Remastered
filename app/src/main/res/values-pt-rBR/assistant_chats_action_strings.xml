@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sidebar_add_to_assistant_chats">Adicionar às conversas do assistente</string>
+    <string name="sidebar_remove_from_assistant_chats">Remover das conversas do assistente</string>
+    <string name="sidebar_added_to_assistant_chats">Adicionado às conversas do assistente</string>
+    <string name="sidebar_removed_from_assistant_chats">Removido das conversas do assistente</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sidebar_add_to_assistant_chats">افزودن به گفتگوهای دستیار</string>
+    <string name="sidebar_remove_from_assistant_chats">برداشتن از گفتگوهای دستیار</string>
+    <string name="sidebar_added_to_assistant_chats">به گفتگوهای دستیار افزوده شد</string>
+    <string name="sidebar_removed_from_assistant_chats">از گفتگوهای دستیار برداشته شد</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sidebar_add_to_assistant_chats">Добавить в чаты с ассистентом</string>
+    <string name="sidebar_remove_from_assistant_chats">Убрать из чатов с ассистентом</string>
+    <string name="sidebar_added_to_assistant_chats">Добавлено в чаты с ассистентом</string>
+    <string name="sidebar_removed_from_assistant_chats">Убрано из чатов с ассистентом</string>
+</resources>

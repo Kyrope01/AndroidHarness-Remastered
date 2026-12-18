@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sidebar_add_to_assistant_chats">إضافة إلى محادثات المساعد</string>
+    <string name="sidebar_remove_from_assistant_chats">إزالة من محادثات المساعد</string>
+    <string name="sidebar_added_to_assistant_chats">أُضيف إلى محادثات المساعد</string>
+    <string name="sidebar_removed_from_assistant_chats">أُزيل من محادثات المساعد</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sidebar_add_to_assistant_chats">어시스턴트 대화에 추가</string>
+    <string name="sidebar_remove_from_assistant_chats">어시스턴트 대화에서 제거</string>
+    <string name="sidebar_added_to_assistant_chats">어시스턴트 대화에 추가했습니다</string>
+    <string name="sidebar_removed_from_assistant_chats">어시스턴트 대화에서 제거했습니다</string>
+</resources>

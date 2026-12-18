@@ -393,6 +393,16 @@ fun AppNav(container: AppContainer) {
                 if (sidebarSnackbar.showSnackbar(if (wasArchived) uiContext.getString(R.string.ui_chat_restored) else uiContext.getString(R.string.ui_chat_archived), actionLabel = uiContext.getString(R.string.ui_undo)) ==
                     androidx.compose.material3.SnackbarResult.ActionPerformed) container.settings.setArchived(session.id, wasArchived)
             }
+            SidebarChatAction.ASSISTANT -> scope.launch {
+                val wasAssistant = session.isAssistant
+                container.sessions.setAssistantChat(session.id, !wasAssistant)
+                if (sidebarSnackbar.showSnackbar(
+                        uiContext.getString(if (wasAssistant) R.string.sidebar_removed_from_assistant_chats else R.string.sidebar_added_to_assistant_chats),
+                        actionLabel = uiContext.getString(R.string.ui_undo)) ==
+                    androidx.compose.material3.SnackbarResult.ActionPerformed) {
+                    container.sessions.setAssistantChat(session.id, wasAssistant)
+                }
+            }
         }
     }
     fun selectedChatAction(ids: Set<String>, action: SidebarChatAction) {
@@ -403,6 +413,14 @@ fun AppNav(container: AppContainer) {
         when (action) {
             SidebarChatAction.DETAILS -> batchDetails = selectedIds
             SidebarChatAction.DELETE -> batchDelete = selectedIds
+            SidebarChatAction.ASSISTANT -> scope.launch {
+                batchBusy = true
+                try {
+                    selectedIds.forEach { sid ->
+                        runCatching { container.sessions.setAssistantChat(sid, true) }
+                    }
+                } finally { batchBusy = false }
+            }
             SidebarChatAction.ARCHIVE -> scope.launch {
                 batchBusy = true
                 val change = try {
@@ -462,6 +480,7 @@ fun AppNav(container: AppContainer) {
             savedAnswers = savedAnswerRows.filter { row -> sessions.any { it.id == row.sessionId } },
             onOpenSavedAnswer = { viewingSavedAnswer = it },
             assistantChats = assistantChats,
+            onToggleAssistantChat = { session -> sidebarAction(session, SidebarChatAction.ASSISTANT) },
             onBuild = { navigateFromSidebar { nav.navigate("build-test?session=${encode(workspaceSessionId.orEmpty())}&project=${encode(workspaceProjectId.orEmpty())}") } },
             onTerminal = { navigateFromSidebar { nav.navigate("terminal?session=${encode(workspaceSessionId.orEmpty())}&project=${encode(workspaceProjectId.orEmpty())}") } },
             onAutomation = { navigateFromSidebar { nav.navigate("automation") { launchSingleTop = true } } },
@@ -1038,6 +1057,11 @@ fun AppNav(container: AppContainer) {
                     }
                     SessionAction(if (archived) uiContext.getString(R.string.ui_unarchive) else uiContext.getString(R.string.ui_archive)) {
                         sidebarAction(session, SidebarChatAction.ARCHIVE)
+                        actionsSession = null
+                    }
+                    SessionAction(if (session.isAssistant) uiContext.getString(R.string.sidebar_remove_from_assistant_chats)
+                        else uiContext.getString(R.string.sidebar_add_to_assistant_chats)) {
+                        sidebarAction(session, SidebarChatAction.ASSISTANT)
                         actionsSession = null
                     }
                     SessionAction(uiContext.getString(R.string.ui_chat_details)) { detailsSession = session; actionsSession = null }

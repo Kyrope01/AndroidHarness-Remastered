@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sidebar_add_to_assistant_chats">உதவியாளர் செய்திகளில் சேர்</string>
+    <string name="sidebar_remove_from_assistant_chats">உதவியாளர் செய்திகளிலிருந்து நீக்கு</string>
+    <string name="sidebar_added_to_assistant_chats">உதவியாளர் செய்திகளில் சேர்க்கப்பட்டது</string>
+    <string name="sidebar_removed_from_assistant_chats">உதவியாளர் செய்திகளிலிருந்து நீக்கப்பட்டது</string>
+</resources>

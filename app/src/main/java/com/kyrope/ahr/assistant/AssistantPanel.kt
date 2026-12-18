@@ -411,15 +411,6 @@ private fun AssistantPanel(
         }
     }
 
-    if (showChats) {
-        AssistantChatsSheet(
-            chats = assistantChats,
-            currentSessionId = state.sessionId,
-            onPick = { sid -> showChats = false; onOpenChat(sid) },
-            onDismiss = { showChats = false },
-        )
-    }
-
     Box(Modifier.fillMaxSize()) {
         // Soft shade at the bottom that keeps the panel readable over any app. Tapping it closes.
         Box(
@@ -479,7 +470,14 @@ private fun AssistantPanel(
             }
             // A new question folds the panel back to the pill.
             LaunchedEffect(state.hasConversation) {
-                if (!state.hasConversation && body > 0f) animateBody(0f)
+                if (!state.hasConversation && body > 0f && !showChats) animateBody(0f)
+            }
+            // The chat list needs room, so opening it lifts the panel; closing it
+            // puts the panel back where it was.
+            LaunchedEffect(showChats) {
+                if (showChats) animateBody(halfPx)
+                else if (state.hasConversation && !userSized) animateBody(fitPx)
+                else if (!state.hasConversation) animateBody(0f)
             }
             // While the user has not sized it, the panel grows and shrinks with its content.
             LaunchedEffect(state.hasConversation, userSized, fitPx) {
@@ -572,6 +570,7 @@ private fun AssistantPanel(
             }
             // The keyboard can shrink the room after the panel opened; never grow past the top.
             val bodyDp = with(density) { body.coerceAtMost(fullPx).toDp() }
+            val halfDp = with(density) { halfPx.toDp() }
             val open = (body / halfPx.coerceAtLeast(1f)).coerceIn(0f, 1f)
             val corner = lerp(32.dp, 28.dp, open)
             val shape = RoundedCornerShape(corner)
@@ -631,9 +630,19 @@ private fun AssistantPanel(
                 ) {
                     Column(Modifier.graphicsLayer { alpha = ((grow.value - 0.45f) / 0.5f).coerceIn(0f, 1f) }) {
                         DragHandle(Modifier.fillMaxWidth())
-                        if (body > 0.5f || state.hasConversation) {
-                            Box(Modifier.fillMaxWidth().height(bodyDp).graphicsLayer { alpha = (body / revealPx).coerceIn(0f, 1f) }) {
-                                if (state.hasConversation) {
+                        if (showChats || body > 0.5f || state.hasConversation) {
+                            Box(Modifier.fillMaxWidth().height(if (showChats) halfDp else bodyDp)
+                                .graphicsLayer { alpha = if (showChats) 1f else (body / revealPx).coerceIn(0f, 1f) }) {
+                                if (showChats) {
+                                    // The assistant's chats, inside the panel's own window.
+                                    AssistantChatsList(
+                                        chats = assistantChats,
+                                        currentSessionId = state.sessionId,
+                                        onPick = { sid -> showChats = false; onOpenChat(sid) },
+                                        onBack = { showChats = false },
+                                        modifier = Modifier.fillMaxSize(),
+                                    )
+                                } else if (state.hasConversation) {
                                     PanelBody(
                                         state = state, settings = settings, tts = tts, controller = controller, scroll = scroll,
                                         sentAt = sentAt.takeIf { it > 0L },
@@ -656,7 +665,7 @@ private fun AssistantPanel(
                         InputRow(
                             state = state, draft = draft, onDraft = { draft = it }, voiceMode = voiceMode, voice = voice,
                             focus = focus,
-                            showChats = assistantChats.isNotEmpty(), onShowChats = { showChats = true },
+                            onShowChats = { showChats = !showChats },
                             onFocused = { engaged = true },
                             // The keyboard steps aside after sending so the answer has the room.
                             onSend = { if (send(draft)) { draft = ""; keyboard?.hide() } },
@@ -686,15 +695,6 @@ private fun AssistantPanel(
                     borderRadius = corner,
                 ) { panel() }
             }
-        }
-        // The assistant's own chats, over the panel.
-        if (showChats) {
-            AssistantChatsSheet(
-                chats = assistantChats,
-                currentSessionId = state.sessionId,
-                onPick = { sid -> showChats = false; onOpenChat(sid) },
-                onDismiss = { showChats = false },
-            )
         }
     }
 }
@@ -761,7 +761,6 @@ private fun InputRow(
     voice: PanelVoice,
     focus: FocusRequester,
     /** The assistant's own chats are reachable from here, as a history button. */
-    showChats: Boolean,
     onShowChats: () -> Unit,
     onFocused: () -> Unit,
     onSend: () -> Unit,
@@ -827,16 +826,14 @@ private fun InputRow(
                         Icon(Icons.Rounded.Close, contentDescription = null, tint = muted, modifier = Modifier.size(20.dp))
                     }
                     // The assistant's chats, like a history button beside the composer.
-                    if (showChats) {
-                        FaceButton(
-                            onClick = onShowChats,
-                            label = stringResource(R.string.assistant_chats_title),
-                            container = Color.Transparent,
-                            ripple = muted,
-                            shape = HarnessRoundedShape,
-                        ) {
-                            Icon(Icons.Rounded.History, contentDescription = null, tint = muted, modifier = Modifier.size(20.dp))
-                        }
+                    FaceButton(
+                        onClick = onShowChats,
+                        label = stringResource(R.string.assistant_chats_title),
+                        container = Color.Transparent,
+                        ripple = muted,
+                        shape = HarnessRoundedShape,
+                    ) {
+                        Icon(Icons.Rounded.History, contentDescription = null, tint = muted, modifier = Modifier.size(20.dp))
                     }
                     Spacer(Modifier.weight(1f))
                     if (voiceMode && !state.busy) {
