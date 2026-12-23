@@ -1117,7 +1117,7 @@ private fun WebPageView(
                                 // the visible WebView has no load signal at all.
                                 browserController?.notePageStarted()
                                 url?.let {
-                                    if (!it.startsWith("data:") && !it.startsWith("https://localhost/")) {
+                                    if (!it.startsWith("data:")) {
                                         currentUrl = it
                                     }
                                 }
@@ -1149,38 +1149,10 @@ private fun WebPageView(
                                 view: WebView?,
                                 request: WebResourceRequest?,
                             ): WebResourceResponse? {
-                                // Workspace pages served by the agent browser's asset
-                                // loader (https://harness.workspace/ws/...) must resolve
-                                // on this WebView too, so agent and user see one site.
+                                // Only the workspace's dedicated origin is served from
+                                // the workspace. Real localhost/127.0.0.1 requests must
+                                // reach the local dev server instead of being rewritten.
                                 browserController?.interceptWorkspaceRequest(request?.url)?.let { return it }
-                                val uri = request?.url ?: return null
-                                if ((uri.host == "localhost" || uri.host == "127.0.0.1") && workspace != null && isWorkspaceHtml(currentUrl)) {
-                                    val path = uri.path?.trimStart('/') ?: return null
-                                    if (path.isEmpty()) return null
-                                    val baseDir = if ('/' in currentUrl) currentUrl.substringBeforeLast('/') else ""
-                                    val fullPath = if (baseDir.isNotEmpty()) "$baseDir/$path" else path
-                                    val node = runCatching { workspace.resolve(fullPath) }.getOrNull()
-                                        ?: runCatching { workspace.resolve(path) }.getOrNull()
-                                    if (node != null && node.exists && node.isFile) {
-                                        val mime = when (node.name.substringAfterLast('.', "").lowercase()) {
-                                            "css" -> "text/css"
-                                            "js", "mjs" -> "application/javascript"
-                                            "json" -> "application/json"
-                                            "png" -> "image/png"
-                                            "jpg", "jpeg" -> "image/jpeg"
-                                            "svg" -> "image/svg+xml"
-                                            "ico" -> "image/x-icon"
-                                            "woff" -> "font/woff"
-                                            "woff2" -> "font/woff2"
-                                            "ttf" -> "font/ttf"
-                                            else -> "text/plain"
-                                        }
-                                        val stream = node.openInputStream()
-                                        if (stream != null) {
-                                            return WebResourceResponse(mime, "UTF-8", stream)
-                                        }
-                                    }
-                                }
                                 return super.shouldInterceptRequest(view, request)
                             }
                         }

@@ -116,32 +116,6 @@ class SmartEditorDeviceTest {
         }
     }
 
-    @Test fun smartToolsWorkInEmbeddedWorkspace(): Unit = fixture { sid, _ ->
-        assumeTrue("Requires wide workspace verification", InstrumentationRegistry.getArguments().getString("desktop") == "true")
-        val layout = c.settings.settings.first().workspaceLayout
-        var vm: com.kyrope.ahr.ui.chat.ChatViewModel? = null
-        try {
-            c.settings.setWorkspaceLayout(com.kyrope.ahr.data.WorkspaceLayoutMode.DESKTOP)
-            instrumentation.runOnMainSync { vm = com.kyrope.ahr.ui.chat.ChatViewModel(c, sid) }
-            withTimeout(10000) { vm!!.state.first { !it.isLoadingMessages } }
-            ActivityScenario.launch(ChatListTestActivity::class.java).use { scenario ->
-                scenario.onActivity { activity -> activity.setContent { HarnessTheme {
-                    com.kyrope.ahr.ui.ChatWorkspaceScreen(vm!!, onOpenDrawer = {}, onOpenFile = { _, _ -> fail("Expected embedded editor") },
-                        onNewChat = {}, onOpenTerminal = {}, onOpenSubagent = {})
-                } } }
-                tapText("Files"); tapText("main.ts"); awaitEditor(scenario) { it.text.toString() == mainText }
-                cursor(scenario, mainText.indexOf("greet('")); menu("Go to Definition"); awaitText("1 location")
-                tapText("lib.ts · 1:17"); awaitEditor(scenario) { it.text.toString() == libText }
-                tapDesc("Code outline"); awaitText("greet");shot("embedded-outline");tapText("greet")
-                menu("Format Document");awaitEditor(scenario) { it.text.toString().contains("name: string") }
-                shot("embedded-formatted-draft")
-            }
-        } finally {
-            c.settings.setWorkspaceLayout(layout)
-            instrumentation.runOnMainSync { vm?.viewModelScope?.cancel() }
-        }
-    }
-
     private fun fixture(block:suspend (String,File)->Unit): Unit = runBlocking {
         val root = File(c.appContext.cacheDir,"smart-editor-${System.nanoTime()}").apply { mkdirs() }
         File(root,"main.ts").writeText(mainText);File(root,"lib.ts").writeText(libText)

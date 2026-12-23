@@ -163,6 +163,34 @@ object ChatBackupCodec {
 
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
+    /** Legacy JSON backups are decoded in one pass; cap what a crafted file can allocate. */
+    private const val MAX_LEGACY_BYTES = 512L * 1024 * 1024
+
+    private class LimitedStream(input: java.io.InputStream, private val limit: Long) : java.io.FilterInputStream(input) {
+        private var count = 0L
+        private fun check(n: Int): Int {
+            if (n > 0) {
+                count += n
+                if (count > limit) throw ChatBackupException("This backup is too large")
+            }
+            return n
+        }
+        override fun read(): Int = super.read().also { if (it >= 0) check(1) }
+        override fun read(b: ByteArray, off: Int, len: Int): Int = check(super.read(b, off, len))
+        override fun close() = Unit
+    }
+
+    private fun validate(file: ChatBackupFile): ChatBackupFile {
+        if (file.format != FORMAT) throw ChatBackupException("Not a chat backup file")
+        if (file.version > VERSION) {
+            throw ChatBackupException("This backup was written by a newer version of the app")
+        }
+        if (file.sessions.any { !com.kyrope.ahr.workspace.isSafeSessionId(it.id) }) {
+            throw ChatBackupException("A chat in this backup has an invalid id")
+        }
+        return file
+    }
+
     fun encode(file: ChatBackupFile): String =
         json.encodeToString(ChatBackupFile.serializer(), file)
 
@@ -173,26 +201,22 @@ object ChatBackupCodec {
         } catch (e: Exception) {
             throw ChatBackupException("Not a chat backup file")
         }
-        if (file.format != FORMAT) throw ChatBackupException("Not a chat backup file")
-        if (file.version > VERSION) {
-            throw ChatBackupException("This backup was written by a newer version of the app")
-        }
-        return file
+        return validate(file)
     }
 
     /** Streams a legacy single-file backup straight into objects, without a second full-text copy. */
     @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
     fun decode(input: java.io.InputStream): ChatBackupFile {
         val file = try {
-            json.decodeFromStream(ChatBackupFile.serializer(), input)
+            json.decodeFromStream(ChatBackupFile.serializer(), LimitedStream(input, MAX_LEGACY_BYTES))
+        } catch (e: ChatBackupException) {
+            throw e
         } catch (e: OutOfMemoryError) {
             throw ChatBackupException("This backup is too large for this phone's memory")
         } catch (e: Exception) {
             throw ChatBackupException("Not a chat backup file")
         }
-        if (file.format != FORMAT) throw ChatBackupException("Not a chat backup file")
-        if (file.version > VERSION) throw ChatBackupException("This backup was written by a newer version of the app")
-        return file
+        return validate(file)
     }
 }
 

@@ -240,7 +240,13 @@ internal class SseLegacyTransport(
                                 data.setLength(0)
                                 if (payload.isNotEmpty()) {
                                     if (name == "endpoint") {
-                                        postUrl = resolveUrl(payload.trim())
+                                        val resolved = try {
+                                            resolveUrl(payload.trim())
+                                        } catch (e: Exception) {
+                                            endpointReady.completeExceptionally(e)
+                                            throw e
+                                        }
+                                        postUrl = resolved
                                         endpointReady.complete(Unit)
                                     } else {
                                         incoming.send(payload)
@@ -255,13 +261,22 @@ internal class SseLegacyTransport(
                         }
                     }
                 }
-            } catch (_: Exception) {
-                // Cancelled or connection dropped, channel close signals it.
+            } catch (e: Exception) {
+                if (!endpointReady.isCompleted) {
+                    endpointReady.completeExceptionally(ToolFailure("MCP SSE endpoint closed before announcing its message endpoint: ${e.message ?: e.javaClass.simpleName}"))
+                }
+            }
+            if (!endpointReady.isCompleted) {
+                endpointReady.completeExceptionally(ToolFailure("MCP SSE endpoint closed before announcing its message endpoint"))
             }
             incoming.close()
         }
         // initialize must not race the endpoint announcement.
-        withTimeout(15_000) { endpointReady.await() }
+        try {
+            withTimeout(15_000) { endpointReady.await() }
+        } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
+            throw ToolFailure("MCP SSE endpoint did not announce its message endpoint within 15s")
+        }
     }
 
     override suspend fun send(message: String) = withContext(Dispatchers.IO) {
@@ -299,11 +314,27 @@ internal class SseLegacyTransport(
         incoming.close()
     }
 
-    private fun resolveUrl(ref: String): String = try {
-        java.net.URI(url).resolve(ref).toString()
-    } catch (_: Exception) {
-        ref
+    private fun resolveUrl(ref: String): String {
+        val base = java.net.URI(url)
+        val resolved = try { base.resolve(ref) } catch (e: Exception) {
+            throw ToolFailure("MCP SSE endpoint returned an invalid message URL")
+        } ?: throw ToolFailure("MCP SSE endpoint returned an invalid message URL")
+        val scheme = resolved.scheme?.lowercase()
+        if (scheme != "http" && scheme != "https") {
+            throw ToolFailure("MCP SSE endpoint message URL must use http or https")
+        }
+        val baseScheme = base.scheme?.lowercase()
+        val resolvedHost = resolved.host?.lowercase()
+        val baseHost = base.host?.lowercase()
+        if (resolvedHost == null || baseHost == null || resolvedHost != baseHost ||
+            scheme != baseScheme || effectivePort(resolved) != effectivePort(base)) {
+            throw ToolFailure("MCP SSE endpoint announced a message URL on a different origin; refusing it")
+        }
+        return resolved.toString()
     }
+
+    private fun effectivePort(uri: java.net.URI): Int = uri.port.takeIf { it != -1 }
+        ?: when (uri.scheme?.lowercase()) { "http" -> 80; "https" -> 443; else -> -1 }
 }
 
 /** Parses a complete SSE body into (event, data) pairs, one per blank-line block. */

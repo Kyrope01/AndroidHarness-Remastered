@@ -4,6 +4,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
@@ -16,6 +17,7 @@ import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import java.io.ByteArrayOutputStream
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -172,17 +174,19 @@ class WebSearchTool(
 
     override suspend fun execute(args: JsonObject, ctx: ToolContext): ToolResult {
         val started = System.nanoTime()
+        val query = args["query"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
+        // Reserve before any network access so an exhausted Custom limit never
+        // performs one more search before reporting the limit.
+        if (query.isNotBlank() && !claimSearchCall()) {
+            val limit = maxSearchCalls ?: 0
+            return ToolResult(true, "[Custom search limit reached: $limit web_search calls were already used this turn. Do not search again; answer from the results already collected.]")
+        }
         val shown = ArrayList<WebSearchResult>()
         val result = search(args, shown).let { found ->
             val note = repeatNote(shown)
             if (note.isEmpty()) found else found.copy(output = found.output + note)
         }
         val searchMs = (System.nanoTime() - started) / 1_000_000
-        val query = args["query"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
-        if (query.isNotBlank() && !claimSearchCall()) {
-            val limit = maxSearchCalls ?: 0
-            return ToolResult(true, "[Custom search limit reached: $limit web_search calls were already used this turn. Do not search again; answer from the results already collected.]")
-        }
         val wanted = (args["read"]?.jsonPrimitive?.content?.toIntOrNull()
             ?: if (depth != null) READ_DEFAULT else 0).coerceIn(0, READ_MAX)
         val reader = pageReader
@@ -515,7 +519,16 @@ class HttpRequestTool(
         ),
         required = listOf("url"),
     )
+    /**
+     * Only safe, bodyless reads are read-only. POST/PUT/PATCH/DELETE mutate
+     * remote state, so Plan mode and CONFIRM_RISKY treat them like other writes.
+     */
     override val isReadOnly = true
+    override fun readOnlyFor(args: JsonObject): Boolean =
+        when ((args["method"]?.jsonPrimitive?.contentOrNull ?: "GET").trim().uppercase()) {
+            "GET", "HEAD" -> true
+            else -> false
+        }
 
     override suspend fun execute(args: JsonObject, ctx: ToolContext): ToolResult =
         withContext(Dispatchers.IO) {
@@ -550,20 +563,11 @@ class HttpRequestTool(
 
             try {
                 val request = builder.build()
-                val addresses = PublicHttpAddresses.validate(client.dns.lookup(request.url.host))
-                val reqClient = client.newBuilder()
-                    .proxy(java.net.Proxy.NO_PROXY)
-                    .dns(object : okhttp3.Dns {
-                        override fun lookup(hostname: String): List<java.net.InetAddress> =
-                            if (hostname == request.url.host) addresses
-                            else PublicHttpAddresses.validate(client.dns.lookup(hostname))
-                    })
-                    .followRedirects(false)
-                    .followSslRedirects(false)
-                    .connectionPool(okhttp3.ConnectionPool())
+                val base = client.newBuilder()
                     .connectTimeout(15, TimeUnit.SECONDS)
                     .readTimeout(30, TimeUnit.SECONDS)
                     .build()
+                val reqClient = PublicHttpAddresses.pinnedClient(base, request.url)
                 reqClient.newCall(request).execute().use { resp ->
                     val sb = StringBuilder()
                     sb.append("HTTP ").append(resp.code)
@@ -578,20 +582,32 @@ class HttpRequestTool(
                     val mediaType = body?.contentType()
                     if (HttpBinaryDetector.isBinaryMediaType(mediaType)) {
                         val mime = mediaType?.let { "${it.type}/${it.subtype}" } ?: "application/octet-stream"
-                        val len = if ((body?.contentLength() ?: -1L) >= 0L) {
-                            body!!.contentLength()
-                        } else {
-                            body?.bytes()?.size?.toLong() ?: 0L
-                        }
-                        sb.append("[binary content: $mime, $len bytes]")
+                        val len = body?.contentLength()?.takeIf { it >= 0L }
+                        val sizeText = len?.let { "$it bytes" } ?: "unknown size"
+                        sb.append("[binary content: $mime, $sizeText]")
                     } else {
-                        val bytes = body?.bytes() ?: ByteArray(0)
+                        val maxBytes = 1 * 1024 * 1024
+                        var truncated = false
+                        val bytes = body?.byteStream()?.use { input ->
+                            val out = ByteArrayOutputStream()
+                            val buffer = ByteArray(8192)
+                            var total = 0
+                            while (true) {
+                                val count = input.read(buffer)
+                                if (count < 0) break
+                                val keep = minOf(count, maxBytes - total)
+                                if (keep > 0) out.write(buffer, 0, keep)
+                                total += keep
+                                if (count > keep || total >= maxBytes) { truncated = true; break }
+                            }
+                            out.toByteArray()
+                        } ?: ByteArray(0)
                         if (mediaType == null && bytes.isNotEmpty() && com.kyrope.ahr.workspace.isBinaryStream(java.io.ByteArrayInputStream(bytes))) {
-                            sb.append("[binary content: application/octet-stream, ${bytes.size} bytes]")
+                            sb.append("[binary content: application/octet-stream, ${bytes.size}${if (truncated) "+" else ""} bytes]")
                         } else {
                             val respBody = bytes.toString(mediaType?.charset() ?: Charsets.UTF_8)
                             sb.append(respBody.take(20_000))
-                            if (respBody.length > 20_000) sb.append("\n[truncated]")
+                            if (respBody.length > 20_000 || truncated) sb.append("\n[truncated]")
                         }
                     }
                     if (attachAuth && token == null) {

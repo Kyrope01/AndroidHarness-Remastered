@@ -63,23 +63,29 @@ object ConfigToolPolicy {
 
     private val network = setOf("web_fetch", "web_search", "http_request", "git_push", "git_pull", "github_create_pull_request", "pkg_install", "android_sdk_install")
     private fun opaque(name: String) = name in setOf("shell", "shell_background", "device_owner_shell") || name.startsWith("mcp__") || name.startsWith("git_") || name.startsWith("codegraph_") || name in setOf("pkg_install", "android_sdk_install")
-    fun matches(group: String, tool: Tool): Boolean = when (group) {
-        "write", "edit" -> !tool.isReadOnly || opaque(tool.name)
+    fun matches(group: String, tool: Tool, args: JsonObject? = null): Boolean {
+        // No arguments means the tool's default call, which is what a schema
+        // advertisement covers. Dynamic tools (http_request) default to GET.
+        val readOnly = tool.readOnlyFor(args ?: JsonObject(emptyMap()))
+        return when (group) {
+        "write", "edit" -> !readOnly || opaque(tool.name)
         "delete" -> tool.name in setOf("delete_file", "apply_patch", "move_file", "file_restore", "skill_manage") || opaque(tool.name)
-        "read" -> tool.isReadOnly
+        "read" -> readOnly
         "network" -> (tool.name in network || tool.name == "read_image") || tool.name.startsWith("browser_") || tool.name.startsWith("github_") || opaque(tool.name)
         "shell" -> opaque(tool.name) || tool.name.startsWith("git_")
         else -> ConfigGlob.matches(group, tool.name)
+        }
     }
     /** allow never bypasses app approvals. Full access remains a deliberate app-only choice. */
-    fun permission(config: HarnessConfig, tool: Tool, mode: PermissionMode): String {
+    fun permission(config: HarnessConfig, tool: Tool, mode: PermissionMode, args: JsonObject? = null): String {
         if (mode == PermissionMode.FULL_ACCESS) return "allow"
+        val readOnly = tool.readOnlyFor(args ?: JsonObject(emptyMap()))
         val categories = buildSet {
             if (opaque(tool.name)) addAll(listOf("shell", "edit", "delete", "network"))
             else {
-                if (!tool.isReadOnly || matches("edit", tool) || tool.name == "delete_file") add("edit")
-                if (matches("delete", tool)) add("delete")
-                if (matches("network", tool)) add("network")
+                if (!readOnly || matches("edit", tool, args) || tool.name == "delete_file") add("edit")
+                if (matches("delete", tool, args)) add("delete")
+                if (matches("network", tool, args)) add("network")
             }
         }
         val rules = categories.mapNotNull { config.permissions[it] }

@@ -45,6 +45,32 @@ class FileOpsBatchTest {
     }
 
     @Test
+    fun `move out of a hidden folder copies instead of renaming in the old parent`() = runBlocking {
+        val root = createTempDirectory().toFile()
+        try {
+            File(root, "foo/a.txt").apply { parentFile.mkdirs(); writeText("content") }
+            File(root, ".foo").mkdirs()
+            val fs = FileFs(root)
+            val moved = FileOps.move(fs.resolve("foo/a.txt"), fs.resolve(".foo"), "a.txt")
+            assertFalse(File(root, "foo/a.txt").exists())
+            assertEquals("content", File(root, ".foo/a.txt").readText())
+            assertEquals("a.txt", moved.name)
+        } finally { root.deleteRecursively() }
+    }
+
+    @Test
+    fun `moving a file onto its own name changes nothing`() = runBlocking {
+        val root = createTempDirectory().toFile()
+        try {
+            File(root, "a.txt").writeText("content")
+            val fs = FileFs(root)
+            val same = FileOps.move(fs.resolve("a.txt"), fs.resolve("."), "a.txt")
+            assertEquals("a.txt", same.name)
+            assertEquals("content", File(root, "a.txt").readText())
+        } finally { root.deleteRecursively() }
+    }
+
+    @Test
     fun `batch failures are reported while independent items finish`() = runBlocking {
         val root = createTempDirectory().toFile()
         try {

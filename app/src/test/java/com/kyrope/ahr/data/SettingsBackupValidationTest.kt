@@ -99,6 +99,27 @@ class SettingsBackupValidationTest {
         }
     }
 
+    @Test fun newlyBoundedRestoreFieldsAreRejected() {
+        for (s in listOf(
+            AppSettings(biometricLockTimeoutMinutes = -1),
+            AppSettings(biometricLockTimeoutMinutes = 61),
+            AppSettings(ttsSpeed = Float.NaN),
+            AppSettings(ttsSpeed = 0.4f),
+            AppSettings(ttsSpeed = 2.1f),
+            AppSettings(autoCompactTokens = 100),
+            AppSettings(customSections = listOf(CustomSettingsSection("id", "name", items = listOf(
+                CustomSettingsItem(setting = "a", page = "b"))))),
+            AppSettings(customSections = listOf(CustomSettingsSection("", "name"))),
+            AppSettings(streamStallTimeoutSeconds = 29),
+        )) {
+            assertThrows("$s should be rejected", IllegalArgumentException::class.java) {
+                SettingsBackupValidation.validate(SettingsBackupFile(settings = s))
+            }
+        }
+        SettingsBackupValidation.validate(SettingsBackupFile(settings = AppSettings(
+            biometricLockTimeoutMinutes = 60, ttsSpeed = 2f, streamStallTimeoutSeconds = 30)))
+    }
+
     @Test fun danglingModelProviderRejected() {
         assertThrows(IllegalArgumentException::class.java) {
             SettingsBackupValidation.validate(SettingsBackupFile(settings = AppSettings(planningProviderId = "missing")))

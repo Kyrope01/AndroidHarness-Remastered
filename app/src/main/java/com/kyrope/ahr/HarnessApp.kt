@@ -251,16 +251,6 @@ class AppContainer(val appContext: Context) {
             com.kyrope.ahr.data.ConversationConfig.decode(destination.conversationJson), settings.settings.first())
     }
     val chatBackup by lazy { ChatBackupManager(db, appContext, workspace) }
-    /** Anonymous account linking and chat sync, with no sign-in required. */
-    val chatSync by lazy {
-        com.kyrope.ahr.chatsync.ChatSyncManager(
-            api = com.kyrope.ahr.chatsync.FirebaseSyncApi(
-                BuildConfig.FIREBASE_WEB_API_KEY, BuildConfig.FIREBASE_PROJECT_ID, keys,
-            ),
-            chatBackup = chatBackup,
-            settings = settings,
-        )
-    }
     val snippets = com.kyrope.ahr.data.SnippetRepository(db.dao())
 
     val fileHistory = com.kyrope.ahr.data.WorkspaceFileHistory(java.io.File(appContext.filesDir, "workspace-file-history"))
@@ -268,7 +258,7 @@ class AppContainer(val appContext: Context) {
 
     val todoStore = TodoStore()
     val repoMap = com.kyrope.ahr.repomap.RepoMapCache()
-    private val fetchClient = OkHttpClient()
+    private val fetchClient = OkHttpClient.Builder().proxy(java.net.Proxy.NO_PROXY).build()
     val linuxEnv =
         com.kyrope.ahr.data.env.LinuxEnvironmentManager(appContext) { keys.githubToken() }
     val wirelessAdb = com.kyrope.ahr.data.env.adb.WirelessAdbManager(appContext)
@@ -372,6 +362,7 @@ class AppContainer(val appContext: Context) {
         },
     )
     val browser = com.kyrope.ahr.browser.BrowserController(appContext, images)
+    private val appDocs = com.kyrope.ahr.tools.AppDocsAssets.load(appContext.assets)
     val registry = ToolRegistry.default(
         fetchClient, todoStore, backgroundProcesses, linuxEnv, shizuku, shellRouter, skills, codeGraph,
         imageStore = images,
@@ -392,6 +383,7 @@ class AppContainer(val appContext: Context) {
         appSettings = settings,
         plugins = pluginManager,
         appContext = appContext,
+        appDocs = appDocs,
         // Declared below; resolved on each call, after construction.
         automations = com.kyrope.ahr.tools.AutomationToolHost(
             target = { sid ->
@@ -497,8 +489,6 @@ class AppContainer(val appContext: Context) {
         repoMap = repoMap,
         chatModels = chatModels,
         canRun = runtimePolicy::canRun,
-        // A finished chat turn pushes itself to the linked devices.
-        onTurnFinished = { sessionId -> chatSync.onChatTurnFinished(sessionId) },
     )
     val githubRepositories = com.kyrope.ahr.github.GitHubWorkspaces(this)
     val automation = com.kyrope.ahr.automation.AutomationManager(this)

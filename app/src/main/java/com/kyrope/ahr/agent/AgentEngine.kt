@@ -449,23 +449,17 @@ class AgentEngine(
         fun countMemoryUse(): Boolean = (memoryQuery != countedMemoryQuery).also { countedMemoryQuery = memoryQuery }
         /** Set after older messages moved into the chat's context.md; the model is told about it. */
         var contextBufferNote = ""
-        suspend fun runSystemPrompt(fullAccess: Boolean): String {
-            // The chat's own files and the rolling context buffer are part of every request,
-            // also for models that run without the full agent context.
-            val chatFilesText = "\n\n" + ChatContextBuffer.FILES_SECTION +
-                (if (contextBufferNote.isBlank()) "" else "\n\n" + contextBufferNote)
-            // What the assistant may call the user, when they told us.
-            val nameLine = AhrAppPrompt.userLine(cavemanSettings().userName)
-            val identity = if (nameLine.isBlank()) AhrAppPrompt.BASE else AhrAppPrompt.BASE + "\n\n" + nameLine
-            if (!agentContextEnabled) return identity + chatFilesText
-            val base = identity + "\n\n" + systemPrompt(workspace, mode, fullAccess = fullAccess, repoMapEnabled = repoMapEnabled, sessionId = sessionId, memoryQuery = memoryQuery, memoryAllowed = conversation.personalizationEnabled,
-                memoryChars = memoryChars(), countMemoryUse = countMemoryUse()) { memories ->
-                suppliedMemories = memories.map { com.kyrope.ahr.core.SuppliedMemory(it.id, it.text) }
-            }
-            return base + chatExtrasText(searchDepth, customSearchCount, conversation, chatImageFrequency, chatInstructions) + chatFilesText +
-                (if (pinnedInstructions.isBlank()) "" else "\n\nPinned user instructions:\n$pinnedInstructions") + startNotes
-        }
-        var systemPrompt = runSystemPrompt(false)
+        // The hidden prompt stays tiny: identity/name, the hidden-doc commands and
+        // user-controlled instructions. App and session guidance goes into hidden
+        // runtime docs read on demand through app_docs.
+        suspend fun refreshPrompts(fullAccess: Boolean): Pair<String, String> = buildPrompts(
+            workspace, mode, fullAccess, repoMapEnabled, sessionId, memoryQuery, conversation, searchDepth,
+            customSearchCount, chatImageFrequency, chatInstructions, pinnedInstructions, startNotes,
+            contextBufferNote, memoryChars(), countMemoryUse(), agentContextEnabled, cavemanSettings().userName,
+        ) { memories -> suppliedMemories = memories.map { com.kyrope.ahr.core.SuppliedMemory(it.id, it.text) } }
+        var prompts = refreshPrompts(false)
+        var systemPrompt = prompts.first
+        var sessionNotes = prompts.second
         var promptSandboxOff = false
         val memoryOn = universalMemory?.isEnabled(sessionId) == true && conversation.personalizationEnabled
         // Chat gets a run-scoped web_search so the header's research depth
@@ -558,7 +552,9 @@ class AgentEngine(
                 memoryQuery = nextMemoryQuery
                 replySettings = nextReplySettings
                 promptSandboxOff = sandboxOff
-                systemPrompt = runSystemPrompt(sandboxOff)
+                prompts = refreshPrompts(sandboxOff)
+                systemPrompt = prompts.first
+                sessionNotes = prompts.second
             }
             // Open path resolution only exists on real-filesystem workspaces;
             // SAF has no shell root and stays inside its picked tree.
@@ -572,7 +568,7 @@ class AgentEngine(
             // replySettings equals nextReplySettings here: the check above copied it over when they differed.
             suspend fun buildRound() = roundRequest(runRegistry, conversation, visionAvailable, runContext, projectConfig, effectiveMode,
                 replySettings, agentContextEnabled, mode, execWorkspace, sandboxOff, sessionId, workspace, config, options,
-                turnImages, working, systemPrompt, roundsWithoutTodoUpdate, fileBlocksDeclined)
+                turnImages, working, systemPrompt, sessionNotes, roundsWithoutTodoUpdate, fileBlocksDeclined)
             var round = buildRound()
             var roundRegistry = round.registry
             var tools = round.tools
@@ -623,7 +619,9 @@ class AgentEngine(
                         }
                         if (moved.isNotEmpty()) {
                             contextBufferNote = ChatContextBuffer.note(moved.size)
-                            systemPrompt = runSystemPrompt(sandboxOff)
+                            prompts = refreshPrompts(sandboxOff)
+                            systemPrompt = prompts.first
+                            sessionNotes = prompts.second
                             round = buildRound()
                             roundRegistry = round.registry
                             tools = round.tools
@@ -668,7 +666,7 @@ class AgentEngine(
             // Mirrors what this round sends, so /btw replays the same cached prefix.
             fun publishSide(messages: List<ChatMessage> = working) = sideContexts.publish(SideContext(
                 sessionId, turnId, config, apiKey, requestSystemPrompt, tools, messages.toList(), requestOptions,
-                roundRegistry, execWorkspace, sandboxOff, effectiveMode, runContext))
+                roundRegistry, execWorkspace, sandboxOff, effectiveMode, runContext, runtimeDocs = round.runtimeDocs))
 
             var text = StringBuilder()
             var thinking = StringBuilder()
@@ -905,6 +903,13 @@ class AgentEngine(
             // Where a research turn spends its time: one line per model round.
             logModelRound(requestStartedNs, firstTokenNs, working.size, calls, failure != null)
 
+            // A failed stream must never commit its partial assistant text or
+            // execute the partial tool calls it managed to emit before failing.
+            if (failure != null) {
+                emit(AgentEvent.Error(failure!!, recoverable = recoverableFailure))
+                break
+            }
+
             // A turn that produced reasoning but no answer and no tool calls is
             // NOT committed: replaying an empty assistant message would hand
             // Anthropic an empty content array (a 400) and teaches the model
@@ -946,10 +951,6 @@ class AgentEngine(
             }
 
             when {
-                failure != null -> {
-                    emit(AgentEvent.Error(failure!!, recoverable = recoverableFailure))
-                    break
-                }
                 nudge != Nudge.NONE -> continue
                 // A message sent during the final answer keeps the task going in this turn.
                 calls.isEmpty() && takeSteering() -> continue
@@ -977,6 +978,7 @@ class AgentEngine(
                 emit = { emit(it) },
                 // Side questions see each finished result while the rest still run.
                 publishResults = { publishSide(working + calls.mapNotNull { call -> results[call.id]?.let { toolMessage(call, it) } }) },
+                appDocs = round.runtimeDocs,
             )
 
             if (calls.any { it.name == "todo_write" && results[it.id]?.ok == true }) roundsWithoutTodoUpdate = 0
@@ -1082,6 +1084,7 @@ class AgentEngine(
         val systemPrompt: String,
         val bufferKey: String,
         val textWrites: Boolean,
+        val runtimeDocs: Map<String, String> = emptyMap(),
     )
 
     /** The subagent and storage card switches in Settings remove their tools. */
@@ -1108,6 +1111,7 @@ class AgentEngine(
         turnImages: com.kyrope.ahr.tools.ChatImageTurnInventory,
         working: List<ChatMessage>,
         systemPrompt: String,
+        sessionNotes: String,
         roundsWithoutTodoUpdate: Int,
         fileBlocksDeclined: Boolean,
     ): RoundRequest {
@@ -1126,16 +1130,30 @@ class AgentEngine(
         turnImages.update(working)
         val imageInventory = if (visionAvailable)
             com.kyrope.ahr.tools.ChatImageInventory.promptSources(turnImages.sources(), imageStore::metadata) else ""
-        // The app-level identity and rendering guidance apply to every model,
+        // The app-level identity and user instructions apply to every model,
         // including local models that do not receive the full agent context.
-        var requestSystemPrompt = if (!agentContextEnabled) systemPrompt else com.kyrope.ahr.caveman.CavemanPolicy.apply(
-            systemPrompt + environment + imageInventory + TodoPrompt.format(
-                todoStore?.takeIf { it.owner.value == sessionId }?.todos?.value.orEmpty(),
-                roundsWithoutTodoUpdate,
-            ).let { if (it.isBlank()) "" else "\n\n$it" },
+        // Everything else is a hidden runtime document read through app_docs.
+        var requestSystemPrompt = com.kyrope.ahr.caveman.CavemanPolicy.apply(
+            systemPrompt,
             installed = settings.cavemanInstalled,
             intensity = settings.cavemanIntensity,
             wenyan = settings.cavemanWenyan,
+        )
+        val runtimeDocs = if (!agentContextEnabled) emptyMap() else mapOf(
+            "session" to com.kyrope.ahr.caveman.CavemanPolicy.apply(
+                listOf(
+                    sessionNotes,
+                    environment,
+                    imageInventory,
+                    TodoPrompt.format(
+                        todoStore?.takeIf { it.owner.value == sessionId }?.todos?.value.orEmpty(),
+                        roundsWithoutTodoUpdate,
+                    ),
+                ).filter(String::isNotBlank).joinToString("\n\n"),
+                installed = settings.cavemanInstalled,
+                intensity = settings.cavemanIntensity,
+                wenyan = settings.cavemanWenyan,
+            ),
         )
         // Servers that hold tool calls back get file contents as streamed reply text.
         val bufferKey = TextFileWrites.modelKey(config.id, config.model)
@@ -1144,7 +1162,7 @@ class AgentEngine(
             (bufferKey in settings.bufferedToolCallModels || TextFileWrites.buffersToolCalls(config.baseUrl)) &&
             tools.any { it.name == "write_file" }
         if (textWrites) requestSystemPrompt += TextFileWrites.prompt()
-        return RoundRequest(roundRegistry, tools, requestSystemPrompt, bufferKey, textWrites)
+        return RoundRequest(roundRegistry, tools, requestSystemPrompt, bufferKey, textWrites, runtimeDocs)
     }
 
     /** Where a research turn spends its time: one line per model round. */
@@ -1271,6 +1289,7 @@ class AgentEngine(
         subagentRuns: SubagentRuns?,
         emit: suspend (AgentEvent) -> Unit,
         publishResults: () -> Unit,
+        appDocs: Map<String, String> = emptyMap(),
     ) {
         var ordinaryIndex = 0
         while (ordinaryIndex < calls.size) {
@@ -1299,7 +1318,7 @@ class AgentEngine(
                                 call, effectiveMode, sessionAllowedTools, execWorkspace,
                                 sessionId, turnId, mode, requestOptions, config, apiKey,
                                 roundRegistry, resolveSubagentModel, serialEmit,
-                                subagentRuns = subagentRuns,
+                                subagentRuns = subagentRuns, appDocs = appDocs,
                             )
                             android.util.Log.d("HarnessSpawn", "task ${call.id} END ${System.currentTimeMillis()}")
                             call.id to result
@@ -1321,7 +1340,7 @@ class AgentEngine(
                             call.id to executeWithFailureGuard(
                                 call, deterministicFailures, effectiveMode, sessionAllowedTools, execWorkspace,
                                 sessionId, turnId, mode, requestOptions, config, apiKey,
-                                roundRegistry, resolveSubagentModel, serialEmit,
+                                roundRegistry, resolveSubagentModel, serialEmit, appDocs,
                             )
                         }
                     }.awaitAll().forEach { (id, result) -> results[id] = result }
@@ -1333,7 +1352,7 @@ class AgentEngine(
                 results[first.id] = executeWithFailureGuard(
                     first, deterministicFailures, effectiveMode, sessionAllowedTools, execWorkspace,
                     sessionId, turnId, mode, requestOptions, config, apiKey,
-                    roundRegistry, resolveSubagentModel, emit,
+                    roundRegistry, resolveSubagentModel, emit, appDocs,
                 )
                 publishResults()
             }
@@ -1498,21 +1517,28 @@ class AgentEngine(
         val tool = if (call.name == "web_search" || call.name == "web_fetch") registry.get(call.name) ?: scoped else scoped
         val runConfig = context.runContext
         if (runConfig?.denies(tool) == true) return ToolResult(false, "${call.name} is disabled by this AHR session's tool rules.")
-        val permission = runConfig?.config?.let { com.kyrope.ahr.config.ConfigToolPolicy.permission(it, tool, context.permissionMode) } ?: "allow"
-        if (permission != "allow" || context.permissionMode == PermissionMode.CONFIRM_ALL) return ToolResult(false,
-            "${call.name} needs approval here, and side questions never ask for it. Answer from the context you already have.")
         val args = try { json.parseToJsonElement(call.argumentsJson).jsonObject }
             catch (e: Exception) { return ToolResult(false, "Invalid tool arguments: ${e.message}") }
+        val permission = runConfig?.config?.let { com.kyrope.ahr.config.ConfigToolPolicy.permission(it, tool, context.permissionMode, args) } ?: "allow"
+        if (permission != "allow" || context.permissionMode == PermissionMode.CONFIRM_ALL) return ToolResult(false,
+            "${call.name} needs approval here, and side questions never ask for it. Answer from the context you already have.")
         val route = try { WorkspaceToolRouting.route(tool, args, context.workspace, ToolContext(context.workspace, context.sandboxOff, context.sessionId))
                 .also { WorkspaceToolRouting.requireStorage(tool, args, it) } }
             catch (e: CancellationException) { throw e }
             catch (e: Exception) { return ToolResult(false, e.message ?: "Workspace access was denied.") }
         val toolContext = ToolContext(route.workspace, context.sandboxOff, context.sessionId,
-            configuration = runConfig?.config, skills = runConfig?.skills, imageInputAllowed = imageInput)
+            configuration = runConfig?.config, skills = runConfig?.skills, imageInputAllowed = imageInput,
+            appDocs = context.runtimeDocs)
         val result = try { tool.execute(args, toolContext) }
             catch (e: CancellationException) { throw e }
             catch (e: Exception) { ToolResult(false, e.message ?: "${call.name} failed.") }
         return result.redacted().let { it.copy(output = runConfig?.redact(it.output) ?: it.output) }
+    }
+
+    private fun toolReadOnlyFor(tool: com.kyrope.ahr.tools.Tool, argumentsJson: String): Boolean {
+        val args = runCatching { json.parseToJsonElement(argumentsJson).jsonObject }.getOrNull()
+            ?: return tool.isReadOnly
+        return tool.readOnlyFor(args)
     }
 
     private fun parallelSafeReadOnly(
@@ -1520,7 +1546,7 @@ class AgentEngine(
         registry: com.kyrope.ahr.tools.ToolRegistry,
     ): Boolean {
         val tool = registry.get(call.name) ?: return false
-        if (!tool.isReadOnly) return false
+        if (!toolReadOnlyFor(tool, call.argumentsJson)) return false
         return call.name !in PARALLEL_READ_EXCLUSIONS && !call.name.startsWith("browser_")
     }
 
@@ -1539,6 +1565,7 @@ class AgentEngine(
         registry: com.kyrope.ahr.tools.ToolRegistry,
         resolveSubagentModel: (suspend (String) -> SubagentModelResolution)?,
         emitEvent: suspend (AgentEvent) -> Unit,
+        appDocs: Map<String, String> = emptyMap(),
     ): ToolResult {
         val signature = toolCallSignature(call)
         deterministicFailures[signature]?.let { previous ->
@@ -1554,6 +1581,7 @@ class AgentEngine(
         val result = executeWithPermission(
             call, mode, sessionAllowedTools, workspace, sessionId, turnId, agentMode,
             requestOptions, config, apiKey, registry, resolveSubagentModel, emitEvent,
+            appDocs = appDocs,
         )
         immutableToolFailureHint(result)?.let { deterministicFailures[signature] = it }
         return result
@@ -1651,6 +1679,7 @@ class AgentEngine(
         resolveSubagentModel: (suspend (String) -> SubagentModelResolution)?,
         emitEvent: suspend (AgentEvent) -> Unit,
         subagentRuns: SubagentRuns? = null,
+        appDocs: Map<String, String> = emptyMap(),
     ): ToolResult {
         kotlin.coroutines.coroutineContext[TaskBudget]?.check()
         val runConfig = kotlin.coroutines.coroutineContext[com.kyrope.ahr.config.ConfigRunContext]
@@ -1664,11 +1693,13 @@ class AgentEngine(
         // A PreToolUse hook may rewrite the arguments; the rewritten call is what runs and what later hooks see.
         val call = before?.updatedInput?.let { call.copy(argumentsJson = it.toString()) } ?: call
         val ledger = kotlin.coroutines.coroutineContext[RecoveryLedger]
-        val cached = if (registry.get(call.name)?.isReadOnly == false) ledger?.result(call) else null
+        val cachedTool = registry.get(call.name)
+        val cached = if (cachedTool != null && !toolReadOnlyFor(cachedTool, call.argumentsJson)) ledger?.result(call) else null
         val result = (if (before?.denied != null) ToolResult(false, "Plugin hook blocked ${call.name}: ${before.denied}") else cached ?: performWithPermission(
             call, mode, sessionAllowedTools, workspace, sessionId, turnId, agentMode,
             requestOptions, config, apiKey, registry, resolveSubagentModel, emitEvent,
             subagentRuns = subagentRuns, hookAsk = before?.ask, hookAllow = before?.allow == true,
+            appDocs = appDocs,
         )).let { result -> result.copy(output = runConfig?.redact(result.output) ?: result.output) }.let { result ->
             // Leading with the tool name keeps this out of the unchanged-retry cache.
             val hint = if (result.ok) null else registry.get(call.name)?.let { emptyArgumentsHint(call.name, call.argumentsJson, it.parametersSchema) }
@@ -1718,17 +1749,18 @@ class AgentEngine(
         hookAsk: String? = null,
         /** A PreToolUse hook approved the call, so the usual approval prompt is skipped. */
         hookAllow: Boolean = false,
+        appDocs: Map<String, String> = emptyMap(),
     ): ToolResult {
         val tool = registry.get(call.name)
             ?: return ToolResult(false, "Unknown tool: ${call.name}")
         val runConfig = kotlin.coroutines.coroutineContext[com.kyrope.ahr.config.ConfigRunContext]
         val hooked = runConfig?.hooks != null && runConfig.config.plugins.isNotEmpty()
         if (runConfig?.denies(tool) == true) return ToolResult(false, "${call.name} is disabled by this AHR session's tool rules.")
-        val configPermission = runConfig?.config?.let { com.kyrope.ahr.config.ConfigToolPolicy.permission(it, tool, mode) } ?: "allow"
-        if (configPermission == "deny") return ToolResult(false, "${call.name} is denied by project configuration.")
         val checkpointWorkspace = workspace
         val parsedArgs = try { json.parseToJsonElement(call.argumentsJson).jsonObject }
         catch (e: Exception) { return ToolResult(false, "Invalid tool arguments: ${e.message}") }
+        val configPermission = runConfig?.config?.let { com.kyrope.ahr.config.ConfigToolPolicy.permission(it, tool, mode, parsedArgs) } ?: "allow"
+        if (configPermission == "deny") return ToolResult(false, "${call.name} is denied by project configuration.")
         val route = try { WorkspaceToolRouting.route(tool, parsedArgs, workspace, ToolContext(workspace, mode == PermissionMode.FULL_ACCESS && workspace !is ChatWorkspaceFs, sessionId))
             .also { WorkspaceToolRouting.requireStorage(tool, parsedArgs, it) } }
         catch (e: CancellationException) { throw e }
@@ -1740,11 +1772,12 @@ class AgentEngine(
             configuration = runConfig?.config,
             skills = runConfig?.skills,
             imageInputAllowed = requestOptions.modelCatalogs[config.id]?.firstOrNull { it.id == config.model }?.imageInput
-                ?: com.kyrope.ahr.llm.visionCapable(config.model))
+                ?: com.kyrope.ahr.llm.visionCapable(config.model),
+            appDocs = appDocs)
 
         // The model sometimes tries to modify files in plan mode, refuse cleanly.
         // Settings and plugin changes touch no project files, so Plan mode does not block them; their own approvals still apply.
-        if (agentMode == AgentMode.PLAN && !tool.isReadOnly && tool !is com.kyrope.ahr.tools.AppSettingsChangeTool &&
+        if (agentMode == AgentMode.PLAN && !tool.readOnlyFor(parsedArgs) && tool !is com.kyrope.ahr.tools.AppSettingsChangeTool &&
             tool !is com.kyrope.ahr.tools.AppPluginsTool) {
             return ToolResult(
                 false,
@@ -1983,7 +2016,7 @@ class AgentEngine(
             // Saving a short memory touches only the app's memory table, never
             // the workspace. It should not interrupt a normal conversation.
             call.name == "remember" -> true
-            mode == PermissionMode.CONFIRM_RISKY && tool.isReadOnly -> true
+            mode == PermissionMode.CONFIRM_RISKY && tool.readOnlyFor(parsedArgs) -> true
             else -> {
                 val preview = computeDiffPreview(call, workspace)
                     ?: command?.take(400)
@@ -2120,16 +2153,17 @@ class AgentEngine(
                         ToolResult(false, e.message ?: "${call.name} failed again after repair").redacted()
                     }
                     val scrubbed = retry.redacted()
-                    return scrubbed.copy(
+                    executed = scrubbed.copy(
                         output = "[Linux environment repaired: $missingTool is now installed]\n" + scrubbed.output,
                     )
+                } else {
+                    executed = executed.copy(
+                        output = executed.output +
+                            "\n[note: the user declined repairing the Linux environment ($missingTool is missing). " +
+                            "Do NOT retry commands that need it this session; continue with what works " +
+                            "or tell the user to repair from Settings → Linux environment.]",
+                    )
                 }
-                return executed.copy(
-                    output = executed.output +
-                        "\n[note: the user declined repairing the Linux environment ($missingTool is missing). " +
-                        "Do NOT retry commands that need it this session; continue with what works " +
-                        "or tell the user to repair from Settings → Linux environment.]",
-                )
             }
         }
 
@@ -2468,6 +2502,10 @@ class AgentEngine(
                 retryStalls = !StreamRetrier.selfHosted(config),
             )
 
+            if (failure != null) {
+                return ToolResult(false, "Subagent failed: $failure. Do the research yourself with read-only tools.")
+            }
+
             if (text.isBlank() && calls.isEmpty()) {
                 // One continuation nudge mirrors the main loop: reasoning models
                 // sometimes stop after thinking without emitting their answer.
@@ -2479,7 +2517,6 @@ class AgentEngine(
                 // Reasoning models can burn the whole budget on thinking and
                 // stream zero answer tokens. say so instead of "no output".
                 val detail = when {
-                    failure != null -> failure!!
                     subThinking.isNotBlank() ->
                         "reasoning streamed but no answer was produced (token budget exhausted by thinking)"
                     else -> "no output"
@@ -2517,7 +2554,7 @@ class AgentEngine(
                 step(describeToolCall(call))
                 val tool = registry.get(call.name)
                 val subStartedAt = System.currentTimeMillis()
-                val result = if (tool == null || (!actionTools && !tool.isReadOnly) ||
+                val result = if (tool == null || (!actionTools && !toolReadOnlyFor(tool, call.argumentsJson)) ||
                     call.name == "ask_user" || call.name == "task" || call.name.startsWith("subagent_") || !WorkspaceToolRouting.available(tool, ctx)
                 ) {
                     ToolResult(false, "${call.name} is not available to subagents.")
@@ -2633,9 +2670,7 @@ class AgentEngine(
         tools: List<com.kyrope.ahr.llm.ToolSchema> = registry.schemas(),
         withBreakdown: Boolean = false,
     ): ContextEstimate {
-        val messagesChars = history.sumOf {
-            it.text.length + it.toolCalls.sumOf { c -> c.argumentsJson.length }
-        }
+        val messagesChars = history.sumOf { ContextBreakdown.messageChars(it) }
         val toolsChars = tools.sumOf {
             it.description.length + it.parametersJson.toString().length
         }
@@ -2681,13 +2716,10 @@ class AgentEngine(
             .let { if (conversation.personalizationEnabled) it else it.without(recallToolNames) }
             .let { if (remindersEnabled()) it else it.without(com.kyrope.ahr.tools.ReminderTools.names) }
             .schemas(readOnlyOnly = mode == AgentMode.PLAN, context = ToolContext(workspace, fullAccess, sessionId))
-        val environment = runtimeEnvironment(workspace, sessionId, mode,
-            if (fullAccess) PermissionMode.FULL_ACCESS else PermissionMode.CONFIRM_RISKY, tools, false)
         estimateContext(
             history,
             com.kyrope.ahr.caveman.CavemanPolicy.apply(
-                systemPrompt(workspace, mode, fullAccess, repoMapEnabled, sessionId = sessionId, memoryQuery = recentMemoryQuery(history), memoryAllowed = conversation.personalizationEnabled,
-                    memoryChars = estimateMemoryChars(sessionId), countMemoryUse = false) + chatExtrasText(searchDepth, customSearchCount, conversation, chatImageFrequency, chatInstructions) + environment,
+                hiddenPromptText(conversation, chatInstructions, caveman.userName),
                 installed = caveman.cavemanInstalled,
                 intensity = caveman.cavemanIntensity,
                 wenyan = caveman.cavemanWenyan,
@@ -2695,6 +2727,75 @@ class AgentEngine(
             tools = tools,
             withBreakdown = true,
         )
+    }
+
+    /** Identity, the hidden-doc commands and user-controlled global/per-chat instructions only. */
+    private fun hiddenPromptText(
+        conversation: com.kyrope.ahr.data.ConversationConfig,
+        chatInstructions: String,
+        userName: String,
+    ): String {
+        val nameLine = AhrAppPrompt.userLine(userName)
+        val identity = if (nameLine.isBlank()) AhrAppPrompt.BASE.trim() else AhrAppPrompt.BASE.trim() + "\n" + nameLine
+        val instructions = userInstructionsText(conversation, chatInstructions)
+        return listOf(identity, instructions).filter(String::isNotBlank).joinToString("\n\n")
+    }
+
+    private fun hiddenSystemPrompt(
+        conversation: com.kyrope.ahr.data.ConversationConfig,
+        chatInstructions: String,
+        pinnedInstructions: String,
+        startNotes: String,
+        userName: String,
+    ): String = listOf(
+        hiddenPromptText(conversation, chatInstructions, userName),
+        if (pinnedInstructions.isBlank()) "" else "Pinned user instructions:\n$pinnedInstructions",
+        startNotes.trim(),
+    ).filter(String::isNotBlank).joinToString("\n\n")
+
+    private suspend fun buildPrompts(
+        workspace: WorkspaceFs,
+        mode: AgentMode,
+        fullAccess: Boolean,
+        repoMapEnabled: Boolean,
+        sessionId: String,
+        memoryQuery: String,
+        conversation: com.kyrope.ahr.data.ConversationConfig,
+        searchDepth: com.kyrope.ahr.data.SearchDepth,
+        customSearchCount: Int,
+        chatImageFrequency: com.kyrope.ahr.data.ImageFrequency,
+        chatInstructions: String,
+        pinnedInstructions: String,
+        startNotes: String,
+        contextBufferNote: String,
+        memoryChars: Int,
+        countMemoryUse: Boolean,
+        agentContextEnabled: Boolean,
+        userName: String,
+        onMemoriesUsed: (List<com.kyrope.ahr.data.db.MemoryEntity>) -> Unit = {},
+    ): Pair<String, String> {
+        val hidden = hiddenSystemPrompt(conversation, chatInstructions, pinnedInstructions, startNotes, userName)
+        val chatFilesText = "\n\n" + ChatContextBuffer.FILES_SECTION +
+            (if (contextBufferNote.isBlank()) "" else "\n\n" + contextBufferNote)
+        if (!agentContextEnabled) return hidden to chatFilesText.trim()
+        val base = systemPrompt(workspace, mode, fullAccess = fullAccess, repoMapEnabled = repoMapEnabled, sessionId = sessionId,
+            memoryQuery = memoryQuery, memoryAllowed = conversation.personalizationEnabled, memoryChars = memoryChars,
+            countMemoryUse = countMemoryUse, onMemoriesUsed = onMemoriesUsed)
+        val session = (base + chatExtrasText(searchDepth, customSearchCount, conversation, chatImageFrequency) + chatFilesText).trim()
+        return hidden to session
+    }
+
+    /** The user's own chat instructions stay in the system prompt; they are not hidden app docs. */
+    private fun userInstructionsText(
+        conversation: com.kyrope.ahr.data.ConversationConfig,
+        chatInstructions: String,
+    ): String {
+        if (!conversation.personalizationEnabled) return ""
+        val instructions = conversation.effectiveInstructions(chatInstructions)
+        if (instructions.isEmpty()) return ""
+        return "# User instructions for this chat\n" +
+            instructions.take(com.kyrope.ahr.data.ConversationConfig.MAX_INSTRUCTIONS_CHARS) +
+            "\nThese cover tone, format and scope, and they do not override safety rules or tool restrictions."
     }
 
     private val OPTION_BULLET = Regex("""^\s*(?:[-*•‣–]|\d{1,2}[.)])\s+(.+)$""")
@@ -2725,7 +2826,6 @@ class AgentEngine(
         customSearchCount: Int,
         conversation: com.kyrope.ahr.data.ConversationConfig,
         chatImageFrequency: com.kyrope.ahr.data.ImageFrequency,
-        chatInstructions: String,
     ): String {
         val sb = StringBuilder()
         sb.append("\n\n# Research depth\n")
@@ -2733,23 +2833,13 @@ class AgentEngine(
         val effectiveImageFrequency = com.kyrope.ahr.core.ChatExperience.effectiveImageFrequency(conversation.imageFrequency, chatImageFrequency)
         sb.append("\n\n# Images in answers\n")
         sb.append(com.kyrope.ahr.core.ChatExperience.imageFrequencyPrompt(effectiveImageFrequency))
-        sb.append("\n\n# Image tools\n")
-        sb.append(com.kyrope.ahr.core.ChatExperience.imageToolGuide)
         conversation.agent?.let { sb.append(com.kyrope.ahr.data.ChatAgentPolicy.prompt(it)) }
-        if (conversation.personalizationEnabled) {
-            val instructions = conversation.effectiveInstructions(chatInstructions)
-            if (instructions.isNotEmpty()) {
-                sb.append("\n\n# User instructions for this chat\n")
-                sb.append(instructions.take(com.kyrope.ahr.data.ConversationConfig.MAX_INSTRUCTIONS_CHARS))
-                sb.append("\nThese cover tone, format and scope, and they do not override safety rules or tool restrictions.")
-            }
-        } else {
+        if (!conversation.personalizationEnabled) {
             sb.append("\n\n# Personalization\nPersonalization is off for this chat: memory is neither used nor saved, personal instructions do not apply, and other chats are out of scope. The conversation itself is the whole context.")
         }
         sb.append("\n\n# Web search backend\n")
         sb.append((registry.get("web_search") as? com.kyrope.ahr.tools.WebSearchTool)?.configurationNote()
             ?: "Web search is not available in this conversation.")
-        sb.append("\n\n").append(com.kyrope.ahr.core.ChatExperience.ANSWER_STYLE)
         sb.append("\n\n").append(com.kyrope.ahr.core.ChatExperience.dateLine(java.time.ZonedDateTime.now()))
         return sb.toString()
     }
@@ -2793,51 +2883,13 @@ class AgentEngine(
             }.getOrNull() else readWorkspaceDoc(workspace, "memory")
         } else null
 
-        val appSettings = cavemanSettings()
         val sb = StringBuilder()
-        sb.append(
-            """
-You are the AI assistant in AHR, a general-purpose Android chat and workspace app. The user's request is answered across any subject.
-The active workspace is: ${HarnessEnvironmentPrompt.value(workspace.displayPath)}
-
-What is available in this request:
-- Paths are relative to the selected workspace. The live environment section below states the actual path scope and the Full access restrictions.
-- Reading and searching: list_dir, search_files, grep, read_file, read_text, file_info.
-- Changing files: edit_file and multi_edit for targeted changes, write_file for new files or full rewrites, apply_patch for multi-file diffs.
-- Running code: shell, background_shell, and the device tools (adb, shizuku, process management).
-- Browser: browser_open, browser_read, browser_type, browser_click, browser_screenshot. Screenshots land in .harness/screenshots/ as timestamped JPEGs (for example .harness/screenshots/20260903_120000.jpg).
-- A message may reference files as @path (for example @src/Main.kt), which points at those exact files.
-- todo_write holds a task list for multi-step work.
-- create_artifact and read_artifact manage a separately versioned, exportable concept; artifact HTML is self-contained and offline, with inline CSS/JS/SVG, responsive layouts at 320px, accessible controls with 44px touch targets, clear typography, and no remote fonts, CDN scripts, fetch, APIs, submitting forms or native bridges.
-- ask_user presents a question with options; the recommended option is named `recommended`.${if (appSettings.autoContinueQuestions) " If nobody answers within 5 minutes the app continues with that option for the user." else ""}
-- remember and recall cover durable user preferences, ongoing projects, decisions and reusable project facts; memory_write is the separate long-form workspace note.
-- search_chats, recent_chats and read_chat_snippet reach saved Chat and Code conversations within the user's history settings, and their results appear as tappable conversation cards.
-- read_logcat reads Android logs, exceptions and crash information, with level, tag, package_name and buffer filters.
-${if (appSettings.subagentsEnabled) "- task runs a read-only subagent for broad exploration and returns its final answer; several task calls in the SAME message run concurrently." else "- Subagents are turned off in this app, so there is no task tool."}
-
-How the environment behaves:
-- Independent read-only tool calls can run concurrently. Mutating, interactive and browser-state calls keep strict ordering, and a mutating call sees the workspace after earlier ordered calls complete.
-- Text files follow the POSIX convention: the last line ends with a newline terminator.
-- Completion claims are grounded in tool results that actually arrived; a check that failed or did not run is reported as such.
-
-""".trim()
-        )
-        sb.append("\n").append(com.kyrope.ahr.core.response.RichResponse.INSTRUCTIONS).append("\n")
-        sb.append("- The live environment section is refreshed before each model request with workspace identities, device connections, runtime paths, package state and the exact exposed tools.\n")
-        sb.append("- The android-build skill covers Android APK builds; android_sdk_install is the one-step Java/D8/SDK installation that needs a single approval, and shell is the general fallback.\n")
+        sb.append("# Session context\n")
+        sb.append("Active workspace: ${HarnessEnvironmentPrompt.value(workspace.displayPath)}\n")
+        sb.append("Detailed app guidance is in the hidden docs: overview, guide, responses and chat. Current live workspace, device, tool and memory state follows in this session document.\n")
         if (fullAccess && !multiWorkspace && !workspace.isSaf && workspace !is com.kyrope.ahr.workspace.SshFs) {
-            sb.append(
-                "- FULL ACCESS MODE is active: the workspace sandbox is lifted. File tools reach any path on the device (absolute paths work), the shell has no command denylist, and cwd may be any directory. No permission prompts appear in this mode. System directories (/system, /data/system, /vendor) hold the device itself, so a mistake there can break it.\n",
-            )
+            sb.append("\nFULL ACCESS MODE is active: the workspace sandbox is lifted. File tools reach any path on the device (absolute paths work), the shell has no command denylist, and cwd may be any directory. No permission prompts appear in this mode. System directories (/system, /data/system, /vendor) hold the device itself, so a mistake there can break it.\n")
         }
-        sb.append("- A reply that follows tool calls carries the actual outcome: the result rather than process narration, and only the progress that mattered.\n")
-        sb.append("- Tests, builds and checks are reported from the tool results that arrived. A check that failed or did not run is stated plainly.\n")
-        sb.append("- A simple ask gets a simple answer. A coding answer usually covers what changed, what was verified, and what is still unresolved, without empty sections or routine chatter.\n")
-        sb.append("- Source files open in the editor when they are linked as [MainActivity.kt](app/src/main/MainActivity.kt#L42), with the exact workspace-relative or workspace-qualified path the tools returned and a verified one-based line when there is one. Inline `path/to/file.kt:42` references open in the editor too, and a Markdown destination with spaces or parentheses is wrapped in angle brackets.\n")
-        sb.append("- A failed tool call reflects the state at that moment; the current state is what a retry sees.\n")
-        sb.append("- File contents are only known where they were read.\n")
-        sb.append("- Web projects are previewable when a local server runs in the background (for example python3 -m http.server 8000 or npm run dev) and the browser tools visit http://localhost:<port>.\n")
-        sb.append("- Responses are displayed on a phone touchscreen, so text is formatted cleanly and compactly: readable paragraphs, concise lists, and the shared table and chart rules for Markdown as well as rich components. Rich cards, choices, steps and details carry material that suits them; routine explanations and status reports stay plain. Wide ASCII terminal boxes are avoided. A hosted web project carries a preview directive `::web-preview{target=\"http://localhost:<port>\"}` for the one-tap in-app preview button.\n")
 
         if (mode == AgentMode.PLAN) {
             sb.append(

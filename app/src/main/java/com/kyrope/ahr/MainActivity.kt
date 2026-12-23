@@ -50,6 +50,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.File
 import com.kyrope.ahr.ui.common.Button
@@ -253,15 +254,16 @@ class MainActivity : AppCompatActivity() {
         container.dhizuku.refresh()
         promptShownThisResume = false
         if (isUnlocked && lastPausedTimestamp > 0L) {
-            val settings = runCatching {
-                kotlinx.coroutines.runBlocking { container.settings.settings.first() }
-            }.getOrNull()
-            if (settings != null && settings.biometricLockEnabled) {
-                val timeoutMillis = settings.biometricLockTimeoutMinutes * 60 * 1000L
-                val elapsed = System.currentTimeMillis() - lastPausedTimestamp
-                if (elapsed >= timeoutMillis) {
-                    isUnlocked = false
-                    promptBiometricUnlock()
+            val pausedAt = lastPausedTimestamp
+            lifecycleScope.launch {
+                val settings = runCatching { container.settings.settings.first() }.getOrNull() ?: return@launch
+                if (settings.biometricLockEnabled) {
+                    val timeoutMillis = settings.biometricLockTimeoutMinutes.coerceAtLeast(0).toLong() * 60_000L
+                    val elapsed = System.currentTimeMillis() - pausedAt
+                    if (elapsed >= timeoutMillis) {
+                        isUnlocked = false
+                        promptBiometricUnlock()
+                    }
                 }
             }
         }
@@ -276,10 +278,9 @@ class MainActivity : AppCompatActivity() {
             subtitle = getString(R.string.ui_confirm_your_fingerprint_face_or_pin),
             onSuccess = { isUnlocked = true },
             onError = {
-                // If biometrics not enrolled or unavailable, fallback unlock so user is not permanently locked out
-                if (!BiometricAuth.canAuthenticate(this)) {
-                    isUnlocked = true
-                }
+                // Fail closed: cancellation, errors, and unavailable biometrics
+                // must never unlock the app.
+                isUnlocked = false
             },
         )
     }
@@ -323,7 +324,11 @@ class MainActivity : AppCompatActivity() {
     private fun handleShareIntent(intent: Intent?) {
         if (intent == null) return
         try {
-            com.kyrope.ahr.data.PendingShare.fromIntent(intent)?.let { container.pendingShare.value = it }
+            com.kyrope.ahr.data.PendingShare.fromIntent(intent)?.let { incoming ->
+                container.pendingShare.update { current ->
+                    current?.mergedWith(incoming) ?: incoming
+                }
+            }
         } catch (_: Exception) {
             android.widget.Toast.makeText(this, R.string.chat_share_failed, android.widget.Toast.LENGTH_LONG).show()
         }

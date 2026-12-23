@@ -9,6 +9,19 @@ import java.util.UUID
 
 data class StoredImage(val file: File, val mime: String)
 
+/** A persisted image name must be a single plain filename, never a path or traversal. */
+internal fun imageNameIsSafe(name: String): Boolean =
+    name.isNotEmpty() && name != "." && name != ".." && name == File(name).name &&
+        '/' !in name && '\\' !in name && '\u0000' !in name && name.none { it.isISOControl() }
+
+/** Resolves [name] inside [baseDir], rejecting traversal, symlinks and canonical escapes. */
+internal fun containedImageFile(baseDir: File, name: String): File? {
+    if (!imageNameIsSafe(name)) return null
+    val base = runCatching { baseDir.canonicalFile }.getOrNull() ?: return null
+    val candidate = runCatching { File(baseDir, name).canonicalFile }.getOrNull() ?: return null
+    return candidate.takeIf { it.parentFile == base }
+}
+
 /** Persists user-attached images and serves them (downscaled) as base64. */
 class ImageStore(private val context: Context) {
 
@@ -32,13 +45,14 @@ class ImageStore(private val context: Context) {
         val file = savedImageFile(ref.name) ?: return ref
         val info = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(file.path, info)
-        val original = originalFile(ref.name).takeIf { it.isFile }?.let { saved -> BitmapFactory.Options().apply {
+        val originalFile = safeOriginalFile(ref.name)
+        val original = originalFile?.takeIf { it.isFile }?.let { saved -> BitmapFactory.Options().apply {
             inJustDecodeBounds = true; BitmapFactory.decodeFile(saved.path, this)
         } }
         return ref.copy(width = ref.width ?: info.outWidth.takeIf { it > 0 }, height = ref.height ?: info.outHeight.takeIf { it > 0 },
             bytes = ref.bytes ?: file.length(), originalWidth = ref.originalWidth ?: original?.outWidth?.takeIf { it > 0 },
             originalHeight = ref.originalHeight ?: original?.outHeight?.takeIf { it > 0 }, originalMime = ref.originalMime ?: original?.outMimeType,
-            originalBytes = ref.originalBytes ?: originalFile(ref.name).takeIf { it.isFile }?.length())
+            originalBytes = ref.originalBytes ?: originalFile?.takeIf { it.isFile }?.length())
     }
 
     internal fun saveRemote(fetched: com.kyrope.ahr.ui.chat.RemoteImageFetch, imageId: String, caption: String): com.kyrope.ahr.core.ImageRef? {
@@ -110,11 +124,12 @@ class ImageStore(private val context: Context) {
 
     /** Only internal, generated names are resolved; a chat cannot pick a filesystem path. */
     internal fun originalFile(name: String): File = File(File(dir, "originals"), File(name).name)
+    internal fun safeOriginalFile(name: String): File? = containedImageFile(File(dir, "originals"), name)
     internal fun deleteOriginal(name: String) {
-        if (name == File(name).name) runCatching { originalFile(name).delete() }
+        safeOriginalFile(name)?.let { runCatching { it.delete() } }
     }
     internal fun savedImageFile(name: String): File? =
-        if (name == File(name).name) File(dir, name).takeIf { it.isFile } else null
+        containedImageFile(dir, name)?.takeIf { it.isFile }
 
     internal fun saveCloseUp(bitmap: Bitmap, prefix: String = "chat-zoom"): com.kyrope.ahr.core.ImageRef {
         val file = File(dir, "$prefix-${UUID.randomUUID()}.png")
@@ -156,17 +171,41 @@ class ImageStore(private val context: Context) {
     fun base64(file: File): String =
         android.util.Base64.encodeToString(file.readBytes(), android.util.Base64.NO_WRAP)
 
+    /** Reads at most [maxBytes], returning null if the file grew past the cap. */
+    private fun base64Limited(file: File, maxBytes: Long): String? {
+        if (!file.isFile || file.length() > maxBytes) return null
+        val bytes = java.io.ByteArrayOutputStream(minOf(file.length(), 64 * 1024L).toInt()).use { out ->
+            file.inputStream().use { input ->
+                val buffer = ByteArray(32 * 1024)
+                var total = 0L
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    total += count
+                    if (total > maxBytes) return null
+                    out.write(buffer, 0, count)
+                }
+            }
+            out.toByteArray()
+        }
+        return android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
+    }
+
     /** Removes an imported image (e.g. an attachment the user un-picked before sending). */
     fun delete(name: String) {
-        if (name != File(name).name) return
-        runCatching { File(dir, name).delete(); originalFile(name).delete(); File(File(dir, "text"), "$name.txt").delete() }
+        if (!imageNameIsSafe(name)) return
+        runCatching {
+            containedImageFile(dir, name)?.delete()
+            safeOriginalFile(name)?.delete()
+            containedImageFile(File(dir, "text"), "$name.txt")?.delete()
+        }
     }
 
     /** Resolves a persisted image reference to bytes for provider requests. */
     fun resolve(ref: com.kyrope.ahr.core.ImageRef): com.kyrope.ahr.core.ImageData? {
-        val file = File(dir, ref.name)
-        if (!file.exists()) return null
-        return com.kyrope.ahr.core.ImageData(ref.mime, base64(file))
+        val file = savedImageFile(ref.name) ?: return null
+        val data = base64Limited(file, ORIGINAL_BYTE_LIMIT) ?: return null
+        return com.kyrope.ahr.core.ImageData(ref.mime, data)
     }
 
     private fun sampleSize(width: Int, height: Int, maxEdge: Int): Int {

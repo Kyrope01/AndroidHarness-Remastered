@@ -204,11 +204,11 @@ object PdfTextExtractor {
         val out = ByteArrayOutputStream()
         val buffer = ByteArray(4096)
         var total = 0
-        var n: Int
-        while (read(buffer).also { n = it } != -1) {
+        while (total < maxBytes) {
+            val n = read(buffer, 0, minOf(buffer.size, maxBytes - total))
+            if (n == -1) break
             out.write(buffer, 0, n)
             total += n
-            if (total >= maxBytes) break
         }
         return out.toByteArray()
     }

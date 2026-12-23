@@ -82,6 +82,8 @@ enum class ModelSelectionTarget {
     EXECUTION,
 }
 
+data class ComposerRestore(val id: String, val text: String)
+
 data class ChatUiState(
     val sessionId: String? = null,
     val sessionTitle: String = "New chat",
@@ -221,6 +223,8 @@ data class ChatUiState(
     val goalSheetDraft: String? = null,
     /** Workspace .harness/mcp.json server names awaiting user approval before a run. */
     val pendingWorkspaceMcp: List<com.kyrope.ahr.tools.mcp.TrustPrompt>? = null,
+    /** One-shot composer text to restore after an async/MCP submission failure. */
+    val composerRestore: ComposerRestore? = null,
     /** Fetched model catalogs per provider id. */
     val catalogs: Map<String, List<com.kyrope.ahr.llm.ModelEntry>> = emptyMap(),
     /** Precomputed human-readable activity line (computed in the ViewModel, never in composition). */
@@ -387,6 +391,16 @@ class ChatViewModel(
     private var pendingConfigFingerprint: String? = null
     private var startingRun = false
 
+    private fun restoreComposer(text: String) {
+        if (text.isNotBlank()) {
+            _state.update { it.copy(composerRestore = ComposerRestore(java.util.UUID.randomUUID().toString(), text)) }
+        }
+    }
+
+    fun consumeComposerRestore(id: String) {
+        _state.update { state -> if (state.composerRestore?.id == id) state.copy(composerRestore = null) else state }
+    }
+
     /**
      * User answered the workspace tools dialog: ticked items are allowed, the rest
      * are remembered as declined until they change, or [trustAll] trusts the whole
@@ -416,8 +430,13 @@ class ChatViewModel(
                 }
             }
             pendingMcpWorkspace = null
-            if (approved.isFailure) _state.update { it.copy(error = approved.exceptionOrNull()?.message) }
-            else if (text != null) startRun(text, workspaceMcpGate = false, replacement = replacement)
+            if (approved.isFailure) {
+                _state.update { it.copy(error = approved.exceptionOrNull()?.message) }
+                if (replacement == null && text != null) restoreComposer(text)
+            } else if (text != null) {
+                val started = startRun(text, workspaceMcpGate = false, replacement = replacement)
+                if (!started && replacement == null) restoreComposer(text)
+            }
         }
     }
 
@@ -429,7 +448,10 @@ class ChatViewModel(
         pendingReplacement = null
         pendingRunText = null
         _state.update { it.copy(pendingWorkspaceMcp = null) }
-        if (text != null) startRun(text, workspaceMcpGate = false, replacement = replacement)
+        if (text != null) {
+            val started = startRun(text, workspaceMcpGate = false, replacement = replacement)
+            if (!started && replacement == null) restoreComposer(text)
+        }
     }
 
     /**
@@ -2017,19 +2039,35 @@ class ChatViewModel(
             return false
         }
 
-        val imageRefs = replacement?.images ?: pendingAttachments.toList()
-        val fileItems = if (replacement == null) pendingFileAttachments.toList() else emptyList()
-        if (replacement == null) {
-            pendingAttachments.clear()
-            pendingFileAttachments.clear()
-        }
-        _state.update { if (replacement == null) it.copy(attachments = emptyList(), fileAttachments = emptyList(), error = null)
-            else it.copy(error = null) }
+        val submittedImages = replacement?.images ?: pendingAttachments.toList()
+        val submittedFiles = if (replacement == null) pendingFileAttachments.toList() else emptyList()
+        val submittedImagesNames = submittedImages.map { it.name }.toSet()
+        val submittedFilesSnapshot = submittedFiles.toList()
         // File attachments ride after the user's text as model-readable blocks.
-        val payload = FileAttachments.buildMessageSuffix(fileItems)
+        val payload = FileAttachments.buildMessageSuffix(submittedFiles)
             .takeIf { it.isNotEmpty() }
             ?.let { suffix -> if (text.isBlank()) suffix else "$text\n\n$suffix" }
             ?: text
+        _state.update { it.copy(error = null, composerRestore = null) }
+
+        fun clearSubmittedAttachments() {
+            if (replacement != null) return
+            pendingAttachments.removeAll { it.name in submittedImagesNames }
+            pendingFileAttachments.removeAll { it in submittedFilesSnapshot }
+            val remainingImages = pendingAttachments.map { it.name }.toSet()
+            val remainingFiles = pendingFileAttachments.toSet()
+            _state.update { state ->
+                state.copy(
+                    attachments = state.attachments.filter { it in remainingImages },
+                    fileAttachments = state.fileAttachments.filter { it in remainingFiles },
+                )
+            }
+        }
+
+        fun failComposer(restoreText: String, message: String) {
+            if (replacement == null) restoreComposer(restoreText)
+            _state.update { it.copy(error = message) }
+        }
 
         startingRun = true
         viewModelScope.launch {
@@ -2064,7 +2102,10 @@ class ChatViewModel(
                         c.mcp.trustPrompts(runWorkspace, snapshot)
                     }
                     if (unapproved.isNotEmpty()) {
-                        pendingRunText = payload
+                        // Keep the draft text without the file suffix and leave the
+                        // pending attachments in place until the user decides; the
+                        // approved/denied run rebuilds the payload exactly once.
+                        pendingRunText = text
                         pendingReplacement = replacement
                         pendingMcpWorkspace = runWorkspace
                         _state.update { it.copy(pendingWorkspaceMcp = unapproved) }
@@ -2097,7 +2138,7 @@ class ChatViewModel(
                 val sid = c.runManager.startRun(
                     sessionId = boundSession,
                     text = payload,
-                    imageRefs = imageRefs,
+                    imageRefs = submittedImages,
                     config = effectiveConfig,
                     apiKey = apiKey,
                     permissionMode = s0.permissionMode,
@@ -2113,6 +2154,7 @@ class ChatViewModel(
                     searchDepthOverride = searchDepth ?: s0.searchDepth,
                     customSearchCountOverride = s0.customSearchCount,
                 )
+                clearSubmittedAttachments()
                 if (sessionId == null) {
                     sessionId = sid
                     sessionIdFlow.value = sid
@@ -2124,7 +2166,7 @@ class ChatViewModel(
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _state.update { it.copy(error = e.message ?: c.appContext.getString(R.string.ui_could_not_start_the_message)) }
+                failComposer(text, e.message ?: c.appContext.getString(R.string.ui_could_not_start_the_message))
             } finally {
                 startingRun = false
             }

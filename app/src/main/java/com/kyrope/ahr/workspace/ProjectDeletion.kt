@@ -55,10 +55,12 @@ class ProjectDeletion(private val c: AppContainer) {
                 }
                 // Complete cleanup even if navigation disposes the confirmation dialog.
                 withContext(NonCancellable) {
+                    val images = runCatching { c.sessions.imageNamesForSessions(current.chatIds) }.getOrNull()
                     c.workspace.deleteProjectAndChats(current.project.id, current.chatIds)
                     current.automationIds.forEach(c.automation::delete)
                     c.automation.repository.detachDeletedChats(current.chatIds)
                     c.settings.removeChatReferences(current.chatIds)
+                    runCatching { c.sessions.releaseUnreferencedImages(images) }
                 }
             }
         }
@@ -101,10 +103,12 @@ class ProjectDeletion(private val c: AppContainer) {
                 }
                 // Complete cleanup even if navigation disposes the confirmation dialog.
                 withContext(NonCancellable) {
+                    val images = runCatching { c.sessions.imageNamesForSessions(current.chatIds) }.getOrNull()
                     c.workspace.resetAppWorkspace(current.project.id, current.chatIds)
                     current.automationIds.forEach(c.automation::delete)
                     c.automation.repository.detachDeletedChats(current.chatIds)
                     c.settings.removeChatReferences(current.chatIds)
+                    runCatching { c.sessions.releaseUnreferencedImages(images) }
                 }
             }
         }

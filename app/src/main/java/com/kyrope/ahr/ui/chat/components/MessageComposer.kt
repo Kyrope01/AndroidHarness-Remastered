@@ -324,9 +324,10 @@ internal fun MessageComposer(
                 }
             } else {
                 // One row: the + menu, the prompt, the voice face and the send face.
+                // The controls stay centered against the composer box at every line count.
                 Row(
                     Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = 5.dp, bottom = 5.dp),
-                    verticalAlignment = if (inputLineCount > 1) Alignment.Top else Alignment.CenterVertically,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     ComposerLeadingButton(
                         onPickImage = onAttachImage,

@@ -24,8 +24,70 @@ class LocalModelStore(private val root: File, private val find: (String) -> Loca
     fun partial(id: String) = File(root, "${file(id).name}.part")
     fun projectorFile(id: String) = File(root, "${file(id).nameWithoutExtension}-mmproj.gguf")
     fun sourceDirectory(id: String) = File(root, "${file(id).nameWithoutExtension}-source")
-    fun installed(model: LocalModelSpec) = file(model.id).let { it.isFile && it.length() == model.bytes } &&
-        (model.projector == null || projectorFile(model.id).let { it.isFile && it.length() == model.projector.bytes })
+    private fun marker(file: File) = File(file.parentFile ?: root, "${file.name}.verified")
+
+    private fun sha256(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(256 * 1024)
+            while (true) {
+                val read = input.read(buffer)
+                if (read < 0) break
+                digest.update(buffer, 0, read)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    /**
+     * Checks a stored file against its expected checksum, using a small marker
+     * recording length + last-modified + digest so multi-GB weights are not
+     * re-hashed on every UI poll. A marker that no longer matches means the file
+     * changed after verification and is rejected. A missing marker triggers one
+     * recomputation, which keeps pre-marker installs working.
+     */
+    private fun verified(file: File, expected: String?): Boolean {
+        if (!file.isFile) return false
+        val length = file.length()
+        val modified = file.lastModified()
+        val marker = marker(file)
+        val parts = runCatching { marker.readText() }.getOrNull()?.split(':')
+        val markerHash = parts?.takeIf { it.size == 3 }?.get(2)
+        val markerMatchesFile = parts?.size == 3 &&
+            parts[0].toLongOrNull() == length && parts[1].toLongOrNull() == modified
+        if (markerMatchesFile && markerHash != null) {
+            return expected.isNullOrEmpty() || markerHash == expected
+        }
+        val hash = runCatching { sha256(file) }.getOrNull() ?: return false
+        if (!expected.isNullOrEmpty() && hash != expected) {
+            runCatching { marker.delete() }
+            return false
+        }
+        // For a custom model with no published checksum, an existing stale marker
+        // proves the file was modified since it was accepted; do not bless it.
+        if (expected.isNullOrEmpty() && marker.exists()) return false
+        runCatching { marker.writeText("$length:$modified:$hash") }
+        return true
+    }
+
+    internal fun recordVerified(file: File, expected: String? = null) {
+        check(file.isFile) { "Model file is missing." }
+        val hash = sha256(file)
+        if (!expected.isNullOrEmpty()) check(hash == expected) { "Model file checksum mismatch." }
+        marker(file).writeText("${file.length()}:${file.lastModified()}:$hash")
+    }
+
+    internal fun clearVerified(file: File) { runCatching { marker(file).delete() } }
+    internal fun verifiedFile(file: File, expected: String?) = verified(file, expected)
+
+    fun installed(model: LocalModelSpec): Boolean {
+        val main = file(model.id)
+        if (main.length() != model.bytes || !main.isFile) return false
+        if (!verified(main, model.sha256)) return false
+        val projector = model.projector ?: return true
+        val projectFile = projectorFile(model.id)
+        return projectFile.isFile && projectFile.length() == projector.bytes && verified(projectFile, projector.sha256)
+    }
 
     /** Bytes already stored for an interrupted download of [model], or 0 when nothing can be resumed. */
     fun resumableBytes(model: LocalModelSpec): Long {
@@ -68,6 +130,8 @@ class LocalModelStore(private val root: File, private val find: (String) -> Loca
     }
     fun remove(id: String) {
         clearPartial(id)
+        clearVerified(file(id))
+        clearVerified(projectorFile(id))
         removeFile(file(id))
         removeFile(projectorFile(id))
         removeFile(File(root, "$id.json"))
@@ -128,9 +192,14 @@ class LocalModelStore(private val root: File, private val find: (String) -> Loca
             check(count == asset.bytes) { "Incomplete or cancelled download." }
             verifying = true
             val hash = digest.digest().joinToString("") { "%02x".format(it) }
+            check(!(asset.sha256.isEmpty() && asset.filename.endsWith(".safetensors", ignoreCase = true))) {
+                "Model weight file is missing a checksum."
+            }
             check(asset.sha256.isEmpty() || hash == asset.sha256) { "Model file checksum mismatch." }
             if (part != null) check(file.renameTo(target)) { "Cannot finalize ${asset.filename}." }
+            recordVerified(target, asset.sha256.takeIf { it.isNotEmpty() })
         } catch (e: Exception) {
+            if (part != null) clearVerified(target)
             // A cut connection or a pause keeps a resumable file. Anything that failed verification is discarded.
             val resumable = part != null && !verifying && !(e.message ?: "").contains("exceeds expected size")
             if (!resumable) file.delete()
@@ -165,9 +234,17 @@ class LocalModelStore(private val root: File, private val find: (String) -> Loca
             val magic = target.inputStream().use { readPrefix(it, 4) }
             check(magic.contentEquals(byteArrayOf(71, 71, 85, 70))) { "Not a GGUF model." }
             val hash = digest.digest().joinToString("") { "%02x".format(it) }
+            check(!(model.sha256.isEmpty() && !model.custom)) { "Model file is missing a checksum." }
             check(model.custom && model.sha256.isEmpty() || hash == model.sha256) { "Model checksum mismatch. Download discarded." }
             if (model.custom) GgufMetadata.inspect(target.inputStream().use { readPrefix(it, GgufMetadata.PROBE_BYTES) })
-            check(target.renameTo(file(model.id))) { "Cannot finalize model download." }
+            val finalFile = file(model.id)
+            check(target.renameTo(finalFile)) { "Cannot finalize model download." }
+            try {
+                recordVerified(finalFile, if (model.sha256.isEmpty()) hash else model.sha256)
+            } catch (e: Exception) {
+                runCatching { finalFile.delete() }
+                throw e
+            }
         } finally {
             clearPartial(model.id)
         }
@@ -221,7 +298,7 @@ class LocalModelStore(private val root: File, private val find: (String) -> Loca
 
     private companion object {
         const val PART = ".part"
-        val ORPHAN_NAME = Regex("([a-z0-9-]{1,80}?)(?:\\.gguf(?:\\.part(?:\\.unquantized)?)?|-mmproj\\.gguf(?:\\.part)?|-source|\\.json(?:\\.bak|\\.new)?)")
+        val ORPHAN_NAME = Regex("([a-z0-9-]{1,80}?)(?:\\.gguf(?:\\.part(?:\\.unquantized)?|\\.verified)?|-mmproj\\.gguf(?:\\.part|\\.verified)?|-source|\\.json(?:\\.bak|\\.new)?)")
     }
 }
 

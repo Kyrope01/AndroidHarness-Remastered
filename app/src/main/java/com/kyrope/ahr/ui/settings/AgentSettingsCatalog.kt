@@ -20,7 +20,6 @@ import com.kyrope.ahr.data.SteeringMode
 import com.kyrope.ahr.data.ThemeMode
 import com.kyrope.ahr.data.ThemePalette
 import com.kyrope.ahr.data.ThinkingOrbStyle
-import com.kyrope.ahr.data.WorkspaceLayoutMode
 import com.kyrope.ahr.data.parseThemeHex
 import com.kyrope.ahr.data.themeHex
 import java.util.Locale
@@ -201,9 +200,6 @@ internal object AgentSettingsCatalog {
         AgentSetting("assistant_glow", R.string.assistant_glow_title, SettingsPage.APPEARANCE, enumChoice(AssistantGlowStyle.entries.toTypedArray()),
             "Which glow the digital assistant wears over other apps.", R.string.assistant_glow_title, "assistant glow halo beam edge light border pulse apps",
             read = { it.assistantGlow.name }, write = { r, v -> r.setAssistantGlow(AssistantGlowStyle.valueOf(v)) }),
-        AgentSetting("workspace_layout", R.string.settings_search_layout_title, SettingsPage.APPEARANCE, enumChoice(WorkspaceLayoutMode.entries.toTypedArray()),
-            "Desktop workspace on wide screens, or phone screens.", R.string.settings_anchor_layout, "desktop tablet layout",
-            read = { it.workspaceLayout.name }, write = { r, v -> r.setWorkspaceLayout(WorkspaceLayoutMode.valueOf(v)) }),
         // AH Rumble
         AgentSetting("rumble", R.string.rumble_title, SettingsPage.RUMBLE, SettingKind.Toggle,
             "Haptic pulses as the agent moves through a turn.", R.string.rumble_title, "haptics vibration vibrate",

@@ -8,6 +8,7 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import androidx.core.content.FileProvider
+import com.kyrope.ahr.data.containedImageFile
 import com.kyrope.ahr.ui.chat.RemoteContentLoader
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -27,8 +28,8 @@ internal object ChatImageActions {
 
     /** A sent photo, at full quality when the original was kept. */
     private fun localImage(dir: File, ref: com.kyrope.ahr.core.ImageRef): Pair<ByteArray, String>? {
-        val name = File(ref.name).name
-        val file = File(File(dir, "originals"), name).takeIf { it.isFile } ?: File(dir, name).takeIf { it.isFile } ?: return null
+        val file = containedImageFile(File(dir, "originals"), ref.name)?.takeIf { it.isFile }
+            ?: containedImageFile(dir, ref.name)?.takeIf { it.isFile } ?: return null
         val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
         android.graphics.BitmapFactory.decodeFile(file.path, bounds)
         return file.readBytes() to (bounds.outMimeType ?: ref.mime.takeUnless { it.contains('*') } ?: "image/jpeg")

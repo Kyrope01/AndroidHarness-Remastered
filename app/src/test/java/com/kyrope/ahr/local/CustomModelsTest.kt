@@ -111,6 +111,36 @@ class CustomModelsTest {
         assertTrue(CustomModelRegistry(root).models.isEmpty())
     }
 
+    @Test fun `verification markers notice a changed file and missing markers are rehashed`() = temporary { root ->
+        val bytes = header()
+        val model = model(bytes)
+        val registry = CustomModelRegistry(root)
+        registry.add(model)
+        val store = LocalModelStore(root) { id -> registry.models.firstOrNull { it.id == id } }
+        store.install(model, bytes.inputStream(), { false }, {})
+        assertTrue(store.installed(model))
+        val file = store.file(model.id)
+        val original = file.readBytes()
+        val marker = File(root, "${file.name}.verified")
+        assertTrue(marker.isFile)
+        // Changing content after the marker was written must fail the length/hash check.
+        file.writeBytes(original.copyOf().also { it[0] = (it[0] + 1).toByte() })
+        file.setLastModified(file.lastModified() + 2_000L)
+        assertFalse(store.installed(model))
+        // Restoring the bytes is accepted again by recomputing the checksum.
+        file.writeBytes(original)
+        assertTrue(store.installed(model))
+        // A pre-marker install (no marker file) is verified once, then marked.
+        marker.delete()
+        assertTrue(store.installed(model))
+        assertTrue(marker.isFile)
+        // Catalog assets may not be installed without a checksum.
+        val catalogModel = LocalModelCatalog.models.first().copy(bytes = bytes.size.toLong(), sha256 = "", custom = false)
+        assertThrows(IllegalStateException::class.java) {
+            LocalModelStore(root).install(catalogModel, bytes.inputStream(), { false }, {})
+        }
+    }
+
     @Test fun `corrupt custom catalog preserves model files and reports recovery instead of crashing`() = temporary { root ->
         File(root, "custom-models.json").writeText("broken")
         val saved = File(root, "custom-${"a".repeat(32)}.gguf").apply { writeText("saved") }

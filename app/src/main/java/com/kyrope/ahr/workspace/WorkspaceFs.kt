@@ -98,7 +98,13 @@ class FileFs(private val root: File) : WorkspaceFs {
         if (!resolved.startsWith(rootPath)) {
             throw ToolFailure("Path is outside the workspace and was blocked: $path")
         }
-        FileFsNode(resolved.toFile(), rootPath)
+        // Lexical normalization is not enough: a symlink inside the workspace
+        // must not make reads or writes cross the workspace boundary.
+        val canonical = resolved.toFile().canonicalFile.toPath()
+        if (!canonical.startsWith(rootPath)) {
+            throw ToolFailure("Path is outside the workspace and was blocked: $path")
+        }
+        FileFsNode(resolved.toFile(), rootPath, rootPath)
     } catch (e: Exception) {
         if (e is ToolFailure) throw e
         if (isNameTooLong(e, path)) {
@@ -113,16 +119,61 @@ class FileFs(private val root: File) : WorkspaceFs {
         if (node.isFile) return sequenceOf(node)
         val rootPath = root.canonicalFile.toPath()
         return (node as FileFsNode).file.walkTopDown()
-            .onEnter { dir -> !WorkspaceIgnore.shouldSkipEnter(path, dir.name) }
+            .onEnter { dir -> !java.nio.file.Files.isSymbolicLink(dir.toPath()) && !WorkspaceIgnore.shouldSkipEnter(path, dir.name) }
             .asSequence()
-            .map { FileFsNode(it, rootPath) }
+            .filter { f -> !java.nio.file.Files.isSymbolicLink(f.toPath()) }
+            .map { FileFsNode(it, rootPath, rootPath) }
             // An entry the app cannot even stat (system folders in Full access) is left out
             // instead of aborting the whole search.
             .filter { n -> runCatching { !n.isFile || !WorkspaceIgnore.shouldSkip(n.relPath, path) }.getOrDefault(false) }
     }
 }
 
-class FileFsNode(val file: File, private val rootPath: java.nio.file.Path) : FsNode {
+class FileFsNode(
+    val file: File,
+    private val rootPath: java.nio.file.Path,
+    /** Non-null for confined workspaces; null keeps Full access intentionally unbounded. */
+    private val confinedRoot: java.nio.file.Path? = null,
+) : FsNode {
+    private fun confinedTarget(action: String, target: File = file, rejectSymlinks: Boolean = false): java.nio.file.Path {
+        val root = confinedRoot ?: return target.toPath().toAbsolutePath().normalize()
+        val normalized = target.toPath().toAbsolutePath().normalize()
+        if (!normalized.startsWith(root) || normalized == root) {
+            throw ToolFailure("Cannot $action '${target.name}': path is outside the workspace")
+        }
+        val canonical = try { target.canonicalFile.toPath() } catch (e: Exception) {
+            throw fileFailure(action, e)
+        }
+        if (!canonical.startsWith(root)) {
+            throw ToolFailure("Cannot $action '${target.name}': path is outside the workspace")
+        }
+        if (rejectSymlinks) {
+            val rel = root.relativize(normalized)
+            var current = root
+            for (part in rel) {
+                current = current.resolve(part)
+                if (java.nio.file.Files.isSymbolicLink(current)) {
+                    throw ToolFailure("Cannot $action '${target.name}': symbolic links cannot be modified in the workspace")
+                }
+            }
+        }
+        return normalized
+    }
+
+    private fun safeChild(name: String, action: String, isDir: Boolean = false): File {
+        val valid = name.isNotBlank() && name != "." && name != ".." && '/' !in name && '\\' !in name &&
+            '\u0000' !in name && name.none { it.isISOControl() }
+        if (!valid) throw ToolFailure("Cannot $action '$name': invalid file name")
+        val target = File(file, name)
+        confinedTarget(action, target, rejectSymlinks = true)
+        val root = confinedRoot
+        if (root != null) {
+            val canonicalParent = try { file.canonicalFile.toPath() } catch (e: Exception) { throw fileFailure(action, e) }
+            if (!canonicalParent.startsWith(root)) throw ToolFailure("Cannot $action '$name': path is outside the workspace")
+        }
+        if (isDir) return target
+        return target
+    }
     // Canonicalizing stats every path segment, which is slow on shared storage, so do it once per node.
     override val relPath: String by lazy {
         // Full access mode resolves nodes outside this root; relativizing
@@ -165,7 +216,10 @@ class FileFsNode(val file: File, private val rootPath: java.nio.file.Path) : FsN
 
     override fun list(): List<FsNode> = try {
         java.nio.file.Files.newDirectoryStream(file.toPath()).use { entries ->
-            entries.map { FileFsNode(it.toFile(), rootPath) }
+            entries.map { FileFsNode(it.toFile(), rootPath, confinedRoot) }
+                .filter { child ->
+                    confinedRoot == null || runCatching { child.file.canonicalFile.toPath().startsWith(confinedRoot) }.getOrDefault(false)
+                }
         }
     } catch (e: Exception) { throw fileFailure("list", e) }
 
@@ -184,8 +238,17 @@ class FileFsNode(val file: File, private val rootPath: java.nio.file.Path) : FsN
     override fun delete(): Boolean =
         if (file.isDirectory) file.deleteRecursively() else file.delete()
 
-    override fun renameTo(newName: String): Boolean =
-        file.renameTo(File(file.parentFile, newName))
+    override fun renameTo(newName: String): Boolean {
+        val target = safeChild(newName, "rename")
+        if (target.exists() || java.nio.file.Files.isSymbolicLink(target.toPath())) {
+            throw ToolFailure("Destination already exists: $newName")
+        }
+        return try {
+            file.renameTo(target)
+        } catch (e: Exception) {
+            throw fileFailure("rename", e)
+        }
+    }
 
     override fun writeBytes(data: ByteArray) = atomicWrite { it.write(data) }
 
@@ -197,9 +260,16 @@ class FileFsNode(val file: File, private val rootPath: java.nio.file.Path) : FsN
         if (exists && !java.nio.file.Files.isWritable(file.toPath())) throw ToolFailure("Cannot write '$relPath': permission denied")
         var temporary: java.nio.file.Path? = null
         try {
-            // Resolve an existing symlink to keep editing its target rather than replacing the link.
-            val target = file.canonicalFile.toPath()
+            // Confined workspaces write the named path after rejecting any
+            // symlink component; Full access keeps its intentional unbounded
+            // canonical-target behaviour.
+            val target = if (confinedRoot != null) {
+                confinedTarget("write", file, rejectSymlinks = true)
+            } else {
+                file.canonicalFile.toPath()
+            }
             java.nio.file.Files.createDirectories(target.parent)
+            if (confinedRoot != null) confinedTarget("write", target.toFile(), rejectSymlinks = true)
             val permissions = if (exists) runCatching { java.nio.file.Files.getPosixFilePermissions(target) }.getOrNull() else null
             temporary = java.nio.file.Files.createTempFile(target.parent, ".harness-write-", ".tmp")
             java.io.FileOutputStream(temporary.toFile()).use { fos ->
@@ -208,9 +278,11 @@ class FileFsNode(val file: File, private val rootPath: java.nio.file.Path) : FsN
                 fos.fd.sync()
             }
             if (permissions != null) java.nio.file.Files.setPosixFilePermissions(temporary, permissions)
+            if (confinedRoot != null) confinedTarget("write", target.toFile(), rejectSymlinks = true)
             java.nio.file.Files.move(temporary, target, java.nio.file.StandardCopyOption.ATOMIC_MOVE,
                 java.nio.file.StandardCopyOption.REPLACE_EXISTING)
         } catch (e: Exception) {
+            if (e is ToolFailure) throw e
             throw fileFailure("write", e)
         } finally {
             temporary?.let { runCatching { java.nio.file.Files.deleteIfExists(it) } }
@@ -219,24 +291,26 @@ class FileFsNode(val file: File, private val rootPath: java.nio.file.Path) : FsN
 
     override fun createFile(name: String): FsNode {
         if (!isDirectory) throw ToolFailure("Not a directory: $relPath")
-        val target = java.io.File(file, name)
+        val target = safeChild(name, "create", isDir = true)
         try {
             if (!target.exists() && !target.createNewFile()) {
                 throw ToolFailure("Could not create file '$name' in $relPath")
             }
+            confinedTarget("create", target, rejectSymlinks = true)
         } catch (e: java.io.IOException) {
             throw ToolFailure("Could not create file '$name' in $relPath: ${e.message}")
         }
-        return FileFsNode(target, rootPath)
+        return FileFsNode(target.canonicalFile, rootPath, confinedRoot)
     }
 
     override fun createDir(name: String): FsNode {
         if (!isDirectory) throw ToolFailure("Not a directory: $relPath")
-        val created = java.io.File(file, name)
+        val created = safeChild(name, "create directory", isDir = true)
         if (!created.exists() && !created.mkdir()) {
             throw ToolFailure("Could not create folder '$name' in $relPath")
         }
-        return FileFsNode(created, rootPath)
+        confinedTarget("create directory", created, rejectSymlinks = true)
+        return FileFsNode(created.canonicalFile, rootPath, confinedRoot)
     }
 
     override fun openInputStream(): java.io.InputStream? = try {
@@ -291,16 +365,16 @@ class UnboundedFileFs(root: File) : WorkspaceFs {
     }
 
     override fun resolve(path: String): FsNode =
-        FileFsNode(gated(path), rootPath)
+        FileFsNode(gated(path), rootPath, confinedRoot = null)
 
     override fun walk(path: String): Sequence<FsNode> {
         val file = gated(path)
         if (!file.exists()) throw ToolFailure("Path does not exist: $path")
-        if (file.isFile) return sequenceOf(FileFsNode(file, rootPath))
+        if (file.isFile) return sequenceOf(FileFsNode(file, rootPath, confinedRoot = null))
         return file.walkTopDown()
             .onEnter { dir -> !WorkspaceIgnore.shouldSkipEnter(path, dir.name) }
             .asSequence()
-            .map { f -> FileFsNode(f, rootPath) }
+            .map { f -> FileFsNode(f, rootPath, confinedRoot = null) }
             // An entry the app cannot even stat (system folders in Full access) is left out
             // instead of aborting the whole search.
             .filter { n -> runCatching { !n.isFile || !WorkspaceIgnore.shouldSkip(n.relPath, path) }.getOrDefault(false) }
@@ -334,14 +408,16 @@ class SafFs(
             throw ToolFailure("Path is outside the workspace and was blocked: $path")
         }
         var current = rootDoc
+        var parent: DocumentFile? = null
         var consumed = 0
         for (segment in segments) {
             val next = current.findFile(segment)
             if (next == null) break
+            parent = current
             current = next
             consumed++
         }
-        return SafFsNode(context, current, segments.drop(consumed), segments)
+        return SafFsNode(context, current, segments.drop(consumed), segments, parent)
     }
 
     override fun walk(path: String): Sequence<FsNode> {
@@ -375,6 +451,7 @@ class SafFsNode(
     private val doc: DocumentFile,
     private val missingSegments: List<String>,
     private val allSegments: List<String>,
+    private val parentDoc: DocumentFile? = null,
 ) : FsNode {
     override val relPath: String =
         if (allSegments.isEmpty()) "." else allSegments.joinToString("/")
@@ -387,7 +464,7 @@ class SafFsNode(
     override fun list(): List<FsNode> {
         if (!isDirectory) return emptyList()
         return doc.listFiles().map { child ->
-            SafFsNode(context, child, emptyList(), allSegments + (child.name ?: "?"))
+            SafFsNode(context, child, emptyList(), allSegments + (child.name ?: "?"), doc)
         }
     }
 
@@ -402,14 +479,16 @@ class SafFsNode(
         writeBytes(content.toByteArray(Charsets.UTF_8))
     }
 
+    private data class WriteTarget(val file: DocumentFile, val parent: DocumentFile?)
+
     /** Resolves (or creates) the DocumentFile this node should be written to. */
-    private fun resolveWriteTarget(): DocumentFile {
+    private fun resolveWriteTarget(): WriteTarget {
         if (isDirectory) {
             throw ToolFailure("Cannot write file '$relPath': is a directory")
         }
         return when {
             // existing file resolved directly
-            missingSegments.isEmpty() && doc.isFile -> doc
+            missingSegments.isEmpty() && doc.isFile -> WriteTarget(doc, parentDoc)
             // path resolved to a directory, nothing to write
             missingSegments.isEmpty() -> throw ToolFailure("Not a file: $relPath")
             else -> {
@@ -420,9 +499,10 @@ class SafFsNode(
                         ?: throw ToolFailure("Could not create folder $segment")
                 }
                 val fileName = missingSegments.last()
-                dir.findFile(fileName)?.takeIf { it.isFile }
+                val file = dir.findFile(fileName)?.takeIf { it.isFile }
                     ?: dir.createFile(mimeFor(fileName), fileName)
                     ?: throw ToolFailure("Could not create file $relPath")
+                WriteTarget(file, dir)
             }
         }
     }
@@ -431,8 +511,7 @@ class SafFsNode(
 
     override fun writeFrom(input: java.io.InputStream) = streamTo { input.copyTo(it) }
 
-    private fun streamTo(write: (java.io.OutputStream) -> Unit) {
-        val target = resolveWriteTarget()
+    private fun openAndWrite(target: DocumentFile, write: (java.io.OutputStream) -> Unit) {
         context.contentResolver.openOutputStream(target.uri, "wt")?.use { out ->
             write(out)
             out.flush()
@@ -442,12 +521,85 @@ class SafFsNode(
         } ?: throw ToolFailure("Could not write $relPath")
     }
 
+    private fun copyDocument(source: DocumentFile, destination: DocumentFile) {
+        val input = context.contentResolver.openInputStream(source.uri)
+            ?: throw ToolFailure("Could not read $relPath")
+        input.use {
+            openAndWrite(destination) { out -> it.copyTo(out) }
+        }
+    }
+
+    private fun streamTo(write: (java.io.OutputStream) -> Unit) {
+        val target = resolveWriteTarget()
+        val parent = target.parent
+        if (parent == null) {
+            openAndWrite(target.file, write)
+            return
+        }
+        val originalName = target.file.name ?: allSegments.lastOrNull()
+            ?: throw ToolFailure("Could not determine file name for $relPath")
+        val existing = target.file.exists()
+        val tempName = ".harness-write-${java.util.UUID.randomUUID()}"
+        val temp = parent.createFile(mimeFor(originalName), tempName)
+            ?: throw ToolFailure("Could not create temporary file for $relPath")
+        var backup: DocumentFile? = null
+        var oldMoved: DocumentFile? = null
+        try {
+            openAndWrite(temp, write)
+            if (!existing) {
+                if (!temp.renameTo(originalName)) throw ToolFailure("Could not finalize write for $relPath")
+                return
+            }
+            // SAF providers do not all replace an existing document on rename.
+            // Keep a recoverable copy, then swap through temporary names; restore
+            // the old document if any final rename fails.
+            val backupName = ".harness-backup-${java.util.UUID.randomUUID()}"
+            runCatching {
+                parent.createFile("application/octet-stream", backupName)?.also { candidate ->
+                    copyDocument(target.file, candidate)
+                    backup = candidate
+                }
+            }
+            val oldTempName = ".harness-old-${java.util.UUID.randomUUID()}"
+            if (target.file.renameTo(oldTempName)) {
+                oldMoved = parent.findFile(oldTempName)
+                if (!temp.renameTo(originalName)) {
+                    oldMoved?.renameTo(originalName)
+                    oldMoved = null
+                    throw ToolFailure("Could not replace the existing file; the original was kept.")
+                }
+                oldMoved?.delete()
+                oldMoved = null
+            } else {
+                // Some providers refuse renaming onto a reserved temporary name.
+                // The backup copy makes deleting the target recoverable.
+                if (!target.file.delete()) throw ToolFailure("Could not replace the existing file; the original was kept.")
+                if (!temp.renameTo(originalName)) {
+                    backup?.let { saved ->
+                        runCatching {
+                            val restored = parent.createFile(mimeFor(originalName), originalName)
+                            if (restored != null) copyDocument(saved, restored)
+                        }
+                    }
+                    throw ToolFailure("Could not publish the replacement file; the original was restored when possible.")
+                }
+            }
+        } finally {
+            runCatching { if (temp.exists()) temp.delete() }
+            runCatching { oldMoved?.delete() }
+            runCatching { backup?.delete() }
+        }
+    }
+
     override fun createFile(name: String): FsNode = createChild(name, isDir = false)
 
     override fun createDir(name: String): FsNode = createChild(name, isDir = true)
 
     private fun createChild(name: String, isDir: Boolean): FsNode {
         if (!isDirectory) throw ToolFailure("Not a directory: $relPath")
+        val valid = name.isNotBlank() && name != "." && name != ".." && '/' !in name && '\\' !in name &&
+            '\u0000' !in name && name.none { it.isISOControl() }
+        if (!valid) throw ToolFailure("Invalid file name: $name")
         val created = if (isDir) {
             doc.createDirectory(name) ?: run {
                 doc.findFile(name)?.takeIf { it.isDirectory }
@@ -459,7 +611,7 @@ class SafFsNode(
                     ?: throw ToolFailure("Could not create file '$name' in $relPath")
             }
         }
-        return SafFsNode(context, created, emptyList(), allSegments + name)
+        return SafFsNode(context, created, emptyList(), allSegments + name, doc)
     }
 
     override fun mkdirs() {
@@ -473,7 +625,12 @@ class SafFsNode(
 
     override fun delete(): Boolean = exists && doc.delete()
 
-    override fun renameTo(newName: String): Boolean = exists && doc.renameTo(newName)
+    override fun renameTo(newName: String): Boolean {
+        val valid = newName.isNotBlank() && newName != "." && newName != ".." &&
+            '/' !in newName && '\\' !in newName && '\u0000' !in newName && newName.none { it.isISOControl() }
+        if (!valid) throw ToolFailure("Invalid file name: $newName")
+        return exists && doc.renameTo(newName)
+    }
 
     override fun openInputStream(): java.io.InputStream? =
         if (exists && isFile) context.contentResolver.openInputStream(doc.uri) else null

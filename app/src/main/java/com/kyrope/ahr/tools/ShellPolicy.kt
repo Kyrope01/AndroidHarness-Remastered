@@ -17,9 +17,10 @@ object ShellPolicy {
     fun denyReason(command: String, workspaceRoot: File? = null, cwd: File? = null, skillFolders: Collection<File> = emptyList()): String? =
         deny(command, workspaceRoot, cwd, SkillFolders(skillFolders))
 
-    private fun deny(command: String, workspaceRoot: File?, cwd: File?, skill: SkillFolders): String? {
+    private fun deny(command: String, workspaceRoot: File?, cwd: File?, skill: SkillFolders, depth: Int = 0): String? {
         val cmd = command.trim()
         if (cmd.isEmpty()) return null
+        if (depth > 12) return "Blocked: command nesting is too deep to verify safely."
 
         // 1. Dangerous system-level commands
         if (isRmRoot(cmd)) {
@@ -44,24 +45,24 @@ object ShellPolicy {
         val effectiveCwd = cwd ?: workspaceRoot
 
         // Check raw command
-        val rawCheck = checkSandbox(cmd, workspaceRoot, effectiveCwd, skill)
+        val rawCheck = checkSandbox(cmd, workspaceRoot, effectiveCwd, skill, depth)
         if (rawCheck != null) return rawCheck
 
         // Check expanded command ($PWD, ${PWD}, $HOME, variable assignments, $'\x2e\x2e', $(pwd), etc.)
         val expanded = expandVariables(cmd, workspaceRoot, effectiveCwd)
         if (expanded != cmd) {
-            val expandedCheck = checkSandbox(expanded, workspaceRoot, effectiveCwd, skill)
+            val expandedCheck = checkSandbox(expanded, workspaceRoot, effectiveCwd, skill, depth)
             if (expandedCheck != null) return expandedCheck
         }
 
         return null
     }
 
-    private fun checkSandbox(cmd: String, workspaceRoot: File?, cwd: File?, skill: SkillFolders): String? {
+    private fun checkSandbox(cmd: String, workspaceRoot: File?, cwd: File?, skill: SkillFolders, depth: Int): String? {
         // 2. Recursively check command substitutions $(...) and `...`
         val subshellMatch = extractSubshells(cmd)
         for (subcmd in subshellMatch) {
-            val subDeny = deny(subcmd, workspaceRoot, cwd, skill)
+            val subDeny = deny(subcmd, workspaceRoot, cwd, skill, depth + 1)
             if (subDeny != null) {
                 return subDeny
             }
@@ -93,7 +94,7 @@ object ShellPolicy {
 
         // 5. Check all tokens, commands, arguments, and explicit redirections
         val tokens = extractTokens(cmd)
-        val tokenCheck = checkCommandTokens(tokens, workspaceRoot, cwd, skill)
+        val tokenCheck = checkCommandTokens(tokens, workspaceRoot, cwd, skill, depth)
         if (tokenCheck != null) return tokenCheck
 
         // 6. Full-text scan for relative traversals (../ or /..)
@@ -109,7 +110,7 @@ object ShellPolicy {
         return null
     }
 
-    private fun checkCommandTokens(tokens: List<String>, workspaceRoot: File?, cwd: File?, skill: SkillFolders): String? {
+    private fun checkCommandTokens(tokens: List<String>, workspaceRoot: File?, cwd: File?, skill: SkillFolders, depth: Int): String? {
         val isSymlinkCmd = isSymlinkCreation(tokens)
         if (isSymlinkCmd && cwd != null && isSharedStorage(cwd) && !isScratchOnlySymlink(tokens)) {
             return "Blocked: symlinks are not supported on Android shared storage (/storage/emulated/0). (symlink not supported/allowed)"
@@ -129,11 +130,199 @@ object ShellPolicy {
         }
         if (cur.isNotEmpty()) subCommands += cur
 
+        val pipelineCheck = checkPipelines(subCommands, tokens, workspaceRoot, cwd, skill, depth)
+        if (pipelineCheck != null) return pipelineCheck
         for (sub in subCommands) {
-            val check = checkSubCommand(sub, workspaceRoot, cwd, isSymlinkCmd, skill)
+            val check = checkSubCommand(sub, workspaceRoot, cwd, isSymlinkCmd, skill, depth)
             if (check != null) return check
         }
         return null
+    }
+
+    private val shellReaders = setOf("sh", "bash", "dash", "zsh", "ksh", "ash", "mksh", "busybox")
+    private val shellExecReaders = shellReaders + setOf(
+        "python", "python3", "node", "nodejs", "perl", "ruby", "php", "xargs",
+    )
+
+    /** Command name and index of a token segment, skipping redirections and VAR=value prefixes. */
+    private fun commandOf(sub: List<String>): Pair<String?, Int> {
+        for (i in sub.indices) {
+            val t = sub[i]
+            if (isRedirectionOp(t)) continue
+            if (i > 0 && isRedirectionOp(sub[i - 1])) continue
+            if (t.contains("=") && !t.startsWith("=") && !t.startsWith("-")) continue
+            if (t == "<" || t == "<<<" || t == "<<" || t == "&" || t == "&&" || t == "||" || t == "|" || t == ";") continue
+            return t.substringAfterLast('/') to i
+        }
+        return null to -1
+    }
+
+    private fun literalText(sub: List<String>, cmdIndex: Int): String? {
+        if (cmdIndex < 0) return null
+        val name = sub[cmdIndex].substringAfterLast('/')
+        if (name != "echo" && name != "printf") return null
+        val args = sub.drop(cmdIndex + 1).filterNot { it in setOf(">", ">>", "<", "1>", "2>", "&>") }
+        return args.joinToString(" ").ifBlank { null }
+    }
+
+    /**
+     * `echo 'cat /etc/passwd' | sh` and `echo /etc/passwd | xargs cat` put
+     * command text or paths into a reader that would otherwise see only plain
+     * literal arguments. Re-run the policy over what such pipelines feed.
+     */
+    private fun checkPipelines(
+        subCommands: List<List<String>>,
+        tokens: List<String>,
+        workspaceRoot: File?,
+        cwd: File?,
+        skill: SkillFolders,
+        depth: Int,
+    ): String? {
+        if ("|" !in tokens && "|&" !in tokens) return null
+        // Rebuild pipeline runs from the raw tokens so `;` and `&&` reset the producer.
+        val segments = mutableListOf<List<String>>()
+        val separators = mutableListOf<String?>()
+        var current = mutableListOf<String>()
+        var pending: String? = null
+        for (t in tokens) {
+            if (t == ";" || t == "&&" || t == "||" || t == "|" || t == "|&" || t == "&") {
+                if (current.isNotEmpty()) {
+                    segments += current
+                    separators += pending
+                    current = mutableListOf()
+                } else if (segments.isNotEmpty()) {
+                    separators[separators.lastIndex] = t
+                }
+                pending = t
+            } else {
+                current += t
+            }
+        }
+        if (current.isNotEmpty()) {
+            segments += current
+            separators += pending
+        }
+        var producedText: String? = null
+        var producedKnown = false
+        for (index in segments.indices) {
+            val sep = separators.getOrNull(index)
+            if (sep != "|" && sep != "|&") {
+                producedText = null
+                producedKnown = false
+            }
+            val sub = segments[index]
+            val (cmdName, cmdIndex) = commandOf(sub)
+            if (cmdName == null || cmdIndex < 0) {
+                producedText = null
+                producedKnown = false
+                continue
+            }
+            val name = cmdName.lowercase()
+            if (sep == "|" || sep == "|&") {
+                if (name in shellReaders) {
+                    val fed = producedText
+                    if (!fed.isNullOrBlank()) {
+                        deny(fed, workspaceRoot, cwd, skill, depth + 1)?.let { return it }
+                        // A bare path fed to a shell still executes it; verify it explicitly.
+                        checkSinglePath(fed.trim(), workspaceRoot, cwd, isSymlink = false, isRedirection = false, skill = skill)?.let { return it }
+                    }
+                } else if (name in shellExecReaders && readsCodeFromStdin(name, sub, cmdIndex)) {
+                    val fed = producedText
+                    if (!fed.isNullOrBlank()) {
+                        deny(fed, workspaceRoot, cwd, skill, depth + 1)?.let { return it }
+                        checkSinglePath(fed.trim(), workspaceRoot, cwd, isSymlink = false, isRedirection = false, skill = skill)?.let { return it }
+                    }
+                } else if (name == "xargs") {
+                    val fed = producedText
+                    if (!fed.isNullOrBlank()) {
+                        val commandArgs = xargsCommandArgs(sub, cmdIndex)
+                        val combined = commandArgs + fed.trim().split(Regex("\\s+"))
+                        if (combined.isNotEmpty()) {
+                            deny(combined.joinToString(" "), workspaceRoot, cwd, skill, depth + 1)?.let { return it }
+                        }
+                        checkSinglePath(fed.trim(), workspaceRoot, cwd, isSymlink = false, isRedirection = false, skill = skill)?.let { return it }
+                    }
+                }
+            }
+            val literal = literalText(sub, cmdIndex)
+            when {
+                literal != null -> { producedText = literal; producedKnown = true }
+                name == "cat" -> {
+                    val operands = sub.drop(cmdIndex + 1)
+                        .filterNot { it.startsWith("-") || isRedirectionOp(it) }
+                    if (operands.isEmpty()) {
+                        // cat with no file arguments passes its stdin through unchanged.
+                    } else {
+                        val read = readProducerFiles(operands, workspaceRoot, cwd)
+                        if (read != null) {
+                            producedText = read
+                            producedKnown = true
+                        } else {
+                            producedText = null
+                            producedKnown = false
+                        }
+                    }
+                }
+                name == "base64" || name == "xxd" || name == "tr" || name == "cut" || name == "rev" -> {
+                    // These only transform their input; keep the previous known
+                    // text only if it was actually known. Unknown input stays unknown.
+                    if (!producedKnown) {
+                        producedText = null
+                    }
+                }
+                else -> { producedText = null; producedKnown = false }
+            }
+        }
+        return null
+    }
+
+    private fun readsCodeFromStdin(name: String, sub: List<String>, cmdIndex: Int): Boolean {
+        return when (name) {
+            "python", "python3", "node", "nodejs", "perl", "ruby", "php" -> {
+                val args = sub.drop(cmdIndex + 1).filterNot { isRedirectionOp(it) }
+                if (args.any { arg -> arg == "-" }) return true
+                // Any non-option script operand means stdin is data, not code.
+                !args.any { arg -> !arg.startsWith("-") }
+            }
+            else -> true
+        }
+    }
+
+    private fun xargsCommandArgs(sub: List<String>, cmdIndex: Int): List<String> {
+        val result = mutableListOf<String>()
+        var i = cmdIndex + 1
+        while (i < sub.size) {
+            val t = sub[i]
+            when {
+                t == "-I" || t == "-n" || t == "-P" || t == "-L" || t == "-s" || t == "-d" || t == "-E" || t == "--max-args" || t == "--max-procs" -> i += 2
+                t.startsWith("-") || isRedirectionOp(t) -> i++
+                else -> {
+                    result += sub.drop(i).filterNot { isRedirectionOp(it) }
+                    break
+                }
+            }
+        }
+        if (result.isEmpty()) result += "echo"
+        return result
+    }
+
+    /** Reads small workspace files piped into a shell reader as text so their contents can be checked. */
+    private fun readProducerFiles(operands: List<String>, workspaceRoot: File?, cwd: File?): String? {
+        val base = cwd ?: workspaceRoot ?: File(".")
+        val parts = mutableListOf<String>()
+        for (operand in operands) {
+            val clean = operand.trim('\'', '"', '`', '{', '}', '(', ')')
+            if (clean == "-" || clean.startsWith("-")) return null
+            if (clean.startsWith("/") && checkAbsolutePath(clean, workspaceRoot, isSymlink = false, isRedirection = false) != null) return null
+            if (clean.startsWith("/") && !isAllowedSystemPath(File(clean).canonicalPath)) return null
+            val file = try { File(base, clean).canonicalFile } catch (_: Exception) { return null }
+            val root = try { workspaceRoot?.canonicalFile } catch (_: Exception) { null }
+            if (root != null && !file.path.startsWith(root.path + File.separator) && file.path != root.path) return null
+            if (!file.isFile || file.length() > 256 * 1024) return null
+            val text = try { file.readText() } catch (_: Exception) { return null }
+            parts += text
+        }
+        return parts.joinToString("\n")
     }
 
     private fun checkSubCommand(
@@ -142,6 +331,7 @@ object ShellPolicy {
         cwd: File?,
         isSymlinkCmd: Boolean,
         skill: SkillFolders,
+        depth: Int,
     ): String? {
         var cmdName: String? = null
         var cmdIndex = -1
@@ -217,28 +407,74 @@ object ShellPolicy {
 
             val isScriptInterpreter = cmdName == "python" || cmdName == "python3" ||
                 cmdName == "node" || cmdName == "perl" || cmdName == "ruby" ||
-                cmdName == "sh" || cmdName == "bash" || cmdName == "eval"
+                cmdName == "php" || cmdName == "sh" || cmdName == "bash" ||
+                cmdName == "dash" || cmdName == "zsh" || cmdName == "ksh" ||
+                cmdName == "ash" || cmdName == "busybox" || cmdName == "eval"
 
-            if (isScriptInterpreter && ((i > 0 && (sub[i - 1] == "-c" || sub[i - 1] == "-e")) || cmdName == "eval")) {
-                val embedded = extractEmbeddedPaths(token)
+            val inlineCode = isScriptInterpreter && (
+                cmdName == "eval" ||
+                    (i > 0 && optionEnablesInlineCode(cmdName.orEmpty(), sub[i - 1])) ||
+                    optionCarriesInlineCode(cmdName.orEmpty(), token)
+                )
+            if (inlineCode) {
+                val code = if (token.startsWith("--") && '=' in token) token.substringAfter('=') else token
+                deny(code, workspaceRoot, cwd, skill, depth + 1)?.let { return it }
+                val embedded = extractEmbeddedPaths(code)
                 for (p in embedded) {
                     val check = checkAbsolutePath(p, workspaceRoot, isSymlink = false, isRedirection = false)
                     if (check != null) return check
                 }
-                if (TRAVERSAL_REGEX.containsMatchIn(token)) {
-                    val check = checkRelativePath(token, workspaceRoot, cwd, isSymlink = false, isRedirection = false)
+                if (TRAVERSAL_REGEX.containsMatchIn(code)) {
+                    val check = checkRelativePath(code, workspaceRoot, cwd, isSymlink = false, isRedirection = false)
                     if (check != null) return check
                 }
                 continue
             }
 
-            if (token.startsWith("-")) continue
+            if (token.startsWith("-")) {
+                val value = optionValue(token)
+                if (value != null) {
+                    val check = checkSinglePath(value, workspaceRoot, cwd, isSymlinkCmd, isRedirection = false, skill = argSkill(i))
+                    if (check != null) return check
+                }
+                continue
+            }
 
             val check = checkSinglePath(token, workspaceRoot, cwd, isSymlinkCmd, isRedirection = false, skill = argSkill(i))
             if (check != null) return check
         }
 
         return null
+    }
+
+    private fun optionEnablesInlineCode(cmdName: String, option: String): Boolean {
+        val lower = option.lowercase()
+        if (!option.startsWith("-") || option == "-") return false
+        if (optionCarriesInlineCode(cmdName, option)) return true
+        return when (cmdName) {
+            "sh", "bash", "dash", "zsh", "ksh", "ash", "mksh", "busybox" ->
+                lower == "--command" || (!lower.startsWith("--") && 'c' in lower.drop(1))
+            "python", "python3" ->
+                lower == "--command" || (!lower.startsWith("--") && 'c' in lower.drop(1))
+            "node", "nodejs" ->
+                lower == "--eval" || lower == "--print" ||
+                    (!lower.startsWith("--") && (('e' in lower.drop(1)) || ('p' in lower.drop(1))))
+            "perl", "ruby", "php" ->
+                lower == "--eval" || lower == "--command" ||
+                    (!lower.startsWith("--") && (('e' in lower.drop(1)) || (cmdName == "php" && 'r' in lower.drop(1))))
+            else -> false
+        }
+    }
+
+    private fun optionCarriesInlineCode(cmdName: String, token: String): Boolean {
+        if (!token.startsWith("--") || '=' !in token) return false
+        val key = token.substringBefore('=').lowercase()
+        return when (cmdName) {
+            "node", "nodejs" -> key == "--eval" || key == "--print"
+            "python", "python3" -> key == "--command"
+            "perl", "ruby", "php" -> key == "--eval" || key == "--command"
+            else -> false
+        }
     }
 
     /** The path glued to an option, as in --target-directory=/x or -C/x; null for anything else. */
@@ -278,6 +514,20 @@ object ShellPolicy {
         val clean = token.trim('\'', '"', '`', '{', '}', '(', ')')
         if (clean.startsWith("/")) {
             return checkAbsolutePath(clean, workspaceRoot, isSymlink, isRedirection, skill)
+        }
+        // Canonicalize every relative path-like argument so a symlink inside
+        // the workspace cannot point out of it (for example cat dir-link/secret).
+        if (workspaceRoot != null) {
+            if (clean == "~" || clean.startsWith("~/")) {
+                return if (isSymlink) {
+                    "Blocked: symlink target is outside the workspace sandbox: $clean (symlink not supported/allowed)"
+                } else if (isRedirection) {
+                    "Blocked: redirection target is outside the workspace sandbox: $clean"
+                } else {
+                    "Blocked: accessing path outside workspace is not allowed: $clean"
+                }
+            }
+            return checkRelativePath(clean, workspaceRoot, cwd, isSymlink, isRedirection)
         }
         if (clean == ".." || clean.startsWith("../") || clean.contains("/..") || clean.startsWith("./..")) {
             return checkRelativePath(clean, workspaceRoot, cwd, isSymlink, isRedirection)

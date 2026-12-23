@@ -40,7 +40,15 @@ data class SshConnection(
 @Serializable
 data class SshLocation(val connectionId: String, val root: String)
 data class SshStatus(val connected: Boolean = false, val message: String = "Disconnected", val uncertain: Boolean = false)
-internal fun sshQuote(value: String) = "'" + value.replace("'", "'\\''") + "'"
+internal fun sshQuote(value: String): String {
+    require('\u0000' !in value) { "Invalid SSH command text." }
+    return "'" + value.replace("'", "'\\''") + "'"
+}
+
+private fun sshExecCommand(cwd: String, command: String): String {
+    require(cwd.isNotEmpty() && '\u0000' !in cwd && command.none { it == '\u0000' }) { "Invalid SSH command or working directory." }
+    return "cd -- ${sshQuote(cwd)} && exec sh -c ${sshQuote(command)}"
+}
 
 /** Credentials stay in encrypted preferences, separate from project metadata and backups. */
 class SshConnections(private val keys: KeyStoreManager) {
@@ -156,7 +164,7 @@ class SshConnections(private val keys: KeyStoreManager) {
     }
     fun process(id: String, command: String, cwd: String): Process {
         val channel = session(id).openChannel("exec") as ChannelExec
-        channel.setCommand("cd -- ${sshQuote(cwd)} && exec sh -c ${sshQuote(command)}")
+        channel.setCommand(sshExecCommand(cwd, command))
         val input = channel.inputStream
         val output = channel.outputStream
         // MCP stderr is drained by JSch rather than sharing the protocol pipe.
@@ -185,12 +193,12 @@ class SshConnections(private val keys: KeyStoreManager) {
         try {
             val s = session(id)
             channel = s.openChannel("exec") as ChannelExec
-            channel.setCommand("cd -- ${sshQuote(cwd)} && exec sh -c ${sshQuote(command)}")
+            channel.setCommand(sshExecCommand(cwd, command))
             channel.setInputStream(null)
             channel.setOutputStream(out)
             channel.setErrStream(err)
-            submitted = true
             channel.connect(10_000)
+            submitted = true
             val deadline = System.nanoTime() + timeoutMs.toLong() * 1_000_000
             while (!channel.isClosed && s.isConnected) {
                 if (System.nanoTime() >= deadline) {

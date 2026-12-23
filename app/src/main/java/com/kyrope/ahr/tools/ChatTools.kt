@@ -33,7 +33,7 @@ class ViewChatImageTool(private val images: com.kyrope.ahr.data.ImageStore, priv
                     val ref = images.metadata(source.ref).copy(imageId = source.id)
                     if (images.savedImageFile(ref.name) == null || images.resolve(ref) == null) return@withContext imageInspectionFailure("original_evicted_no_fallback", "Neither the original nor a usable saved copy is available. Reattach the image to inspect it.", source)
                     if (ref.width == null || ref.height == null) return@withContext imageInspectionFailure("decode_failed", "The saved image cannot be decoded.", source)
-                    val originalAvailable = images.originalFile(ref.name).isFile
+                    val originalAvailable = images.safeOriginalFile(ref.name)?.isFile == true
                     imageInspectionSuccess(ref, source, number, cached = true, degraded = !originalAvailable,
                         originalAvailable = originalAvailable, fetchSource = "saved_copy",
                         description = if (originalAvailable) "The attached full frame is available for visual inspection."

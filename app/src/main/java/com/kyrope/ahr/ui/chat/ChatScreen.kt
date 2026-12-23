@@ -132,6 +132,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
@@ -380,6 +381,18 @@ private fun ChatScreenContent(
     }
     fun setComposerText(new: String, cursor: Int = new.length) {
         composerValue = TextFieldValue(new, TextRange(cursor.coerceIn(0, new.length)))
+    }
+    LaunchedEffect(state.composerRestore?.id) {
+        val restore = state.composerRestore ?: return@LaunchedEffect
+        if (restore.text.isNotBlank()) {
+            val current = composerValue.text
+            when {
+                current.isBlank() -> setComposerText(restore.text)
+                current == restore.text -> Unit
+                else -> setComposerText("${restore.text}\n\n$current")
+            }
+        }
+        viewModel.consumeComposerRestore(restore.id)
     }
     var attachedSkill by remember { mutableStateOf<String?>(null) }
     scheduleDraft?.let { task ->
@@ -2153,6 +2166,22 @@ private fun ChatScreenContent(
                                                     active = ttsState.messageId == id,
                                                     preparing = ttsState.messageId == id && ttsState.phase == TtsPhase.PREPARING,
                                                     onClick = { viewModel.container.tts.toggle(id, replyText) }) }
+                                                val turnSpeed = remember(conversationTurn) {
+                                                    com.kyrope.ahr.ui.chat.turnTokensPerSecond(conversationTurn)
+                                                }
+                                                val speedLabel = com.kyrope.ahr.ui.chat.turnPerformanceLabel(
+                                                    null, turnSpeed?.copy(firstTokenMs = null),
+                                                )
+                                                if (speedLabel.isNotBlank()) {
+                                                    Text(
+                                                        speedLabel,
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        modifier = Modifier
+                                                            .padding(horizontal = 4.dp)
+                                                            .testTag("turn-speed"),
+                                                    )
+                                                }
                                                 if (message.turnId != null && message.turnId == latestUserTurnId) {
                                                     IconButton(
                                                         onClick = { retryRequest = { model -> viewModel.regenerate(message, model) } },

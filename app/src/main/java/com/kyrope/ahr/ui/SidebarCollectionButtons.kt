@@ -1,13 +1,10 @@
 package com.kyrope.ahr.ui
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
@@ -15,8 +12,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -47,7 +43,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.kyrope.ahr.R
 import com.kyrope.ahr.ui.theme.HarnessGlassMode
@@ -63,7 +58,7 @@ private val HarnessPillShape = RoundedCornerShape(percent = 50)
  * The Chat sidebar's two collections as quiet tonal toggle buttons. Saved only exists while
  * something is saved, so it grows in and shrinks away with the list; Archived is always reachable.
  */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun SidebarCollectionButtons(
     savedCount: Int,
@@ -81,10 +76,10 @@ internal fun SidebarCollectionButtons(
     val scheme = MaterialTheme.colorScheme
     // Uses the shared icon-button behavior while keeping the sidebar's own motion scoped.
     MaterialTheme(motionScheme = MotionScheme.standard()) {
-        FlowRow(
+        Row(
             modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             CollectionToggle(
                 checked = showArchived,
@@ -97,16 +92,9 @@ internal fun SidebarCollectionButtons(
                 container = scheme.secondaryContainer, content = scheme.onSecondaryContainer,
                 checkedContainer = scheme.secondary, checkedContent = scheme.onSecondaryContainer,
                 checkedOutline = scheme.secondary,
+                modifier = Modifier.weight(1f),
             )
-            AnimatedVisibility(
-                visible = savedCount > 0,
-                enter = fadeIn(expressiveEffectsSpec()) +
-                    expandHorizontally(expressiveSpatialSpec<IntSize>(), expandFrom = Alignment.Start) +
-                    scaleIn(expressiveSpatialSpec<Float>(), initialScale = .96f),
-                exit = fadeOut(expressiveEffectsSpec()) +
-                    shrinkHorizontally(expressiveSpatialSpec<IntSize>(), shrinkTowards = Alignment.Start) +
-                    scaleOut(expressiveSpatialSpec<Float>(), targetScale = .96f),
-            ) {
+            if (savedCount > 0) {
                 CollectionToggle(
                     checked = showSaved,
                     onCheckedChange = { onToggleSaved() },
@@ -118,15 +106,14 @@ internal fun SidebarCollectionButtons(
                     container = scheme.tertiaryContainer, content = scheme.onTertiaryContainer,
                     checkedContainer = scheme.tertiary, checkedContent = scheme.onTertiaryContainer,
                     checkedOutline = scheme.tertiary,
+                    modifier = Modifier.weight(1f),
                 )
             }
-            // The assistant's own chats sit directly beside the archive, in the
-            // same shape and the same colours. The shelf is always there, so a
-            // chat can be filed into it even while it is empty.
+            // The assistant's own chats share the row evenly with the archive.
+            // The shelf is always there, so a chat can be filed into it even while it is empty.
             CollectionToggle(
                 checked = showAssistant,
                 onCheckedChange = { onToggleAssistant() },
-                // A short label, so the two pills share one row in a narrow drawer.
                 label = context.getString(R.string.sidebar_assistant_short),
                 description = context.getString(R.string.sidebar_assistant_chats_description),
                 icon = Icons.Outlined.SmartToy,
@@ -135,6 +122,7 @@ internal fun SidebarCollectionButtons(
                 container = scheme.primaryContainer, content = scheme.onPrimaryContainer,
                 checkedContainer = scheme.primary, checkedContent = scheme.onPrimary,
                 checkedOutline = scheme.primary,
+                modifier = Modifier.weight(1f),
             )
         }
     }
@@ -156,6 +144,7 @@ private fun CollectionToggle(
     checkedContent: androidx.compose.ui.graphics.Color,
     /** The outline of the active state, so the active button reads at a glance. */
     checkedOutline: androidx.compose.ui.graphics.Color,
+    modifier: Modifier = Modifier,
 ) {
     // Resting collection buttons keep their tonal fill; the former glass branch stays dormant.
     val glass = LocalHarnessGlass.current.mode != HarnessGlassMode.OFF
@@ -164,7 +153,7 @@ private fun CollectionToggle(
         onCheckedChange = onCheckedChange,
         // The active collection is lighter and outlined, so the drawer never looks
         // like it lost its chats while the archive is open.
-        modifier = Modifier.heightIn(min = 48.dp).semantics {
+        modifier = modifier.heightIn(min = 48.dp).semantics {
             contentDescription = description
         }.then(if (checked) Modifier.border(2.dp, checkedOutline, HarnessPillShape) else Modifier),
         shapes = ToggleButtonShapes(HarnessPillShape, HarnessPillShape, HarnessPillShape),

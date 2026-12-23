@@ -138,29 +138,6 @@ class WorkspaceEditorDeviceTest {
         } finally {instrumentation.runOnMainSync{vm?.viewModelScope?.cancel()}}
     }
 
-    @Test fun embeddedEditorReopensTheFileChosenFromTheBrowser(): Unit = fixture { sid, _ ->
-        assumeTrue("Requires wide workspace verification",InstrumentationRegistry.getArguments().getString("desktop")=="true")
-        val oldLayout=c.settings.settings.first().workspaceLayout
-        var vm:com.kyrope.ahr.ui.chat.ChatViewModel?=null
-        try {
-            c.settings.setWorkspaceLayout(com.kyrope.ahr.data.WorkspaceLayoutMode.DESKTOP)
-            instrumentation.runOnMainSync{vm=com.kyrope.ahr.ui.chat.ChatViewModel(c,sid)}
-            withTimeout(10000){vm!!.state.first{!it.isLoadingMessages}}
-            ActivityScenario.launch(ChatListTestActivity::class.java).use { scenario ->
-                scenario.onActivity { activity -> activity.setContent { HarnessTheme {
-                    com.kyrope.ahr.ui.ChatWorkspaceScreen(vm!!, onOpenDrawer={},onOpenFile={_,_->fail("Expected embedded editor")},onNewChat={},onOpenTerminal={},onOpenSubagent={})
-                } } }
-                tapText("Files");tapText("a.txt");awaitEditor(scenario){it.text.toString().startsWith("hello a")}
-                openAnother("b.txt");awaitEditor(scenario){it.text.toString().startsWith("hello b")}
-                tapText("Files");tapText("a.txt");awaitEditor(scenario){it.text.toString().startsWith("hello a")}
-                shot("embedded-tabs")
-            }
-        } finally {
-            c.settings.setWorkspaceLayout(oldLayout)
-            instrumentation.runOnMainSync{vm?.viewModelScope?.cancel()}
-        }
-    }
-
     @Test fun tabListAndDraftsSurviveProcessTermination(): Unit = runBlocking {
         val phase=InstrumentationRegistry.getArguments().getString("tabsRecoveryPhase")
         assumeTrue("Requires host-controlled force-stop",phase in setOf("seed","verify"))

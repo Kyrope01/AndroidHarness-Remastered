@@ -333,10 +333,17 @@ class LocalModelManager(private val context: Context) {
             }
             val metadata = target.inputStream().use { GgufMetadata.inspect(readPrefix(it, GgufMetadata.PROBE_BYTES)) }
             val converted = model.copy(bytes = target.length(), maxContext = metadata.maxContext, kvBytesPerToken = metadata.kvBytesPerToken)
-            custom.add(converted)
-            _models.value = catalogModels()
-            check(target.renameTo(store.file(model.id))) { "Could not finalize converted model." }
+            val finalFile = store.file(model.id)
+            check(target.renameTo(finalFile)) { "Could not finalize converted model." }
             keepSource = false
+            try {
+                store.recordVerified(finalFile)
+                custom.add(converted)
+                _models.value = catalogModels()
+            } catch (e: Exception) {
+                runCatching { store.remove(model.id) }
+                throw e
+            }
             publishInstalled(); setStatus(model.id, "Installed · converted to Q4 GGUF")
             progress(total, total)
         } catch (e: Exception) {
@@ -365,6 +372,8 @@ class LocalModelManager(private val context: Context) {
                 // Only swapping the file in needs the model to be idle; the download above does not.
                 inference.withLock {
                     check(temporary.renameTo(store.projectorFile(id))) { "Could not finalize projector download." }
+                    store.clearVerified(temporary)
+                    store.recordVerified(store.projectorFile(id), asset.sha256.takeIf { it.isNotEmpty() })
                     custom.add(model.copy(projector = asset)); _models.value = catalogModels()
                 }
                 publishInstalled(); setStatus(id, "Vision projector installed")
@@ -445,8 +454,15 @@ class LocalModelManager(private val context: Context) {
                 val estimate = target.inputStream().use { GgufMetadata.inspect(readPrefix(it, GgufMetadata.PROBE_BYTES)) }
                 model = model.copy(bytes = target.length(), filename = if (format == LocalModelFormat.SAFETENSORS) "imported.gguf" else model.filename,
                     sha256 = if (format == LocalModelFormat.GGUF) assets.single().sha256 else "", kvBytesPerToken = estimate.kvBytesPerToken, maxContext = estimate.maxContext)
-                custom.add(model); registered = true; _models.value = catalogModels()
-                check(target.renameTo(store.file(id))) { "Cannot finish model import." }
+                val finalFile = store.file(id)
+                check(target.renameTo(finalFile)) { "Cannot finish model import." }
+                try {
+                    store.recordVerified(finalFile, model.sha256.takeIf { it.isNotEmpty() })
+                    custom.add(model); registered = true; _models.value = catalogModels()
+                } catch (e: Exception) {
+                    runCatching { store.remove(id) }
+                    throw e
+                }
                 committed = true
                 publishInstalled(); setStatus(id, "Imported from files")
                 model

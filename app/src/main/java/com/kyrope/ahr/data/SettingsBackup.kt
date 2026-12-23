@@ -154,6 +154,9 @@ object SettingsBackupValidation {
         check(file.searchKeyPools.all { (name, pool) -> name in com.kyrope.ahr.tools.SearchProviders.apiIds && pool.error() == null }, SettingsBackupProblem.SEARCH)
         val s = file.settings
         check(s.memoryEntryMaxChars > 0, SettingsBackupProblem.MEMORY)
+        check(s.biometricLockTimeoutMinutes in 0..60, SettingsBackupProblem.APPEARANCE)
+        check(s.ttsSpeed.isFinite() && s.ttsSpeed in 0.5f..2f, SettingsBackupProblem.VOICE)
+        check(com.kyrope.ahr.data.CustomSettingsSections.valid(s.customSections), SettingsBackupProblem.APPEARANCE)
         check(s.customPalettes.size <= 24 && s.customPalettes.all { it.valid() } && s.customPalettes.map { it.id }.distinct().size == s.customPalettes.size &&
             (s.activeCustomPaletteId == null || s.customPalettes.any { it.id == s.activeCustomPaletteId }), SettingsBackupProblem.APPEARANCE)
         check(s.customColors.valid(), SettingsBackupProblem.APPEARANCE)
@@ -161,7 +164,9 @@ object SettingsBackupValidation {
             (s.harnessCanvas.imageId == null || canvasImageIdPattern.matches(s.harnessCanvas.imageId)) &&
             (s.harnessCanvas.seed == null || s.harnessCanvas.seed in 0xFF000000..0xFFFFFFFF), SettingsBackupProblem.APPEARANCE)
         check(runCatching { ChatAgentProfile.encodeList(s.chatAgents) }.isSuccess, SettingsBackupProblem.CHAT_AGENTS)
-        check((s.autoCompactTokens == 0 || s.autoCompactTokens >= 1_024) && s.maxContextTokens in 8192..2_000_000 && s.maxOutputTokens in 1..1_000_000 && s.maxIterations in 0..10_000, SettingsBackupProblem.MODEL_LIMITS)
+        check((s.autoCompactTokens == 0 || s.autoCompactTokens in 1_024..s.maxContextTokens) &&
+            s.maxContextTokens in 8192..2_000_000 && s.maxOutputTokens in 1..1_000_000 && s.maxIterations in 0..10_000 &&
+            (s.streamStallTimeoutSeconds == 0 || s.streamStallTimeoutSeconds in 30..3_600), SettingsBackupProblem.MODEL_LIMITS)
         check(s.resumePrompt.length <= com.kyrope.ahr.agent.RunRecovery.MAX_PROMPT_CHARS, SettingsBackupProblem.MODEL_LIMITS)
         check(s.webSearchProvider in com.kyrope.ahr.tools.SearchProviders.ids, SettingsBackupProblem.SEARCH)
         check(s.disabledSearchProviders.all { it in com.kyrope.ahr.tools.SearchProviders.ids }, SettingsBackupProblem.SEARCH)
@@ -271,45 +276,104 @@ class SettingsBackup(private val c: AppContainer) {
         val file = SettingsBackupPolicy.withoutLocalModels(backup)
         SettingsBackupValidation.validate(file)
         require(c.runManager.runningSessionIds.value.isEmpty()) { "Stop running tasks before restoring settings." }
-        val ids = mutableMapOf(HarnessProvider.ID to HarnessProvider.ID)
-        file.providers.filterNot { it.config.id == HarnessProvider.ID }.forEach { entry ->
-            val p = entry.config
-            val restored = c.providers.add(p.name + " (restored)", p.type, p.baseUrl, p.model, entry.apiKey.orEmpty(), entry.headers)
-            ids[p.id] = restored.id
-            c.providers.saveControls(restored, entry.keyPool, entry.proxy)
-            entry.customModels.forEach { c.providers.addCustomModel(restored.id, it) }
+        val previousSettings = c.settings.settings.first()
+        val previousGlobalProxy = runCatching { c.keys.providerProxy(null) }.getOrNull()
+        val previousHarnessProxy = runCatching { c.keys.providerProxy(HarnessProvider.ID) }.getOrNull()
+        val createdProviders = mutableListOf<String>()
+        val previousControls = mutableMapOf<String, Pair<com.kyrope.ahr.llm.ProviderKeyPool, com.kyrope.ahr.llm.ProviderProxy>>()
+        val addedCustomModels = mutableListOf<Pair<String, String>>()
+        val addedCustomModelIds = mutableSetOf<Pair<String, String>>()
+        val addedServers = mutableListOf<String>()
+        val addedSearchKeys = mutableSetOf<String>()
+        var addedGroqKey = false
+        var addedVoiceGroqKey = false
+        var settingsTouched = false
+        val usedRestored = mutableSetOf<String>()
+        suspend fun addModel(providerId: String, modelId: String) {
+            if (c.providers.customModels(providerId).any { it.id == modelId }) return
+            c.providers.addCustomModel(providerId, modelId)
+            if (addedCustomModelIds.add(providerId to modelId)) addedCustomModels += providerId to modelId
         }
-        file.providers.firstOrNull { it.config.id == HarnessProvider.ID }?.customModels?.forEach {
-            c.providers.addCustomModel(HarnessProvider.ID, it)
-        }
-        if (file.version >= 4) c.providers.saveGlobalProxy(file.providerProxy)
-        file.providers.firstOrNull { it.config.id == HarnessProvider.ID }?.let { entry ->
-            c.keys.putProviderControls(HarnessProvider.ID, null, entry.proxy)
-        }
-        if (file.servers.isNotEmpty()) c.mcp.importDisabledServers(file.servers)
-        file.searchKeyPools.forEach { (name, pool) -> if (c.keys.searchApiKey(name) == null) c.keys.putSearchKeyPool(name, pool) }
-        file.searchKeys.forEach { (name, key) -> if (c.keys.searchApiKey(name) == null) c.keys.putSearchApiKey(name, key) }
-        file.groqKey?.let {
-            if (c.keys.groqApiKey() == null) c.keys.putGroqApiKey(it)
-            // Restored keys must also reach the provider slot the voice screen reads.
-            if (c.keys.voiceApiKey(com.kyrope.ahr.data.audio.VoicePresets.GROQ) == null) {
-                c.keys.putVoiceApiKey(com.kyrope.ahr.data.audio.VoicePresets.GROQ, it)
+        try {
+            val ids = mutableMapOf(HarnessProvider.ID to HarnessProvider.ID)
+            file.providers.filterNot { it.config.id == HarnessProvider.ID }.forEach { entry ->
+                val p = entry.config
+                val restoredName = p.name + " (restored)"
+                val reusable = c.providers.providers.first().firstOrNull { existing ->
+                    existing.id !in usedRestored && existing.name == restoredName && existing.type == p.type &&
+                        existing.baseUrl.trimEnd('/') == p.baseUrl.trimEnd('/')
+                }
+                if (reusable != null && reusable.id !in previousControls) {
+                    previousControls[reusable.id] = c.keys.providerKeyPool(reusable.id) to c.keys.providerProxy(reusable.id)
+                }
+                val restored = reusable ?: c.providers.add(p.name + " (restored)", p.type, p.baseUrl, p.model, entry.apiKey.orEmpty(), entry.headers)
+                    .also { createdProviders += it.id }
+                usedRestored += restored.id
+                ids[p.id] = restored.id
+                c.providers.saveControls(restored, entry.keyPool, entry.proxy)
+                entry.customModels.forEach { addModel(restored.id, it) }
             }
+            file.providers.firstOrNull { it.config.id == HarnessProvider.ID }?.customModels?.forEach {
+                addModel(HarnessProvider.ID, it)
+            }
+            if (file.version >= 4) c.providers.saveGlobalProxy(file.providerProxy)
+            file.providers.firstOrNull { it.config.id == HarnessProvider.ID }?.let { entry ->
+                c.keys.putProviderControls(HarnessProvider.ID, null, entry.proxy)
+            }
+            addedServers += c.mcp.importDisabledServers(file.servers)
+            file.searchKeyPools.forEach { (name, pool) ->
+                if (c.keys.searchApiKey(name) == null) {
+                    c.keys.putSearchKeyPool(name, pool)
+                    addedSearchKeys += name
+                }
+            }
+            file.searchKeys.forEach { (name, key) ->
+                if (c.keys.searchApiKey(name) == null) {
+                    c.keys.putSearchApiKey(name, key)
+                    addedSearchKeys += name
+                }
+            }
+            file.groqKey?.let {
+                if (c.keys.groqApiKey() == null) {
+                    c.keys.putGroqApiKey(it)
+                    addedGroqKey = true
+                }
+                // Restored keys must also reach the provider slot the voice screen reads.
+                if (c.keys.voiceApiKey(com.kyrope.ahr.data.audio.VoicePresets.GROQ) == null) {
+                    c.keys.putVoiceApiKey(com.kyrope.ahr.data.audio.VoicePresets.GROQ, it)
+                    addedVoiceGroqKey = true
+                }
+            }
+            val s = file.settings
+            c.settings.restorePortable(s.copy(chatAgents = s.chatAgents.map { agent -> agent.copy(model = agent.model?.let { choice -> ids[choice.providerId]?.let { choice.copy(providerId = it) } }) },
+                activeProviderId = ids[s.activeProviderId],
+                planningProviderId = ids[s.planningProviderId], executionProviderId = ids[s.executionProviderId],
+                subagentProviderId = ids[s.subagentProviderId],
+                assistantProviderId = ids[s.assistantProviderId],
+                providerOrder = s.providerOrder.mapNotNull(ids::get),
+                disabledProviderIds = s.disabledProviderIds.mapNotNull(ids::get).toSet(),
+                fallbackPolicy = s.fallbackPolicy.copy(targets = s.fallbackPolicy.targets.mapNotNull { target ->
+                    ids[target.providerId]?.let { target.copy(providerId = it) }
+                })))
+            settingsTouched = true
+            // Memories merge instead of replacing. A project that is not on this
+            // device is kept as a global memory rather than dropped.
+            val availableProjects = c.workspace.userProjects.first().map { it.id }.toSet()
+            c.memory.importMissing(file.memories) { id -> id?.takeIf { it in availableProjects } }
+        } catch (e: Exception) {
+            // Best-effort rollback: a failed restore must not leave half-imported
+            // providers, servers, keys or settings behind.
+            runCatching { if (settingsTouched) c.settings.restorePortable(previousSettings) }
+            runCatching { if (addedGroqKey) c.keys.removeGroqApiKey() }
+            runCatching { if (addedVoiceGroqKey) c.keys.removeVoiceApiKey(com.kyrope.ahr.data.audio.VoicePresets.GROQ) }
+            runCatching { addedSearchKeys.forEach { c.keys.removeSearchApiKey(it) } }
+            runCatching { addedServers.asReversed().forEach { c.mcp.removeServer(it) } }
+            runCatching { addedCustomModels.asReversed().forEach { (providerId, modelId) -> c.providers.removeCustomModel(providerId, modelId) } }
+            runCatching { previousControls.forEach { (id, controls) -> c.keys.putProviderControls(id, controls.first, controls.second) } }
+            runCatching { createdProviders.asReversed().forEach { c.providers.delete(it) } }
+            runCatching { previousGlobalProxy?.let { c.providers.saveGlobalProxy(it) } }
+            runCatching { previousHarnessProxy?.let { c.keys.putProviderControls(HarnessProvider.ID, null, it) } }
+            throw e
         }
-        val s = file.settings
-        c.settings.restorePortable(s.copy(chatAgents = s.chatAgents.map { agent -> agent.copy(model = agent.model?.let { choice -> ids[choice.providerId]?.let { choice.copy(providerId = it) } }) },
-            activeProviderId = ids[s.activeProviderId],
-            planningProviderId = ids[s.planningProviderId], executionProviderId = ids[s.executionProviderId],
-            subagentProviderId = ids[s.subagentProviderId],
-            assistantProviderId = ids[s.assistantProviderId],
-            providerOrder = s.providerOrder.mapNotNull(ids::get),
-            disabledProviderIds = s.disabledProviderIds.mapNotNull(ids::get).toSet(),
-            fallbackPolicy = s.fallbackPolicy.copy(targets = s.fallbackPolicy.targets.mapNotNull { target ->
-                ids[target.providerId]?.let { target.copy(providerId = it) }
-            })))
-        // Memories merge instead of replacing. A project that is not on this
-        // device is kept as a global memory rather than dropped.
-        val availableProjects = c.workspace.userProjects.first().map { it.id }.toSet()
-        c.memory.importMissing(file.memories) { id -> id?.takeIf { it in availableProjects } }
     }
 }

@@ -16,6 +16,18 @@ data class PendingShare(
     fun isFor(sessionId: String?, conversation: ConversationConfig): Boolean =
         targetSessionId != null && targetSessionId == sessionId
 
+    /** Keeps the current share's sheet state and appends a newly arriving share instead of dropping either. */
+    fun mergedWith(other: PendingShare): PendingShare = copy(
+        text = listOfNotNull(text, other.text)
+            .flatMap { it.split("\n\n") }
+            .filter { it.isNotBlank() }
+            .distinct()
+            .joinToString("\n\n")
+            .takeIf { it.isNotBlank() },
+        streams = (streams + other.streams).distinct(),
+        mime = mime ?: other.mime,
+    )
+
     companion object {
         fun fromIntent(intent: Intent): PendingShare? {
             if (intent.action != Intent.ACTION_SEND && intent.action != Intent.ACTION_SEND_MULTIPLE) return null

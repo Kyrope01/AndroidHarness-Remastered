@@ -430,7 +430,7 @@ internal fun ToolResultImage(ref: ImageRef, previewHeight: androidx.compose.ui.u
     var fullScreen by rememberSaveable(ref.name) { mutableStateOf(false) }
     if (fullScreen) {
         val dir = File(context.filesDir, "images")
-        val fullDir = File(dir, "originals").takeIf { File(it, ref.name).isFile } ?: dir
+        val fullDir = File(dir, "originals").takeIf { com.kyrope.ahr.data.containedImageFile(it, ref.name)?.isFile == true } ?: dir
         ImagePreviewDialog(ref, fullDir) { fullScreen = false }
     }
     // Starts from memory when this image was decoded before, so an item scrolling back into
@@ -439,7 +439,8 @@ internal fun ToolResultImage(ref: ImageRef, previewHeight: androidx.compose.ui.u
         if (value != null) return@produceState
         value = withContext(Dispatchers.IO) {
             runCatching {
-                val file = File(context.filesDir, "images/${ref.name}")
+                val imagesDir = File(context.filesDir, "images")
+                val file = com.kyrope.ahr.data.containedImageFile(imagesDir, ref.name) ?: return@runCatching null
                 if (!file.exists()) return@runCatching null
                 val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
                 BitmapFactory.decodeFile(file.absolutePath, bounds)

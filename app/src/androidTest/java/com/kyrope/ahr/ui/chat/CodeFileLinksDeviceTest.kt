@@ -92,7 +92,6 @@ class CodeFileLinksDeviceTest {
     }
 
     @Test fun phoneLinksOpenTheActualWorkspaceEditorAtTheRequestedLineAndHandleSpaces() = fixture(false)
-    @Test fun desktopLinksUseThePaneAndRepeatedJumpsToTheSameFileStillWork() = fixture(true)
 
     private fun fixture(desktop: Boolean): Unit = runBlocking {
         val saved = c.settings.settings.first()
@@ -111,7 +110,6 @@ class CodeFileLinksDeviceTest {
             c.settings.setResumeLastChat(true)
             c.settings.setResumeLastChat(true)
             c.settings.setLastActiveSessionId(sid)
-            c.settings.setWorkspaceLayout(if (desktop) WorkspaceLayoutMode.DESKTOP else WorkspaceLayoutMode.PHONE)
             c.sessions.addMessage(sid, ChatMessage(Role.USER, "Show the relevant source"), "links")
             c.sessions.addMessage(sid, ChatMessage(Role.ASSISTANT,
                 "[Open line 73](src/Main.kt#L73)\n\n[Open line 15](src/Main.kt:15)\n\n[Open spaced file](<src/My +File.kt#L7>)"), "links")

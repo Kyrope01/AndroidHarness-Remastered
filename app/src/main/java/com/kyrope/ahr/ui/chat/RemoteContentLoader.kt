@@ -113,11 +113,16 @@ internal object RemoteContentLoader {
                 var current = url
                 var outcome: RemoteImageFetch? = null
                 for (hop in 0..4) {
-                    if (!isHttp(current) || !isPublic(current)) { outcome = RemoteImageFetch(url = current.toString(), error = "blocked"); break }
+                    if (!isHttp(current)) { outcome = RemoteImageFetch(url = current.toString(), error = "blocked"); break }
+                    val hopClient = try {
+                        PublicHttpAddresses.pinnedClient(httpClient, current)
+                    } catch (_: Exception) {
+                        outcome = RemoteImageFetch(url = current.toString(), error = "blocked"); break
+                    }
                     val request = Request.Builder().url(current).header("Accept", "image/*").apply {
                         if (agent != null) header("User-Agent", agent)
                     }.build()
-                    val next = httpClient.newCall(request).execute().use { response ->
+                    val next = hopClient.newCall(request).execute().use { response ->
                         val type = response.body?.contentType()?.let { "${it.type}/${it.subtype}" }
                         if (response.code in 301..308) response.header("Location")?.let(current::resolve)
                         else {
@@ -246,13 +251,18 @@ internal object RemoteContentLoader {
         } ?: LinkPreview(url.toString(), null, null, null, host)
     }
 
-    /** Follows redirects by hand so every hop is checked against the public-address rule. */
+    /** Follows redirects by hand and pins each hop to its validated addresses. */
     private fun evaluate(request: Request): Response? {
         var current = request
         repeat(4) {
             val url = current.url
-            if (!isHttp(url) || !isPublic(url)) return null
-            val response = noRedirectClient.newCall(current).execute()
+            if (!isHttp(url)) return null
+            val hopClient = try {
+                PublicHttpAddresses.pinnedClient(noRedirectClient, url)
+            } catch (_: Exception) {
+                return null
+            }
+            val response = hopClient.newCall(current).execute()
             if (response.isSuccessful) return response
             if (response.code in 301..308) {
                 val location = response.header("Location")
@@ -270,7 +280,7 @@ internal object RemoteContentLoader {
     private fun isHttp(url: HttpUrl): Boolean = url.scheme == "http" || url.scheme == "https"
 
     private fun isPublic(url: HttpUrl): Boolean {
-        val addresses = runCatching { client.dns.lookup(url.host) }.getOrNull() ?: return false
+        val addresses = runCatching { PublicHttpAddresses.resolvePublic(client, url) }.getOrNull() ?: return false
         return addresses.isNotEmpty() && addresses.all { PublicHttpAddresses.isPublic(it) }
     }
 

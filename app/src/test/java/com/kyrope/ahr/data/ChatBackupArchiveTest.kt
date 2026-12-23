@@ -99,6 +99,23 @@ class ChatBackupArchiveTest {
         assertEquals(listOf("a.jpg"), ChatBackupArchive.imageNames("""[{"name":"a.jpg"},{"name":"../b.jpg"},{"mime":"x"}]"""))
         assertEquals(emptyList<String>(), ChatBackupArchive.imageNames("not json"))
         assertFalse(ChatBackupArchive.safeName("sub/dir.png"))
+        assertEquals(listOf("version.jpg"), ChatBackupArchive.versionImageNames(
+            """[{"role":"ASSISTANT","imagesJson":"[{\"name\":\"version.jpg\"},{\"name\":\"../escape.jpg\"}]"}]""",
+        ))
+        assertEquals(emptyList<String>(), ChatBackupArchive.versionImageNames("not json"))
+    }
+
+    @Test fun `answer version image names are collected for export and import`() {
+        val version = BackupAnswerVersion("v1", "group",
+            """[{"role":"ASSISTANT","imagesJson":"[{\"name\":\"version.jpg\"}]"}]""", 4)
+        assertEquals(listOf("version.jpg"), ChatBackupArchive.versionImageNames(version.messagesJson))
+    }
+
+    @Test fun `archive rejects chat ids that are not safe path segments`() = runBlocking {
+        val bytes = archive {
+            manifest(BackupManifest(chats = listOf(BackupChatInfo("..", "Bad", 1, 2, 0))))
+        }
+        assertRejected(bytes, "A chat in this backup has an invalid id")
     }
 
     @Test fun `a kept copy gets fresh ids and keeps saved answers on the new messages`() {

@@ -10,6 +10,7 @@ import com.kyrope.ahr.data.db.MessageEntity
 import com.kyrope.ahr.data.db.SavedAnswerEntity
 import com.kyrope.ahr.data.db.SessionEntity
 import com.kyrope.ahr.data.db.UsageEventEntity
+import com.kyrope.ahr.workspace.isSafeSessionId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -65,18 +66,41 @@ class ChatBackupManager(
         options: ExportOptions = ExportOptions(),
         onProgress: (BackupProgress) -> Unit = {},
     ): ExportResult = withContext(Dispatchers.IO) {
+        val existed = destinationHasContent(uri)
         try {
             write(uri, options, onProgress)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            // Cancelling leaves the user's chosen file alone rather than deleting it.
+            throw e
         } catch (e: Throwable) {
-            // A half-written backup looks restorable but is not, so never leave one behind.
-            withContext(NonCancellable) {
-                runCatching { DocumentsContract.deleteDocument(appContext.contentResolver, uri) }
+            // Only clean up a document that was empty/new before this export; an
+            // existing user file must not be removed on failure.
+            if (!existed) {
+                withContext(NonCancellable) {
+                    runCatching {
+                        if (uri.scheme == "file") uri.path?.let { File(it).delete() }
+                        else DocumentsContract.deleteDocument(appContext.contentResolver, uri)
+                    }
+                }
             }
             if (e is OutOfMemoryError) {
                 throw ChatBackupException("This phone ran out of memory. Try backing up fewer chats at a time.")
             }
             throw e
         }
+    }
+
+    /** True when the destination already held bytes, so a failed export must not delete the user's file. */
+    private fun destinationHasContent(uri: Uri): Boolean = when (uri.scheme) {
+        "file" -> uri.path?.let { File(it).let { f -> f.exists() && f.length() > 0L } } == true
+        else -> runCatching {
+            val columns = arrayOf(android.provider.OpenableColumns.SIZE)
+            appContext.contentResolver.query(uri, columns, null, null, null)?.use { cursor ->
+                if (!cursor.moveToFirst()) return@use false
+                val index = cursor.getColumnIndex(android.provider.OpenableColumns.SIZE)
+                index >= 0 && !cursor.isNull(index) && cursor.getLong(index) > 0L
+            } ?: false
+        }.getOrDefault(true)
     }
 
     private suspend fun write(uri: Uri, options: ExportOptions, onProgress: (BackupProgress) -> Unit): ExportResult {
@@ -124,12 +148,16 @@ class ChatBackupManager(
                 coroutineContext.ensureActive()
                 onProgress(BackupProgress(index, sessions.size, session.title))
                 val rows = dao.messages(session.id)
+                val versions = dao.answerVersionsFor(session.id)
                 messages += rows.size
-                if (options.images) rows.forEach { wanted += ChatBackupArchive.imageNames(it.imagesJson) }
+                if (options.images) {
+                    rows.forEach { wanted += ChatBackupArchive.imageNames(it.imagesJson) }
+                    versions.forEach { wanted += ChatBackupArchive.versionImageNames(it.messagesJson) }
+                }
                 archive.chat(session.toBackup(
                     rows,
                     usage = if (options.usage) dao.usageEvents(session.id) else emptyList(),
-                    versions = dao.answerVersionsFor(session.id),
+                    versions = versions,
                     saved = dao.savedAnswersFor(session.id),
                 ))
             }
@@ -138,10 +166,11 @@ class ChatBackupManager(
             if (snippets.isNotEmpty()) archive.snippets(snippets)
             for (name in wanted) {
                 coroutineContext.ensureActive()
-                val file = File(imagesDir, name).takeIf { it.isFile } ?: continue
+                if (!ChatBackupArchive.safeName(name)) continue
+                val file = containedImageFile(imagesDir, name)?.takeIf { it.isFile } ?: continue
                 file.inputStream().use { archive.image(name, original = false, it) }
                 images++
-                File(File(imagesDir, "originals"), name).takeIf { it.isFile }
+                containedImageFile(File(imagesDir, "originals"), name)?.takeIf { it.isFile }
                     ?.inputStream()?.use { archive.image(name, original = true, it) }
             }
         }
@@ -215,6 +244,7 @@ class ChatBackupManager(
 
         suspend fun restoreChat(incoming: BackupSession) {
             job?.ensureActive()
+            if (!isSafeSessionId(incoming.id)) throw ChatBackupException("A chat in this backup has an invalid id")
             if (incoming.id !in selected) return
             onProgress(BackupProgress(done, total, incoming.title))
             val exists = dao.session(incoming.id) != null
@@ -258,6 +288,7 @@ class ChatBackupManager(
                     .takeIf { it.isNotEmpty() }?.let { dao.insertImportedSavedAnswers(it) }
             }
             session.messages.forEach { wanted += ChatBackupArchive.imageNames(it.imagesJson) }
+            session.answerVersions.forEach { wanted += ChatBackupArchive.versionImageNames(it.messagesJson) }
             sessions++
             messages += session.messages.size
             if (exists) copies++
@@ -277,8 +308,10 @@ class ChatBackupManager(
                 override suspend fun snippets(found: List<BackupSnippet>) { snippets = found }
                 override suspend fun image(name: String, original: Boolean, input: InputStream) {
                     job?.ensureActive()
-                    if (name !in wanted) return
-                    val target = if (original) File(File(imagesDir, "originals"), name) else File(imagesDir, name)
+                    if (name !in wanted || !ChatBackupArchive.safeName(name)) return
+                    val base = if (original) File(imagesDir, "originals") else imagesDir
+                    val target = containedImageFile(base, name)
+                        ?: throw ChatBackupException("A restored image has an unsafe name")
                     if (target.exists()) return
                     target.parentFile?.mkdirs()
                     val temp = File(target.parentFile, ".restore-${UUID.randomUUID()}")
@@ -317,15 +350,16 @@ class ChatBackupManager(
      */
     suspend fun restoreRemoteSession(session: BackupSession, images: Map<String, ByteArray> = emptyMap()): Boolean =
         withContext(Dispatchers.IO) {
+            if (!isSafeSessionId(session.id)) throw ChatBackupException("A chat in this backup has an invalid id")
             val existing = dao.session(session.id)
             if (existing != null && session.updatedAt <= existing.updatedAt) return@withContext false
-            images.forEach { (name, bytes) ->
+            images.forEach { (rawName, bytes) ->
                 runCatching {
-                    val target = if (name.startsWith("originals/")) {
-                        File(File(imagesDir, "originals"), name.removePrefix("originals/"))
-                    } else {
-                        File(imagesDir, name)
-                    }
+                    val original = rawName.startsWith("originals/")
+                    val name = if (original) rawName.removePrefix("originals/") else rawName
+                    if (!ChatBackupArchive.safeName(name) || !imageNameIsSafe(name)) return@runCatching
+                    val base = if (original) File(imagesDir, "originals") else imagesDir
+                    val target = containedImageFile(base, name) ?: return@runCatching
                     if (!target.exists()) {
                         target.parentFile?.mkdirs()
                         target.writeBytes(bytes)

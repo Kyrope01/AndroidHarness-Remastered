@@ -199,13 +199,11 @@ class ChatOptionsDeviceTest {
 
     private suspend fun prepare() {
         c.settings.setOnboardingDone(true)
-        c.settings.setWorkspaceLayout(WorkspaceLayoutMode.PHONE)
         c.settings.setResumeLastChat(false)
         c.settings.setLastActiveSessionId(null)
     }
     private suspend fun restore(saved: AppSettings) {
         c.settings.setOnboardingDone(saved.onboardingDone)
-        c.settings.setWorkspaceLayout(saved.workspaceLayout)
         c.settings.setResumeLastChat(saved.resumeLastChat)
         c.settings.setLastActiveSessionId(saved.lastActiveSessionId)
     }

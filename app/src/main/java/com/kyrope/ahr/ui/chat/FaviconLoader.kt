@@ -24,7 +24,8 @@ internal object FaviconLoader {
         val bitmap = listOf("/apple-touch-icon.png", "/favicon.ico").firstNotNullOfOrNull { path ->
             RemoteContentLoader.loadImage(context, "https://$key$path")
         }
-        memory.put(key, Entry(bitmap))
+        // Never remember a miss: offline/timeouts are transient and should be retried later.
+        if (bitmap != null) memory.put(key, Entry(bitmap))
         bitmap
     }
 }

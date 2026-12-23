@@ -74,6 +74,16 @@ object ChatBackupArchive {
         }.filter(::safeName)
     }.getOrDefault(emptyList())
 
+    /** Images referenced by messages stored inside an answer version's serialized message list. */
+    fun versionImageNames(messagesJson: String): List<String> = runCatching {
+        (json.parseToJsonElement(messagesJson) as? JsonArray).orEmpty().flatMap { item ->
+            val obj = item as? JsonObject ?: return@flatMap emptyList()
+            val raw = (obj["imagesJson"] as? JsonPrimitive)?.takeIf { it.isString }?.content
+                ?: return@flatMap emptyList()
+            imageNames(raw)
+        }
+    }.getOrDefault(emptyList())
+
     fun safeName(name: String): Boolean = name.isNotBlank() && name.length <= 255 && !name.startsWith('.') &&
         '/' !in name && '\\' !in name && name.none { it.isISOControl() }
 
@@ -141,12 +151,21 @@ object ChatBackupArchive {
                     val manifest = decode(zip, BackupManifest.serializer(), "Not a backup file")
                     if (manifest.format != FORMAT) throw ChatBackupException("Not a backup file")
                     if (manifest.version > VERSION) throw ChatBackupException("This backup was written by a newer version of the app")
+                    if (manifest.chats.any { !com.kyrope.ahr.workspace.isSafeSessionId(it.id) }) {
+                        throw ChatBackupException("A chat in this backup has an invalid id")
+                    }
                     if (!visitor.manifest(manifest)) return
                     continue
                 }
                 when {
                     next.isDirectory -> Unit
-                    CHAT_ENTRY.matches(name) -> visitor.chat(decode(zip, BackupSession.serializer(), "A chat in this backup is damaged"))
+                    CHAT_ENTRY.matches(name) -> {
+                        val session = decode(zip, BackupSession.serializer(), "A chat in this backup is damaged")
+                        if (!com.kyrope.ahr.workspace.isSafeSessionId(session.id)) {
+                            throw ChatBackupException("A chat in this backup has an invalid id")
+                        }
+                        visitor.chat(session)
+                    }
                     name == MEMORIES -> visitor.memories(decode(zip, ListSerializer(BackupMemory.serializer()), "Saved memories in this backup are damaged"))
                     name == SNIPPETS -> visitor.snippets(decode(zip, ListSerializer(BackupSnippet.serializer()), "Prompt snippets in this backup are damaged"))
                     name.startsWith("images/originals/") -> name.removePrefix("images/originals/").takeIf(::safeName)

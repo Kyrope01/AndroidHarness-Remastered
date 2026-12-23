@@ -7,7 +7,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.kyrope.ahr.HarnessApp
 import com.kyrope.ahr.MainActivity
-import com.kyrope.ahr.data.WorkspaceLayoutMode
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertFalse
@@ -26,7 +25,6 @@ class SidebarDeviceTest {
         if (android.os.Build.VERSION.SDK_INT >= 33) instrumentation.uiAutomation.grantRuntimePermission(
             instrumentation.targetContext.packageName, android.Manifest.permission.POST_NOTIFICATIONS)
         val saved = c.settings.settings.first()
-        c.settings.setWorkspaceLayout(WorkspaceLayoutMode.PHONE)
         c.settings.setOnboardingDone(true)
         c.settings.setResumeLastChat(false)
         c.settings.setLastActiveSessionId(null)

@@ -109,8 +109,6 @@
     <string name="settings_search_whisper_desc">"குரல் உள்ளீடு · Groq Whisper டிரான்ஸ்கிரிப்ஷன் மாதிரியைத் தேர்ந்தெடுக்கவும்"</string>
     <string name="settings_search_theme_title">"தீம்"</string>
     <string name="settings_search_theme_desc">"தோற்றம் · சிஸ்டம், லைட், டார்க் அல்லது AMOLED என்பதைத் தேர்ந்தெடுக்கவும்"</string>
-    <string name="settings_search_layout_title">"பணியிட தளவமைப்பு"</string>
-    <string name="settings_search_layout_desc">"தோற்றம் · ஆட்டோ, ஃபோன் அல்லது டெஸ்க்டாப் தளவமைப்பு"</string>
     <string name="settings_search_dynamic_color_title">"டைனமிக் நிறம்"</string>
     <string name="settings_search_dynamic_color_desc">"தோற்றம் · உங்கள் வால்பேப்பருடன் பயன்பாட்டு வண்ணங்களைப் பொருத்தவும்"</string>
     <string name="settings_search_app_lock_title">"பயோமெட்ரிக் பயன்பாட்டு பூட்டு"</string>
@@ -165,7 +163,6 @@
     <string name="settings_anchor_stt">"பேச்சிலிருந்து உரை இயந்திரம்"</string>
     <string name="settings_anchor_whisper">"Whisper மாதிரி"</string>
     <string name="settings_anchor_theme">"தீம்"</string>
-    <string name="settings_anchor_layout">"பணியிட தளவமைப்பு"</string>
     <string name="settings_anchor_dynamic_color">"டைனமிக் நிறம்"</string>
     <string name="settings_anchor_shared_storage">"பகிரப்பட்ட சேமிப்பு"</string>
     <string name="settings_anchor_system_paths">"கணினி பாதைகள் &amp; எந்த கோப்புறை"</string>
@@ -541,7 +538,6 @@
     <string name="settings_troubleshooting_manage_connections">"இணைப்புகளை நிர்வகிக்கவும்"</string>
     <string name="settings_troubleshooting_manage_tools">"கருவிகளை நிர்வகிக்கவும்"</string>
     <string name="settings_troubleshooting_notifications">"அறிவிப்பு அமைப்புகள்"</string>
-    <string name="settings_layout_narrow_note">"குறுகிய ஜன்னல்கள் ஒரு முழு அகல பேனலை வைத்திருக்கும்."</string>
     <string name="settings_skills_add">"திறமையைச் சேர்க்கவும்"</string>
     <string name="settings_skills_file">"SKILL.md"</string>
     <string name="settings_agent_instructions_group">"திட்ட வழிமுறைகள்"</string>
@@ -1330,26 +1326,6 @@
     <string name="goal_cleared">"இலக்கு நீக்கப்பட்டது."</string>
     <string name="goal_none">"இந்த அரட்டையில் இலக்கு இல்லை. /goal எனத் தட்டச்சு செய்து முடிந்ததன் அர்த்தத்தைச் சொல்லுங்கள், எ.கா. /goal எல்லா சோதனைகளும் வெற்றி."</string>
     <!-- Fallback to English until translations land; keeps locale coverage complete. -->
-    <string name="settings_page_chat_sync_title">Chat Sync</string>
-    <string name="settings_page_chat_sync_desc">Keep chats in sync across your devices</string>
-    <string name="chat_sync_note">Chats stay on the phone like always. Sync adds copies in a private group only your devices can read.</string>
-    <string name="chat_sync_unconfigured">This build has no chat sync backend. Add FIREBASE_WEB_API_KEY and FIREBASE_PROJECT_ID to local.properties and rebuild.</string>
-    <string name="chat_sync_on">Sync on</string>
-    <string name="chat_sync_off">Sync off</string>
-    <string name="chat_sync_start">Link this device</string>
-    <string name="chat_sync_now">Sync now</string>
-    <string name="chat_sync_syncing">Syncing…</string>
-    <string name="chat_sync_share_code">Enter this code on the other device, then this phone starts syncing:</string>
-    <string name="chat_sync_code_expires">Code: %1$s (expires in 15 minutes, single use)</string>
-    <string name="chat_sync_code_expired">That link code has expired.</string>
-    <string name="chat_sync_linked_body">This device is linked. Add another device with a code, or sync now.</string>
-    <string name="chat_sync_add_device">Link another device</string>
-    <string name="chat_sync_new_code">Make a new code</string>
-    <string name="chat_sync_code">Link code: %1$s</string>
-    <string name="chat_sync_off_title">Turn chat sync off?</string>
-    <string name="chat_sync_off_body">This phone stops taking part in the group. Chats on it are not deleted, and it stops syncing with the others.</string>
-    <string name="chat_sync_result">%1$d uploaded, %2$d merged from your devices</string>
-    <string name="chat_sync_error">Chat sync: %1$s</string>
     <string name="chat_activity_more_tools">"%1$s and %2$d other tool calls"</string>
     <string name="user_name_title">"What should I call you?"</string>
     <string name="user_name_message">"The assistant can greet you by name. You can also stay unnamed — you can always change this later in Settings."</string>

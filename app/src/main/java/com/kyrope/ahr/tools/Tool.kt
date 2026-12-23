@@ -24,6 +24,8 @@ data class ToolContext(
     val imageInputAllowed: Boolean = true,
     val configuration: com.kyrope.ahr.config.HarnessConfig? = null,
     val skills: com.kyrope.ahr.skills.SkillStore? = null,
+    /** Run-specific hidden documents read with app_docs, such as the live session notes. */
+    val appDocs: Map<String, String> = emptyMap(),
 )
 
 data class ToolResult(
@@ -50,6 +52,13 @@ interface Tool {
     val parametersSchema: JsonObject
     val isReadOnly: Boolean
 
+    /**
+     * Per-call read-only decision. Most tools are fixed, but a tool such as
+     * http_request is read-only only for a safe method and otherwise mutates
+     * remote state and needs the same gating as other writes.
+     */
+    fun readOnlyFor(args: JsonObject): Boolean = isReadOnly
+
     fun isAvailable(ctx: ToolContext): Boolean = true
 
     suspend fun execute(args: JsonObject, ctx: ToolContext): ToolResult
@@ -72,7 +81,7 @@ class ToolRegistry(private val tools: List<Tool>) {
         if (names.isEmpty()) this else ToolRegistry(tools.filterNot { it.name in names })
 
     fun schemas(readOnlyOnly: Boolean = false, context: ToolContext? = null) = byName.values
-        .filter { (!readOnlyOnly || it.isReadOnly) && (context == null || WorkspaceToolRouting.available(it, context)) }
+        .filter { (!readOnlyOnly || it.readOnlyFor(JsonObject(emptyMap()))) && (context == null || WorkspaceToolRouting.available(it, context)) }
         .sortedBy { it.name }
         .map {
             com.kyrope.ahr.llm.ToolSchema(it.name, it.description, WorkspaceToolRouting.schema(it, context?.workspace))
@@ -107,7 +116,10 @@ class ToolRegistry(private val tools: List<Tool>) {
             plugins: com.kyrope.ahr.plugins.PluginManager? = null,
             /** The app context, for tools that read the phone's own package list. */
             appContext: Context? = null,
+            /** Hidden app documentation loaded from the APK assets. */
+            appDocs: Map<String, String> = emptyMap(),
         ): ToolRegistry {
+            val resolvedDocs = appDocs.ifEmpty { appContext?.let { AppDocsAssets.load(it.assets) }.orEmpty() }
             val baseTools = mutableListOf<Tool>(
                 ListDirTool(),
                 ReadFileTool(),
@@ -151,6 +163,7 @@ class ToolRegistry(private val tools: List<Tool>) {
                 HttpRequestTool(httpClient) { linuxEnv.githubToken() },
                 AskUserTool(),
                 StorageAccessTool { shellRouter.isAllFilesAccess() },
+                AppDocsTool(resolvedDocs),
                 VisualGuideTool(),
                 // Screen control: the assistant reads and acts on the phone without
                 // root or Shizuku, through the app's accessibility service.

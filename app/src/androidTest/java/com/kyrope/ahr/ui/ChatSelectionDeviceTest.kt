@@ -97,7 +97,6 @@ class ChatSelectionDeviceTest {
             c.sessions.addMessage(second, ChatMessage(Role.USER, "Selected history two"))
             c.sessions.addMessage(keep, ChatMessage(Role.USER, "Keep this unselected history"))
             c.settings.setOnboardingDone(true)
-            c.settings.setWorkspaceLayout(WorkspaceLayoutMode.PHONE)
             c.settings.setLastActiveSessionId(first)
             c.settings.setThemeMode(ThemeMode.DARK)
             c.settings.setPinned(first, true); c.settings.setPinned(keep, true)

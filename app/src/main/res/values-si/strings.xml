@@ -109,8 +109,6 @@
     <string name="settings_search_whisper_desc">"Voice Input · තෝරා ගන්න Groq Whisper පරිවර්තනය ආකෘතිය"</string>
     <string name="settings_search_theme_title">"තේමාව"</string>
     <string name="settings_search_theme_desc">"පෙනුම · පද්ධතිය, ආලෝකය, අඳුරු හෝ තෝරා ගන්න AMOLED"</string>
-    <string name="settings_search_layout_title">"වැඩබිම් සැලැස්ම"</string>
-    <string name="settings_search_layout_desc">"පෙනුම · මෝටර් රථය, දුරකථනය හෝ ඩෙස්ක්ටොප් layout"</string>
     <string name="settings_search_dynamic_color_title">"Dynamic වර්ණ"</string>
     <string name="settings_search_dynamic_color_desc">"පෙනුම · ඔබගේ wallpaper සඳහා app වර්ණ ගැලපෙන"</string>
     <string name="settings_search_app_lock_title">"ජෛවමිතික යෙදුම් අගුල"</string>
@@ -165,7 +163,6 @@
     <string name="settings_anchor_stt">"Speech-to-text එන්ජිම"</string>
     <string name="settings_anchor_whisper">"Whisper මාදිලිය"</string>
     <string name="settings_anchor_theme">"තේමාව"</string>
-    <string name="settings_anchor_layout">"වැඩබිම් සැලැස්ම"</string>
     <string name="settings_anchor_dynamic_color">"Dynamic වර්ණ"</string>
     <string name="settings_anchor_shared_storage">"පොදු ගබඩාව"</string>
     <string name="settings_anchor_system_paths">"පද්ධතිය මාර්ගය &amp; ඕනෑම folder"</string>
@@ -541,7 +538,6 @@
     <string name="settings_troubleshooting_manage_connections">"සම්බන්ධතා කළමනාකරණය"</string>
     <string name="settings_troubleshooting_manage_tools">"මෙවලම් කළමනාකරණය"</string>
     <string name="settings_troubleshooting_notifications">"නිවේදන සැකසුම්"</string>
-    <string name="settings_layout_narrow_note">"ලෙඩ වින්ඩෝස් එකක් සම්පූර්ණ පුළුල් පැනලය තබා ගන්න."</string>
     <string name="settings_skills_add">"කුසලතා එකතු කරන්න"</string>
     <string name="settings_skills_file">"SKILL.md"</string>
     <string name="settings_agent_instructions_group">"ව්‍යාපෘතිය උපදෙස්"</string>
@@ -1330,26 +1326,6 @@
     <string name="goal_cleared">"ඉලක්කය ඉවත් කරන ලදී."</string>
     <string name="goal_none">"මෙම චැට් එකේ ඉලක්කයක් නැත. /goal සහ අවසන් වීමේ අර්ථය ලියන්න, උදා: /goal සියලු පරීක්ෂණ සමත් වේ."</string>
     <!-- Fallback to English until translations land; keeps locale coverage complete. -->
-    <string name="settings_page_chat_sync_title">Chat Sync</string>
-    <string name="settings_page_chat_sync_desc">Keep chats in sync across your devices</string>
-    <string name="chat_sync_note">Chats stay on the phone like always. Sync adds copies in a private group only your devices can read.</string>
-    <string name="chat_sync_unconfigured">This build has no chat sync backend. Add FIREBASE_WEB_API_KEY and FIREBASE_PROJECT_ID to local.properties and rebuild.</string>
-    <string name="chat_sync_on">Sync on</string>
-    <string name="chat_sync_off">Sync off</string>
-    <string name="chat_sync_start">Link this device</string>
-    <string name="chat_sync_now">Sync now</string>
-    <string name="chat_sync_syncing">Syncing…</string>
-    <string name="chat_sync_share_code">Enter this code on the other device, then this phone starts syncing:</string>
-    <string name="chat_sync_code_expires">Code: %1$s (expires in 15 minutes, single use)</string>
-    <string name="chat_sync_code_expired">That link code has expired.</string>
-    <string name="chat_sync_linked_body">This device is linked. Add another device with a code, or sync now.</string>
-    <string name="chat_sync_add_device">Link another device</string>
-    <string name="chat_sync_new_code">Make a new code</string>
-    <string name="chat_sync_code">Link code: %1$s</string>
-    <string name="chat_sync_off_title">Turn chat sync off?</string>
-    <string name="chat_sync_off_body">This phone stops taking part in the group. Chats on it are not deleted, and it stops syncing with the others.</string>
-    <string name="chat_sync_result">%1$d uploaded, %2$d merged from your devices</string>
-    <string name="chat_sync_error">Chat sync: %1$s</string>
     <string name="chat_activity_more_tools">"%1$s and %2$d other tool calls"</string>
     <string name="user_name_title">"What should I call you?"</string>
     <string name="user_name_message">"The assistant can greet you by name. You can also stay unnamed — you can always change this later in Settings."</string>

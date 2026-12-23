@@ -182,6 +182,11 @@ class BrowserController(
     // Mirror reference if WebPreviewSheet is open
     private var activeWebViewRef: WeakReference<WebView>? = null
     private var headlessWebView: WebView? = null
+    // Whether the currently bound preview WebView has been driven by the
+    // controller. Only then should closing the sheet replace the background
+    // page with the preview's WebView; otherwise the preview is a separate
+    // view and must not destroy the agent's headless page state.
+    private var activeWebViewDriven = false
 
     // Real window for the background browser, so it renders while nobody watches.
     private val offscreen = OffscreenBrowserHost(appContext)
@@ -258,20 +263,27 @@ class BrowserController(
      * destroys) any previous background WebView.
      */
     fun adoptWebView(wv: WebView) {
+        val wasDriven = activeWebViewDriven
         activeWebViewRef?.clear()
         activeWebViewRef = null
+        activeWebViewDriven = false
         val adoptedUrl = runCatching { wv.url }.getOrNull()
-        if (adoptedUrl.isNullOrBlank() || adoptedUrl == "about:blank") {
-            // Never overwrite active headless state with an uninitialized or blank view
+        val old = headlessWebView
+        val hasLiveBackgroundPage = old != null && old !== wv &&
+            runCatching { old.url }.getOrNull()?.let { it.isNotBlank() && it != "about:blank" } == true
+        val adopt = !adoptedUrl.isNullOrBlank() && adoptedUrl != "about:blank" &&
+            (!hasLiveBackgroundPage || wasDriven)
+        if (!adopt) {
+            // Never overwrite active headless state with a blank or unrelated
+            // preview view. Release the preview WebView instead.
             mainHandler.post {
                 runCatching {
                     (wv.parent as? android.view.ViewGroup)?.removeView(wv)
-                    wv.destroy()
+                    if (headlessWebView !== wv) wv.destroy()
                 }
             }
             return
         }
-        val old = headlessWebView
         headlessWebView = wv
         if (old != null && old !== wv) {
             mainHandler.post {
@@ -329,6 +341,7 @@ class BrowserController(
      * Binds the visible WebPreviewSheet WebView so user can watch agent actions.
      */
     fun bindActiveWebView(webView: WebView) {
+        if (activeWebViewRef?.get() !== webView) activeWebViewDriven = false
         activeWebViewRef = WeakReference(webView)
         // The preview sheet has its own WebViewClient, so a main-frame download
         // there is invisible to us unless we set the listener ourselves; without
@@ -380,7 +393,7 @@ class BrowserController(
     }
 
     private suspend fun getOrCreateWebView(): WebView = withContext(Dispatchers.Main) {
-        activeWebViewRef?.get()?.let { return@withContext it }
+        activeWebViewRef?.get()?.let { activeWebViewDriven = true; return@withContext it }
         headlessWebView?.let { return@withContext it }
 
         val wv = WebView(appContext).apply {

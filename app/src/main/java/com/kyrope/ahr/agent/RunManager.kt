@@ -74,11 +74,6 @@ class RunManager(
     private val chatModels: com.kyrope.ahr.data.ChatModelRepository =
         com.kyrope.ahr.data.ChatModelRepository(settings, providers, sessions),
     private val canRun: suspend () -> Boolean = { true },
-    /**
-     * Runs once a turn reaches its end, with the session id, inside the run's
-     * non-cancellable cleanup. Used to push the finished chat to the user's linked devices.
-     */
-    private val onTurnFinished: suspend (String) -> Unit = {},
 ) {
 
     val controls = TaskControlStore(java.io.File(context.filesDir, "task-controls"))
@@ -785,9 +780,6 @@ class RunManager(
                 }
                 mainRunningSessionIds.update { it - sid }
                 runningSessionIds.update { if (hasActiveSubagents(sid)) it else it - sid }
-                // The finished chat syncs here, still inside the non-cancellable
-                // cleanup, so an upload survives the job ending.
-                runCatching { onTurnFinished(sid) }
                 synchronized(lock) {
                     turnIds.remove(sid)
                     allowedTools.remove(sid)

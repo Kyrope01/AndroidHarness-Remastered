@@ -183,17 +183,29 @@ class McpManager(
         android.util.Base64.encodeToString(mac.doFinal(data), android.util.Base64.NO_WRAP)
     }.getOrNull()
 
-    suspend fun importDisabledServers(configs: List<McpServerConfig>) = ioLock.withLock {
+    /** Adds the given servers disabled; returns the names of servers newly added (reused matches are skipped). */
+    suspend fun importDisabledServers(configs: List<McpServerConfig>): List<String> = ioLock.withLock {
         withContext(Dispatchers.IO) {
-            val names = _servers.value.map { it.name }.toMutableSet()
-            val imported = configs.map { config ->
-                var name = config.name + " (restored)"
-                var suffix = 2
-                while (name in names) name = config.name + " (restored ${suffix++})"
-                names.add(name)
-                config.copy(name = name, enabled = false)
+            val existing = _servers.value
+            val names = existing.map { it.name }.toMutableSet()
+            val added = mutableListOf<String>()
+            val imported = buildList {
+                configs.forEach { config ->
+                    val reusable = existing.firstOrNull { server ->
+                        server.copy(name = "", enabled = false, deviceLocal = false) ==
+                            config.copy(name = "", enabled = false, deviceLocal = false)
+                    }
+                    if (reusable != null) return@forEach
+                    var name = config.name + " (restored)"
+                    var suffix = 2
+                    while (name in names) name = config.name + " (restored ${suffix++})"
+                    names.add(name)
+                    added += name
+                    add(config.copy(name = name, enabled = false))
+                }
             }
-            val list = _servers.value + imported
+            if (imported.isEmpty()) return@withContext emptyList()
+            val list = existing + imported
             val bytes = json.encodeToString(list).toByteArray(Charsets.UTF_8)
             val signature = computeConfigHmac(bytes) ?: error("Cannot protect restored MCP configuration.")
             val atomic = android.util.AtomicFile(storeFile)
@@ -208,6 +220,7 @@ class McpManager(
             configHmacFile().writeText(signature)
             _servers.value = list
             _configTampered.value = false
+            added
         }
     }
 

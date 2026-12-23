@@ -331,13 +331,6 @@ internal val settingsControlEntries: List<SettingsSearchEntry> = listOfNotNull(
         anchor = R.string.settings_anchor_theme,
     ),
     SettingsSearchEntry(
-        R.string.settings_search_layout_title,
-        R.string.settings_search_layout_desc,
-        SettingsPage.APPEARANCE,
-        "landscape tablet split panes wide desktop",
-        anchor = R.string.settings_anchor_layout,
-    ),
-    SettingsSearchEntry(
         R.string.settings_search_app_lock_title,
         R.string.settings_search_app_lock_desc,
         SettingsPage.PRIVACY,

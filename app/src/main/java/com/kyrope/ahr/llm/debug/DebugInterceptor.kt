@@ -4,6 +4,7 @@ import okhttp3.Interceptor
 import okhttp3.Request
 import okhttp3.Response
 import okio.Buffer
+import okio.buffer
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
@@ -72,7 +73,7 @@ class DebugInterceptor : Interceptor {
                     }?.let(DebugRedact::headers).orEmpty(),
                     responsePreview = bodyPreview?.first,
                     errorBody = errorText?.first,
-                    error = failure?.let { it.message ?: it::class.java.simpleName },
+                    error = failure?.let { DebugRedact.body(it.message ?: it::class.java.simpleName, secrets) },
                     durationMs = duration,
                     previewOnly = stream,
                     truncated = truncated,
@@ -105,15 +106,33 @@ class DebugInterceptor : Interceptor {
         if (body.isOneShot() || body.isDuplex()) return null
         val length = body.contentLength()
         if (length > MAX_REQUEST_BYTES) return DebugBodies.Body("[not captured: $length bytes]", elided = true, validJson = false)
+        if (length < 0) return DebugBodies.Body("[not captured: unknown body length]", elided = true, validJson = false)
         return try {
             val buffer = Buffer()
-            body.writeTo(buffer)
+            val limit = MAX_REQUEST_BYTES
+            val sink = object : okio.Sink {
+                var total = 0L
+                override fun write(source: Buffer, byteCount: Long) {
+                    if (byteCount > limit - total) throw CaptureTooLarge()
+                    buffer.write(source, byteCount)
+                    total += byteCount
+                }
+                override fun flush() = Unit
+                override fun close() = Unit
+                override fun timeout(): okio.Timeout = okio.Timeout.NONE
+            }.buffer()
+            body.writeTo(sink)
+            sink.emit()
             val text = DebugRedact.body(buffer.readUtf8(), secrets)
             DebugBodies.shrink(text, REQUEST_BODY_CHARS)
+        } catch (_: CaptureTooLarge) {
+            DebugBodies.Body("[not captured: larger than $MAX_REQUEST_BYTES bytes]", elided = true, validJson = false)
         } catch (_: Exception) {
             null
         }
     }
+
+    private class CaptureTooLarge : IOException()
 
     private fun preview(response: Response, limit: Int, secrets: List<String>): Pair<String, Boolean> {
         val peeked = try {

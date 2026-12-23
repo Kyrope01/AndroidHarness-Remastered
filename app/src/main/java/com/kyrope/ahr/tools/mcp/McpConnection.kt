@@ -170,6 +170,9 @@ class McpConnection(
 
     fun close() {
         _state.value = ConnectionState.DEAD
+        val failure = ToolFailure("MCP server '$serverName' connection closed")
+        pending.values.forEach { it.completeExceptionally(failure) }
+        pending.clear()
         transport?.close()
         transport = null
         stdio = null
@@ -190,8 +193,10 @@ class McpConnection(
                 put("method", method)
                 put("params", params)
             }.toString()
-            writeMutex.withLock { t.send(line) }
-            val resp = withTimeout(timeoutMs) { deferred.await() }
+            val resp = withTimeout(timeoutMs) {
+                writeMutex.withLock { t.send(line) }
+                deferred.await()
+            }
             resp["error"]?.jsonObject?.let { err ->
                 throw ToolFailure(
                     "MCP $method failed: " +

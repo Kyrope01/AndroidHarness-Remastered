@@ -19,6 +19,11 @@ import kotlinx.coroutines.flow.flowOf
 import java.io.File
 import java.util.UUID
 
+/** A chat/workspace session id must be one safe path segment, never traversal or a control string. */
+fun isSafeSessionId(id: String): Boolean =
+    id.isNotEmpty() && id.length <= 255 && id != "." && id != ".." &&
+        '/' !in id && '\\' !in id && '\u0000' !in id && id.none { it.isISOControl() }
+
 /** Plain-language rendering of a project kind for the workspace UI. */
 data class WorkspaceDescription(
     val kindLabel: String,
@@ -289,10 +294,13 @@ class WorkspaceManager(
         title.trim().ifBlank { "Chat workspace" }.take(100)
 
     private fun ownedWorkspaceDir(sessionId: String): File {
-        val dir = File(chatWorkspaceRoot, sessionId)
-        // Session ids are UUIDs; reject anything that could escape the root.
-        require(dir.parentFile?.canonicalFile == chatWorkspaceRoot.canonicalFile) { "Invalid chat workspace id." }
-        return dir
+        require(isSafeSessionId(sessionId)) { "Invalid chat workspace id." }
+        val root = chatWorkspaceRoot.apply { mkdirs() }
+        val rootCanonical = root.canonicalFile
+        val dir = File(root, sessionId)
+        val canonical = runCatching { dir.canonicalFile }.getOrNull()
+        require(canonical != null && canonical.parentFile == rootCanonical) { "Invalid chat workspace id." }
+        return canonical
     }
 
     override suspend fun createOwnedForSession(sessionId: String, title: String): String {
@@ -327,7 +335,7 @@ class WorkspaceManager(
             val uri = row.uri ?: return@forEach
             val dir = runCatching { File(uri).canonicalFile }.getOrNull() ?: return@forEach
             val root = runCatching { chatWorkspaceRoot.canonicalFile }.getOrNull() ?: return@forEach
-            if (dir.path.startsWith(root.path + File.separator)) dir.deleteRecursively()
+            if (dir.parentFile == root) dir.deleteRecursively()
         }
     }
 

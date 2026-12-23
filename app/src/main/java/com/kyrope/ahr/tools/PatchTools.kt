@@ -192,20 +192,50 @@ class ApplyPatchTool : Tool {
             }
 
             // Phase 2: commit (skipped entirely for dry runs). Only reached
-            // when every section validated.
-            val results = plans.map { p ->
-                if (!dryRun) {
+            // when every section validated. Keep the original text of every
+            // touched file so a write/delete failure midway can roll back the
+            // earlier sections instead of leaving a half-applied patch.
+            val snapshots = if (dryRun) emptyMap() else plans.associate { p ->
+                val node = ctx.workspace.resolve(p.path)
+                p.path to if (node.exists && node.isFile) node.readUtf8ForEdit() else null
+            }
+            val committed = mutableListOf<String>()
+            val results = try {
+                plans.map { p ->
+                    if (!dryRun) {
+                        when (p.op) {
+                            "create" -> ctx.workspace.resolve(p.path).writeText(p.content ?: "")
+                            "delete" -> if (!ctx.workspace.resolve(p.path).delete()) {
+                                throw ToolFailure("Could not delete ${p.path}")
+                            }
+                            else -> ctx.workspace.resolve(p.path).writeText(p.content ?: "")
+                        }
+                        committed += p.path
+                    }
                     when (p.op) {
-                        "create" -> ctx.workspace.resolve(p.path).writeText(p.content ?: "")
-                        "delete" -> ctx.workspace.resolve(p.path).delete()
-                        else -> ctx.workspace.resolve(p.path).writeText(p.content ?: "")
+                        "create" -> "created ${p.path}"
+                        "delete" -> "deleted ${p.path}"
+                        else -> "patched ${p.path} (${p.hunksApplied} hunk(s) applied)"
                     }
                 }
-                when (p.op) {
-                    "create" -> "created ${p.path}"
-                    "delete" -> "deleted ${p.path}"
-                    else -> "patched ${p.path} (${p.hunksApplied} hunk(s) applied)"
+            } catch (e: Exception) {
+                val rollbackFailures = mutableListOf<String>()
+                committed.asReversed().forEach { path ->
+                    val node = ctx.workspace.resolve(path)
+                    val before = snapshots[path]
+                    try {
+                        if (before == null) {
+                            if (node.exists) node.delete()
+                        } else {
+                            node.writeText(before)
+                        }
+                    } catch (rollback: Exception) {
+                        rollbackFailures += "$path (${rollback.message ?: "restore failed"})"
+                    }
                 }
+                val detail = if (rollbackFailures.isEmpty()) "Previous file contents were restored."
+                    else "Rollback could not restore: ${rollbackFailures.joinToString()}; check those files before retrying."
+                throw ToolFailure("Patch failed while writing (${e.message ?: "unknown error"}). $detail")
             }
             ToolResult(
                 true,

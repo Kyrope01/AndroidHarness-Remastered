@@ -154,9 +154,8 @@ fun AppNav(container: AppContainer) {
         }
     }
 
-    val desktopNavigation = com.kyrope.ahr.data.useWorkspacePanes(
-        settings.workspaceLayout, androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.toFloat(),
-        androidx.compose.ui.platform.LocalDensity.current.fontScale)
+    // AHR is phone-only: chat and workspace tools always use separate screens.
+    val desktopNavigation = false
     var sidebarVisible by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(true) }
     val desktopGuard = remember { com.kyrope.ahr.ui.files.EditorNavigationGuard() }
     val desktopFocus = remember { FocusRequester() }
@@ -341,10 +340,6 @@ fun AppNav(container: AppContainer) {
             // The id is taken once, so the chat is not opened again on the next composition.
             container.pendingSessionId.value = null
         }
-    }
-    // Pull new chats and retry failed uploads whenever the app opens.
-    androidx.compose.runtime.LaunchedEffect(container) {
-        container.chatSync.syncOnAppOpen()
     }
     androidx.compose.runtime.LaunchedEffect(container) {
         container.pendingImportedWorkspace.collect { projectId ->
@@ -548,7 +543,7 @@ fun AppNav(container: AppContainer) {
 
     androidx.compose.runtime.CompositionLocalProvider(
         LocalDesktopLayout provides desktopNavigation,
-        LocalDesktopInput provides (settings.workspaceLayout == com.kyrope.ahr.data.WorkspaceLayoutMode.DESKTOP),
+        LocalDesktopInput provides false,
         LocalDesktopNavigationGuard provides desktopGuard,
         LocalDesktopKeyboardRouter provides if (desktopNavigation) desktopKeyboard else null,
     ) {

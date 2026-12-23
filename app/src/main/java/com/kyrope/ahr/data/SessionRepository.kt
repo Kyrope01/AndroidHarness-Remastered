@@ -445,7 +445,9 @@ class SessionRepository(
                 workspaceSelectionJson = parent.workspaceSelectionJson,
                 conversationJson = parent.conversationJson,
                 compactionSummary = finalSummary,
-                compactionBefore = if (finalSummary.isNotBlank()) now else 0L,
+                // Include the summary row (filtered by historyFor) and the forked
+                // user prompt (now - 1) plus assistant answer (now) after the cutoff.
+                compactionBefore = if (finalSummary.isNotBlank()) now - 2 else 0L,
             )
             db.dao().insertSession(newSession)
 
@@ -872,18 +874,22 @@ class SessionRepository(
         ))
     }
 
-    suspend fun selectChatAnswer(sessionId: String, expectedUserId: String, versionId: String) = db.withTransaction {
-        val rows = db.dao().messages(sessionId)
-        val index = rows.indexOfLast { it.role == Role.USER.name }
-        check(index >= 0 && rows[index].id == expectedUserId) { "The conversation changed. Try again." }
-        val group = com.kyrope.ahr.core.ChatTurnActions.answerVersionKey(rows.getOrNull(index - 1)?.id, rows[index].text)
-        val version = requireNotNull(db.dao().chatAnswerVersion(sessionId, versionId)) { "This answer version is unavailable." }
-        check(version.groupKey == group)
-        val restored = json.decodeFromString(ListSerializer(MessageEntity.serializer()), version.messagesJson)
-        check(restored.isNotEmpty() && restored.first().role == Role.USER.name && restored.all { it.sessionId == sessionId })
-        archiveChatAnswer(sessionId, expectedUserId)
-        check(db.dao().deleteMessagesFrom(sessionId, expectedUserId) > 0)
-        restored.forEach { db.dao().insertMessage(it) }
+    suspend fun selectChatAnswer(sessionId: String, expectedUserId: String, versionId: String) {
+        val originals = originalNames(sessionId)
+        db.withTransaction {
+            val rows = db.dao().messages(sessionId)
+            val index = rows.indexOfLast { it.role == Role.USER.name }
+            check(index >= 0 && rows[index].id == expectedUserId) { "The conversation changed. Try again." }
+            val group = com.kyrope.ahr.core.ChatTurnActions.answerVersionKey(rows.getOrNull(index - 1)?.id, rows[index].text)
+            val version = requireNotNull(db.dao().chatAnswerVersion(sessionId, versionId)) { "This answer version is unavailable." }
+            check(version.groupKey == group)
+            val restored = json.decodeFromString(ListSerializer(MessageEntity.serializer()), version.messagesJson)
+            check(restored.isNotEmpty() && restored.first().role == Role.USER.name && restored.all { it.sessionId == sessionId })
+            archiveChatAnswer(sessionId, expectedUserId)
+            check(db.dao().deleteMessagesFrom(sessionId, expectedUserId) > 0)
+            restored.forEach { db.dao().insertMessage(it) }
+        }
+        removeUnreferencedOriginals(originals)
     }
 
     suspend fun clearMessages(sessionId: String) {
@@ -900,16 +906,34 @@ class SessionRepository(
      * summary (it may reference deleted history). Used when editing a past
      * message: the conversation is truncated there and resent.
      */
-    suspend fun truncateFrom(sessionId: String, messageId: String) = db.withTransaction {
-        val rows = db.dao().messages(sessionId)
-        val index = rows.indexOfFirst { it.id == messageId }
-        check(index >= 0) { "Message no longer exists in this chat" }
-        // Archived retry variants belong to the deleted response as well.
-        val groupKey = com.kyrope.ahr.core.ChatTurnActions.answerVersionKey(rows.getOrNull(index - 1)?.id, rows[index].text)
-        db.dao().deleteChatAnswerVersionsForGroup(sessionId, groupKey)
-        check(db.dao().deleteMessagesFrom(sessionId, messageId) > 0) { "Message no longer exists in this chat" }
-        db.dao().setCompaction(sessionId, "", 0)
+    suspend fun truncateFrom(sessionId: String, messageId: String) {
+        val originals = originalNames(sessionId)
+        db.withTransaction {
+            val rows = db.dao().messages(sessionId)
+            val index = rows.indexOfFirst { it.id == messageId }
+            check(index >= 0) { "Message no longer exists in this chat" }
+            // Archived retry variants belong to the deleted response as well.
+            val groupKey = com.kyrope.ahr.core.ChatTurnActions.answerVersionKey(rows.getOrNull(index - 1)?.id, rows[index].text)
+            db.dao().deleteChatAnswerVersionsForGroup(sessionId, groupKey)
+            val removedTurns = rows.drop(index).mapNotNull { it.turnId }.distinct()
+            if (removedTurns.isNotEmpty()) {
+                db.dao().deleteFileEditsForTurns(sessionId, removedTurns)
+                removedTurns.forEach { db.dao().deleteCheckpoints(sessionId, it) }
+            }
+            check(db.dao().deleteMessagesFrom(sessionId, messageId) > 0) { "Message no longer exists in this chat" }
+            db.dao().setCompaction(sessionId, "", 0)
+        }
+        removeUnreferencedOriginals(originals)
     }
+
+    /** Image names referenced by these chats (live messages and archived answer versions), or null if unreadable. */
+    suspend fun imageNamesForSessions(sessionIds: Collection<String>): Set<String>? {
+        val names = sessionIds.flatMap { originalNames(it) ?: return null }
+        return names.toSet()
+    }
+
+    /** Deletes the given image files if no live message or answer version still references them. */
+    suspend fun releaseUnreferencedImages(candidates: Set<String>?) = removeUnreferencedOriginals(candidates)
 
     /**
      * Removes blank "New chat" sessions the user has left. Changing a model or

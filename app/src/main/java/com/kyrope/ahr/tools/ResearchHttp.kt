@@ -125,7 +125,50 @@ internal object ResearchHttp {
         return bytes.toString(body.contentType()?.charset() ?: Charsets.UTF_8)
     }
 
-    suspend fun <T> read(client: OkHttpClient, request: Request, consume: (Response) -> T): T = withContext(Dispatchers.IO) {
+    suspend fun <T> read(client: OkHttpClient, request: Request, consume: (Response) -> T): T =
+        readInternal(client, request, allowRedirect = false, consume = consume)
+
+    /** Fetches a public page, validating and pinning every redirect hop individually. */
+    suspend fun <T> readPublic(
+        client: OkHttpClient,
+        request: Request,
+        maxRedirects: Int = 5,
+        consume: (Response) -> T,
+    ): T = withContext(Dispatchers.IO) {
+        var current = request
+        repeat(maxRedirects + 1) {
+            val url = current.url
+            if (url.scheme != "http" && url.scheme != "https") {
+                throw IOException("Only http(s) URLs are supported")
+            }
+            val hopClient = PublicHttpAddresses.pinnedClient(client, url)
+            val outcome = readInternal(hopClient, current, allowRedirect = true) { response ->
+                if (response.code in 301..308) {
+                    val location = response.header("Location")
+                        ?: throw IOException("Redirect response did not include a Location header")
+                    Redirect(url.resolve(location) ?: throw IOException("Redirect target was not a valid URL"))
+                } else {
+                    Value(consume(response))
+                }
+            }
+            when (outcome) {
+                is Value -> return@withContext outcome.consume
+                is Redirect -> current = current.newBuilder().url(outcome.url).build()
+            }
+        }
+        throw IOException("Too many redirects")
+    }
+
+    private sealed interface RedirectOutcome<out T>
+    private data class Value<T>(val consume: T) : RedirectOutcome<T>
+    private data class Redirect(val url: HttpUrl) : RedirectOutcome<Nothing>
+
+    private suspend fun <T> readInternal(
+        client: OkHttpClient,
+        request: Request,
+        allowRedirect: Boolean,
+        consume: (Response) -> T,
+    ): T = withContext(Dispatchers.IO) {
         // Key replacement must not reuse another key's cooldown. No raw key enters logs or caches.
         val credential = request.header("Authorization") ?: request.header("X-Subscription-Token")
             ?: request.header("X-API-KEY") ?: request.header("API-Key") ?: request.url.queryParameter("api_key")
@@ -137,6 +180,7 @@ internal object ResearchHttp {
                     connections.withPermit {
                         send(client, request) { response ->
                             val code = response.code
+                            if (allowRedirect && code in 301..308) return@send consume(response)
                             if (!response.isSuccessful) {
                                 val wait = if (code in setOf(401, 402, 403, 429, 432, 433, 502, 503, 504))
                                     policy.cooldown(request.url, code, response.header("Retry-After"), identity) else 0L
@@ -149,11 +193,13 @@ internal object ResearchHttp {
             } catch (e: CancellationException) { throw e }
             catch (e: ResearchHttpFailure) {
                 // Never sleep through a long server cooldown or retry access/auth failures.
+                // Redirect handling only changes how 3xx responses are consumed; a
+                // transient failure with no redirect still gets the one retry.
                 if (attempt == 1 || e.status !in setOf(429, 502, 503, 504) || e.retryAfterMs > 2000) throw e
                 delay(e.retryAfterMs.coerceAtLeast(200))
             } catch (e: IOException) {
                 currentCoroutineContext().ensureActive()
-                if (attempt == 1) throw e
+                if (allowRedirect || attempt == 1) throw e
                 delay(500)
             }
         }

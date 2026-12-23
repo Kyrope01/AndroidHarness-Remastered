@@ -109,8 +109,6 @@
     <string name="settings_search_whisper_desc">"Input suara · Pilih model transkripsi Groq Whisper"</string>
     <string name="settings_search_theme_title">"Tema"</string>
     <string name="settings_search_theme_desc">"Rupa · Pilih Sistem, Terang, Gelap atau AMOLED"</string>
-    <string name="settings_search_layout_title">"Susun atur ruang kerja"</string>
-    <string name="settings_search_layout_desc">"Rupa · Reka letak Auto, Telefon atau Desktop"</string>
     <string name="settings_search_dynamic_color_title">"Warna dinamik"</string>
     <string name="settings_search_dynamic_color_desc">"Rupa · Padankan warna apl dengan kertas dinding anda"</string>
     <string name="settings_search_app_lock_title">"Kunci apl biometrik"</string>
@@ -165,7 +163,6 @@
     <string name="settings_anchor_stt">"Enjin pertuturan ke teks"</string>
     <string name="settings_anchor_whisper">"Model Whisper"</string>
     <string name="settings_anchor_theme">"Tema"</string>
-    <string name="settings_anchor_layout">"Susun atur ruang kerja"</string>
     <string name="settings_anchor_dynamic_color">"Warna dinamik"</string>
     <string name="settings_anchor_shared_storage">"Storan kongsi"</string>
     <string name="settings_anchor_system_paths">"Laluan sistem &amp; mana-mana folder"</string>
@@ -541,7 +538,6 @@
     <string name="settings_troubleshooting_manage_connections">"Urus sambungan"</string>
     <string name="settings_troubleshooting_manage_tools">"Urus alatan"</string>
     <string name="settings_troubleshooting_notifications">"Tetapan pemberitahuan"</string>
-    <string name="settings_layout_narrow_note">"Tingkap sempit menyimpan satu panel lebar penuh."</string>
     <string name="settings_skills_add">"Tambah kemahiran"</string>
     <string name="settings_skills_file">"SKILL.md"</string>
     <string name="settings_agent_instructions_group">"Arahan projek"</string>
@@ -1317,26 +1313,6 @@
     <string name="goal_cleared">"Matlamat dikosongkan."</string>
     <string name="goal_none">"Tiada matlamat dalam sembang ini. Taip /goal dan rupa selesainya, cth. /goal semua ujian lulus."</string>
     <!-- Fallback to English until translations land; keeps locale coverage complete. -->
-    <string name="settings_page_chat_sync_title">Chat Sync</string>
-    <string name="settings_page_chat_sync_desc">Keep chats in sync across your devices</string>
-    <string name="chat_sync_note">Chats stay on the phone like always. Sync adds copies in a private group only your devices can read.</string>
-    <string name="chat_sync_unconfigured">This build has no chat sync backend. Add FIREBASE_WEB_API_KEY and FIREBASE_PROJECT_ID to local.properties and rebuild.</string>
-    <string name="chat_sync_on">Sync on</string>
-    <string name="chat_sync_off">Sync off</string>
-    <string name="chat_sync_start">Link this device</string>
-    <string name="chat_sync_now">Sync now</string>
-    <string name="chat_sync_syncing">Syncing…</string>
-    <string name="chat_sync_share_code">Enter this code on the other device, then this phone starts syncing:</string>
-    <string name="chat_sync_code_expires">Code: %1$s (expires in 15 minutes, single use)</string>
-    <string name="chat_sync_code_expired">That link code has expired.</string>
-    <string name="chat_sync_linked_body">This device is linked. Add another device with a code, or sync now.</string>
-    <string name="chat_sync_add_device">Link another device</string>
-    <string name="chat_sync_new_code">Make a new code</string>
-    <string name="chat_sync_code">Link code: %1$s</string>
-    <string name="chat_sync_off_title">Turn chat sync off?</string>
-    <string name="chat_sync_off_body">This phone stops taking part in the group. Chats on it are not deleted, and it stops syncing with the others.</string>
-    <string name="chat_sync_result">%1$d uploaded, %2$d merged from your devices</string>
-    <string name="chat_sync_error">Chat sync: %1$s</string>
     <string name="chat_activity_more_tools">"%1$s and %2$d other tool calls"</string>
     <string name="user_name_title">"What should I call you?"</string>
     <string name="user_name_message">"The assistant can greet you by name. You can also stay unnamed — you can always change this later in Settings."</string>

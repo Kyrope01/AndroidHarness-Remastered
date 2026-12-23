@@ -168,7 +168,8 @@ internal class ChatImageZoomTool(
             is ChatImageSource.Stored -> {
                 val file = images.savedImageFile(source.ref.name)
                     ?: return@withContext imageInspectionFailure("image_not_found", "The image is no longer available in this chat.", source)
-                val savedOriginal = images.originalFile(source.ref.name)
+                val savedOriginal = images.safeOriginalFile(source.ref.name)?.takeIf { it.isFile }
+                    ?: return@withContext imageInspectionFailure("image_not_found", "The image is no longer available in this chat.", source)
                 original = savedOriginal.isFile
                 val selected = if (original) savedOriginal else file
                 val info = images.metadata(source.ref)

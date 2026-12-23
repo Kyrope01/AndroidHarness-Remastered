@@ -109,8 +109,6 @@
     <string name="settings_search_whisper_desc">"음성 입력 · Groq Whisper 전사 모델 선택"</string>
     <string name="settings_search_theme_title">"테마"</string>
     <string name="settings_search_theme_desc">"모양 · 시스템, 밝음, 어두움 또는 AMOLED 선택"</string>
-    <string name="settings_search_layout_title">"작업공간 레이아웃"</string>
-    <string name="settings_search_layout_desc">"모양 · 자동, 휴대폰 또는 데스크톱 레이아웃"</string>
     <string name="settings_search_dynamic_color_title">"동적 색상"</string>
     <string name="settings_search_dynamic_color_desc">"모양 · 배경화면에 앱 색상 일치"</string>
     <string name="settings_search_app_lock_title">"생체 인식 앱 잠금"</string>
@@ -165,7 +163,6 @@
     <string name="settings_anchor_stt">"음성-텍스트 엔진"</string>
     <string name="settings_anchor_whisper">"Whisper 모델"</string>
     <string name="settings_anchor_theme">"테마"</string>
-    <string name="settings_anchor_layout">"작업공간 레이아웃"</string>
     <string name="settings_anchor_dynamic_color">"동적 색상"</string>
     <string name="settings_anchor_shared_storage">"공유 저장공간"</string>
     <string name="settings_anchor_system_paths">"시스템 경로 및 모든 폴더"</string>
@@ -541,7 +538,6 @@
     <string name="settings_troubleshooting_manage_connections">"연결 관리"</string>
     <string name="settings_troubleshooting_manage_tools">"도구 관리"</string>
     <string name="settings_troubleshooting_notifications">"알림 설정"</string>
-    <string name="settings_layout_narrow_note">"좁은 창은 하나의 전체 너비 패널을 유지합니다."</string>
     <string name="settings_skills_add">"스킬 추가"</string>
     <string name="settings_skills_file">"SKILL.md"</string>
     <string name="settings_agent_instructions_group">"프로젝트 지침"</string>
@@ -1317,26 +1313,6 @@
     <string name="goal_cleared">"목표가 해제되었습니다."</string>
     <string name="goal_none">"이 채팅에는 목표가 없습니다. /goal 뒤에 완료의 모습을 적으세요. 예: /goal 모든 테스트 통과"</string>
     <!-- Fallback to English until translations land; keeps locale coverage complete. -->
-    <string name="settings_page_chat_sync_title">Chat Sync</string>
-    <string name="settings_page_chat_sync_desc">Keep chats in sync across your devices</string>
-    <string name="chat_sync_note">Chats stay on the phone like always. Sync adds copies in a private group only your devices can read.</string>
-    <string name="chat_sync_unconfigured">This build has no chat sync backend. Add FIREBASE_WEB_API_KEY and FIREBASE_PROJECT_ID to local.properties and rebuild.</string>
-    <string name="chat_sync_on">Sync on</string>
-    <string name="chat_sync_off">Sync off</string>
-    <string name="chat_sync_start">Link this device</string>
-    <string name="chat_sync_now">Sync now</string>
-    <string name="chat_sync_syncing">Syncing…</string>
-    <string name="chat_sync_share_code">Enter this code on the other device, then this phone starts syncing:</string>
-    <string name="chat_sync_code_expires">Code: %1$s (expires in 15 minutes, single use)</string>
-    <string name="chat_sync_code_expired">That link code has expired.</string>
-    <string name="chat_sync_linked_body">This device is linked. Add another device with a code, or sync now.</string>
-    <string name="chat_sync_add_device">Link another device</string>
-    <string name="chat_sync_new_code">Make a new code</string>
-    <string name="chat_sync_code">Link code: %1$s</string>
-    <string name="chat_sync_off_title">Turn chat sync off?</string>
-    <string name="chat_sync_off_body">This phone stops taking part in the group. Chats on it are not deleted, and it stops syncing with the others.</string>
-    <string name="chat_sync_result">%1$d uploaded, %2$d merged from your devices</string>
-    <string name="chat_sync_error">Chat sync: %1$s</string>
     <string name="chat_activity_more_tools">"%1$s and %2$d other tool calls"</string>
     <string name="user_name_title">"What should I call you?"</string>
     <string name="user_name_message">"The assistant can greet you by name. You can also stay unnamed — you can always change this later in Settings."</string>

@@ -158,6 +158,23 @@ class HarnessConfigTest {
             """{"permissions":{"network":"yes"}}""", """{"memory":{"file":"../notes"}}""", """{"memory":{"max_core_lines":0}}""")
         samples.forEach { sample -> fails { ConfigValidation.validate(ConfigDocument.parse(sample, "test.json"), mapOf("test.json" to sample)) } }
     }
+    @Test fun `http request read only status follows the method and permission rules`() {
+        val tool = HttpRequestTool(okhttp3.OkHttpClient())
+        fun args(method: String) = buildJsonObject { put("method", method) }
+        assertTrue(tool.readOnlyFor(buildJsonObject {}))
+        assertTrue(tool.readOnlyFor(args("GET")))
+        assertTrue(tool.readOnlyFor(args("HEAD")))
+        for (method in listOf("POST", "PUT", "PATCH", "DELETE")) {
+            assertFalse(method, tool.readOnlyFor(args(method)))
+        }
+        val config = HarnessConfig(permissions = mapOf("edit" to "deny"))
+        assertEquals("allow", ConfigToolPolicy.permission(config, tool, PermissionMode.FULL_AUTO, args("GET")))
+        for (method in listOf("POST", "PUT", "PATCH", "DELETE")) {
+            assertEquals(method, "deny", ConfigToolPolicy.permission(config, tool, PermissionMode.FULL_AUTO, args(method)))
+        }
+        assertTrue(ToolRegistry(listOf(tool)).schemas(readOnlyOnly = true).any { it.name == "http_request" })
+    }
+
     @Test fun `agent restrictions and project permissions only narrow app behavior`() {
         val root = tmp.newFolder()
         file(root, "harness.json", """{"agents":{"reviewer":{"tools":{"write":false}}},"default_agent":"reviewer","permissions":{"edit":"ask","network":"deny"}}""")

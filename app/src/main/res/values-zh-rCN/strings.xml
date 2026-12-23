@@ -121,8 +121,6 @@
     <string name="settings_search_whisper_desc">语音输入 · 选择 Groq Whisper 转写模型</string>
     <string name="settings_search_theme_title">主题</string>
     <string name="settings_search_theme_desc">外观 · 选择跟随系统、浅色、深色或 AMOLED</string>
-    <string name="settings_search_layout_title">工作区布局</string>
-    <string name="settings_search_layout_desc">外观 · 自动、手机或桌面布局</string>
     <string name="settings_search_dynamic_color_title">动态取色</string>
     <string name="settings_search_dynamic_color_desc">外观 · 让应用配色跟随壁纸</string>
     <string name="settings_search_app_lock_title">生物识别应用锁</string>
@@ -179,7 +177,6 @@
     <string name="settings_anchor_stt">语音转文字引擎</string>
     <string name="settings_anchor_whisper">Whisper 模型</string>
     <string name="settings_anchor_theme">主题</string>
-    <string name="settings_anchor_layout">工作区布局</string>
     <string name="settings_anchor_dynamic_color">动态取色</string>
     <string name="settings_anchor_shared_storage">共享存储</string>
     <string name="settings_anchor_system_paths">系统路径与任意文件夹</string>
@@ -561,7 +558,6 @@
     <string name="settings_troubleshooting_manage_connections">管理连接</string>
     <string name="settings_troubleshooting_manage_tools">管理工具</string>
     <string name="settings_troubleshooting_notifications">通知设置</string>
-    <string name="settings_layout_narrow_note">窄窗口下只显示一个全宽面板。</string>
     <string name="settings_skills_add">添加技能</string>
     <string name="settings_skills_file">SKILL.md</string>
     <string name="settings_agent_instructions_group">项目指令</string>
@@ -1350,26 +1346,6 @@
     <string name="goal_cleared">"目标已清除。"</string>
     <string name="goal_none">"此聊天没有目标。输入 /goal 和完成的样子，例如 /goal 所有测试通过。"</string>
     <!-- Fallback to English until translations land; keeps locale coverage complete. -->
-    <string name="settings_page_chat_sync_title">Chat Sync</string>
-    <string name="settings_page_chat_sync_desc">Keep chats in sync across your devices</string>
-    <string name="chat_sync_note">Chats stay on the phone like always. Sync adds copies in a private group only your devices can read.</string>
-    <string name="chat_sync_unconfigured">This build has no chat sync backend. Add FIREBASE_WEB_API_KEY and FIREBASE_PROJECT_ID to local.properties and rebuild.</string>
-    <string name="chat_sync_on">Sync on</string>
-    <string name="chat_sync_off">Sync off</string>
-    <string name="chat_sync_start">Link this device</string>
-    <string name="chat_sync_now">Sync now</string>
-    <string name="chat_sync_syncing">Syncing…</string>
-    <string name="chat_sync_share_code">Enter this code on the other device, then this phone starts syncing:</string>
-    <string name="chat_sync_code_expires">Code: %1$s (expires in 15 minutes, single use)</string>
-    <string name="chat_sync_code_expired">That link code has expired.</string>
-    <string name="chat_sync_linked_body">This device is linked. Add another device with a code, or sync now.</string>
-    <string name="chat_sync_add_device">Link another device</string>
-    <string name="chat_sync_new_code">Make a new code</string>
-    <string name="chat_sync_code">Link code: %1$s</string>
-    <string name="chat_sync_off_title">Turn chat sync off?</string>
-    <string name="chat_sync_off_body">This phone stops taking part in the group. Chats on it are not deleted, and it stops syncing with the others.</string>
-    <string name="chat_sync_result">%1$d uploaded, %2$d merged from your devices</string>
-    <string name="chat_sync_error">Chat sync: %1$s</string>
     <string name="chat_activity_more_tools">"%1$s and %2$d other tool calls"</string>
     <string name="user_name_title">"What should I call you?"</string>
     <string name="user_name_message">"The assistant can greet you by name. You can also stay unnamed — you can always change this later in Settings."</string>

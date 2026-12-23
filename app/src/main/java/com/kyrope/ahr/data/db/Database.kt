@@ -381,6 +381,7 @@ interface HarnessDao {
         }
         chats.forEach { chat ->
             deleteSavedAnswers(chat.id)
+            deleteChatAnswerVersions(chat.id)
             deleteMessages(chat.id)
             deleteCheckpoints(chat.id)
             keepUsageForDeletedSession(chat)
@@ -408,6 +409,7 @@ interface HarnessDao {
         }
         chats.forEach { chat ->
             deleteSavedAnswers(chat.id)
+            deleteChatAnswerVersions(chat.id)
             deleteMessages(chat.id)
             deleteCheckpoints(chat.id)
             keepUsageForDeletedSession(chat)

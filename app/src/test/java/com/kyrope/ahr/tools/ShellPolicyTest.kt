@@ -152,6 +152,38 @@ class ShellPolicyTest {
     }
 
     @Test
+    fun `relative symlinks and option paths are canonicalized`() {
+        val base = java.nio.file.Files.createTempDirectory("shell-policy").toFile()
+        val workspace = java.io.File(base, "workspace").apply { mkdirs() }
+        val outside = java.io.File(base, "outside").apply { mkdirs() }
+        try {
+            java.io.File(outside, "secret.txt").writeText("secret")
+            java.nio.file.Files.createSymbolicLink(java.io.File(workspace, "dir-link").toPath(), outside.toPath())
+            java.nio.file.Files.createSymbolicLink(java.io.File(workspace, "file-link").toPath(), java.io.File(outside, "secret.txt").toPath())
+            for (cmd in listOf(
+                "cat dir-link/secret.txt",
+                "cat file-link",
+                "grep key file-link",
+                "mkdir -p dir-link/new",
+                "cp source.txt --target-directory=dir-link",
+                "sed 's/a/b/' file-link",
+            )) {
+                assertNotNull("$cmd should be blocked", ShellPolicy.denyReason(cmd, workspace, workspace))
+            }
+            for (cmd in listOf(
+                "cat doctor/unicode.txt",
+                "./gradlew test",
+                "mkdir -p doctor/nested",
+                "grep -r needle src",
+            )) {
+                assertNull("$cmd should stay allowed", ShellPolicy.denyReason(cmd, workspace, workspace))
+            }
+        } finally {
+            base.deleteRecursively()
+        }
+    }
+
+    @Test
     fun `sandbox on shared storage blocks PWD traversal escape`() {
         val root = java.io.File("/storage/emulated/0/Download/myworkspace")
         val escapeCmds = listOf(

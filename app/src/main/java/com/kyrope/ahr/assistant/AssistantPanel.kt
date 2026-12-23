@@ -260,7 +260,7 @@ private class PanelVoice(
     private val voice: VoiceInputController,
     private val settings: () -> AppSettings,
     private val hasMic: () -> Boolean,
-    private val onText: (String) -> Unit,
+    private val onText: (String) -> Boolean,
     private val onNoMic: () -> Unit,
 ) {
     var heard by mutableStateOf("")
@@ -306,8 +306,7 @@ private class PanelVoice(
 
     private fun send() {
         val text = heard.trim()
-        heard = ""
-        if (text.isNotEmpty()) onText(text)
+        if (text.isNotEmpty() && onText(text)) heard = ""
     }
 }
 
@@ -370,6 +369,11 @@ private fun AssistantPanel(
             onNoMic = { voiceMode = false; controller.showError(noMic) })
     }
     voiceController.errorMessage?.let { message -> LaunchedEffect(message) { controller.showError(message) } }
+    LaunchedEffect(state.draftRestore?.id) {
+        val restore = state.draftRestore ?: return@LaunchedEffect
+        if (draft.isBlank()) draft = restore.text
+        controller.consumeDraftRestore(restore.id)
+    }
 
     // Entrance: a small circle rises with the light, then stretches sideways into the pill.
     val rise = remember { Animatable(0f) }

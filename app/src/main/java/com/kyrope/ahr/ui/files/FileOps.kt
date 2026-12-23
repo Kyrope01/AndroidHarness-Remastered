@@ -32,7 +32,12 @@ object FileOps {
             checkDestination(src, destDir)
             val targetName = uniqueChildName(destDir, name)
             val target = if (src.isDirectory) destDir.createDir(targetName) else destDir.createFile(targetName)
-            transferInto(src, target, preserveAll = preserveAll)
+            try {
+                transferInto(src, target, preserveAll = preserveAll)
+            } catch (error: Throwable) {
+                runCatching { target.delete() }
+                throw error
+            }
             target
         }
 
@@ -44,13 +49,14 @@ object FileOps {
         withContext(Dispatchers.IO) {
             require(destDir.isDirectory) { "Target is not a folder" }
             checkDestination(src, destDir)
-            val srcParent = src.relPath.substringBeforeLast('/', missingDelimiterValue = "")
-            val dstParent = destDir.relPath.trim('.').trim('/')
+            val srcParent = parentRelPath(src.relPath)
+            val dstParent = com.kyrope.ahr.workspace.normalizeRelPath(destDir.relPath)
             if (srcParent == dstParent) {
                 // Plain rename within the same directory, no copy involved,
                 // and ignore-lists must never apply to a user-requested move.
+                if (name == src.name) return@withContext src
                 val finalName =
-                    if (name != src.name && destDir.list().any { it.name == name }) {
+                    if (destDir.list().any { it.name == name }) {
                         uniqueChildName(destDir, name)
                     } else {
                         name
@@ -258,13 +264,28 @@ object FileOps {
 
     // -- internals ----------------------------------------------------------
 
-    private fun transferInto(src: FsNode, target: FsNode, depth: Int = 0, preserveAll: Boolean = false) {
+    private suspend fun transferInto(src: FsNode, target: FsNode, depth: Int = 0, preserveAll: Boolean = false) {
+        require(depth <= MAX_COPY_DEPTH) { "Folder nesting is too deep to copy." }
+        val context = kotlinx.coroutines.currentCoroutineContext()
+        context.ensureActive()
         if (src.isFile) {
-            val bytes = src.openInputStream()?.use { it.readBytes() }
+            val input = src.openInputStream()
                 ?: throw ToolFailure("Could not read ${src.name}")
-            target.writeBytes(bytes)
+            val job = context[kotlinx.coroutines.Job]
+            val checked = object : java.io.FilterInputStream(input) {
+                override fun read(): Int {
+                    job?.ensureActive()
+                    return super.read()
+                }
+                override fun read(b: ByteArray, off: Int, len: Int): Int {
+                    job?.ensureActive()
+                    return super.read(b, off, len)
+                }
+            }
+            checked.use { target.writeFrom(it) }
         } else {
             for (child in src.list()) {
+                context.ensureActive()
                 // Ignore-lists apply below the operation's own root so an
                 // explicit .git/node_modules selection still moves whole.
                 if (!preserveAll && depth > 0 && skip(child.name)) continue
@@ -277,6 +298,20 @@ object FileOps {
             }
         }
     }
+
+    /** Parent of a normalized workspace path, matching root conventions exactly. */
+    private fun parentRelPath(relPath: String): String {
+        val normalized = com.kyrope.ahr.workspace.normalizeRelPath(relPath)
+        if (normalized == "." || normalized == "/") return normalized
+        val slash = normalized.lastIndexOf('/')
+        return when {
+            slash < 0 -> "."
+            slash == 0 -> "/"
+            else -> normalized.substring(0, slash)
+        }
+    }
+
+    private const val MAX_COPY_DEPTH = 100
 
     /** Appends " (n)" before the extension until free in [dir]. */
     fun uniqueChildName(dir: FsNode, requested: String): String {

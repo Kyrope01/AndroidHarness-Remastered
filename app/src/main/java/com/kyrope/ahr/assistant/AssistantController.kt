@@ -58,6 +58,8 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.UUID
 
+internal data class AssistantDraftRestore(val id: String = UUID.randomUUID().toString(), val text: String)
+
 internal data class AssistantUiState(
     val screen: ScreenSnapshot = ScreenSnapshot(),
     /** True once Android has answered (or declined) both the text and screenshot requests. */
@@ -89,6 +91,8 @@ internal data class AssistantUiState(
     val modelLabel: String? = null,
     /** The assistant's thinking setting as this model understands it. */
     val thinking: ThinkingSpecs.ResolvedThinking? = null,
+    /** One-shot text to put back into the draft after an asynchronous send failure. */
+    val draftRestore: AssistantDraftRestore? = null,
 ) {
     val hasConversation: Boolean get() = messages.isNotEmpty() || sending != null || busy || error != null
 }
@@ -323,6 +327,12 @@ internal class AssistantController(private val context: Context, private val c: 
     fun send(question: String, spoken: Boolean = false, withScreen: Boolean = false): Job? =
         run(question.trim(), spoken, null, null, withScreen)
 
+    fun consumeDraftRestore(id: String) {
+        mutable.update { state ->
+            if (state.draftRestore?.id == id) state.copy(draftRestore = null) else state
+        }
+    }
+
     /**
      * Asks the last question again after an error: a saved question is answered again in
      * place, like Chat's retry, and one that never reached the chat is simply sent again.
@@ -351,7 +361,13 @@ internal class AssistantController(private val context: Context, private val c: 
                 throw e
             } catch (e: Exception) {
                 speakNext = false
-                mutable.update { it.copy(error = e.message ?: context.getString(R.string.assistant_failed), sending = null) }
+                mutable.update {
+                    it.copy(
+                        error = e.message ?: context.getString(R.string.assistant_failed),
+                        sending = null,
+                        draftRestore = if (replacement == null) AssistantDraftRestore(text = text) else it.draftRestore,
+                    )
+                }
             } finally {
                 starting = false
                 mutable.update { it.copy(busy = session.value?.let(c.runManager::isRunning) == true,

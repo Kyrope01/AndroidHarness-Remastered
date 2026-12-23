@@ -34,6 +34,8 @@ data class SideContext(
     /** False when no live request was available and the context was rebuilt from history. */
     val warm: Boolean = true,
     val capturedAt: Long = System.currentTimeMillis(),
+    /** Hidden runtime docs (such as session notes) available to app_docs during side questions. */
+    val runtimeDocs: Map<String, String> = emptyMap(),
 )
 
 /** Latest [SideContext] per chat, bounded because messages may carry image bytes. */

@@ -112,7 +112,6 @@ class ChatNavigationDeviceTest {
             val code = chat("Navigation code", "Code answer")
             c.settings.setOnboardingDone(true)
             c.settings.setResumeLastChat(true)
-            c.settings.setWorkspaceLayout(WorkspaceLayoutMode.PHONE)
             c.settings.setLastActiveSessionId(alpha)
             block(alpha, beta, code)
         } finally {

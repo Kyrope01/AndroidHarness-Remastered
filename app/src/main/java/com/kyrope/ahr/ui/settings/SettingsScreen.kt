@@ -554,7 +554,6 @@ private fun SettingsScreenContent(
                         SettingsPage.MCP -> McpSection(container, onOpenPlugins = { openPage(SettingsPage.PLUGINS) },
                             onOpenConfiguration = { openPage(SettingsPage.CONFIGURATION) })
                         SettingsPage.TELEGRAM -> TelegramSection(container)
-                        SettingsPage.CHAT_SYNC -> ChatSyncSection(container)
                         SettingsPage.WORKSPACE -> {
                             RememberedPermissionsSection(container)
                             WorkspaceSection(
@@ -2165,9 +2164,11 @@ private fun AgentsInstructionsDialog(container: AppContainer, onDismiss: () -> U
 @Composable
 private fun AppearanceSection(container: AppContainer, settings: AppSettings, scope: kotlinx.coroutines.CoroutineScope) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    WorkspaceLayoutSection(settings.workspaceLayout, extra = {
-        SettingsAnchor(R.string.motion_blur_title) { MotionBlurSection(settings, container.settings) }
-    }) { scope.launch { container.settings.setWorkspaceLayout(it) } }
+    SettingsPanel(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            SettingsAnchor(R.string.motion_blur_title) { MotionBlurSection(settings, container.settings) }
+        }
+    }
     SettingsPanel(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SettingsAnchor(R.string.settings_anchor_theme) {

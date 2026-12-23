@@ -413,15 +413,10 @@ class AssistantToolsDeviceTest {
     }
 
     @Test fun editorReturnsToExistingChatDraftAcrossWorkspaceNavigation(): Unit = runBlocking {
-        codeNavigation(com.kyrope.ahr.data.WorkspaceLayoutMode.PHONE)
+        codeNavigation()
     }
 
-    @Test fun selectedCodeWorksInDesktopWorkspace(): Unit = runBlocking {
-        org.junit.Assume.assumeTrue(c.appContext.resources.configuration.screenWidthDp >= 720)
-        codeNavigation(com.kyrope.ahr.data.WorkspaceLayoutMode.DESKTOP)
-    }
-
-    private suspend fun codeNavigation(layout: com.kyrope.ahr.data.WorkspaceLayoutMode) {
+    private suspend fun codeNavigation() {
         val saved = c.settings.settings.first()
         val defaultProject = c.workspace.currentProjectOnce()
         val root = File(c.appContext.cacheDir, "code-navigation-${System.nanoTime()}").apply { mkdirs() }
@@ -432,7 +427,6 @@ class AssistantToolsDeviceTest {
             c.settings.setOnboardingDone(true)
             c.settings.setResumeLastChat(true)
             c.settings.setLastActiveSessionId(sid)
-            c.settings.setWorkspaceLayout(layout)
             ActivityScenario.launch(ChatListTestActivity::class.java).use { scenario ->
                 scenario.onActivity { host -> host.setContent { HarnessTheme { com.kyrope.ahr.ui.AppNav(c) } } }
                 val input = awaitComposer()
@@ -440,7 +434,7 @@ class AssistantToolsDeviceTest {
                     putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, "Keep existing chat draft")
                 })
                 await { it.text?.toString() == "Keep existing chat draft" }
-                tap(if (layout == com.kyrope.ahr.data.WorkspaceLayoutMode.PHONE) "Workspace files" else "Files"); tap("sample.kt")
+                tap("Workspace files"); tap("sample.kt")
                 var editor: CodeEditor? = null
                 awaitCondition { scenario.onActivity { editor = editorIn(it.window.decorView) }; editor != null }
                 scenario.onActivity { editor!!.setSelectionRegion(0, 0, 1, 0) }
@@ -449,13 +443,12 @@ class AssistantToolsDeviceTest {
                 assertEquals(project.id, c.sessions.session(sid)?.projectId)
                 assertEquals(defaultProject.id, c.workspace.currentProjectOnce().id)
                 assertTrue(c.sessions.messages(sid).isEmpty())
-                screenshot("selected-code-existing-chat-${layout.name.lowercase()}")
+                screenshot("selected-code-existing-chat-phone")
             }
         } finally {
             c.settings.setOnboardingDone(saved.onboardingDone)
             c.settings.setResumeLastChat(saved.resumeLastChat)
             c.settings.setLastActiveSessionId(saved.lastActiveSessionId)
-            c.settings.setWorkspaceLayout(saved.workspaceLayout)
             c.pendingCodeDraft.value = null
             c.sessions.session(sid)?.let { c.sessions.deleteSession(it) }
             c.workspace.deleteProject(project); root.deleteRecursively()

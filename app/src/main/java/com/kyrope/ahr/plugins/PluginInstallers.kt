@@ -45,24 +45,53 @@ object PluginInstallers {
         val process = builder.start()
         process.outputStream.close()
         val log = StringBuilder()
-        val reader = launch {
-            process.inputStream.bufferedReader().useLines { lines -> lines.forEach { line ->
-                synchronized(log) { log.append(line).append('\n'); if (log.length > 16_000) log.delete(0, log.length - 12_000) }
-                output(line.take(300))
-            } }
+        val reader = launch(Dispatchers.IO) {
+            try {
+                process.inputStream.bufferedReader().useLines { lines -> lines.forEach { line ->
+                    synchronized(log) { log.append(line).append('\n'); if (log.length > 16_000) log.delete(0, log.length - 12_000) }
+                    output(line.take(300))
+                } }
+            } catch (_: Exception) {
+                // The process timed out, closed its pipe, or was destroyed.
+            }
         }
         try {
             val finished = runInterruptible { process.waitFor(TIMEOUT_MINUTES, TimeUnit.MINUTES) }
             if (!finished) error("The installer did not finish within $TIMEOUT_MINUTES minutes. Nothing was installed.")
-            reader.join()
+            // A descendant may inherit stdout and keep the pipe open after the
+            // installer exits; never block forever waiting for EOF.
+            withTimeoutOrNull(2_000) { reader.join() }
             val code = process.exitValue()
             if (code != 0) error("The installer exited with code $code. Nothing was installed.\n\n" + synchronized(log) { log.toString().takeLast(2000) })
         } finally {
-            if (process.isAlive) { process.destroy(); if (!process.waitFor(2, TimeUnit.SECONDS)) process.destroyForcibly() }
+            runCatching { process.inputStream.close() }
+            runCatching { process.errorStream.close() }
             reader.cancel()
+            destroyProcessTree(process)
         }
         cache.deleteRecursively()
         listOf(".npm", ".cache", ".local/share/pnpm", ".bun").forEach { File(home, it).deleteRecursively() }
         workspace
+    }
+
+    /** Kill the installer and any descendants it spawned, using ProcessHandle where available. */
+    private fun destroyProcessTree(process: Process) {
+        try {
+            val handle = process.javaClass.getMethod("toHandle").invoke(process) ?: return
+            val descendants = runCatching { handle.javaClass.getMethod("descendants").invoke(handle) }.getOrNull()
+            if (descendants is java.util.stream.Stream<*>) {
+                val iterator = descendants.iterator()
+                val children = mutableListOf<Any>()
+                while (iterator.hasNext()) children += iterator.next()
+                for (child in children) {
+                    runCatching { child.javaClass.getMethod("destroyForcibly").invoke(child) }
+                }
+            }
+            runCatching { handle.javaClass.getMethod("destroyForcibly").invoke(handle) }
+            if (!process.waitFor(2, TimeUnit.SECONDS)) process.destroyForcibly()
+        } catch (_: Exception) {
+            runCatching { process.destroy() }
+            runCatching { if (!process.waitFor(2, TimeUnit.SECONDS)) process.destroyForcibly() }
+        }
     }
 }

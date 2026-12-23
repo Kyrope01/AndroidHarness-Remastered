@@ -60,7 +60,6 @@ data class AppSettings(
     /** Which glow the digital assistant wears over other apps. */
     val assistantGlow: AssistantGlowStyle = AssistantGlowStyle.BEAM,
     val chatLayout: ChatLayoutStyle = ChatLayoutStyle(),
-    val workspaceLayout: WorkspaceLayoutMode = WorkspaceLayoutMode.AUTO,
     val editorWordWrap: Boolean = false,
     val editorMatchCase: Boolean = false,
     val editorRegexSearch: Boolean = false,
@@ -232,12 +231,6 @@ data class AppSettings(
     val subagentsEnabled: Boolean = true,
     /** Lets the agent show a card with buttons to Android's storage access pages. Never grants anything itself. */
     val storageAccessCards: Boolean = true,
-    /** Anonymous, code-linked chat sync across this user's devices. */
-    val chatSyncEnabled: Boolean = false,
-    /** When the last chat sync finished, 0 when it never ran. */
-    val chatSyncLastSynced: Long = 0L,
-    /** Chats whose upload failed and must be retried. */
-    val chatSyncPendingUploads: Set<String> = emptySet(),
     /** Seconds a stream may stay silent before the run pauses with a stall error. */
     val streamStallTimeoutSeconds: Int = com.kyrope.ahr.agent.StreamRetrier.DEFAULT_STALL_TIMEOUT_SECONDS,
     /**
@@ -306,10 +299,20 @@ class SettingsRepository(private val context: Context) {
     }
 
     private fun decodeReasoningConfigs(raw: String?): Map<String, com.kyrope.ahr.agent.CustomReasoningConfig> =
-        raw?.let { kotlinx.serialization.json.Json.decodeFromString(it) } ?: emptyMap()
+        raw?.let {
+            runCatching {
+                kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+                    .decodeFromString<Map<String, com.kyrope.ahr.agent.CustomReasoningConfig>>(it)
+            }.getOrNull()
+        } ?: emptyMap()
 
     private fun decodeCustomLevels(raw: String?): Map<String, String> =
-        raw?.let { kotlinx.serialization.json.Json.decodeFromString(it) } ?: emptyMap()
+        raw?.let {
+            runCatching {
+                kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+                    .decodeFromString<Map<String, String>>(it)
+            }.getOrNull()
+        } ?: emptyMap()
 
     private fun decodeVoiceSelections(raw: String?): Map<String, VoiceSelection> =
         raw?.let {
@@ -380,7 +383,6 @@ class SettingsRepository(private val context: Context) {
         val CHAT_DENSITY = stringPreferencesKey("chat_density")
         val CHAT_LINE_SPACING = floatPreferencesKey("chat_line_spacing")
         val CHAT_SIDE_MARGIN = intPreferencesKey("chat_side_margin")
-        val WORKSPACE_LAYOUT = stringPreferencesKey("workspace_layout")
         val EDITOR_WORD_WRAP = booleanPreferencesKey("editor_word_wrap")
         val EDITOR_MATCH_CASE = booleanPreferencesKey("editor_match_case")
         val EDITOR_REGEX_SEARCH = booleanPreferencesKey("editor_regex_search")
@@ -476,9 +478,6 @@ class SettingsRepository(private val context: Context) {
         val SHOW_TODO_LIST = booleanPreferencesKey("show_todo_list")
         val SUBAGENTS_ENABLED = booleanPreferencesKey("subagents_enabled")
         val STORAGE_ACCESS_CARDS = booleanPreferencesKey("storage_access_cards")
-        val CHAT_SYNC_ENABLED = booleanPreferencesKey("chat_sync_enabled")
-        val CHAT_SYNC_LAST_SYNCED = longPreferencesKey("chat_sync_last_synced")
-        val CHAT_SYNC_PENDING_UPLOADS = stringSetPreferencesKey("chat_sync_pending_uploads")
         val STREAM_STALL_TIMEOUT_SECONDS = intPreferencesKey("stream_stall_timeout_seconds")
         val STREAM_FILE_WRITES_AS_TEXT = booleanPreferencesKey("stream_file_writes_as_text")
         val BUFFERED_TOOL_CALL_MODELS = stringSetPreferencesKey("buffered_tool_call_models")
@@ -529,8 +528,6 @@ class SettingsRepository(private val context: Context) {
                 lineSpacing = ChatLayoutStyle.clampLineSpacing(prefs[Keys.CHAT_LINE_SPACING]),
                 sideMargin = ChatLayoutStyle.clampSideMargin(prefs[Keys.CHAT_SIDE_MARGIN]),
             ),
-            workspaceLayout = WorkspaceLayoutMode.fromStored(prefs[Keys.WORKSPACE_LAYOUT])
-                ?: WorkspaceLayoutMode.AUTO,
             editorWordWrap = prefs[Keys.EDITOR_WORD_WRAP] ?: false,
             editorMatchCase = prefs[Keys.EDITOR_MATCH_CASE] ?: false,
             editorRegexSearch = prefs[Keys.EDITOR_REGEX_SEARCH] ?: false,
@@ -635,9 +632,6 @@ class SettingsRepository(private val context: Context) {
             showTodoList = prefs[Keys.SHOW_TODO_LIST] ?: true,
             subagentsEnabled = prefs[Keys.SUBAGENTS_ENABLED] ?: true,
             storageAccessCards = prefs[Keys.STORAGE_ACCESS_CARDS] ?: true,
-            chatSyncEnabled = prefs[Keys.CHAT_SYNC_ENABLED] ?: false,
-            chatSyncLastSynced = prefs[Keys.CHAT_SYNC_LAST_SYNCED] ?: 0L,
-            chatSyncPendingUploads = prefs[Keys.CHAT_SYNC_PENDING_UPLOADS] ?: emptySet(),
             streamStallTimeoutSeconds = prefs[Keys.STREAM_STALL_TIMEOUT_SECONDS]
                 ?: com.kyrope.ahr.agent.StreamRetrier.DEFAULT_STALL_TIMEOUT_SECONDS,
             streamFileWritesAsText = prefs[Keys.STREAM_FILE_WRITES_AS_TEXT] ?: true,
@@ -681,7 +675,6 @@ class SettingsRepository(private val context: Context) {
             p[Keys.CHAT_DENSITY] = s.chatLayout.density.name
             p[Keys.CHAT_LINE_SPACING] = ChatLayoutStyle.clampLineSpacing(s.chatLayout.lineSpacing)
             p[Keys.CHAT_SIDE_MARGIN] = ChatLayoutStyle.clampSideMargin(s.chatLayout.sideMargin)
-            p[Keys.WORKSPACE_LAYOUT] = s.workspaceLayout.name
             p[Keys.EDITOR_WORD_WRAP] = s.editorWordWrap
             p[Keys.EDITOR_MATCH_CASE] = s.editorMatchCase
             p[Keys.EDITOR_REGEX_SEARCH] = s.editorRegexSearch
@@ -832,20 +825,6 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setStorageAccessCards(enabled: Boolean) {
         context.settingsStore.edit { it[Keys.STORAGE_ACCESS_CARDS] = enabled }
-    }
-
-    suspend fun setChatSyncEnabled(enabled: Boolean) {
-        context.settingsStore.edit { it[Keys.CHAT_SYNC_ENABLED] = enabled }
-    }
-
-    suspend fun setChatSyncLastSynced(at: Long) {
-        context.settingsStore.edit { it[Keys.CHAT_SYNC_LAST_SYNCED] = at }
-    }
-
-    suspend fun setChatSyncPendingUploads(ids: Set<String>) {
-        context.settingsStore.edit {
-            if (ids.isEmpty()) it.remove(Keys.CHAT_SYNC_PENDING_UPLOADS) else it[Keys.CHAT_SYNC_PENDING_UPLOADS] = ids
-        }
     }
 
     suspend fun setStreamStallTimeoutSeconds(seconds: Int) {
@@ -1050,10 +1029,6 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setAssistantGlow(style: AssistantGlowStyle) {
         context.settingsStore.edit { it[Keys.ASSISTANT_GLOW] = style.name }
-    }
-
-    suspend fun setWorkspaceLayout(mode: WorkspaceLayoutMode) {
-        context.settingsStore.edit { it[Keys.WORKSPACE_LAYOUT] = mode.name }
     }
 
     suspend fun setEditorWordWrap(enabled: Boolean) {

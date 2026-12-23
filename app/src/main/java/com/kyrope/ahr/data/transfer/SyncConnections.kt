@@ -112,13 +112,34 @@ internal class FtpTransferFiles(private val profile: SyncProfile) : RemoteTransf
         }
     }
     override fun writeAtomic(path: String, input: InputStream, beforeCommit: () -> Unit) {
+        TransferPaths.relative(path)
+        require(path.isNotEmpty()) { "Choose a file." }
+        val existing = stat(path)
+        require(existing == null || !existing.directory) { "A remote folder conflicts with a file." }
         mkdir(path.substringBeforeLast('/', ""))
         val parent = path.substringBeforeLast('/', "")
         val temp = (if (parent.isEmpty()) "" else "$parent/") + ".harness-sync-${UUID.randomUUID()}"
         try {
             check(ftp.storeFile(absolute(temp), LimitedTransferInput(input))) { "Remote upload failed." }
             beforeCommit()
-            check(ftp.rename(absolute(temp), absolute(path))) { "Remote server could not publish the file. Existing file was kept." }
+            val current = stat(path)
+            require(current == null || !current.directory) { "A remote folder conflicts with a file." }
+            if (ftp.rename(absolute(temp), absolute(path))) return
+            // Some FTP servers refuse RNTO over an existing file. Move the old
+            // file aside, publish, then remove the backup; restore it on failure.
+            if (current != null) {
+                val backup = (if (parent.isEmpty()) "" else "$parent/") + ".harness-old-${UUID.randomUUID()}"
+                check(ftp.rename(absolute(path), absolute(backup))) { "Remote server could not stage the existing file." }
+                try {
+                    check(ftp.rename(absolute(temp), absolute(path))) { "Remote server could not publish the file." }
+                } catch (e: Exception) {
+                    runCatching { ftp.rename(absolute(backup), absolute(path)) }
+                    throw e
+                }
+                runCatching { ftp.deleteFile(absolute(backup)) }
+                return
+            }
+            error("Remote server could not publish the file. Existing file was kept.")
         } finally { runCatching { ftp.deleteFile(absolute(temp)) } }
     }
     override fun close() { closed = true; sockets.close(); runCatching { ftp.disconnect() } }
@@ -173,13 +194,34 @@ internal class SftpTransferFiles(private val profile: SyncProfile, private val s
         }
     }
     override fun writeAtomic(path: String, input: InputStream, beforeCommit: () -> Unit) {
+        TransferPaths.relative(path)
+        require(path.isNotEmpty()) { "Choose a file." }
+        val existing = stat(path)
+        require(existing == null || !existing.directory) { "A remote folder conflicts with a file." }
         mkdir(path.substringBeforeLast('/', ""))
         val parent = path.substringBeforeLast('/', "")
         val temp = (if (parent.isEmpty()) "" else "$parent/") + ".harness-sync-${UUID.randomUUID()}"
         try {
             channel.put(LimitedTransferInput(input), absolute(temp)); beforeCommit()
-            if (stat(path) != null) channel.chmod(channel.lstat(absolute(path)).permissions, absolute(temp))
-            channel.rename(absolute(temp), absolute(path))
+            val current = stat(path)
+            require(current == null || !current.directory) { "A remote folder conflicts with a file." }
+            if (current != null) channel.chmod(channel.lstat(absolute(path)).permissions and 511, absolute(temp))
+            try {
+                channel.rename(absolute(temp), absolute(path))
+            } catch (first: SftpException) {
+                if (current == null) throw first
+                // Standards-strict SFTP servers reject rename over an existing
+                // path; move the old file aside and restore it if publishing fails.
+                val backup = (if (parent.isEmpty()) "" else "$parent/") + ".harness-old-${UUID.randomUUID()}"
+                channel.rename(absolute(path), absolute(backup))
+                try {
+                    channel.rename(absolute(temp), absolute(path))
+                } catch (e: Exception) {
+                    runCatching { channel.rename(absolute(backup), absolute(path)) }
+                    throw e
+                }
+                runCatching { channel.rm(absolute(backup)) }
+            }
         }
         finally { runCatching { channel.rm(absolute(temp)) } }
     }

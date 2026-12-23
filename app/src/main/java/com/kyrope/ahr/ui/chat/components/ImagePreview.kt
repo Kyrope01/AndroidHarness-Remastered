@@ -81,6 +81,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.kyrope.ahr.R
 import com.kyrope.ahr.core.ImageRef
+import com.kyrope.ahr.data.containedImageFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -179,10 +180,11 @@ private fun GalleryTile(
     onLoaded: (ImageBitmap) -> Unit = {},
 ) {
     val scheme = MaterialTheme.colorScheme
-    val bitmap by produceState<ImageBitmap?>(initialValue = null, ref.name, dir) {
-        value = withContext(Dispatchers.IO) { loadSampledImage(File(dir, ref.name), 900) }
+    val file = remember(ref.name, dir) { containedImageFile(dir, ref.name) }
+    val bitmap by produceState<ImageBitmap?>(initialValue = null, ref.name, dir, file) {
+        value = withContext(Dispatchers.IO) { file?.let { loadSampledImage(it, 900) } }
     }
-    val missing = remember(ref.name, dir) { !File(dir, ref.name).exists() }
+    val missing = remember(file) { file == null || !file.exists() }
     bitmap?.let { LaunchedEffect(it) { onLoaded(it) } }
     val actions = rememberSentImageActions(dir)
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
@@ -338,10 +340,10 @@ internal fun ImagePreviewDialog(refs: List<ImageRef>, startIndex: Int, dir: File
 @Composable
 private fun ZoomableImage(ref: ImageRef, dir: File, active: Boolean) {
     val uiContext = LocalContext.current
-    val file = remember(ref.name, dir) { File(dir, ref.name) }
-    val missing = remember(file) { !file.exists() }
-    val bitmap by produceState<ImageBitmap?>(initialValue = null, ref.name, dir) {
-        value = withContext(Dispatchers.IO) { loadSampledImage(file, 2400) }
+    val file = remember(ref.name, dir) { containedImageFile(dir, ref.name) }
+    val missing = remember(file) { file == null || !file.exists() }
+    val bitmap by produceState<ImageBitmap?>(initialValue = null, ref.name, dir, file) {
+        value = withContext(Dispatchers.IO) { file?.let { loadSampledImage(it, 2400) } }
     }
     var scale by remember { mutableFloatStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }

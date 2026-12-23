@@ -10,7 +10,9 @@ object WorkspaceToolRouting {
     private val fileTools = setOf("list_dir", "read_file", "file_info", "write_file", "edit_file", "multi_edit",
         "apply_patch", "search_files", "grep", "create_dir", "delete_file", "move_file", "read_image",
         "memory_write", "memory_read", "memory_search", "file_history", "file_restore")
-    internal val independentTools = setOf("reference_read", "search_agent_knowledge", "read_chat_text", "read_chat_file", "read_screen", "zoom_chat_image", "create_artifact", "read_artifact", "read_tool_output", "ask_user", "request_storage_access", "task", "todo_write", "web_fetch", "web_search", "http_request", "read_logcat", "browser_open_external", "remember", "recall", "github_api", "github_search", "github_file", "skill_view", "skills_list", "visual_guide", AppSettingsFindTool.NAME, AppSettingsChangeTool.NAME, AppPluginsTool.NAME, DeviceUiReadTool.NAME, DeviceUiControlTool.NAME)
+    /** No call arguments means the tool's default call; dynamic tools (http_request) default to a safe read. */
+    private fun defaultArgs() = JsonObject(emptyMap())
+    internal val independentTools = setOf("reference_read", "search_agent_knowledge", "read_chat_text", "read_chat_file", "read_screen", "zoom_chat_image", "create_artifact", "read_artifact", "read_tool_output", "ask_user", "request_storage_access", "task", "todo_write", "web_fetch", "web_search", "http_request", "read_logcat", "browser_open_external", "remember", "recall", "github_api", "github_search", "github_file", "skill_view", "skills_list", "visual_guide", "app_docs", AppSettingsFindTool.NAME, AppSettingsChangeTool.NAME, AppPluginsTool.NAME, DeviceUiReadTool.NAME, DeviceUiControlTool.NAME)
     private fun requiresCommandPath(name: String) = name == "shell" || name == "shell_background" || name.startsWith("git_")
 
     fun available(tool: Tool, ctx: ToolContext): Boolean {
@@ -19,7 +21,7 @@ object WorkspaceToolRouting {
         if (tool.name in independentTools) return tool.isAvailable(ctx)
         if (selected.hasReadOnly && tool.name !in fileTools) return false
         return selected.bindings.any { binding ->
-            (tool.isReadOnly || binding.canEdit) && available(tool, ctx.copy(workspace = binding.fs, sandboxOff = false))
+            (tool.readOnlyFor(defaultArgs()) || binding.canEdit) && available(tool, ctx.copy(workspace = binding.fs, sandboxOff = false))
         }
     }
 
@@ -53,7 +55,7 @@ object WorkspaceToolRouting {
                 ?: throw ToolFailure("workspace_id must be a selected workspace id.")
         }
         val binding = selected.binding(id)
-        if (!tool.isReadOnly && !binding.canEdit) throw ToolFailure("${binding.name} is read only in this chat. Open Workspaces to allow edits.")
+        if (!tool.readOnlyFor(args) && !binding.canEdit) throw ToolFailure("${binding.name} is read only in this chat. Open Workspaces to allow edits.")
         if (selected.hasReadOnly && tool.name !in fileTools) throw ToolFailure(
             "Commands and integrations are unavailable while a selected workspace is read only. Use file tools, or change access in Workspaces.",
         )

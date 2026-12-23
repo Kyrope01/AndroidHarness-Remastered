@@ -156,7 +156,7 @@ object EdgeTtsClient {
         val percent = ((speed.coerceIn(0.5f, 2f) - 1f) * 100).toInt()
         val sign = if (percent >= 0) "+" else ""
         return "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-US'>" +
-            "<voice name='${voiceTag(shortName)}'>" +
+            "<voice name='${escapeSsml(voiceTag(shortName))}'>" +
             "<prosody rate='$sign$percent%' pitch='+0Hz'>${escapeSsml(text)}</prosody>" +
             "</voice></speak>"
     }
@@ -214,7 +214,9 @@ object EdgeTtsClient {
         val clip = text.take(MAX_INPUT_CHARS)
         return withContext(Dispatchers.IO) {
             val first = try {
-                requestAudio(clip, shortName, speed, nowMillis)
+                withTimeoutOrNull(HANDSHAKE_TIMEOUT_MS + TURN_TIMEOUT_MS) {
+                    requestAudio(clip, shortName, speed, nowMillis)
+                } ?: Result.failure(IOException("Edge timed out without returning audio"))
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -245,19 +247,18 @@ object EdgeTtsClient {
             .url(sessionUrl(nowMillis))
             .apply { handshakeHeaders().forEach { (name, value) -> header(name, value) } }
             .build()
-        var socket: WebSocket? = null
-        var finished = false
+        val socketRef = java.util.concurrent.atomic.AtomicReference<WebSocket?>(null)
+        val finished = java.util.concurrent.atomic.AtomicBoolean(false)
 
         fun finish(result: Result<ByteArray>) {
-            if (finished) return
-            finished = true
-            runCatching { socket?.cancel() }
+            if (!finished.compareAndSet(false, true)) return
+            runCatching { socketRef.getAndSet(null)?.cancel() }
             if (continuation.isActive) continuation.resume(result)
         }
 
         val listener = object : WebSocketListener() {
             override fun onOpen(webSocket: WebSocket, response: Response) {
-                socket = webSocket
+                socketRef.set(webSocket)
                 // 1. Session config: chooses the audio format for everything that follows.
                 webSocket.send(
                     "X-Timestamp:${timestamp(nowMillis)}\r\n" +
@@ -317,24 +318,10 @@ object EdgeTtsClient {
         }
 
         val opened = httpClient.newWebSocket(request, listener)
-        socket = opened
+        socketRef.set(opened)
         continuation.invokeOnCancellation {
+            finished.set(true)
             runCatching { opened.cancel() }
-        }
-
-        // A session that never opens or never finishes must surface an error
-        // instead of hanging: the upstream clients hang forever on a rejected
-        // handshake, which is worse than a clean failure.
-        kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
-            val done = withTimeoutOrNull(HANDSHAKE_TIMEOUT_MS + TURN_TIMEOUT_MS) {
-                while (!finished) {
-                    kotlinx.coroutines.delay(250)
-                }
-                true
-            }
-            if (done == null) {
-                finish(Result.failure(IOException("Edge timed out without returning audio")))
-            }
         }
     }
 

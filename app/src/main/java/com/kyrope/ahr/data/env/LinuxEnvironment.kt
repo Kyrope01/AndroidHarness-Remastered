@@ -1841,6 +1841,62 @@ class LinuxEnvironmentManager(
 
     private fun extractDeb(deb: File): List<String> {
         val installedPaths = mutableListOf<String>()
+        prefix.mkdirs()
+        val rootPath = prefix.canonicalFile.toPath()
+
+        fun ensureConfinedDirectory(dir: File) {
+            val normalized = dir.toPath().toAbsolutePath().normalize()
+            if (!normalized.startsWith(rootPath) || normalized == rootPath) return
+            val relParts = rootPath.relativize(normalized)
+            var current = rootPath
+            for (part in relParts) {
+                current = current.resolve(part)
+                if (java.nio.file.Files.isSymbolicLink(current)) {
+                    throw IllegalStateException("Refusing to extract through symlink ${current.fileName} in ${deb.name}")
+                }
+            }
+            dir.mkdirs()
+            val canonicalParent = dir.canonicalFile.toPath()
+            if (!canonicalParent.startsWith(rootPath)) {
+                throw IllegalStateException("Refusing extraction outside package prefix in ${deb.name}")
+            }
+        }
+
+        fun confinedTarget(rel: String): File {
+            val normalized = rootPath.resolve(rel).normalize()
+            if (!normalized.startsWith(rootPath) || normalized == rootPath) {
+                throw IllegalStateException("Refusing traversal path in ${deb.name}: $rel")
+            }
+            val target = prefix.resolve(rel).normalize()
+            // A previous entry may have created a symlink anywhere along the
+            // path; never follow it for a later directory or regular file.
+            var current = rootPath
+            val parts = rootPath.relativize(normalized)
+            for (part in parts) {
+                current = current.resolve(part)
+                if (java.nio.file.Files.isSymbolicLink(current)) {
+                    throw IllegalStateException("Refusing to extract through symlink ${current.fileName} in ${deb.name}")
+                }
+            }
+            return target
+        }
+
+        fun resolveRelativeInsideRoot(rel: String, linkName: String): Boolean {
+            if (linkName.isBlank() || linkName.startsWith("/") || '\u0000' in linkName) return false
+            val stack = rel.split('/').dropLast(1).filter { it.isNotEmpty() }.toMutableList()
+            for (segment in linkName.split('/')) {
+                when (segment) {
+                    "", "." -> Unit
+                    ".." -> {
+                        if (stack.isEmpty()) return false
+                        stack.removeAt(stack.lastIndex)
+                    }
+                    else -> stack.add(segment)
+                }
+            }
+            return stack.isNotEmpty()
+        }
+
         ArArchiveInputStream(deb.inputStream().buffered()).use { ar ->
             var entry = ar.nextEntry
             while (entry != null && !entry.name.startsWith("data.tar")) {
@@ -1864,32 +1920,47 @@ class LinuxEnvironmentManager(
             TarArchiveInputStream(input).use { tar ->
                 while (true) {
                     val e = tar.nextTarEntry ?: break
-                    var rel = e.name.removePrefix("./").removePrefix("/")
+                    if (e.name.startsWith("/") || '\u0000' in e.name) {
+                        throw IllegalStateException("Refusing absolute path in ${deb.name}: ${e.name}")
+                    }
+                    var rel = e.name
+                    while (rel.startsWith("./")) rel = rel.removePrefix("./")
                     val termuxPrefix = "data/data/com.termux/files/usr"
-                    if (rel.startsWith(termuxPrefix)) {
+                    if (rel == termuxPrefix) continue
+                    if (rel.startsWith("$termuxPrefix/")) {
                         rel = rel.removePrefix(termuxPrefix).removePrefix("/")
                     }
                     if (rel.isEmpty() || rel.startsWith("data/data")) continue
                     // Zip-slip guard: a crafted data.tar entry with .. segments
                     // would write outside the prefix. Real packages never ship them.
-                    if (rel.split('/').any { it == ".." }) {
+                    val relSegments = rel.split('/')
+                    if (relSegments.any { it == ".." || it == "." || it.isEmpty() || '\u0000' in it }) {
                         throw IllegalStateException("Refusing traversal path in ${deb.name}: ${e.name}")
                     }
 
-                    val target = File(prefix, rel)
-                    if (!e.isDirectory) installedPaths += rel
+                    val target = confinedTarget(rel)
+                    if (!e.isDirectory && !e.isSymbolicLink) installedPaths += rel
                     when {
-                        e.isDirectory -> target.mkdirs()
+                        e.isDirectory -> {
+                            ensureConfinedDirectory(target)
+                            confinedTarget(rel)
+                        }
                         e.isSymbolicLink -> {
-                            target.parentFile?.mkdirs()
+                            target.parentFile?.let { ensureConfinedDirectory(it) }
                             // Termux packages carry absolute symlinks into their
                             // own build prefix; rewrite them into our prefix or
                             // they arrive dangling (bzcmp, bzless, …).
                             val linkName = TermuxLinkRewrite.relativeTarget(e.linkName, rel) ?: e.linkName
+                            if (!resolveRelativeInsideRoot(rel, linkName)) {
+                                throw IllegalStateException("Refusing symlink outside package prefix in ${deb.name}: ${e.name} -> ${e.linkName}")
+                            }
+                            if (java.nio.file.Files.isSymbolicLink(target.toPath())) target.delete()
                             runCatching { Os.symlink(linkName, target.absolutePath) }
+                                .getOrElse { throw IllegalStateException("Could not create package symlink ${e.name}") }
                         }
                         else -> {
-                            target.parentFile?.mkdirs()
+                            target.parentFile?.let { ensureConfinedDirectory(it) }
+                            confinedTarget(rel)
                             // Peek the first bytes of every regular file (stream-safe:
                             // the bytes read are written back when the entry is kept).
                             // Scripts with a Termux-absolute shebang split three ways:
@@ -1921,6 +1992,7 @@ class LinuxEnvironmentManager(
                                 }
                                 rewritten != null && entryText.indexOf('\n') >= 0 -> {
                                     val nl = entryText.indexOf('\n')
+                                    confinedTarget(rel)
                                     FileOutputStream(target).use { out ->
                                         out.write(rewritten.toByteArray(Charsets.UTF_8))
                                         out.write(peeked, nl, n - nl)
@@ -1930,6 +2002,7 @@ class LinuxEnvironmentManager(
                                     skipWrite = true
                                 }
                                 n > 0 -> {
+                                    confinedTarget(rel)
                                     FileOutputStream(target).use { out ->
                                         out.write(peeked, 0, n)
                                         tar.copyTo(out)
@@ -1943,6 +2016,7 @@ class LinuxEnvironmentManager(
                                 // n <= 0: empty entry, fall through to the plain writer
                             }
                             if (skipWrite) continue
+                            confinedTarget(rel)
                             FileOutputStream(target).use { out -> tar.copyTo(out) }
                             runCatching { Os.chmod(target.absolutePath, e.mode.toInt() and 0xFFF) }
                         }

@@ -71,6 +71,7 @@ data class ContextBreakdown(
         private val SECTION_HEADINGS: List<Pair<String, Part>> = listOf(
             "## Skills (mandatory)" to Part.SKILLS,
             "## AHR operating guide" to Part.SKILLS,
+            "# Session context" to Part.ENVIRONMENT,
             "# Auto-loaded skill:" to Part.SKILLS,
             "## Live AHR environment" to Part.ENVIRONMENT,
             "## Tools available for this request" to Part.ENVIRONMENT,
@@ -141,6 +142,11 @@ data class ContextBreakdown(
             return if (end > 0) rest.substring(0, end) else rest
         }
 
+        /** Chars sent for one message: visible text, preserved thinking, tool JSON and inline image data. */
+        internal fun messageChars(message: ChatMessage): Int =
+            message.text.length + message.thinking.length + message.imageData.sumOf { it.base64.length } +
+                message.toolCalls.sumOf { it.argumentsJson.length }
+
         internal fun splitMessages(history: List<ChatMessage>): List<Slice> {
             val chars = LinkedHashMap<Part, Int>()
             fun add(part: Part, n: Int) { if (n > 0) chars[part] = (chars[part] ?: 0) + n }
@@ -151,7 +157,7 @@ data class ContextBreakdown(
                     Role.TOOL -> Part.TOOL_RESULTS
                     Role.SYSTEM -> Part.NOTES
                 }
-                add(part, message.text.length)
+                add(part, message.text.length + message.thinking.length + message.imageData.sumOf { it.base64.length })
                 add(Part.TOOL_CALLS, message.toolCalls.sumOf { it.argumentsJson.length })
             }
             return chars.map { (p, n) -> Slice(p, n / 4) }.filter { it.tokens > 0 }.sortedByDescending { it.tokens }

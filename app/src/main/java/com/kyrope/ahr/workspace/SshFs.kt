@@ -10,12 +10,23 @@ import java.nio.file.Paths
 
 /** shellRoot deliberately stays null: remote paths must never reach java.io.File operations. */
 class SshFs(val connections: SshConnections, val location: SshLocation) : WorkspaceFs {
-    val root = location.root.trimEnd('/').ifEmpty { "/" }
+    val root: String = try {
+        require(location.root.isNotEmpty() && location.root.startsWith('/') && location.root.none { it == '\u0000' || it.isISOControl() }) {
+            "Invalid SSH workspace root."
+        }
+        val normalized = Paths.get(location.root).normalize().toString()
+        if (normalized == "/") "/" else normalized.trimEnd('/')
+    } catch (e: IllegalArgumentException) { throw e }
+      catch (e: Exception) { throw ToolFailure("Invalid SSH workspace root: ${e.message ?: "bad path"}") }
+    @Volatile private var canonicalRoot: String? = null
     override val shellRoot: File? = null
     override val isSaf = false
     override val displayPath = "ssh://${location.connectionId}$root"
     fun commandPath(path: String = "."): String {
-        val absolute = Paths.get(if (path.startsWith('/')) path else "$root/$path").normalize().toString()
+        require('\u0000' !in path) { "Invalid SSH workspace path." }
+        val absolute = try {
+            Paths.get(if (path.startsWith('/')) path else "$root/$path").normalize().toString()
+        } catch (e: Exception) { throw ToolFailure("Invalid SSH workspace path: ${e.message ?: path}") }
         require(absolute == root || root == "/" || absolute.startsWith("$root/")) { "Path is outside this SSH workspace: $path" }
         return absolute
     }
@@ -37,10 +48,16 @@ class SshFs(val connections: SshConnections, val location: SshLocation) : Worksp
         catch (e: SftpException) { if (missing(e)) null else throw e }
     /** Resolve existing ancestors on the server so symlinks cannot escape the selected tree. */
     private fun checked(s: ChannelSftp, path: String) {
-        var parent = path
-        while (attrs(s, parent) == null && parent != "/") parent = parent.substringBeforeLast('/').ifEmpty { "/" }
-        val canonical = s.realpath(parent).trimEnd('/').ifEmpty { "/" }
-        require(root == "/" || canonical == root || canonical.startsWith("$root/")) { "Remote symlink leaves the workspace: $path" }
+        require('\u0000' !in path && path.startsWith('/')) { "Invalid remote path: $path" }
+        val expectedRoot = canonicalRoot ?: runCatching { s.realpath(root).trimEnd('/').ifEmpty { "/" } }
+            .getOrNull()?.also { canonicalRoot = it }
+            ?: root
+        var profile = path
+        while (attrs(s, profile) == null && profile != "/") profile = profile.substringBeforeLast('/').ifEmpty { "/" }
+        val canonical = s.realpath(profile).trimEnd('/').ifEmpty { "/" }
+        require(expectedRoot == "/" || canonical == expectedRoot || canonical.startsWith("$expectedRoot/")) {
+            "Remote symlink leaves the workspace: $path"
+        }
     }
     private fun mkdir(s: ChannelSftp, path: String) {
         checked(s, path)
@@ -88,15 +105,35 @@ class SshFs(val connections: SshConnections, val location: SshLocation) : Worksp
         override fun writeFrom(input: java.io.InputStream) {
             connections.sftp(location.connectionId) { s ->
                 checked(s, path)
-                mkdir(s, path.substringBeforeLast('/').ifEmpty { "/" })
+                val parent = path.substringBeforeLast('/').ifEmpty { "/" }
+                mkdir(s, parent)
+                checked(s, parent)
                 val previous = attrs(s, path)
                 require(previous?.isLink != true && previous?.isDir != true) { "Cannot overwrite a remote link or directory" }
-                // Upload first, then replace via server rename; a broken upload never truncates the original.
-                val temp = path + ".harness-upload-" + java.util.UUID.randomUUID()
+                // Upload a short random sibling, then replace via server rename; a
+                // broken upload never truncates the original. Refuse a colliding or
+                // symlinked staging name instead of following it.
+                val prefix = if (parent == "/") "" else parent
+                val temp = "$prefix/.harness-upload-${java.util.UUID.randomUUID()}"
+                require(attrs(s, temp) == null) { "Upload staging path is already in use." }
+                checked(s, temp)
                 try {
                     s.put(input, temp)
-                    if (previous != null) s.chmod(previous.permissions and 511, temp)
-                    s.rename(temp, path)
+                    if (previous != null) s.chmod((previous.permissions and 511), temp)
+                    try {
+                        s.rename(temp, path)
+                    } catch (first: SftpException) {
+                        if (previous == null) throw first
+                        val backup = "$prefix/.harness-old-${java.util.UUID.randomUUID()}"
+                        s.rename(path, backup)
+                        try {
+                            s.rename(temp, path)
+                        } catch (e: Exception) {
+                            runCatching { s.rename(backup, path) }
+                            throw e
+                        }
+                        runCatching { s.rm(backup) }
+                    }
                     snapshot = null
                 } catch (e: Exception) { runCatching { s.rm(temp) }; throw e }
             }
@@ -116,10 +153,11 @@ class SshFs(val connections: SshConnections, val location: SshLocation) : Worksp
             remove(path); true
         }
         override fun renameTo(newName: String): Boolean = connections.sftp(location.connectionId) { s ->
-            require(newName.isNotBlank() && '/' !in newName && newName != "." && newName != "..")
+            require(validChildName(newName)) { "Invalid file name" }
             require(path != root) { "Cannot rename the workspace root" }
             checked(s, path)
             val target = path.substringBeforeLast('/') + "/" + newName
+            checked(s, target)
             require(attrs(s, target) == null) { "Destination already exists" }
             s.rename(path, target); true
         }
@@ -131,9 +169,11 @@ class SshFs(val connections: SshConnections, val location: SshLocation) : Worksp
         override fun createFile(name: String): FsNode = child(name).also { require(!it.exists); it.writeBytes(byteArrayOf()) }
         override fun createDir(name: String): FsNode = child(name).also { it.mkdirs() }
         private fun child(name: String): FsNode {
-            require(name.isNotBlank() && '/' !in name && name != "." && name != "..")
+            require(validChildName(name)) { "Invalid file name" }
             return RemoteNode(path.trimEnd('/') + "/" + name)
         }
     }
+    private fun validChildName(name: String) = name.isNotBlank() && name.length <= 255 && name != "." && name != ".." &&
+        '/' !in name && '\\' !in name && '\u0000' !in name && name.none { it.isISOControl() }
     private companion object { const val MAX_TRANSFER = 32L * 1024 * 1024 }
 }

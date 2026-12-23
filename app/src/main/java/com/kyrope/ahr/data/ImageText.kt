@@ -48,7 +48,7 @@ class ImageText(private val store: ImageStore) {
         val cache = cacheFile(ref.name) ?: return@withLock null
         if (cache.isFile) return@withLock runCatching { cache.readText() }.getOrNull()
         // The full-size original reads small print far better than the bounded preview.
-        val source = store.originalFile(ref.name).takeIf { it.isFile } ?: store.savedImageFile(ref.name) ?: return@withLock null
+        val source = store.safeOriginalFile(ref.name)?.takeIf { it.isFile } ?: store.savedImageFile(ref.name) ?: return@withLock null
         val bitmap = withContext(Dispatchers.IO) { decode(source) } ?: return@withLock null
         val text = try { read(bitmap) } finally { bitmap.recycle() } ?: return@withLock null
         withContext(Dispatchers.IO) { runCatching { cache.parentFile?.mkdirs(); cache.writeText(text) } }
@@ -63,7 +63,7 @@ class ImageText(private val store: ImageStore) {
     }
 
     private fun cacheFile(name: String): File? =
-        if (name == File(name).name) File(File(store.imagesDir, "text"), "$name.txt") else null
+        if (imageNameIsSafe(name)) containedImageFile(File(store.imagesDir, "text"), "$name.txt") else null
 
     private fun decode(file: File): Bitmap? {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }

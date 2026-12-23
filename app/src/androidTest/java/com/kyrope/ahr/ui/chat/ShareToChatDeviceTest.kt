@@ -195,7 +195,6 @@ class ShareToChatDeviceTest {
         c.pendingShare.value = null
         c.settings.setOnboardingDone(true)
         c.settings.setBiometricLockEnabled(false)
-        c.settings.setWorkspaceLayout(WorkspaceLayoutMode.PHONE)
         c.settings.setResumeLastChat(true)
         c.settings.setResumeLastChat(code != null)
         c.settings.setLastActiveSessionId(code)
@@ -203,7 +202,6 @@ class ShareToChatDeviceTest {
     private suspend fun restore(saved: AppSettings) {
         c.settings.setOnboardingDone(saved.onboardingDone)
         c.settings.setBiometricLockEnabled(saved.biometricLockEnabled)
-        c.settings.setWorkspaceLayout(saved.workspaceLayout)
         c.settings.setResumeLastChat(saved.resumeLastChat)
         c.settings.setLastActiveSessionId(saved.lastActiveSessionId)
     }

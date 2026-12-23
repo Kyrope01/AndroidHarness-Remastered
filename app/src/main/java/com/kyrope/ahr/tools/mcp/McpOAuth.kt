@@ -6,7 +6,10 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.put
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -136,16 +139,17 @@ object McpOAuth {
     suspend fun registerClient(client: OkHttpClient, ctx: McpOAuthContext): McpOAuthContext =
         withContext(Dispatchers.IO) {
             val endpoint = ctx.registrationEndpoint ?: return@withContext ctx
-            val body = buildString {
-                append('{')
-                append("\"client_name\":\"AHR\",")
-                append("\"redirect_uris\":[\"$REDIRECT_URI\"],")
-                append("\"grant_types\":[\"authorization_code\",\"refresh_token\"],")
-                append("\"response_types\":[\"code\"],")
-                append("\"token_endpoint_auth_method\":\"none\"")
-                ctx.scopes?.let { append(",\"scope\":\"$it\"") }
-                append('}')
-            }
+            val body = buildJsonObject {
+                put("client_name", "AHR")
+                put("redirect_uris", buildJsonArray { add(JsonPrimitive(REDIRECT_URI)) })
+                put("grant_types", buildJsonArray {
+                    add(JsonPrimitive("authorization_code"))
+                    add(JsonPrimitive("refresh_token"))
+                })
+                put("response_types", buildJsonArray { add(JsonPrimitive("code")) })
+                put("token_endpoint_auth_method", "none")
+                ctx.scopes?.let { put("scope", it) }
+            }.toString()
             val request = Request.Builder()
                 .url(endpoint)
                 .post(body.toRequestBody("application/json".toMediaTypeOrNull()))

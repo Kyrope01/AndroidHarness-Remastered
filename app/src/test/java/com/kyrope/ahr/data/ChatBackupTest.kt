@@ -133,6 +133,20 @@ class ChatBackupTest {
     }
 
     @Test
+    fun `decode rejects session ids that could escape a workspace path`() {
+        for (id in listOf("..", ".", "../x", "a/b", "a\\b")) {
+            val file = ChatBackupFile(sessions = listOf(session(id)))
+            val text = ChatBackupCodec.encode(file)
+            try {
+                ChatBackupCodec.decode(text)
+                throw AssertionError("expected ChatBackupException for $id")
+            } catch (e: ChatBackupException) {
+                assertTrue(e.message!!.contains("invalid id"))
+            }
+        }
+    }
+
+    @Test
     fun `decode rejects garbage`() {
         try {
             ChatBackupCodec.decode("definitely not json")

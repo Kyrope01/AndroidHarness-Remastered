@@ -104,6 +104,20 @@ class ContextBreakdownTest {
     }
 
     @Test
+    fun `thinking and inline image data count toward the message estimate`() {
+        val message = ChatMessage(
+            Role.USER,
+            text = "text",
+            thinking = "think",
+            imageData = listOf(com.kyrope.ahr.core.ImageData("image/png", "QUJD")),
+            toolCalls = listOf(ToolCallData("1", "shell", "{}")),
+        )
+        assertEquals(4 + 5 + 4 + 2, ContextBreakdown.messageChars(message))
+        assertEquals(ContextBreakdown.messageChars(message) / 4,
+            ContextBreakdown.splitMessages(listOf(message)).sumOf { it.tokens })
+    }
+
+    @Test
     fun `message slices match the estimate formula`() {
         val history = listOf(
             ChatMessage(Role.USER, filler(1000)),
